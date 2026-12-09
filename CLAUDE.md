@@ -394,7 +394,7 @@ MINIO_PORT=9000
 
 ### Package Manager
 
-- Primary: **Bun 1.3.0** (specified in package.json: `"packageManager": "bun@1.3.0"`)
+- Primary: **Bun 1.4.5** (specified in package.json: `"packageManager": "bun@1.4.5"`)
 - Node.js: >= 18.0.0
 - Bun: >= 1.0.0
 
