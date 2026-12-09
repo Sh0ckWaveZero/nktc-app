@@ -29,9 +29,15 @@ mock.module("@/libs/prisma", () => ({
   },
 }));
 
+// mock.module persists for the whole suite: users/service imports `compare` from bcryptjs,
+// so a mock without it aborts users.admin-security.test.ts at link time
 mock.module("bcryptjs", () => ({
-  default: { hash: mock(() => Promise.resolve("hashed")) },
+  default: {
+    hash: mock(() => Promise.resolve("hashed")),
+    compare: mock(() => Promise.resolve(true)),
+  },
   hash: mock(() => Promise.resolve("hashed")),
+  compare: mock(() => Promise.resolve(true)),
 }));
 
 mock.module("@/infrastructure/logging", () => ({
