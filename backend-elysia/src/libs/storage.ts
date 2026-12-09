@@ -1,151 +1,176 @@
 import "dotenv/config";
 import fs from "fs";
 import * as crypto from "crypto";
-import { Client as MinioClient } from "minio";
 import { logger } from "../infrastructure/logging/index.ts";
 
 const BUCKET_NAME = process.env.MINIO_BUCKET_NAME || process.env.STORAGE_BUCKET || process.env.MINIO_BUCKET || "nktc-uploads";
+const DEFAULT_REGION = "us-east-1";
+const DEFAULT_PORT = "9000";
 
-let storageClient: MinioClient | null = null;
-let isConnected = false;
-
-function getClient(): MinioClient {
-  if (!storageClient) {
-    let endpoint = process.env.MINIO_ENDPOINT || process.env.STORAGE_ENDPOINT || "localhost";
-    
-    // If endpoint is set to 'minio' (Docker container hostname) but app is running outside Docker, fallback to localhost
-    if (endpoint === "minio" && !fs.existsSync("/.dockerenv") && !process.env.DOCKER_CONTAINER) {
-      endpoint = "localhost";
-    }
-
-    const port = parseInt(process.env.MINIO_PORT || process.env.STORAGE_PORT || "9000");
-    const useSSL = (process.env.MINIO_USE_SSL || process.env.STORAGE_USE_SSL) === "true";
-    const accessKey = process.env.MINIO_ACCESS_KEY || process.env.MINIO_ROOT_USER || process.env.STORAGE_ACCESS_KEY || "minioadmin";
-    const secretKey = process.env.MINIO_SECRET_KEY || process.env.MINIO_ROOT_PASSWORD || process.env.STORAGE_SECRET_KEY || "minioadmin";
-
-    logger.info("📀 Initializing storage client", {
-      useSSL,
-      bucket: BUCKET_NAME,
-    });
-
-    storageClient = new MinioClient({
-      endPoint: endpoint,
-      port,
-      useSSL,
-      accessKey,
-      secretKey,
-    });
-  }
-  return storageClient;
+/** ส่วนของ Bun.S3Client ที่ storage ใช้จริง — เล็กพอให้เทสต์สร้าง stub แทนได้โดยไม่ต้องต่อ network */
+export interface StorageClient {
+  file(path: string): { arrayBuffer(): Promise<ArrayBuffer> };
+  write(path: string, data: Buffer, options?: { type?: string }): Promise<number>;
+  delete(path: string): Promise<void>;
+  list(input?: { maxKeys?: number } | null): Promise<unknown>;
 }
 
-export const storage = {
-  get client() {
-    return getClient();
-  },
-  bucket: BUCKET_NAME,
+export interface StorageConfig {
+  endpoint: string;
+  region: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+  bucket: string;
+  useSSL: boolean;
+}
 
-  async ensureBucket(): Promise<void> {
-    const client = getClient();
-    try {
-      const exists = await client.bucketExists(BUCKET_NAME);
-      if (!exists) {
-        await client.makeBucket(BUCKET_NAME);
-        logger.info(`Bucket "${BUCKET_NAME}" created`, { bucket: BUCKET_NAME });
-      }
-      isConnected = true;
-      logger.info(`✅ Storage connected to bucket "${BUCKET_NAME}"`, {
-        bucket: BUCKET_NAME,
-        status: "connected",
-      });
-    } catch (error) {
-      isConnected = false;
-      logger.error("❌ Failed to ensure bucket", {
-        bucket: BUCKET_NAME,
-        error: error instanceof Error ? error.message : String(error),
-      });
-      throw error;
-    }
-  },
+export interface Storage {
+  readonly client: StorageClient;
+  readonly bucket: string;
+  ensureBucket(): Promise<void>;
+  uploadBase64(base64Data: string, folder?: string): Promise<string>;
+  uploadBuffer(buffer: Buffer, filename: string, contentType?: string): Promise<string>;
+  getFile(filename: string): Promise<Buffer>;
+  deleteFile(filename: string): Promise<void>;
+  getFileUrl(filename: string): string;
+  isAvailable(): Promise<boolean>;
+  getStatus(): { connected: boolean; bucket: string };
+}
 
-  async uploadBase64(
-    base64Data: string,
-    folder: string = "images"
-  ): Promise<string> {
-    const buffer = Buffer.from(base64Data, "base64");
-    const hash = crypto.createHash("md5").update(buffer).digest("hex");
-    const filename = `${folder}/${hash}.webp`;
+/** อ่านค่าการเชื่อมต่อ storage จาก env (MINIO_* หรือ STORAGE_*) */
+export function resolveStorageConfig(): StorageConfig {
+  let host = process.env.MINIO_ENDPOINT || process.env.STORAGE_ENDPOINT || "localhost";
 
-    await getClient().putObject(BUCKET_NAME, filename, buffer, buffer.length, {
-      "Content-Type": "image/webp",
-    });
+  // If endpoint is set to 'minio' (Docker container hostname) but app is running outside Docker, fallback to localhost
+  if (host === "minio" && !fs.existsSync("/.dockerenv") && !process.env.DOCKER_CONTAINER) {
+    host = "localhost";
+  }
 
-    logger.debug("File uploaded", { filename, folder, size: buffer.length });
+  const port = parseInt(process.env.MINIO_PORT || process.env.STORAGE_PORT || DEFAULT_PORT);
+  const useSSL = (process.env.MINIO_USE_SSL || process.env.STORAGE_USE_SSL) === "true";
 
-    return filename;
-  },
-
-  async uploadBuffer(
-    buffer: Buffer,
-    filename: string,
-    contentType: string = "application/octet-stream"
-  ): Promise<string> {
-    await getClient().putObject(BUCKET_NAME, filename, buffer, buffer.length, {
-      "Content-Type": contentType,
-    });
-
-    logger.debug("Buffer uploaded", { filename, contentType, size: buffer.length });
-
-    return filename;
-  },
-
-  async getFile(filename: string): Promise<Buffer> {
-    logger.debug("Fetching file", { filename });
-    const dataStream = await getClient().getObject(BUCKET_NAME, filename);
-    return new Promise((resolve, reject) => {
-      const chunks: Buffer[] = [];
-      dataStream.on("data", (chunk: Buffer) => chunks.push(chunk));
-      dataStream.on("end", () => {
-        logger.debug("File fetched", { filename, size: Buffer.concat(chunks).length });
-        resolve(Buffer.concat(chunks));
-      });
-      dataStream.on("error", (error) => {
-        logger.error("Failed to fetch file", { filename, error: error.message });
-        reject(error);
-      });
-    });
-  },
-
-  async deleteFile(filename: string): Promise<void> {
-    await getClient().removeObject(BUCKET_NAME, filename);
-    logger.debug("File deleted", { filename });
-  },
-
-  getFileUrl(filename: string): string {
-    return `/statics/${filename}`;
-  },
-
-  async isAvailable(): Promise<boolean> {
-    if (isConnected) return true;
-    try {
-      await this.ensureBucket();
-      return true;
-    } catch {
-      return false;
-    }
-  },
-
-  getStatus(): { connected: boolean; bucket: string } {
-    return {
-      connected: isConnected,
-      bucket: BUCKET_NAME,
-    };
-  },
-};
-
-// Initialize on startup (non-blocking)
-storage.ensureBucket().catch(() => {
-  logger.warn("⚠️ Storage unavailable at startup - will retry on first use", {
+  return {
+    endpoint: `${useSSL ? "https" : "http"}://${host}:${port}`,
+    // ถ้า MinIO server ตั้ง MINIO_REGION ไว้ ฝั่งแอปต้องตั้งค่าเดียวกัน (client ไม่ได้ไป detect เอง)
+    region: process.env.MINIO_REGION || process.env.STORAGE_REGION || DEFAULT_REGION,
+    accessKeyId: process.env.MINIO_ACCESS_KEY || process.env.MINIO_ROOT_USER || process.env.STORAGE_ACCESS_KEY || "minioadmin",
+    secretAccessKey: process.env.MINIO_SECRET_KEY || process.env.MINIO_ROOT_PASSWORD || process.env.STORAGE_SECRET_KEY || "minioadmin",
     bucket: BUCKET_NAME,
+    useSSL,
+  };
+}
+
+function createDefaultClient(): StorageClient {
+  const config = resolveStorageConfig();
+  logger.info("📀 Initializing storage client", {
+    useSSL: config.useSSL,
+    bucket: config.bucket,
   });
-});
+
+  // ส่ง credential ให้ครบทุกตัว: ถ้าเว้นว่าง Bun จะไปอ่าน S3_* / AWS_* จาก env เอง
+  return new Bun.S3Client({
+    accessKeyId: config.accessKeyId,
+    secretAccessKey: config.secretAccessKey,
+    bucket: config.bucket,
+    endpoint: config.endpoint,
+    region: config.region,
+  });
+}
+
+/** สร้าง storage wrapper บน S3 client ที่กำหนด (แอปใช้ Bun.S3Client, เทสต์ใช้ stub) */
+export function createStorage(getClient: () => StorageClient, bucket: string): Storage {
+  let isConnected = false;
+
+  return {
+    get client() {
+      return getClient();
+    },
+    bucket,
+
+    async ensureBucket(): Promise<void> {
+      try {
+        // S3Client ไม่มี API ระดับ bucket — list 1 key เป็นวิธีเบาที่สุดที่ยืนยันว่า bucket มีอยู่และเข้าถึงได้
+        await getClient().list({ maxKeys: 1 });
+        isConnected = true;
+        logger.info(`✅ Storage connected to bucket "${bucket}"`, {
+          bucket,
+          status: "connected",
+        });
+      } catch (error) {
+        isConnected = false;
+        logger.error("❌ Failed to reach storage bucket", {
+          bucket,
+          error: error instanceof Error ? error.message : String(error),
+          hint: "the app does not create buckets - make sure it exists and the MINIO_* settings are correct",
+        });
+        throw error;
+      }
+    },
+
+    async uploadBase64(base64Data: string, folder: string = "images"): Promise<string> {
+      const buffer = Buffer.from(base64Data, "base64");
+      const hash = crypto.createHash("md5").update(buffer).digest("hex");
+      const filename = `${folder}/${hash}.webp`;
+      await getClient().write(filename, buffer, { type: "image/webp" });
+      logger.debug("File uploaded", { filename, folder, size: buffer.length });
+      return filename;
+    },
+
+    async uploadBuffer(buffer: Buffer, filename: string, contentType: string = "application/octet-stream"): Promise<string> {
+      await getClient().write(filename, buffer, { type: contentType });
+      logger.debug("Buffer uploaded", { filename, contentType, size: buffer.length });
+      return filename;
+    },
+
+    async getFile(filename: string): Promise<Buffer> {
+      logger.debug("Fetching file", { filename });
+      const content = Buffer.from(await getClient().file(filename).arrayBuffer());
+      logger.debug("File fetched", { filename, size: content.length });
+      return content;
+    },
+
+    async deleteFile(filename: string): Promise<void> {
+      await getClient().delete(filename);
+      logger.debug("File deleted", { filename });
+    },
+
+    getFileUrl(filename: string): string {
+      return `/statics/${filename}`;
+    },
+
+    async isAvailable(): Promise<boolean> {
+      if (isConnected) return true;
+      try {
+        await this.ensureBucket();
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    getStatus(): { connected: boolean; bucket: string } {
+      return {
+        connected: isConnected,
+        bucket,
+      };
+    },
+  };
+}
+
+let sharedClient: StorageClient | null = null;
+
+function getSharedClient(): StorageClient {
+  sharedClient ??= createDefaultClient();
+  return sharedClient;
+}
+
+export const storage = createStorage(getSharedClient, BUCKET_NAME);
+
+// Initialize on startup (non-blocking); skipped under test so unit tests never touch the network
+if (process.env.NODE_ENV !== "test") {
+  storage.ensureBucket().catch(() => {
+    logger.warn("⚠️ Storage unavailable at startup - will retry on first use", {
+      bucket: BUCKET_NAME,
+    });
+  });
+}

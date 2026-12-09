@@ -14,6 +14,7 @@
     "prisma:migrate": "bunx --bun prisma migrate dev",
     "prisma:migrate:deploy": "bunx --bun prisma migrate deploy",
     "prisma:push": "bunx --bun prisma db push",
+    "s3:smoke": "bun scripts/s3-smoke.ts",
     "seed": "bun prisma/seed.ts",
     "postinstall": "bun run prisma:generate"
   },
@@ -30,7 +31,6 @@
     "better-auth": "^1.7.27",
     "dotenv": "^16.6.1",
     "elysia": "^1.4.32",
-    "minio": "^8.0.7",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "pino-pretty": "^13.2.0",
@@ -47,7 +47,6 @@
     "typescript": "^5.9.3"
   },
   "overrides": {
-    "decode-uri-component": "^0.5.1",
     "toml": "^5.0.1",
     "effect@3": "^3.22.5",
     "@scalar/themes": "^0.14.3"
