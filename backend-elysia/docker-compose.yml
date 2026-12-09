@@ -104,7 +104,8 @@ services:
       - nktc-network
 
   minio-init:
-    image: minio/mc:latest
+    # minio/mc was removed from Docker Hub; pgsty/mc is the community fork
+    image: pgsty/mc:latest
     container_name: ${MINIO_INIT_CONTAINER_NAME:-backend1-minio-init}
     depends_on:
       minio:

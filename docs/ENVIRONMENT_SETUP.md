@@ -66,6 +66,9 @@ MINIO_ACCESS_KEY="vc3T9a31TwCfGF2I"
 MINIO_SECRET_KEY="Mdr6hBwZZ8ITtvAmdkRtlQYjCcOZX7ak"
 MINIO_USE_SSL=false
 MINIO_BUCKET_NAME="nktc-app"
+# The app does not create the bucket itself - it must already exist
+# Optional: only needed when the MinIO server sets MINIO_REGION
+MINIO_REGION="us-east-1"
 
 # Admin User (first-time setup)
 USER_ADMIN="admin"
@@ -203,6 +206,7 @@ env:
 | `MINIO_SECRET_KEY`        | ❌       | -                           | MinIO secret key                                                                                |
 | `MINIO_USE_SSL`           | ❌       | `false`                     | Use SSL for MinIO connection                                                                    |
 | `MINIO_BUCKET_NAME`       | ❌       | `nktc-app`                  | MinIO bucket name                                                                               |
+| `MINIO_REGION`            | ❌       | `us-east-1`                 | Must match the server's MINIO_REGION when it sets one                                           |
 | `MINIO_ROOT_USER`         | ❌       | -                           | MinIO root username (container setup)                                                           |
 | `MINIO_ROOT_PASSWORD`     | ❌       | -                           | MinIO root password (container setup)                                                           |
 | `USER_ADMIN`              | ❌       | `admin`                     | Default admin username                                                                          |
@@ -307,6 +311,9 @@ See `SECURITY_REMEDIATION.md` for detailed procedures.
 - Verify access key and secret key
 - Verify MINIO_USE_SSL setting
 - Check if MinIO service is running
+- The app does **not** create the bucket - `MINIO_BUCKET_NAME` must already exist (with docker compose, the `minio-init` service creates it)
+- If the MinIO server sets `MINIO_REGION`, set the same value on the backend
+- Run `bun run s3:smoke` in `backend-elysia` to round-trip a test object against the configured server
 
 ---
 
