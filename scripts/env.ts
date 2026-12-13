@@ -122,9 +122,9 @@ const parseEnvText = (fileContent: string): EnvMap => {
 };
 
 const environmentBlockStart =
-  /^\s*#\s*>>>\s*NKTC_ENV\s*[:=]\s*(local|prod)\s*$/iu;
+  /^\s*#\s*>>>\s*(?:NKTC_ENV|APP_ENV)\s*[:=]\s*(local|prod)\s*$/iu;
 const environmentBlockEnd =
-  /^\s*#\s*<<<\s*NKTC_ENV\s*[:=]\s*(local|prod)\s*$/iu;
+  /^\s*#\s*<<<\s*(?:NKTC_ENV|APP_ENV)\s*[:=]\s*(local|prod)\s*$/iu;
 const environmentAssignment = /^(?:export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*=/u;
 
 const toggleAssignmentComment = (line: string, enabled: boolean): string => {
@@ -264,42 +264,15 @@ const isPipeMounted = (filePath: string): boolean => {
   }
 };
 
-/**
- * When the app env files are mounted from 1Password they are the source of
- * truth: read them, apply the profile's NODE_ENV in the child environment, and
- * start the apps without writing any file.
- */
-const runWithMountedEnv = (
-  selected: CliOptions,
-  environment: Environment,
-  frontendFile: string,
-  backendFile: string
-): void => {
-  const readEnvFile = (filePath: string): EnvMap =>
-    existsSync(filePath) ? parseEnvText(readFileSync(filePath, "utf8")) : new Map();
-  const nodeEnv = profileTargets[environment].nodeEnv;
-  const frontend = readEnvFile(frontendFile);
-  const backend = readEnvFile(backendFile);
-  frontend.set("NODE_ENV", nodeEnv);
-  backend.set("NODE_ENV", nodeEnv);
+const assertNotPipeMounted = (filePaths: string[]): void => {
+  const mounted = filePaths.filter(isPipeMounted).map(toRelativePath);
 
-  const mounted = [frontendFile, backendFile].filter(isPipeMounted).map(toRelativePath);
-  log(`Selected environment: ${environment}`);
-  log(`Source: 1Password mount (${mounted.join(", ")}); files are read, not written.`);
-  log(`NODE_ENV=${nodeEnv} is passed to the started apps only.`);
-
-  writeState(
-    {
-      environment,
-      frontendFile: toRelativePath(frontendFile),
-      backendFile: toRelativePath(backendFile),
-      sourceFile: "1Password mount",
-      updatedAt: new Date().toISOString(),
-    },
-    selected.dryRun
-  );
-
-  startServices(environment, selected, frontend, backend);
+  if (mounted.length > 0) {
+    throw new Error(
+      `${mounted.join(", ")} is a 1Password mount (named pipe) and cannot be written. ` +
+        "Remove the Local .env file destination in 1Password, then run again."
+    );
+  }
 };
 
 const readState = (): EnvState | null => {
@@ -599,9 +572,8 @@ const run = async (): Promise<void> => {
   const activeFrontendFile = join(frontendRoot, ".env");
   const activeBackendFile = join(backendRoot, ".env");
 
-  if ([activeFrontendFile, activeBackendFile].some(isPipeMounted)) {
-    runWithMountedEnv(selected, environment, activeFrontendFile, activeBackendFile);
-    return;
+  if (!selected.dryRun) {
+    assertNotPipeMounted([activeFrontendFile, activeBackendFile]);
   }
 
   if (!existsSync(rootEnvFilePath)) {
@@ -615,7 +587,7 @@ const run = async (): Promise<void> => {
 
   if (!toggledRootEnv.hasBlocks) {
     log(
-      "Warning: .env has no NKTC_ENV blocks; using all uncommented values and only updating NODE_ENV."
+      "Warning: .env has no NKTC_ENV (or APP_ENV) blocks; using all uncommented values and only updating NODE_ENV."
     );
   }
 
