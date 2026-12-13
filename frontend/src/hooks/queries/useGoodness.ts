@@ -146,8 +146,10 @@ export interface GoodnessSummaryParams {
 
 /**
  * Hook to fetch goodness summary ranking
- * รวมคะแนนรายคนและแบ่งหน้า (skip/take) ฝั่ง server แล้ว cache ตามหน้า
- * keepPreviousData คงแถวหน้าเก่าไว้ระหว่างโหลดหน้าใหม่ ตารางจึงไม่ยุบ
+ * รวมคะแนนรายคนและแบ่งหน้า (skip/take) ฝั่ง server
+ * staleTime เป็น 0: ทุกครั้งที่เข้าหน้าหรือเปลี่ยนหน้าจะขอข้อมูลใหม่เสมอเหมือนก่อนมี cache
+ * ความดีที่บันทึกจากหน้าอื่นจึงไม่ค้างเก่า ส่วนหน้าที่เคยโหลดจะแสดงจาก cache ทันทีระหว่างรอ
+ * และ keepPreviousData คงแถวหน้าเก่าไว้ระหว่างโหลดหน้าใหม่ ตารางจึงไม่ยุบ
  */
 export const useGoodnessSummary = (params: GoodnessSummaryParams = {}) => {
   return useQuery({
@@ -159,7 +161,7 @@ export const useGoodnessSummary = (params: GoodnessSummaryParams = {}) => {
       );
       return data;
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
     placeholderData: keepPreviousData,
   });
 };

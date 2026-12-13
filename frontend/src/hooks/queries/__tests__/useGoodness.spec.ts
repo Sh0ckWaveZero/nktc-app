@@ -83,19 +83,27 @@ describe('useGoodness', () => {
       expect(result.current.data).toEqual(mockData);
     });
 
-    it('should serve an already loaded page from the cache instead of refetching', async () => {
-      const pageOne = { total: 20, rows: [{ studentKey: 's1' }] };
+    it('should show a previously loaded page at once and still fetch it again', async () => {
+      const stalePage = { total: 20, rows: [{ studentKey: 's1' }] };
       const pageTwo = { total: 20, rows: [{ studentKey: 's11' }] };
-      vi.mocked(httpClient.post).mockImplementation((url: any, params: any) =>
-        Promise.resolve({ data: params.skip === 0 ? pageOne : pageTwo }),
-      );
+      const freshPage = { total: 21, rows: [{ studentKey: 's1' }, { studentKey: 's2' }] };
+      let resolveRefetch: (response: { data: typeof freshPage }) => void = () => {};
+      vi.mocked(httpClient.post)
+        .mockResolvedValueOnce({ data: stalePage })
+        .mockResolvedValueOnce({ data: pageTwo })
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              resolveRefetch = resolve;
+            }),
+        );
 
       const { result, rerender } = renderHook(({ skip }: { skip: number }) => useGoodnessSummary({ skip, take: 10 }), {
         wrapper,
         initialProps: { skip: 0 },
       });
       await waitFor(() => {
-        expect(result.current.data).toEqual(pageOne);
+        expect(result.current.data).toEqual(stalePage);
       });
 
       rerender({ skip: 10 });
@@ -103,12 +111,18 @@ describe('useGoodness', () => {
         expect(result.current.data).toEqual(pageTwo);
       });
 
+      // กลับมาหน้าเดิม: แถวเดิมขึ้นทันทีจาก cache และมีการขอข้อมูลใหม่ตามมา ไม่ถือว่าข้อมูลเก่ายังสด
       rerender({ skip: 0 });
       await waitFor(() => {
-        expect(result.current.data).toEqual(pageOne);
+        expect(result.current.isFetching).toBe(true);
       });
+      expect(result.current.data).toEqual(stalePage);
 
-      expect(httpClient.post).toHaveBeenCalledTimes(2);
+      resolveRefetch({ data: freshPage });
+      await waitFor(() => {
+        expect(result.current.data).toEqual(freshPage);
+      });
+      expect(httpClient.post).toHaveBeenCalledTimes(3);
     });
 
     it('should keep the previous page visible while the next page is loading', async () => {
