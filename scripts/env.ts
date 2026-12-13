@@ -122,9 +122,9 @@ const parseEnvText = (fileContent: string): EnvMap => {
 };
 
 const environmentBlockStart =
-  /^\s*#\s*>>>\s*NKTC_ENV\s*[:=]\s*(local|prod)\s*$/iu;
+  /^\s*#\s*>>>\s*(?:NKTC_ENV|APP_ENV)\s*[:=]\s*(local|prod)\s*$/iu;
 const environmentBlockEnd =
-  /^\s*#\s*<<<\s*NKTC_ENV\s*[:=]\s*(local|prod)\s*$/iu;
+  /^\s*#\s*<<<\s*(?:NKTC_ENV|APP_ENV)\s*[:=]\s*(local|prod)\s*$/iu;
 const environmentAssignment = /^(?:export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*=/u;
 
 const toggleAssignmentComment = (line: string, enabled: boolean): string => {
@@ -600,6 +600,11 @@ const run = async (): Promise<void> => {
   const activeBackendFile = join(backendRoot, ".env");
 
   if ([activeFrontendFile, activeBackendFile].some(isPipeMounted)) {
+    if (existsSync(rootEnvFilePath)) {
+      log(
+        "Warning: frontend/.env or backend-elysia/.env is mounted from 1Password, so the root .env is ignored. Remove the mounts to switch environments from the root .env."
+      );
+    }
     runWithMountedEnv(selected, environment, activeFrontendFile, activeBackendFile);
     return;
   }
@@ -615,7 +620,7 @@ const run = async (): Promise<void> => {
 
   if (!toggledRootEnv.hasBlocks) {
     log(
-      "Warning: .env has no NKTC_ENV blocks; using all uncommented values and only updating NODE_ENV."
+      "Warning: .env has no NKTC_ENV (or APP_ENV) blocks; using all uncommented values and only updating NODE_ENV."
     );
   }
 
