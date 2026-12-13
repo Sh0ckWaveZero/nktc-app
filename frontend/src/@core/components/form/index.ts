@@ -8,8 +8,10 @@ import type { Theme } from '@mui/material/styles';
 
 // ─── Style helpers ─────────────────────────────────────────────────────────────
 
-const filterBorderColor = (theme: Theme) =>
-  alpha(theme.palette.text.primary, theme.palette.mode === 'dark' ? 0.16 : 0.12);
+// The border is the only thing marking a field's bounds, so it has to stay at 3:1 against the surface (WCAG 1.4.11).
+// A primary tint light enough to read as idle only gets there on a dark surface, so in light mode the idle border
+// is left to the theme's regular input border and the tint only shows on hover.
+const SEARCH_TINT_ALPHA = { idle: 0.65, hover: 0.8 };
 
 const filterBg = (theme: Theme) => alpha(theme.palette.background.paper, theme.palette.mode === 'dark' ? 0.96 : 0.82);
 
@@ -37,9 +39,9 @@ export const AppFilterTextField = styled(TextField)(({ theme }) => ({
     backgroundColor: filterBg(theme),
     color: theme.palette.text.primary,
     fontSize: 'clamp(1rem, 0.96rem + 0.14vw, 1.06rem)',
-    '& fieldset': { borderColor: filterBorderColor(theme) },
-    '&:hover fieldset': { borderColor: alpha(theme.palette.primary.main, 0.28) },
-    '&.Mui-focused fieldset': { borderColor: theme.palette.primary.main },
+    '&:hover:not(.Mui-focused):not(.Mui-disabled) .MuiOutlinedInput-notchedOutline': {
+      borderColor: alpha(theme.palette.primary.main, SEARCH_TINT_ALPHA.hover),
+    },
   },
   '& .MuiInputBase-input': { letterSpacing: '-0.01em' },
   '& .MuiSvgIcon-root': { color: theme.palette.text.secondary },
@@ -54,12 +56,8 @@ export const AppFilterSelect = styled(Select)(({ theme }) => ({
   backgroundColor: filterBg(theme),
   fontSize: 'clamp(1rem, 0.96rem + 0.14vw, 1.06rem)',
   '& .MuiSelect-select': { letterSpacing: '-0.01em' },
-  '& .MuiOutlinedInput-notchedOutline': { borderColor: filterBorderColor(theme) },
-  '&:hover .MuiOutlinedInput-notchedOutline': {
-    borderColor: alpha(theme.palette.primary.main, 0.28),
-  },
-  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-    borderColor: theme.palette.primary.main,
+  '&:hover:not(.Mui-focused):not(.Mui-disabled) .MuiOutlinedInput-notchedOutline': {
+    borderColor: alpha(theme.palette.primary.main, SEARCH_TINT_ALPHA.hover),
   },
   '& .MuiSvgIcon-root': { color: theme.palette.text.secondary },
 })) as unknown as typeof Select;
@@ -87,7 +85,7 @@ export const AppFilterAutocomplete = styled(Autocomplete)(({ theme }) => ({
 })) as typeof Autocomplete;
 
 // ─── AppSearchTextField ────────────────────────────────────────────────────────
-// Toolbar search bar with primary-tinted border and focus glow.
+// Toolbar search bar with a primary-tinted border and focus glow.
 
 export const AppSearchTextField = styled(TextField)(({ theme }) => ({
   '& .MuiOutlinedInput-root': {
@@ -95,15 +93,18 @@ export const AppSearchTextField = styled(TextField)(({ theme }) => ({
     backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === 'dark' ? 0.9 : 0.96),
     transition: 'border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease',
     '& .MuiInputAdornment-root': { color: theme.palette.primary.main },
-    '& fieldset': {
-      borderColor: alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.22 : 0.16),
+    '& .MuiOutlinedInput-notchedOutline': {
+      borderColor:
+        theme.palette.mode === 'dark' ? alpha(theme.palette.primary.main, SEARCH_TINT_ALPHA.idle) : undefined,
     },
-    '&:hover fieldset': { borderColor: alpha(theme.palette.primary.main, 0.38) },
+    '&:hover:not(.Mui-focused):not(.Mui-disabled) .MuiOutlinedInput-notchedOutline': {
+      borderColor: alpha(theme.palette.primary.main, SEARCH_TINT_ALPHA.hover),
+    },
     '&.Mui-focused': {
       backgroundColor: theme.palette.background.paper,
       boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.1)}`,
     },
-    '&.Mui-focused fieldset': { borderColor: theme.palette.primary.main },
+    '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: theme.palette.primary.main },
   },
 }));
 

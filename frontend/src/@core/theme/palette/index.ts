@@ -10,7 +10,8 @@ const DefaultPalette = (mode: PaletteMode, skin: Skin, themeColor: ThemeColor) =
 
   const primaryGradient = () => {
     if (themeColor === 'primary') {
-      return '#6ACDFF';
+      // The gradient sits behind the active menu item's text, so in light mode it has to stay dark enough for white text
+      return mode === 'light' ? '#0F73C0' : '#6ACDFF';
     } else if (themeColor === 'secondary') {
       return '#9C9FA4';
     } else if (themeColor === 'success') {
@@ -51,12 +52,12 @@ const DefaultPalette = (mode: PaletteMode, skin: Skin, themeColor: ThemeColor) =
       white: '#FFF',
     },
     mode: mode,
-    primary: {
-      light: '#32BAFF',
-      main: '#16B1FF',
-      dark: '#139CE0',
-      contrastText: '#FFF',
-    },
+    // In light mode primary doubles as text on light surfaces and as a fill under white text, so it has to be dark.
+    // In dark mode it stays bright to work as text on dark surfaces, and anything on a primary fill uses a dark contrastText instead.
+    primary:
+      mode === 'light'
+        ? { light: '#0F73C0', main: '#0A6DB9', dark: '#08599A', contrastText: '#FFF' }
+        : { light: '#32BAFF', main: '#16B1FF', dark: '#139CE0', contrastText: '#1a1625' },
     secondary: {
       light: '#9C9FA4',
       main: '#8A8D93',
