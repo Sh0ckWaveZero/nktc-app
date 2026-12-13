@@ -35,6 +35,7 @@ import { ITEMS_PER_PAGE, PAGE_SIZE_OPTIONS } from '@/views/apps/teacher/list/con
 import httpClient from '@/@core/utils/http';
 import { authConfig } from '@/configs/auth';
 import {
+  fetchAllTeachers,
   useImportTeachers,
   useResetMfaForAdmin,
   useResetPasskeyForAdmin,
@@ -98,6 +99,13 @@ const getMobileListStatus = (isLoading: boolean, displayedCount: number, totalCo
   if (totalCount === 0) return 'ไม่มีข้อมูลครู';
 
   return `แสดงครู ${displayedCount} จาก ${totalCount} คน`;
+};
+
+const PAGINATION_ARIA_LABELS: Record<'first' | 'previous' | 'next' | 'last', string> = {
+  first: 'ไปหน้าแรก',
+  previous: 'ไปหน้าก่อนหน้า',
+  next: 'ไปหน้าถัดไป',
+  last: 'ไปหน้าสุดท้าย',
 };
 
 const TeacherListLoadError = ({ onRetry }: { onRetry: () => void }) => (
@@ -168,6 +176,7 @@ const TeacherListPage = () => {
   const {
     // State
     searchValue,
+    page,
     pageSize,
     addUserOpen,
     addClassroomOpen,
@@ -177,16 +186,21 @@ const TeacherListPage = () => {
     openResetLoginDays,
     currentTeacher,
     teachers,
+    totalCount,
+    allTeacherCount,
+    activeTeacherCount,
+    classroomAssignedCount,
+    hasNextPage,
+    isFetchingNextPage,
     isSubmittingClassroom,
     isLoadingTeachers,
     isLoadError,
-    displayedTeachers,
     isResettingLoginDays,
     isAdmin,
     defaultValue,
 
     // Actions
-    setPageSize,
+    handlePaginationModelChange,
     handleFilter,
     toggleAddUserDrawer,
     toggleAddClassroomDrawer,
@@ -230,19 +244,11 @@ const TeacherListPage = () => {
       toast.error(getErrorMessage(error, 'เกิดข้อผิดพลาดในการรีเซ็ต'));
     }
   };
-  const activeTeacherCount = useMemo(
-    () => teachers.filter((teacher) => String(teacher.status).toLowerCase() === 'active').length,
-    [teachers],
-  );
-  const classroomAssignedCount = useMemo(
-    () => teachers.filter((teacher) => (teacher.teacherOnClassroom || []).length > 0).length,
-    [teachers],
-  );
   const importToolIsBusy = isDownloadingTemplate || isExporting || isImporting;
   const teacherSummaryItems = useMemo<ListSummaryItem[]>(
     () => [
-      { label: 'เปิดใช้งาน', value: activeTeacherCount, color: 'success' },
-      { label: 'มีห้องที่ปรึกษา', value: classroomAssignedCount, color: 'primary' },
+      { label: 'เปิดใช้งาน', value: activeTeacherCount ?? '...', color: 'success' },
+      { label: 'มีห้องที่ปรึกษา', value: classroomAssignedCount ?? '...', color: 'primary' },
       {
         label: importToolIsBusy ? 'กำลังประมวลผลไฟล์' : 'พร้อมนำเข้าไฟล์',
         value: importToolIsBusy ? '...' : '.xlsx',
@@ -254,14 +260,16 @@ const TeacherListPage = () => {
   const resetLoginDaysDialogOptions = useMemo<ConfirmDialogOptions>(() => {
     return {
       title: 'ยืนยันการรีเซตวันเข้าใช้งานทั้งหมด',
-      message: `ระบบจะล้างประวัติวันเข้าใช้งานของครู / บุคลากรทั้งหมด ${teachers.length} คน และเริ่มนับใหม่ตั้งแต่การล็อกอินครั้งถัดไป`,
+      message: allTeacherCount
+        ? `ระบบจะล้างประวัติวันเข้าใช้งานของครู / บุคลากรทั้งหมด ${allTeacherCount} คน และเริ่มนับใหม่ตั้งแต่การล็อกอินครั้งถัดไป`
+        : 'ระบบจะล้างประวัติวันเข้าใช้งานของครู / บุคลากรทั้งหมด และเริ่มนับใหม่ตั้งแต่การล็อกอินครั้งถัดไป',
       severity: 'warning',
       confirmText: 'รีเซตทั้งหมด',
       cancelText: 'ยกเลิก',
       showWarning: true,
       warningMessage: 'การดำเนินการนี้จะล้างสถิติวันเข้าใช้งานของครูทุกคนพร้อมกัน และไม่สามารถกู้ค่าที่ลบไปแล้วกลับมาได้',
     };
-  }, [teachers.length]);
+  }, [allTeacherCount]);
 
   // ** Memoized Columns
   const columns = useMemo(
@@ -319,16 +327,23 @@ const TeacherListPage = () => {
   };
 
   const handleExport = async () => {
-    if (teachers.length === 0) {
+    if (totalCount === 0) {
       toast.warning('ไม่มีข้อมูลครู/บุคลากรสำหรับ export');
       return;
     }
 
     try {
       setIsExporting(true);
-      const XLSX = await import('xlsx');
+      // ตารางเก็บได้แค่หน้าที่เปิดอยู่ จึงขอครูที่ตรงกับคำค้นหาทุกคนจาก server ตอน export
+      const [XLSX, exportTeachers] = await Promise.all([import('xlsx'), fetchAllTeachers<Teacher>(searchValue.trim())]);
+
+      if (exportTeachers.length === 0) {
+        toast.warning('ไม่มีข้อมูลครู/บุคลากรสำหรับ export');
+        return;
+      }
+
       const worksheet = XLSX.utils.json_to_sheet(
-        teachers.map((teacher) => ({
+        exportTeachers.map((teacher) => ({
           ชื่อผู้ใช้: teacher.user?.username || '',
           รหัสครู: teacher.teacherId || '',
           คำนำหน้า: teacher.user?.account?.title || '',
@@ -408,7 +423,7 @@ const TeacherListPage = () => {
               titleComponent='h1'
               icon={<HumanMaleBoard />}
               title='ครู / บุคลากร'
-              count={teachers.length}
+              count={totalCount}
               countUnit='คน'
               description='ค้นหา จัดการ และนำเข้าข้อมูลครู/บุคลากรได้จากแผงเดียว'
               summaryItems={teacherSummaryItems}
@@ -426,9 +441,9 @@ const TeacherListPage = () => {
               isResettingLoginDays={isResettingLoginDays}
               isExporting={isExporting}
               isImporting={isImporting}
-              canExport={teachers.length > 0}
+              canExport={totalCount > 0}
               showResetLoginDays={isAdmin}
-              canResetLoginDays={isAdmin && teachers.length > 0}
+              canResetLoginDays={isAdmin && allTeacherCount !== 0}
             />
             {isLoadError ? (
               <TeacherListLoadError onRetry={retryLoadTeachers} />
@@ -446,9 +461,7 @@ const TeacherListPage = () => {
                     alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.04 : 0.025),
                 }}
               >
-                <ListStatus
-                  message={getMobileListStatus(isLoadingTeachers, displayedTeachers.length, teachers.length)}
-                />
+                <ListStatus message={getMobileListStatus(isLoadingTeachers, teachers.length, totalCount)} />
                 {isLoadingTeachers ? (
                   <Box
                     sx={{
@@ -464,7 +477,7 @@ const TeacherListPage = () => {
                       กำลังโหลด...
                     </Typography>
                   </Box>
-                ) : displayedTeachers.length === 0 ? (
+                ) : teachers.length === 0 ? (
                   <Box
                     sx={{
                       display: 'flex',
@@ -482,7 +495,7 @@ const TeacherListPage = () => {
                   </Box>
                 ) : (
                   <>
-                    {displayedTeachers.map((teacher, index) => (
+                    {teachers.map((teacher, index) => (
                       <TeacherMobileCard
                         key={teacher.id}
                         teacher={teacher}
@@ -497,8 +510,14 @@ const TeacherListPage = () => {
                         onMenuOpen={preloadRowDialogs}
                       />
                     ))}
-                    {displayedTeachers.length < teachers.length && (
-                      <InfiniteScrollTrigger onLoadMore={handleLoadMore} itemCount={displayedTeachers.length} />
+                    {hasNextPage && <InfiniteScrollTrigger onLoadMore={handleLoadMore} itemCount={teachers.length} />}
+                    {isFetchingNextPage && (
+                      <Box role='status' sx={{ display: 'flex', justifyContent: 'center', py: 1 }}>
+                        <CircularProgress size={20} />
+                        <Box component='span' sx={visuallyHidden}>
+                          กำลังโหลดครูเพิ่มเติม
+                        </Box>
+                      </Box>
                     )}
                   </>
                 )}
@@ -521,24 +540,24 @@ const TeacherListPage = () => {
                 <AppTeacherDataGrid
                   aria-labelledby='teacher-list-card-header-title'
                   disableColumnMenu
+                  paginationMode='server'
+                  rowCount={totalCount}
+                  paginationModel={{ page, pageSize }}
+                  onPaginationModelChange={handlePaginationModelChange}
                   rows={teachers}
                   loading={isLoadingTeachers}
                   getRowHeight={() => 'auto'}
                   columns={columns as any}
-                  initialState={{
-                    pagination: {
-                      paginationModel: { pageSize, page: 0 },
-                    },
-                  }}
                   pageSizeOptions={PAGE_SIZE_OPTIONS}
-                  onPaginationModelChange={(model) => setPageSize(model.pageSize)}
                   disableRowSelectionOnClick
                   localeText={{ noRowsLabel: 'ไม่มีข้อมูล' }}
                   slotProps={{
-                    pagination: {
+                    // v8 ส่ง prop ของแถบแบ่งหน้าผ่าน basePagination เท่านั้น ส่วน slot pagination เป็นตัว GridPagination ที่ไม่รับ prop
+                    basePagination: {
                       labelRowsPerPage: 'แถวต่อหน้า',
-                      labelDisplayedRows: ({ from, to, count }: { from: number; to: number; count: number }) =>
+                      labelDisplayedRows: ({ from, to, count }) =>
                         `${from}–${to} จาก ${count !== -1 ? count : `มากกว่า ${to}`}`,
+                      getItemAriaLabel: (type) => PAGINATION_ARIA_LABELS[type],
                     },
                   }}
                   sx={{

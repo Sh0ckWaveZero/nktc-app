@@ -15,12 +15,10 @@ import {
   AddTeacherInfo,
   UpdateTeacherBody,
 } from '../utils/teacherUtils';
-import { DEFAULT_PAGE_SIZE } from '../constants';
 import { useTeacherCollection } from './useTeacherCollection';
 
 export const useTeacherList = () => {
   // ** Local State
-  const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_SIZE);
   const [addUserOpen, setAddUserOpen] = useState<boolean>(false);
   const [addClassroomOpen, setAddClassroomOpen] = useState<boolean>(false);
   const [currentData, setCurrentData] = useState<Teacher | null>(null);
@@ -36,11 +34,19 @@ export const useTeacherList = () => {
   const {
     searchValue,
     teachers,
-    displayedTeachers,
-    isPending: isLoadingTeachers,
+    totalCount,
+    allTeacherCount,
+    activeTeacherCount,
+    classroomAssignedCount,
+    page,
+    pageSize,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading: isLoadingTeachers,
     isError: isLoadError,
     retryLoad: retryLoadTeachers,
     handleFilter,
+    handlePaginationModelChange,
     handleLoadMore,
     refreshTeachers,
   } = useTeacherCollection();
@@ -331,7 +337,7 @@ export const useTeacherList = () => {
   }, [currentTeacher, removeTeacher, refreshTeachers]);
 
   const handleResetLoginDaysConfirm = useCallback(async () => {
-    if (teachers.length === 0) {
+    if (allTeacherCount === 0) {
       toast.error('ไม่พบข้อมูลครู');
       return;
     }
@@ -363,7 +369,7 @@ export const useTeacherList = () => {
     } finally {
       setIsResettingLoginDays(false);
     }
-  }, [teachers.length, resetAllLoginDays, refreshTeachers]);
+  }, [allTeacherCount, resetAllLoginDays, refreshTeachers]);
 
   const handleAddClassroom = useCallback((teacher: Teacher) => {
     setAddClassroomOpen(true);
@@ -373,6 +379,7 @@ export const useTeacherList = () => {
   return {
     // State
     searchValue,
+    page,
     pageSize,
     addUserOpen,
     addClassroomOpen,
@@ -383,17 +390,22 @@ export const useTeacherList = () => {
     openResetLoginDays,
     currentTeacher,
     teachers,
+    totalCount,
+    allTeacherCount,
+    activeTeacherCount,
+    classroomAssignedCount,
+    hasNextPage,
+    isFetchingNextPage,
     isSubmittingClassroom,
     isLoadingTeachers,
     isLoadError,
-    displayedTeachers,
     isResettingLoginDays,
     isAdmin,
     defaultValue,
 
     // Actions
-    setPageSize,
     handleFilter,
+    handlePaginationModelChange,
     toggleAddUserDrawer,
     toggleAddClassroomDrawer,
     onSubmittedClassroom,

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authConfig } from '@/configs/auth';
 import httpClient from '@/@core/utils/http';
 import { queryKeys } from '@/libs/react-query/queryKeys';
@@ -27,6 +27,49 @@ export interface TeacherImportResult {
   errors: TeacherImportError[];
 }
 
+export interface TeacherPageQuery {
+  q?: string;
+  skip?: number;
+  take?: number;
+}
+
+export interface TeacherPage<TRow> {
+  rows: TRow[];
+  /** จำนวนแถวที่ตรงกับคำค้นหาทั้งหมด ไม่ใช่เฉพาะหน้านี้ */
+  total: number;
+}
+
+export interface TeacherStats {
+  total: number;
+  active: number;
+  withClassrooms: number;
+}
+
+// ค่าเริ่มต้นเมื่อไม่ส่งพารามิเตอร์ เท่ากับที่ server ใช้
+const DEFAULT_SKIP = 0;
+const DEFAULT_TAKE = 20;
+/** จำนวนแถวต่อคำขอเมื่อต้องใช้รายชื่อทั้งหมด เช่น ตอน export */
+export const TEACHER_BULK_PAGE_SIZE = 1000;
+const STALE_TIME = 5 * 60 * 1000;
+
+// The list endpoint answers { data: [...] } or { success, data: [...] }; older versions answered with a bare array
+const unwrapTeacherRows = <TRow>(response: any): TRow[] => {
+  if (Array.isArray(response)) {
+    return response;
+  }
+  const rows = response?.data;
+  return Array.isArray(rows) ? rows : [];
+};
+
+const fetchTeacherPage = async <TRow>(params: TeacherPageQuery): Promise<TeacherPage<TRow>> => {
+  const { data } = await httpClient.get(authConfig.teacherEndpoint as string, {
+    params,
+  });
+  const rows = unwrapTeacherRows<TRow>(data);
+  const total = typeof data?.total === 'number' ? data.total : rows.length;
+  return { rows, total };
+};
+
 /**
  * Hook to fetch teachers list
  */
@@ -37,30 +80,77 @@ export const useTeachers = (params?: TeacherQuery) => {
       const { data } = await httpClient.get(authConfig.teacherEndpoint as string, {
         params,
       });
-
-      // Handle different response formats:
-      // 1. { success, statusCode, message, data: [...] }
-      // 2. { data: [...] }
-      // 3. Array directly
-
-      if (Array.isArray(data)) {
-        return data;
-      }
-
-      if (data && typeof data === 'object') {
-        // Check for nested structure: { success, data: [...] }
-        if ('success' in data && 'data' in data && Array.isArray(data.data)) {
-          return data.data;
-        }
-        // Check for direct structure: { data: [...] }
-        if ('data' in data && Array.isArray(data.data)) {
-          return data.data;
-        }
-      }
-
-      return [];
+      return unwrapTeacherRows<any>(data);
     },
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: STALE_TIME,
+  });
+};
+
+/**
+ * Hook ขอรายชื่อครูหน้าเดียวจาก server พร้อมจำนวนแถวทั้งหมด สำหรับตารางที่แบ่งหน้าฝั่ง server
+ */
+export const useTeacherPage = <TRow>(query: TeacherPageQuery, options?: { enabled?: boolean }) => {
+  const params = {
+    ...(query.q ? { q: query.q } : {}),
+    skip: query.skip ?? DEFAULT_SKIP,
+    take: query.take ?? DEFAULT_TAKE,
+  };
+  return useQuery({
+    queryKey: queryKeys.teachers.page(params),
+    queryFn: () => fetchTeacherPage<TRow>(params),
+    // ให้แถวหน้าเดิมอยู่ต่อจนกว่าหน้าใหม่จะมาถึง ตารางจึงไม่ว่างชั่วขณะเปลี่ยนหน้า
+    placeholderData: keepPreviousData,
+    staleTime: STALE_TIME,
+    enabled: options?.enabled,
+  });
+};
+
+/**
+ * Hook โหลดรายชื่อครูทีละหน้าสำหรับรายการที่เลื่อนต่อได้ไม่จบ เรียก fetchNextPage เพื่อโหลดหน้าถัดไป
+ */
+export const useTeacherFeed = <TRow>(query: Omit<TeacherPageQuery, 'skip'>, options?: { enabled?: boolean }) => {
+  const params = {
+    ...(query.q ? { q: query.q } : {}),
+    take: query.take ?? DEFAULT_TAKE,
+  };
+  return useInfiniteQuery({
+    queryKey: queryKeys.teachers.feed(params),
+    queryFn: ({ pageParam }) => fetchTeacherPage<TRow>({ ...params, skip: pageParam }),
+    initialPageParam: DEFAULT_SKIP,
+    getNextPageParam: (lastPage, allPages) => {
+      const loaded = allPages.reduce((count, page) => count + page.rows.length, 0);
+      return loaded < lastPage.total && lastPage.rows.length > 0 ? loaded : undefined;
+    },
+    staleTime: STALE_TIME,
+    enabled: options?.enabled,
+  });
+};
+
+/**
+ * โหลดครูทุกคนที่ตรงกับคำค้นหาทีละหน้า สำหรับงานที่ต้องใช้รายชื่อครบ เช่น การ export
+ */
+export const fetchAllTeachers = async <TRow>(q = ''): Promise<TRow[]> => {
+  const params = q ? { q } : {};
+  let page = await fetchTeacherPage<TRow>({ ...params, skip: DEFAULT_SKIP, take: TEACHER_BULK_PAGE_SIZE });
+  const teachers = [...page.rows];
+  while (page.rows.length === TEACHER_BULK_PAGE_SIZE) {
+    page = await fetchTeacherPage<TRow>({ ...params, skip: teachers.length, take: TEACHER_BULK_PAGE_SIZE });
+    teachers.push(...page.rows);
+  }
+  return teachers;
+};
+
+/**
+ * Hook ขอจำนวนครูทั้งหมด จำนวนที่เปิดใช้งาน และจำนวนที่เป็นครูประจำชั้น โดยนับเฉพาะครูที่ตรงกับคำค้นหาเมื่อส่งมา
+ */
+export const useTeacherStats = (q = '') => {
+  return useQuery({
+    queryKey: queryKeys.teachers.stats(q),
+    queryFn: async () => {
+      const { data } = await httpClient.get(`${authConfig.teacherEndpoint}/stats`, { params: q ? { q } : undefined });
+      return data as TeacherStats;
+    },
+    staleTime: STALE_TIME,
   });
 };
 

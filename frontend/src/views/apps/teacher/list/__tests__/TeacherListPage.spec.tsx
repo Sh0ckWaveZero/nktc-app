@@ -13,8 +13,27 @@ const hoisted = vi.hoisted(() => ({
   toggleAddUserDrawer: vi.fn(),
   retryLoadTeachers: vi.fn(),
   addTeacherDrawer: vi.fn(),
+  handleFilter: vi.fn(),
+  handlePaginationModelChange: vi.fn(),
+  fetchAllTeachers: vi.fn(),
   isMobile: false,
   isImporting: false,
+}));
+
+const xlsx = vi.hoisted(() => ({
+  jsonToSheet: vi.fn(),
+  bookNew: vi.fn(),
+  bookAppendSheet: vi.fn(),
+  writeFile: vi.fn(),
+}));
+
+vi.mock('xlsx', () => ({
+  utils: {
+    json_to_sheet: xlsx.jsonToSheet,
+    book_new: xlsx.bookNew,
+    book_append_sheet: xlsx.bookAppendSheet,
+  },
+  writeFile: xlsx.writeFile,
 }));
 
 vi.mock('../hooks/useTeacherList', () => ({ useTeacherList: () => hoisted.hookResult }));
@@ -28,6 +47,7 @@ vi.mock('@/@core/hooks/useResponsive', () => ({
   }),
 }));
 vi.mock('@/hooks/queries', () => ({
+  fetchAllTeachers: hoisted.fetchAllTeachers,
   useImportTeachers: () => ({ mutate: vi.fn(), isPending: hoisted.isImporting }),
   useResetMfaForAdmin: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useResetPasskeyForAdmin: () => ({ mutateAsync: vi.fn(), isPending: false }),
@@ -135,14 +155,20 @@ const buildHookResult = (overrides: Record<string, unknown> = {}) => ({
   openResetLoginDays: false,
   currentTeacher: null,
   teachers,
+  totalCount: teachers.length,
+  allTeacherCount: teachers.length,
+  activeTeacherCount: 1,
+  classroomAssignedCount: 1,
+  page: 0,
+  hasNextPage: false,
+  isFetchingNextPage: false,
   isSubmittingClassroom: false,
   isLoadingTeachers: false,
   isLoadError: false,
-  displayedTeachers: [],
   isResettingLoginDays: false,
   isAdmin: true,
   defaultValue: [],
-  setPageSize: noop,
+  handlePaginationModelChange: hoisted.handlePaginationModelChange,
   handleFilter: noop,
   toggleAddUserDrawer: hoisted.toggleAddUserDrawer,
   toggleAddClassroomDrawer: noop,
@@ -173,6 +199,8 @@ describe('TeacherListPage', () => {
     hoisted.isMobile = false;
     hoisted.isImporting = false;
     hoisted.hookResult = buildHookResult();
+    xlsx.bookNew.mockReturnValue({ sheets: [] });
+    xlsx.jsonToSheet.mockReturnValue({});
   });
 
   it('should render one link per row and not prefetch it on viewport', async () => {
@@ -220,7 +248,7 @@ describe('TeacherListPage', () => {
   it('should defer rendering only for mobile cards after the first page', async () => {
     hoisted.isMobile = true;
     hoisted.hookResult = buildHookResult({
-      displayedTeachers: Array.from({ length: 12 }, (_, i) => buildTeacher(i + 1)),
+      teachers: Array.from({ length: 12 }, (_, i) => buildTeacher(i + 1)),
     });
 
     renderPage();
@@ -366,11 +394,131 @@ describe('TeacherListPage', () => {
 
   it('should tell screen readers how many teachers are shown on mobile', async () => {
     hoisted.isMobile = true;
-    hoisted.hookResult = buildHookResult({ displayedTeachers: [teachers[0]] });
+    hoisted.hookResult = buildHookResult({ teachers: [teachers[0]] });
 
     renderPage();
     await screen.findByText('ชื่อ1 นามสกุล1');
 
-    expect(screen.getAllByRole('status').map((status) => status.textContent)).toContain('แสดงครู 1 จาก 2 คน');
+    const statuses = screen.getAllByRole('status').map((status) => status.textContent);
+    expect(statuses).toContain('แสดงครู 1 จาก 2 คน');
+    expect(statuses).not.toContain('กำลังโหลดครูเพิ่มเติม');
+  });
+
+  it('should tell screen readers when the next page is loading on mobile', async () => {
+    hoisted.isMobile = true;
+    hoisted.hookResult = buildHookResult({ hasNextPage: true, isFetchingNextPage: true });
+
+    renderPage();
+    await screen.findByText('ชื่อ1 นามสกุล1');
+
+    expect(screen.getAllByRole('status').map((status) => status.textContent)).toContain('กำลังโหลดครูเพิ่มเติม');
+  });
+
+  it('should ask the server for the page the table moves to', async () => {
+    hoisted.hookResult = buildHookResult({
+      totalCount: 25,
+      teachers: Array.from({ length: 10 }, (_, i) => buildTeacher(i + 1)),
+    });
+
+    renderPage();
+    await screen.findByRole('grid');
+
+    expect(await screen.findByText('1–10 จาก 25')).toBeInTheDocument();
+    expect(screen.getByText('แถวต่อหน้า')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'ไปหน้าถัดไป' }));
+
+    expect(hoisted.handlePaginationModelChange).toHaveBeenCalledWith({ page: 1, pageSize: 10 }, expect.anything());
+  });
+
+  it('should hand what is typed to the server search', () => {
+    hoisted.hookResult = buildHookResult({ handleFilter: hoisted.handleFilter });
+
+    renderPage();
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'ค้นหาครู / บุคลากร' }), { target: { value: 'สมชาย' } });
+
+    expect(hoisted.handleFilter).toHaveBeenCalledTimes(1);
+    expect(hoisted.handleFilter).toHaveBeenCalledWith('สมชาย');
+  });
+
+  it('should show the counts reported by the server in the header', () => {
+    hoisted.hookResult = buildHookResult({ totalCount: 134, activeTeacherCount: 7, classroomAssignedCount: 80 });
+
+    renderPage();
+
+    const header = within(document.getElementById('teacher-list-card-header') as HTMLElement);
+
+    expect(header.getByText('คน').parentElement).toHaveTextContent(/^134คน$/);
+    expect(header.getByText('เปิดใช้งาน').parentElement).toHaveTextContent(/^7เปิดใช้งาน$/);
+    expect(header.getByText('มีห้องที่ปรึกษา').parentElement).toHaveTextContent(/^80มีห้องที่ปรึกษา$/);
+  });
+
+  it('should count every teacher in the reset dialog, not only the page shown', async () => {
+    hoisted.hookResult = buildHookResult({ openResetLoginDays: true, allTeacherCount: 134 });
+
+    renderPage();
+
+    const dialog = await screen.findByRole('dialog', { name: 'ยืนยันการรีเซตวันเข้าใช้งานทั้งหมด' });
+
+    expect(dialog).toHaveTextContent('ทั้งหมด 134 คน');
+  });
+
+  it('should keep the reset available while the count is still loading', () => {
+    hoisted.hookResult = buildHookResult({ allTeacherCount: undefined });
+
+    renderPage();
+
+    expect(screen.getByRole('button', { name: 'รีเซตวันเข้าใช้งานของครูทั้งหมด' })).toBeEnabled();
+  });
+
+  it('should withhold the reset when there is no teacher', () => {
+    hoisted.hookResult = buildHookResult({ allTeacherCount: 0 });
+
+    renderPage();
+
+    expect(screen.getByRole('button', { name: 'ไม่มีข้อมูลครูสำหรับรีเซต' })).toBeDisabled();
+  });
+
+  it('should withhold export when the search has no result', () => {
+    hoisted.hookResult = buildHookResult({ totalCount: 0 });
+
+    renderPage();
+
+    expect(screen.getByRole('button', { name: 'ไม่มีข้อมูลสำหรับ export' })).toBeDisabled();
+  });
+
+  it('should export every teacher that matches the search, not only the page shown', async () => {
+    hoisted.hookResult = buildHookResult({ searchValue: 'สม' });
+    hoisted.fetchAllTeachers.mockResolvedValue([buildTeacher(1), buildTeacher(2), buildTeacher(3)]);
+
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Export ข้อมูล (.xlsx)' }));
+
+    await waitFor(() => expect(hoisted.fetchAllTeachers).toHaveBeenCalledWith('สม'));
+    await waitFor(() => expect(xlsx.writeFile).toHaveBeenCalledTimes(1));
+    expect(xlsx.jsonToSheet).toHaveBeenCalledWith([
+      {
+        ชื่อผู้ใช้: 'user1',
+        รหัสครู: '',
+        คำนำหน้า: '',
+        ชื่อ: 'ชื่อ1',
+        นามสกุล: 'นามสกุล1',
+        เลขบัตรประชาชน: '',
+        วันเกิด: '',
+        อีเมล: '',
+        เบอร์โทร: '',
+        ตำแหน่ง: '',
+        วิทยฐานะ: '',
+        สถานะ: 'เปิดใช้งาน',
+      },
+      expect.objectContaining({ ชื่อผู้ใช้: 'user2' }),
+      expect.objectContaining({ ชื่อผู้ใช้: 'user3' }),
+    ]);
+    expect(xlsx.writeFile).toHaveBeenCalledWith(
+      { sheets: [] },
+      expect.stringMatching(/^teachers_\d{4}-\d{2}-\d{2}\.xlsx$/),
+    );
   });
 });

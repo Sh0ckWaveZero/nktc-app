@@ -52,7 +52,8 @@ export const USER_STATUS_COLORS: Record<string, ThemeColor> = {
 export const DEFAULT_PAGE_SIZE = 10;
 export const PAGE_SIZE_OPTIONS = [10, 25, 50];
 export const ITEMS_PER_PAGE = 10;
-export const TEACHER_LIST_MAX_ROWS = 1000;
+/** เวลาที่รอให้ผู้ใช้หยุดพิมพ์ก่อนส่งคำค้นหาไปที่ server */
+export const SEARCH_DEBOUNCE_MS = 300;
 
 export const JOB_TITLES = [
   'ผู้อำนวยการ',

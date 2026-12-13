@@ -29,8 +29,15 @@ export * from './useCheckIn';
 export * from './useClassrooms';
 
 // Teachers hooks
-export { useImportTeachers, useTeachers } from './useTeachers';
-export type { TeacherImportResult } from './useTeachers';
+export {
+  fetchAllTeachers,
+  useImportTeachers,
+  useTeacherFeed,
+  useTeacherPage,
+  useTeacherStats,
+  useTeachers,
+} from './useTeachers';
+export type { TeacherImportResult, TeacherPage, TeacherPageQuery, TeacherStats } from './useTeachers';
 
 // Goodness Records hooks
 export * from './useGoodness';
