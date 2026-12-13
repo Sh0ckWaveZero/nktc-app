@@ -337,15 +337,16 @@ const buildBackendEnv = (
 
   return {
     ...process.env,
+    // Local docker stack defaults; backend-elysia/.env wins when it sets them.
+    DATABASE_URL: `postgresql://${postgresUser}:${postgresPassword}@localhost:${POSTGRES_DEFAULT_PORT}/${postgresDatabase}?schema=public`,
+    MINIO_ENDPOINT: "localhost",
+    MINIO_PORT: String(MINIO_DEFAULT_PORT),
+    MINIO_USE_SSL: "false",
     ...backendFileEnv,
     NODE_ENV: "development",
     PORT: String(backendPort),
     HOST: "0.0.0.0",
     HOST_URL: `http://localhost:${backendPort}/api`,
-    DATABASE_URL: `postgresql://${postgresUser}:${postgresPassword}@localhost:${POSTGRES_DEFAULT_PORT}/${postgresDatabase}?schema=public`,
-    MINIO_ENDPOINT: "localhost",
-    MINIO_PORT: String(MINIO_DEFAULT_PORT),
-    MINIO_USE_SSL: "false",
     CORS_DEV_ORIGINS: `http://localhost:${frontendPort}`,
   };
 };
