@@ -56,7 +56,7 @@ nktc-app/
 - **ElysiaJS** with Bun & TypeScript
 - **Prisma ORM 7.x** with PostgreSQL (primary) and MongoDB (secondary)
 - **JWT authentication** with Better-Auth / Elysia Auth
-- **MinIO 8.0.6** for file storage
+- **Silo** (`pgsty/silo`, community-maintained MinIO fork) for file storage, accessed via Bun's built-in `S3Client`
 - **Zod** for DTO validation
 - **Swagger** for API documentation
 

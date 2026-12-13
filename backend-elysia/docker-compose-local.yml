@@ -35,7 +35,7 @@ services:
       - nktc-network
 
   minio:
-    image: pgsty/minio:latest
+    image: pgsty/silo:RELEASE.2026-12-07T07-00-00Z
     container_name: ${MINIO_CONTAINER_NAME:-backend1-minio}
     restart: always
     environment:
@@ -65,7 +65,7 @@ services:
       - nktc-network
 
   minio-init:
-    image: minio/mc
+    image: pgsty/mc:RELEASE.2026-12-07T07-00-00Z
     container_name: ${MINIO_INIT_CONTAINER_NAME:-backend1-minio-init}
     depends_on:
       minio:
