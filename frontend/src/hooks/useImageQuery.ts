@@ -12,6 +12,24 @@ const DEFAULT_AVATAR = '/images/avatars/1.png';
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 
+/**
+ * Old records store absolute file URLs on a retired API host
+ * (e.g. https://api.nktc-stu.com/statics/goodness-individual/images/<hash>.webp).
+ * Keep only the /statics path so the file is fetched through our own API proxy.
+ */
+export const toStaticsPathIfAbsolute = (url: string): string => {
+  if (!/^https?:\/\//i.test(url)) {
+    return url;
+  }
+
+  try {
+    const { pathname } = new URL(url);
+    return pathname.startsWith('/statics/') ? pathname : url;
+  } catch {
+    return url;
+  }
+};
+
 const normalizeImageUrl = (url: string): string => {
   if (!url || url === DEFAULT_AVATAR || url.startsWith('data:image/')) {
     return url;
@@ -101,7 +119,9 @@ const useImageQuery = (url: string): UseImageQueryReturn => {
           return;
         }
 
-        if (!isValidImageUrl(url)) {
+        const sourceUrl = toStaticsPathIfAbsolute(url);
+
+        if (!isValidImageUrl(sourceUrl)) {
           console.warn(`Invalid image URL blocked: ${url}`);
           const err = new Error('Invalid image URL');
           setError(err);
@@ -137,7 +157,7 @@ const useImageQuery = (url: string): UseImageQueryReturn => {
           return;
         }
 
-        const imageUrl = normalizeImageUrl(url);
+        const imageUrl = normalizeImageUrl(sourceUrl);
 
         try {
           const token = typeof window !== 'undefined' ? window.localStorage.getItem('accessToken') : null;
