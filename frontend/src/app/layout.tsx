@@ -1,6 +1,9 @@
 import type { Metadata } from 'next/types';
 import { Kanit } from 'next/font/google';
 
+// ** MUI Imports
+import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
+
 // ** Config Imports
 import themeConfig from '@/configs/themeConfig';
 
@@ -73,6 +76,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang='th' suppressHydrationWarning>
       <body className={`${kanit.variable} ${kanit.className}`} suppressHydrationWarning>
+        {/* ใส่ class ของ color scheme ก่อน paint แรก ไม่ให้หน้ากะพริบเป็นธีมที่ยังไม่มีสี */}
+        <InitColorSchemeScript attribute='class' defaultMode={themeConfig.mode} />
         <Providers>{children}</Providers>
       </body>
     </html>
