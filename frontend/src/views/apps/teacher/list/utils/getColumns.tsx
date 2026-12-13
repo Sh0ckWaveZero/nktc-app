@@ -164,7 +164,7 @@ export const getColumns = ({
                   badgeContent={teacherOnClassroom.length}
                   showZero
                   sx={{
-                    // สีขาวบนสีหลักของธีมคอนทราสต์ต่ำกว่า 4.5:1 ในโหมดสว่าง จึงใช้คู่สีของตัวอักษรหลักแทน
+                    // สีขาวบนสีหลักของธีมคอนทราสต์ 2.4:1 ต่ำกว่าเกณฑ์ 4.5:1 จึงใช้คู่สีของตัวอักษรหลักแทน
                     '& .MuiBadge-badge': {
                       fontSize: 9,
                       height: 15,

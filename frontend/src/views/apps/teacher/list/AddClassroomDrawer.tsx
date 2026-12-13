@@ -48,13 +48,6 @@ const Header = styled(Box)<BoxProps>(({ theme }) => ({
 const icon = <MdCheckBoxOutlineBlank />;
 const checkedIcon = <MdCheckBox />;
 
-// Drawer คือ Modal ที่ซ่อนพื้นหลังไว้ จึงต้องบอกบทบาทและชื่อของกล่องให้ screen reader
-const drawerPaperProps = {
-  role: 'dialog',
-  'aria-modal': true,
-  'aria-labelledby': 'add-classroom-drawer-title',
-} as const;
-
 // Loading fallback component - memoized to prevent unnecessary re-renders
 const LoadingFallback = memo(() => (
   <Box
@@ -121,7 +114,6 @@ const AddClassroomForm = memo(
     const { data: classroomsData, isLoading } = useClassrooms();
 
     // All hooks must be called before any conditional returns
-    // ค่าเริ่มต้นอ่านตอน mount เท่านั้น เมื่อ defaultValues เปลี่ยนตัว parent จะ remount ด้วย key แทนการรีเซ็ตผ่าน effect
     const [values, setValues] = useState<Classroom[]>(() => defaultValues || []);
 
     // Ensure classrooms is always an array - memoized
@@ -252,7 +244,7 @@ const SidebarAddClassroom = memo((props: SidebarAddClassroomType) => {
       variant='temporary'
       onClose={handleClose}
       ModalProps={{ keepMounted: true }}
-      slotProps={{ paper: drawerPaperProps }}
+      slotProps={{ paper: { 'aria-labelledby': 'add-classroom-drawer-title' } }}
       sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
     >
       <Header id='add-classroom-drawer-header'>
@@ -264,7 +256,6 @@ const SidebarAddClassroom = memo((props: SidebarAddClassroomType) => {
         </IconButton>
       </Header>
       <Box id='add-classroom-drawer-content' sx={{ p: 5 }}>
-        {/* key จากเนื้อหาของ defaultValues ทำให้ฟอร์มเริ่มใหม่เมื่อชั้นที่ปรึกษาเดิมของครูเปลี่ยน โดยไม่ต้องรีเซ็ต state ใน effect */}
         <AddClassroomForm
           key={JSON.stringify(defaultValues)}
           onSubmitted={onSubmitted}

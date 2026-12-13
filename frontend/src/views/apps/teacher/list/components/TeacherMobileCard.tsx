@@ -19,8 +19,7 @@ const StyledLink = styled(Link)({
   textDecoration: 'none',
 });
 
-// Placeholder height of a card that the browser has not rendered yet (see content-visibility below)
-const DEFERRED_CARD_HEIGHT = '15rem';
+const CARD_PLACEHOLDER_HEIGHT = '15rem';
 
 interface TeacherMobileCardProps {
   teacher: Teacher;
@@ -79,11 +78,10 @@ const TeacherMobileCard = React.memo(
               : `linear-gradient(145deg, ${alpha(theme.palette.primary.main, 0.04)} 0%, ${theme.palette.background.paper} 55%)`,
           boxShadow: (theme) =>
             `0 10px 24px ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.12 : 0.07)}`,
-          // Cards added by infinite scroll start below the fold, so the browser can skip rendering them until scrolled to
           ...(deferRender && {
             contentVisibility: 'auto',
             containIntrinsicInlineSize: 'none',
-            containIntrinsicBlockSize: `auto ${DEFERRED_CARD_HEIGHT}`,
+            containIntrinsicBlockSize: `auto ${CARD_PLACEHOLDER_HEIGHT}`,
           }),
         }}
       >
@@ -202,7 +200,6 @@ const TeacherMobileCard = React.memo(
           >
             <InfoLabel>ครูประจำชั้น</InfoLabel>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              {/* บนการ์ดไม่มี tooltip แสดงรายชื่อชั้นเรียน จึงให้ข้อความนี้แก่ screen reader อย่างเดียว */}
               <Box component='span' sx={visuallyHidden}>
                 {getClassroomListText(teacher.classroomNames || [])}
               </Box>
@@ -210,7 +207,7 @@ const TeacherMobileCard = React.memo(
                 badgeContent={teacherOnClassroom.length}
                 showZero
                 sx={{
-                  // สีขาวบนสีหลักของธีมคอนทราสต์ต่ำกว่า 4.5:1 ในโหมดสว่าง จึงใช้คู่สีของตัวอักษรหลักแทน
+                  // สีขาวบนสีหลักของธีมคอนทราสต์ 2.4:1 ต่ำกว่าเกณฑ์ 4.5:1 จึงใช้คู่สีของตัวอักษรหลักแทน
                   '& .MuiBadge-badge': {
                     fontSize: 8,
                     height: 16,

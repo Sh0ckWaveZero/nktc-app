@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -23,11 +23,12 @@ describe('PasswordVisibilityAdornment', () => {
   it('should toggle on click and keep focus on the password field on mouse down', () => {
     const onToggle = vi.fn();
     const button = renderAdornment(true, onToggle);
+    const mouseDown = createEvent.mouseDown(button);
 
     fireEvent.click(button);
-    // focus ต้องอยู่ที่ช่องรหัสผ่าน จึงยกเลิก default ของ mousedown ซึ่ง dispatch คืน false เมื่อเหตุการณ์ถูกยกเลิก
-    expect(fireEvent.mouseDown(button)).toBe(false);
+    fireEvent(button, mouseDown);
 
     expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(mouseDown.defaultPrevented).toBe(true);
   });
 });

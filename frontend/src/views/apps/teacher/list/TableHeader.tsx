@@ -39,7 +39,6 @@ interface TableHeaderProps {
   canResetLoginDays: boolean;
 }
 
-// ปุ่มที่ disabled บอกสถานะด้วยภาพอย่างเดียว จึงประกาศให้ screen reader รู้ว่าเครื่องมือไหนกำลังทำงาน
 const getActiveStatus = ({
   isDownloadingTemplate,
   isResettingLoginDays,
@@ -76,7 +75,6 @@ const TableHeader = ({
 }: TableHeaderProps) => {
   const busy = isDownloadingTemplate || isResettingLoginDays || isExporting || isImporting;
 
-  // tooltip ให้ผู้ใช้ที่เห็นภาพ และเป็นชื่อของปุ่มให้ screen reader ด้วยข้อความเดียวกัน
   const downloadLabel = isDownloadingTemplate ? 'กำลังดาวน์โหลด...' : 'ดาวน์โหลด Template';
   const importLabel = isImporting ? 'กำลังนำเข้า...' : 'นำเข้าข้อมูล (.xlsx)';
   const exportLabel = isExporting ? 'กำลัง export...' : !canExport ? 'ไม่มีข้อมูลสำหรับ export' : 'Export ข้อมูล (.xlsx)';
@@ -101,7 +99,6 @@ const TableHeader = ({
             gap: { xs: 1.75, sm: 2 },
           }}
         >
-          {/* label แยกจากช่อง เพราะ placeholder หายไปเมื่อกรอกข้อความแล้ว */}
           <Box component='label' htmlFor='teacher-search-input' sx={visuallyHidden}>
             ค้นหาครู / บุคลากร
           </Box>

@@ -87,7 +87,6 @@ const DialogLoadingFallback = () => (
   </Box>
 );
 
-/** ประกาศการเปลี่ยนแปลงของรายการให้ screen reader โดยไม่ย้าย focus */
 const ListStatus = ({ message }: { message: string }) => (
   <Box component='span' role='status' sx={visuallyHidden}>
     {message}

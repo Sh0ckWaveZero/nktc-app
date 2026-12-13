@@ -136,6 +136,9 @@ export const useClassrooms = (params?: ClassroomQuery, options?: { enabled?: boo
   });
 };
 
+/** อ่านห้องเรียนจาก cache และตามผลเมื่อ cache ถูกโหลด โดยไม่ส่ง request เอง */
+export const useCachedClassrooms = () => useClassrooms(undefined, { enabled: false });
+
 /**
  * Hook to fetch teacher's assigned classrooms with students
  * This endpoint returns only classrooms assigned to the teacher

@@ -113,7 +113,6 @@ const GoodnessSummaryReportPage = () => {
   const [openConfirm, setOpenConfirm] = useState(false);
   const [openResetConfirm, setOpenResetConfirm] = useState(false);
   const [isResettingAll, setIsResettingAll] = useState(false);
-  // id ของบันทึกที่จะลบถูกอ่านเฉพาะใน handler จึงเก็บใน ref เพื่อไม่ให้ render ใหม่โดยไม่จำเป็น
   const goodnessIdRef = useRef('');
 
   // ** Server State: รวมคะแนนและแบ่งหน้าฝั่ง server แล้ว cache รายหน้าด้วย React Query

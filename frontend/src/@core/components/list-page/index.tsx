@@ -8,7 +8,6 @@ import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
 import type { ReactNode } from 'react';
 
-// แยกไฟล์เพื่อให้ไฟล์นี้ส่งออกเฉพาะ component เดียว Fast Refresh จึงรักษา state ได้
 export { default as AppListCard } from './AppListCard';
 
 // ─── AppListCardHeader ────────────────────────────────────────────────────────

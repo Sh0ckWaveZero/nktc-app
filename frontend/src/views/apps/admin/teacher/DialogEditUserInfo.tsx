@@ -36,7 +36,6 @@ const textFieldStyles = {
   },
 };
 
-// คำนวณครั้งเดียวตอนโหลด แทนการสร้างวันที่ใหม่ทุกครั้งที่ render
 const MAX_BIRTH_DATE = new Date();
 
 const DialogEditUserInfo = ({ show, data, onClose, onSubmitForm }: DialogEditUserInfoProps) => {

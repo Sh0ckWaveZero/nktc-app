@@ -5,7 +5,7 @@ import { useRole } from '@/hooks/useRole';
 import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
 import { generateErrorMessages } from '@/utils/event';
-import { useClassrooms } from '@/hooks/queries/useClassrooms';
+import { useCachedClassrooms } from '@/hooks/queries/useClassrooms';
 import { Classroom } from '@/types/apps/teacherTypes';
 import { ResetPasswordByAdminRequest } from '@/types/apps/userTypes';
 import {
@@ -67,8 +67,7 @@ export const useTeacherList = () => {
     shallow,
   );
 
-  // The drawer owns the request. Subscribe only, so the page does not load classrooms until the drawer opens.
-  const { data: classroomData } = useClassrooms(undefined, { enabled: false });
+  const { data: classroomData } = useCachedClassrooms();
 
   // ** Memoized Values
   const classrooms = useMemo(

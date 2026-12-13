@@ -9,8 +9,8 @@ import { extractTeacherArray, filterTeachers, type TeacherArray } from '../utils
 const EMPTY_TEACHERS: TeacherArray = [];
 
 /**
- * รายชื่อครูสำหรับหน้ารายชื่อ: โหลดทั้งหมดครั้งเดียวผ่าน React Query แล้วค้นหาในเครื่อง
- * เพื่อไม่ให้ทุกครั้งที่พิมพ์ไป query ฐานข้อมูลใหม่
+ * รายชื่อครูสำหรับหน้ารายชื่อ: โหลดครั้งเดียวสูงสุด TEACHER_LIST_MAX_ROWS แถวผ่าน React Query แล้วค้นหาในเครื่อง
+ * การค้นหาจึงครอบคลุมเฉพาะแถวที่โหลดมาแล้ว
  */
 export const useTeacherCollection = () => {
   const { isMobile } = useResponsive();

@@ -8,7 +8,7 @@ interface PasswordVisibilityAdornmentProps {
   onToggle: () => void;
 }
 
-/** ปุ่มสลับการแสดงรหัสผ่านที่ท้ายช่องกรอก ใช้ร่วมกันทุกฟอร์มที่มีรหัสผ่าน ไอคอนสื่อสถานะปัจจุบันเหมือนหน้าเข้าสู่ระบบ */
+/** ปุ่มสลับการแสดงรหัสผ่านที่ท้ายช่องกรอก */
 const PasswordVisibilityAdornment = ({ showPassword, onToggle }: PasswordVisibilityAdornmentProps) => (
   <InputAdornment position='end'>
     <Tooltip title='สลับการแสดงรหัสผ่านปัจจุบัน' arrow>

@@ -1,12 +1,14 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Classroom } from '@/types/apps/teacherTypes';
 import AddClassroomDrawer from '../AddClassroomDrawer';
 
+const hoisted = vi.hoisted(() => ({ classrooms: [] as Classroom[], isLoading: true }));
+
 vi.mock('@/hooks/queries/useClassrooms', () => ({
-  useClassrooms: () => ({ data: classrooms, isLoading: false }),
+  useClassrooms: () => ({ data: hoisted.classrooms, isLoading: hoisted.isLoading }),
 }));
 
 const classrooms: Classroom[] = [
@@ -14,21 +16,29 @@ const classrooms: Classroom[] = [
   { id: 'c-2', name: 'ม.2/1', department: { name: 'วิชาการ' } },
 ];
 
+const buildDrawer = (defaultValues: Classroom[]) => (
+  <AddClassroomDrawer open toggle={vi.fn()} onSubmitted={vi.fn()} defaultValues={defaultValues} />
+);
+
 const renderDrawer = (defaultValues: Classroom[]) => {
   const queryClient = new QueryClient();
 
-  return render(<AddClassroomDrawer open toggle={vi.fn()} onSubmitted={vi.fn()} defaultValues={defaultValues} />, {
+  return render(buildDrawer(defaultValues), {
     wrapper: ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     ),
   });
 };
 
-// Autocomplete แบบเลือกได้หลายรายการแสดงรายการที่เลือกเป็น chip
 const getSelectedClassroomLabels = () =>
   [...document.querySelectorAll('.MuiChip-label')].map((label) => label.textContent);
 
 describe('AddClassroomDrawer', () => {
+  beforeEach(() => {
+    hoisted.classrooms = classrooms;
+    hoisted.isLoading = false;
+  });
+
   afterEach(cleanup);
 
   it('should be a named dialog closed by a real button', () => {
@@ -47,13 +57,23 @@ describe('AddClassroomDrawer', () => {
   it('should start over when the teacher changes', () => {
     const { rerender } = renderDrawer([classrooms[0]]);
 
-    rerender(
-      <QueryClientProvider client={new QueryClient()}>
-        <AddClassroomDrawer open toggle={vi.fn()} onSubmitted={vi.fn()} defaultValues={[classrooms[1]]} />
-      </QueryClientProvider>,
-    );
+    rerender(buildDrawer([classrooms[1]]));
 
     expect(getSelectedClassroomLabels()).toEqual(['ม.2/1']);
+  });
+
+  it('should select the advised classrooms once they finish loading', async () => {
+    hoisted.classrooms = [];
+    hoisted.isLoading = true;
+    const { rerender } = renderDrawer([]);
+
+    expect(screen.getByRole('status')).toHaveTextContent('กำลังโหลดข้อมูล');
+
+    hoisted.classrooms = classrooms;
+    hoisted.isLoading = false;
+    rerender(buildDrawer([classrooms[0]]));
+
+    expect(await screen.findByText('ม.1/1', { selector: '.MuiChip-label' })).toBeInTheDocument();
   });
 
   it('should submit the selected classrooms', () => {

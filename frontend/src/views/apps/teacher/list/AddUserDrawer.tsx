@@ -32,7 +32,6 @@ interface SidebarAddTeacherType {
   onSubmitForm: (data: any) => void;
 }
 
-// คำนวณครั้งเดียวตอนโหลด แทนการสร้างวันที่ใหม่ทุกครั้งที่ render
 const MAX_BIRTH_DATE = new Date();
 
 interface UserData {
@@ -144,7 +143,7 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
       variant='temporary'
       onClose={handleClose}
       ModalProps={{ keepMounted: true }}
-      slotProps={{ paper: { role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'add-teacher-drawer-title' } }}
+      slotProps={{ paper: { 'aria-labelledby': 'add-teacher-drawer-title' } }}
       sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
     >
       <Header>

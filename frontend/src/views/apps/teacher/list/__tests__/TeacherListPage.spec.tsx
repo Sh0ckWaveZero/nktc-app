@@ -1,6 +1,6 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ThemeComponent from '@/@core/theme/ThemeComponent';
 import type { Settings } from '@/@core/context/settingsContext';
 import { DEFAULT_FONT_SCALE } from '@/@core/utils/font-scale';
@@ -14,6 +14,7 @@ const hoisted = vi.hoisted(() => ({
   retryLoadTeachers: vi.fn(),
   addTeacherDrawer: vi.fn(),
   isMobile: false,
+  isImporting: false,
 }));
 
 vi.mock('../hooks/useTeacherList', () => ({ useTeacherList: () => hoisted.hookResult }));
@@ -27,12 +28,11 @@ vi.mock('@/@core/hooks/useResponsive', () => ({
   }),
 }));
 vi.mock('@/hooks/queries', () => ({
-  useImportTeachers: () => ({ mutate: vi.fn(), isPending: false }),
+  useImportTeachers: () => ({ mutate: vi.fn(), isPending: hoisted.isImporting }),
   useResetMfaForAdmin: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useResetPasskeyForAdmin: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
-// เก็บ prop ของ Link ไว้ตรวจว่าแถวไม่ prefetch ตอนอยู่ในจอ ส่วน prop อื่นส่งต่อให้ <a> เหมือน Link จริง
 vi.mock('next/link', () => ({
   default: ({
     href,
@@ -55,7 +55,6 @@ vi.mock('next/link', () => ({
 // Iconify ดาวน์โหลดไอคอนจาก network ตอน render ในเทสต์ จึงแทนด้วย element เปล่า ๆ
 vi.mock('@iconify/react', () => ({ Icon: ({ icon }: { icon: string }) => <span data-icon={icon} /> }));
 
-// dialog จริงโหลดแบบ lazy ผ่าน import() เดียวกัน จึงใช้ stub เพื่อให้รู้ว่า chunk ถูกโหลดและ render แล้ว
 vi.mock('../AddUserDrawer', () => ({
   default: () => {
     hoisted.addTeacherDrawer();
@@ -107,7 +106,6 @@ const teachers = [buildTeacher(1), buildTeacher(2)];
 
 const noop = () => {};
 
-// หน้าใช้ธีมของแอป (palette.other ที่ avatar ต้องใช้ ธีม default ของ MUI ไม่มี)
 const settings: Settings = {
   themeColor: 'primary',
   mode: 'light',
@@ -173,12 +171,8 @@ describe('TeacherListPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     hoisted.isMobile = false;
+    hoisted.isImporting = false;
     hoisted.hookResult = buildHookResult();
-  });
-
-  afterEach(() => {
-    // ถอด component ออกก่อนเปลี่ยน state ร่วม ไม่งั้นหน้าที่ยัง mount อยู่จะ re-render นอก act()
-    cleanup();
   });
 
   it('should render one link per row and not prefetch it on viewport', async () => {
@@ -263,6 +257,14 @@ describe('TeacherListPage', () => {
     expect(screen.getByRole('textbox', { name: 'ค้นหาครู / บุคลากร' })).toBeInTheDocument();
   });
 
+  it('should announce to screen readers which tool is busy', () => {
+    hoisted.isImporting = true;
+
+    renderPage();
+
+    expect(screen.getAllByRole('status').map((status) => status.textContent)).toContain('กำลังนำเข้าข้อมูล');
+  });
+
   it('should render the page title as the only level 1 heading and name the grid after it', async () => {
     renderPage();
 
@@ -270,7 +272,6 @@ describe('TeacherListPage', () => {
 
     expect(headings).toHaveLength(1);
     expect(headings[0]).toHaveTextContent('ครู / บุคลากร');
-    // ชื่อของตารางมาจากหัวข้อ ซึ่งมีจำนวนครูต่อท้ายด้วย
     expect(await screen.findByRole('grid')).toHaveAccessibleName(/ครู \/ บุคลากร/);
   });
 

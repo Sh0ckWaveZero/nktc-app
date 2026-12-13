@@ -173,7 +173,7 @@ const RowOptions = ({
           horizontal: 'right',
         }}
         slotProps={{
-          // aria-controls ของปุ่มต้องชี้ไปที่ตัวเมนู (ul) ไม่ใช่กระดาษของ popover ที่ prop id ของ Menu ชี้อยู่
+          // aria-controls ของปุ่มต้องชี้ไปที่ตัวเมนู (ul) prop id ของ Menu ไปอยู่ที่ root ของ popover ไม่ใช่ตัวเมนู
           list: { id: getRowMenuId(row.id) },
           paper: {
             sx: {
