@@ -129,6 +129,7 @@ const AuthenticationMethods = () => {
         issuer: 'NKTC Student Management System',
       });
       if (result.error) throw new Error(getErrorMessage(result.error, 'เปิด MFA ไม่สำเร็จ'));
+      if (result.data.method !== 'totp') throw new Error('เปิด MFA ไม่สำเร็จ');
       setTotpEnrollment({ totpURI: result.data.totpURI, backupCodes: result.data.backupCodes });
       dispatchBackupCodes({ type: 'reset' });
       setTotpCode('');
