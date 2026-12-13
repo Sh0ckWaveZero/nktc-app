@@ -17,28 +17,37 @@ import {
   DialogContentText,
   DialogActions,
 } from '@mui/material';
-import { DataGrid, GridColDef } from '@mui/x-data-grid';
+import { DataGrid } from '@mui/x-data-grid';
+import type { DataGridProps, GridColDef, GridPaginationModel, GridRenderCellParams, GridRowId } from '@mui/x-data-grid';
+import { useQueryClient } from '@tanstack/react-query';
+import RestoreAlert from 'mdi-material-ui/RestoreAlert';
+import TimelineCheckOutline from 'mdi-material-ui/TimelineCheckOutline';
+import Trophy from 'mdi-material-ui/Trophy';
 import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { AbilityContext } from '@/layouts/components/acl/Can';
 import CloseIcon from '@mui/icons-material/Close';
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import Grid from '@mui/material/Grid';
-import IconifyIcon from '@/@core/components/icon';
 import { goodnessIndividualStore } from '@/store/index';
 import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
+import {
+  useGoodnessSummary,
+  type GoodnessSummaryParams,
+  type GoodnessSummaryRecord,
+  type GoodnessSummaryRow,
+} from '@/hooks/queries/useGoodness';
+import { queryKeys } from '@/libs/react-query/queryKeys';
 import TimelineGoodness from '@/views/apps/student/view/TimelineGoodness';
 import ConfirmDialog, { type ConfirmDialogOptions } from '@/@core/components/dialogs/ConfirmDialog';
 import { SectionBox } from '@/@core/components/filter-panel';
 import { ToolButton, ToolButtonSlot } from '@/@core/components/toolbar';
 import { alpha } from '@mui/material/styles';
 
-interface CellType {
-  row: any;
-}
+type CellType = GridRenderCellParams<GoodnessSummaryRow>;
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
   '& .MuiDialogContent-root': {
@@ -50,6 +59,38 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
 }));
 
 const TOOLBAR_RADIUS = 14;
+const DEFAULT_PAGE_SIZE = 10;
+const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
+const CELL_TEXT_SX = { fontWeight: 400, color: 'text.primary', textDecoration: 'none' } as const;
+const EMPTY_SUMMARY_ROWS: GoodnessSummaryRow[] = [];
+
+// ค่าคงที่ของ DataGrid ยกขึ้น module scope แทนการสร้างใหม่ทุก render
+const DATA_GRID_SLOTS: NonNullable<DataGridProps['slots']> = { noRowsOverlay: CustomNoRowsOverlay };
+const DATA_GRID_SX = {
+  '& .MuiDataGrid-row': {
+    '&:hover': {
+      backgroundColor: 'action.hover',
+    },
+    maxHeight: 'none !important',
+  },
+  '& .MuiDataGrid-cell': {
+    display: 'flex',
+    alignItems: 'center',
+    lineHeight: 'unset !important',
+    maxHeight: 'none !important',
+    overflow: 'visible',
+    whiteSpace: 'normal',
+    wordWrap: 'break-word',
+  },
+  '& .MuiDataGrid-renderingZone': {
+    maxHeight: 'none !important',
+  },
+} as const;
+
+/** ใช้ studentKey เป็น id ของแถว ไม่ต้องให้ server ส่ง field id เพิ่ม */
+const getRowId = (row: GoodnessSummaryRow): GridRowId => row.studentKey;
+const getRowHeight = (): 'auto' => 'auto';
+const getFullName = (row: GoodnessSummaryRow): string => `${row.title}${row.firstName} ${row.lastName}`.trim();
 
 const GoodnessSummaryReportPage = () => {
   // ** Hooks
@@ -57,9 +98,10 @@ const GoodnessSummaryReportPage = () => {
   const ability = useContext(AbilityContext);
   const { isAdmin } = useRole();
 
-  const { deleteGoodnessIndividualById, resetAllGoodnessRecords, summary }: any = goodnessIndividualStore(
+  const queryClient = useQueryClient();
+
+  const { deleteGoodnessIndividualById, resetAllGoodnessRecords }: any = goodnessIndividualStore(
     (state: any) => ({
-      summary: state.summary,
       deleteGoodnessIndividualById: state.deleteGoodnessIndividualById,
       resetAllGoodnessRecords: state.resetAllGoodnessRecords,
     }),
@@ -67,86 +109,41 @@ const GoodnessSummaryReportPage = () => {
   );
 
   // ** Local State
-  const [data, setData] = useState<any>([]);
-  const [loading, setLoading] = useState<boolean>(false);
   const [open, setOpen] = useState(false);
-  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 });
-  const [total, setTotal] = useState(0);
-  const [info, setInfo] = useState<any>(null);
+  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
+    page: 0,
+    pageSize: DEFAULT_PAGE_SIZE,
+  });
+  const [info, setInfo] = useState<GoodnessSummaryRecord[]>([]);
   const [openConfirm, setOpenConfirm] = useState(false);
   const [openResetConfirm, setOpenResetConfirm] = useState(false);
   const [goodnessId, setGoodnessId] = useState('');
-  const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [isResettingAll, setIsResettingAll] = useState(false);
 
-  const searchWithParams = useCallback(
-    async (params: any) => {
-      try {
-        setLoading(true);
-        const response = await summary({ ...params });
+  // ** Server State: รวมคะแนนและแบ่งหน้าฝั่ง server แล้ว cache รายหน้าด้วย React Query
+  const summaryParams = useMemo<GoodnessSummaryParams>(
+    () => ({ skip: paginationModel.page * paginationModel.pageSize, take: paginationModel.pageSize }),
+    [paginationModel.page, paginationModel.pageSize],
+  );
+  const { data, isFetching, error } = useGoodnessSummary(summaryParams);
+  const total = data?.total ?? 0;
 
-        const records: any[] = response?.records ?? [];
+  // เดิม error ถูกกลืนจนเห็นเป็นตารางว่างโดยไม่มีสัญญาณ
+  useEffect(() => {
+    if (error) {
+      toast.error('โหลดข้อมูลสรุปความดีไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+    }
+  }, [error]);
 
-        // Group by studentId and sum goodnessScore
-        const grouped: Record<string, any> = {};
-        for (const r of records) {
-          const sid = r.studentId;
-          if (!grouped[sid]) {
-            const { title, firstName, lastName } = r.student?.user?.account ?? {};
-            grouped[sid] = {
-              id: r.studentKey,
-              studentId: sid,
-              title: title ?? '',
-              firstName: `${firstName ?? ''} ${lastName ?? ''}`.trim(),
-              name: r.student?.classroom?.name ?? '',
-              goodnessScore: 0,
-              info: [],
-            };
-          }
-          grouped[sid].goodnessScore += r.goodnessScore ?? 0;
-          grouped[sid].info.push({
-            id: r.id,
-            goodnessDetail: r.goodnessDetail,
-            goodnessScore: r.goodnessScore,
-            goodDate: r.goodDate,
-            image: r.image,
-          });
-        }
-
-        // Sort by goodnessScore desc
-        const sorted = Object.values(grouped).sort((a, b) => b.goodnessScore - a.goodnessScore);
-
-        // Pagination slice
-        const { skip, take } = params;
-        const page = sorted.slice(skip, skip + take);
-
-        // Assign running number
-        const withRunningNumber = page.map((item, idx) => ({
-          ...item,
-          runningNumber: skip + idx + 1,
-        }));
-
-        setData(withRunningNumber);
-        setTotal(Object.keys(grouped).length);
-        setLoading(false);
-      } catch (error: any) {
-        toast.error(error?.message);
-        setLoading(false);
-      }
-    },
-    [summary],
+  const invalidateSummary = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: queryKeys.goodness.all }),
+    [queryClient],
   );
 
-  useEffect(() => {
-    const skip = paginationModel.page === 0 ? 0 : paginationModel.page * paginationModel.pageSize;
-    const take = paginationModel.pageSize;
-    searchWithParams({ skip, take });
-  }, [paginationModel.page, paginationModel.pageSize, refreshTrigger, searchWithParams]);
-
-  const handleClickOpen = (info: any) => {
+  const handleClickOpen = useCallback((records: GoodnessSummaryRecord[]) => {
     setOpen(true);
-    setInfo(info);
-  };
+    setInfo(records);
+  }, []);
 
   const handleClose = () => {
     setOpen(false);
@@ -183,7 +180,7 @@ const GoodnessSummaryReportPage = () => {
     });
     deleteGoodnessIndividualById(goodnessId).then((res: any) => {
       if (res?.status === 204) {
-        setRefreshTrigger((prev: number) => prev + 1);
+        invalidateSummary();
         toast.dismiss(toastId);
         toast.success('ลบข้อมูลความดีสำเร็จ');
       } else {
@@ -206,7 +203,7 @@ const GoodnessSummaryReportPage = () => {
       const res = await resetAllGoodnessRecords();
 
       if (res?.status === 200) {
-        setRefreshTrigger((prev: number) => prev + 1);
+        invalidateSummary();
         toast.dismiss(toastId);
         toast.success(`รีเซตข้อมูลความดีทั้งหมดสำเร็จ (${res.data?.deleted ?? 0} รายการ)`);
         setOpenResetConfirm(false);
@@ -235,150 +232,127 @@ const GoodnessSummaryReportPage = () => {
     [],
   );
 
-  const columns: GridColDef[] = [
-    {
-      flex: 0.05,
-      minWidth: 60,
-      field: 'runningNumber',
-      headerName: 'ลำดับ',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      align: 'right',
-      renderCell: ({ row }: CellType) => {
-        const { runningNumber } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-          >
-            {runningNumber}
+  // ** Columns (memo เพราะ renderCell ผูกกับ handleClickOpen เท่านั้น ไม่ต้องสร้างใหม่ทุก render)
+  const columns = useMemo<GridColDef<GoodnessSummaryRow>[]>(
+    () => [
+      {
+        flex: 0.05,
+        minWidth: 60,
+        field: 'runningNumber',
+        headerName: 'ลำดับ',
+        editable: false,
+        sortable: false,
+        hideSortIcons: true,
+        align: 'right',
+        renderCell: ({ row }: CellType) => (
+          <Typography noWrap variant='subtitle2' sx={CELL_TEXT_SX}>
+            {row.runningNumber}
           </Typography>
-        );
+        ),
       },
-    },
-    {
-      flex: 0.13,
-      minWidth: 160,
-      field: 'studentId',
-      headerName: 'รหัสนักเรียน',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { studentId } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-          >
-            {studentId}
+      {
+        flex: 0.13,
+        minWidth: 160,
+        field: 'studentCode',
+        headerName: 'รหัสนักเรียน',
+        editable: false,
+        sortable: false,
+        hideSortIcons: true,
+        renderCell: ({ row }: CellType) => (
+          <Typography noWrap variant='subtitle2' sx={CELL_TEXT_SX}>
+            {row.studentCode}
           </Typography>
-        );
+        ),
       },
-    },
-    {
-      flex: 0.17,
-      minWidth: 150,
-      field: 'firstName',
-      headerName: 'ชื่อ-นามสกุล',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { title, firstName } = row;
-        const fullName = `${title ?? ''}${firstName ?? ''}`.trim();
-        return (
-          <Tooltip title={fullName} arrow>
+      {
+        flex: 0.17,
+        minWidth: 150,
+        field: 'firstName',
+        headerName: 'ชื่อ-นามสกุล',
+        editable: false,
+        sortable: false,
+        hideSortIcons: true,
+        renderCell: ({ row }: CellType) => {
+          const fullName = getFullName(row);
+
+          return (
+            <Tooltip title={fullName} arrow>
+              <span>
+                <Typography noWrap variant='subtitle2' sx={CELL_TEXT_SX}>
+                  {fullName}
+                </Typography>
+              </span>
+            </Tooltip>
+          );
+        },
+      },
+      {
+        flex: 0.15,
+        minWidth: 160,
+        field: 'classroomName',
+        headerName: 'ชั้นเรียน',
+        editable: false,
+        sortable: false,
+        hideSortIcons: true,
+        renderCell: ({ row }: CellType) => (
+          <Tooltip title={row.classroomName} arrow>
             <span>
-              <Typography
-                noWrap
-                variant='subtitle2'
-                sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-              >
-                {fullName}
+              <Typography variant='subtitle2' sx={CELL_TEXT_SX}>
+                {row.classroomName}
               </Typography>
             </span>
           </Tooltip>
-        );
+        ),
       },
-    },
-    {
-      flex: 0.15,
-      minWidth: 160,
-      field: 'name',
-      headerName: 'ชั้นเรียน',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { name } = row;
-        return (
-          <Tooltip title={name} arrow>
-            <span>
-              <Typography variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
-                {name}
-              </Typography>
-            </span>
-          </Tooltip>
-        );
-      },
-    },
-    {
-      flex: 0.15,
-      minWidth: 160,
-      field: 'detail',
-      headerName: 'รายละเอียด',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      align: 'center',
-      renderCell: ({ row }: CellType) => {
-        const { info } = row;
-        return (
+      {
+        flex: 0.15,
+        minWidth: 160,
+        field: 'records',
+        headerName: 'รายละเอียด',
+        editable: false,
+        sortable: false,
+        hideSortIcons: true,
+        align: 'center',
+        renderCell: ({ row }: CellType) => (
           <Tooltip title={'รายละเอียด'} arrow>
             <span>
               <Button
                 aria-label='more'
                 aria-controls='long-menu'
                 aria-haspopup='true'
-                onClick={() => handleClickOpen(info)}
+                onClick={() => handleClickOpen(row.records)}
                 variant='contained'
-                startIcon={<IconifyIcon icon={'mdi:timeline-check-outline'} width={20} height={20} />}
+                startIcon={<TimelineCheckOutline sx={{ fontSize: 20 }} />}
                 size='medium'
                 color='success'
                 sx={{ color: 'text.secondary' }}
               >
-                <Typography variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
+                <Typography variant='subtitle2' sx={CELL_TEXT_SX}>
                   รายละเอียด
                 </Typography>
               </Button>
             </span>
           </Tooltip>
-        );
+        ),
       },
-    },
-    {
-      flex: 0.1,
-      minWidth: 80,
-      field: 'score',
-      headerName: 'คะแนนรวม',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      align: 'center',
-      renderCell: ({ row }: CellType) => {
-        const { goodnessScore } = row;
-        return (
-          <Typography variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
-            {goodnessScore}
+      {
+        flex: 0.1,
+        minWidth: 80,
+        field: 'goodnessScore',
+        headerName: 'คะแนนรวม',
+        editable: false,
+        sortable: false,
+        hideSortIcons: true,
+        align: 'center',
+        renderCell: ({ row }: CellType) => (
+          <Typography variant='subtitle2' sx={CELL_TEXT_SX}>
+            {row.goodnessScore}
           </Typography>
-        );
+        ),
       },
-    },
-  ];
+    ],
+    [handleClickOpen],
+  );
 
   return (
     ability?.can('read', 'student-goodness-summary-report') && (
@@ -389,7 +363,7 @@ const GoodnessSummaryReportPage = () => {
               <CardHeader
                 avatar={
                   <Avatar sx={{ color: 'primary.main' }} aria-label='recipe'>
-                    <IconifyIcon icon={'game-icons:trophy'} />
+                    <Trophy />
                   </Avatar>
                 }
                 sx={{ color: 'text.primary' }}
@@ -434,7 +408,7 @@ const GoodnessSummaryReportPage = () => {
                               disabled={isResettingAll || total === 0}
                               onClick={handleOpenResetConfirm}
                             >
-                              <IconifyIcon icon='mdi:restore-alert' width={18} />
+                              <RestoreAlert sx={{ fontSize: 18 }} />
                             </ToolButton>
                           </ToolButtonSlot>
                         </Tooltip>
@@ -445,42 +419,18 @@ const GoodnessSummaryReportPage = () => {
               )}
               <DataGrid
                 columns={columns}
-                rows={data ?? []}
+                rows={data?.rows ?? EMPTY_SUMMARY_ROWS}
+                getRowId={getRowId}
                 disableColumnMenu
-                loading={loading}
-                slots={{
-                  noRowsOverlay: CustomNoRowsOverlay,
-                }}
+                loading={isFetching}
+                slots={DATA_GRID_SLOTS}
                 paginationMode='server'
-                initialState={{
-                  pagination: {
-                    paginationModel: paginationModel,
-                  },
-                }}
-                pageSizeOptions={[10, 20, 50, 100]}
+                paginationModel={paginationModel}
+                pageSizeOptions={PAGE_SIZE_OPTIONS}
                 onPaginationModelChange={setPaginationModel}
                 rowCount={total}
-                getRowHeight={() => 'auto'}
-                sx={{
-                  '& .MuiDataGrid-row': {
-                    '&:hover': {
-                      backgroundColor: 'action.hover',
-                    },
-                    maxHeight: 'none !important',
-                  },
-                  '& .MuiDataGrid-cell': {
-                    display: 'flex',
-                    alignItems: 'center',
-                    lineHeight: 'unset !important',
-                    maxHeight: 'none !important',
-                    overflow: 'visible',
-                    whiteSpace: 'normal',
-                    wordWrap: 'break-word',
-                  },
-                  '& .MuiDataGrid-renderingZone': {
-                    maxHeight: 'none !important',
-                  },
-                }}
+                getRowHeight={getRowHeight}
+                sx={DATA_GRID_SX}
               />
             </Card>
           </Grid>

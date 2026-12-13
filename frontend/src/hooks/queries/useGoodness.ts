@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authConfig } from '@/configs/auth';
 import httpClient from '@/@core/utils/http';
 import { queryKeys } from '@/libs/react-query/queryKeys';
@@ -109,18 +109,60 @@ export const useStudentGoodnessRecords = (studentId: string, skip: number = 0, t
   });
 };
 
+/** รายการความดีหนึ่งรายการในสรุปของนักเรียนแต่ละคน (ตรงกับ backend GoodnessSummaryRecord) */
+export interface GoodnessSummaryRecord {
+  id: string;
+  goodnessDetail: string | null;
+  goodnessScore: number | null;
+  goodDate: string | null;
+  image: string | null;
+}
+
+/** นักเรียนหนึ่งแถวในอันดับคะแนนความดีรวม (ตรงกับ backend GoodnessSummaryRow) */
+export interface GoodnessSummaryRow {
+  runningNumber: number;
+  studentKey: string;
+  studentCode: string;
+  title: string;
+  firstName: string;
+  lastName: string;
+  classroomName: string;
+  goodnessScore: number;
+  records: GoodnessSummaryRecord[];
+}
+
+export interface GoodnessSummaryResponse {
+  total: number;
+  rows: GoodnessSummaryRow[];
+}
+
+export interface GoodnessSummaryParams {
+  classroomId?: string;
+  startDate?: string;
+  endDate?: string;
+  skip?: number;
+  take?: number;
+}
+
 /**
- * Hook to get goodness summary
+ * Hook to fetch goodness summary ranking
+ * รวมคะแนนรายคนและแบ่งหน้า (skip/take) ฝั่ง server
+ * staleTime เป็น 0: ทุกครั้งที่เข้าหน้าหรือเปลี่ยนหน้าจะขอข้อมูลใหม่เสมอเหมือนก่อนมี cache
+ * ความดีที่บันทึกจากหน้าอื่นจึงไม่ค้างเก่า ส่วนหน้าที่เคยโหลดจะแสดงจาก cache ทันทีระหว่างรอ
+ * และ keepPreviousData คงแถวหน้าเก่าไว้ระหว่างโหลดหน้าใหม่ ตารางจึงไม่ยุบ
  */
-export const useGoodnessSummary = (params?: any) => {
+export const useGoodnessSummary = (params: GoodnessSummaryParams = {}) => {
   return useQuery({
     queryKey: [...queryKeys.goodness.all, 'summary', params],
     queryFn: async () => {
-      const { data } = await httpClient.post(`${authConfig.goodnessIndividualEndpoint}/summary`, params || {});
+      const { data } = await httpClient.post<GoodnessSummaryResponse>(
+        `${authConfig.goodnessIndividualEndpoint}/summary`,
+        params,
+      );
       return data;
     },
-    enabled: !!params,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
+    placeholderData: keepPreviousData,
   });
 };
 

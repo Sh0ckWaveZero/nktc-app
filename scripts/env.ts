@@ -2,9 +2,10 @@ import { spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
-  lstatSync,
   mkdirSync,
   readFileSync,
+  rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { join, relative } from "node:path";
@@ -254,24 +255,19 @@ const splitEnvironment = (
   return { frontend, backend };
 };
 
-// 1Password local .env mounts are named pipes (FIFOs). Writing to one blocks
-// until something reads it, so env.ts must never write over a mounted file.
-const isPipeMounted = (filePath: string): boolean => {
+// Generated files must be regular files. Writing to anything else at the
+// destination (e.g. a named pipe left behind by a former secrets-manager mount)
+// blocks until something opens the other end, so it is removed first.
+const removeIfNotRegularFile = (filePath: string): void => {
   try {
-    return lstatSync(filePath).isFIFO();
-  } catch {
-    return false;
-  }
-};
-
-const assertNotPipeMounted = (filePaths: string[]): void => {
-  const mounted = filePaths.filter(isPipeMounted).map(toRelativePath);
-
-  if (mounted.length > 0) {
-    throw new Error(
-      `${mounted.join(", ")} is a 1Password mount (named pipe) and cannot be written. ` +
-        "Remove the Local .env file destination in 1Password, then run again."
-    );
+    if (!statSync(filePath).isFile()) {
+      rmSync(filePath);
+    }
+  } catch (error) {
+    // A missing file is fine; the write that follows creates it.
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+      throw error;
+    }
   }
 };
 
@@ -302,6 +298,7 @@ const writeFile = (
     return;
   }
 
+  removeIfNotRegularFile(filePath);
   writeFileSync(filePath, content, "utf8");
   chmodSync(filePath, 0o600);
 };
@@ -572,13 +569,15 @@ const run = async (): Promise<void> => {
   const activeFrontendFile = join(frontendRoot, ".env");
   const activeBackendFile = join(backendRoot, ".env");
 
-  if (!selected.dryRun) {
-    assertNotPipeMounted([activeFrontendFile, activeBackendFile]);
-  }
-
   if (!existsSync(rootEnvFilePath)) {
     throw new Error(
       "Root env file not found. Copy .env.example to .env, then fill in the values."
+    );
+  }
+
+  if (!statSync(rootEnvFilePath).isFile()) {
+    throw new Error(
+      "Root env file must be a regular file. Restore it from .env.example, then run again."
     );
   }
 
