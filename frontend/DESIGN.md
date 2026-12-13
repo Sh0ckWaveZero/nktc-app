@@ -12,16 +12,19 @@ One accent (primary blue) ≤10% of surface. Neutrals tinted toward cool purple-
 
 ### Palette
 
-| Role | Hex | Usage |
-|---|---|---|
-| primary | `#16B1FF` | CTAs, active states, focus rings, links |
-| primary.light | `#32BAFF` | Hover highlights, info chips |
-| primary.dark | `#139CE0` | Pressed state |
-| secondary | `#8A8D93` | Muted actions, secondary buttons |
-| success | `#56CA00` | Present/check-in, positive status |
-| error | `#FF4C51` | Validation errors, absent/alert status |
-| warning | `#FFB400` | Late/partial attendance |
-| purple (other) | `#9155FD` | Used sparingly for special roles |
+| Role | Light | Dark | Usage |
+|---|---|---|---|
+| primary | `#0A6DB9` | `#16B1FF` | CTAs, active states, focus rings, links |
+| primary.light | `#0F73C0` | `#32BAFF` | Hover highlights, info chips |
+| primary.dark | `#08599A` | `#139CE0` | Pressed state |
+| primary.contrastText | `#FFF` | `#1a1625` | Text and icons on primary fills |
+| secondary | `#8A8D93` | `#8A8D93` | Muted actions, secondary buttons |
+| success | `#56CA00` | `#56CA00` | Present/check-in, positive status |
+| error | `#FF4C51` | `#FF4C51` | Validation errors, absent/alert status |
+| warning | `#FFB400` | `#FFB400` | Late/partial attendance |
+| purple (other) | `#9155FD` | `#9155FD` | Used sparingly for special roles |
+
+The light-mode primary is dark enough to work as text on `background.paper`, `background.default` and the bordered skin, and under white text (≥ 4.5:1 on each). Dark mode keeps the bright blue because it is used as text on dark surfaces; anything drawn on a primary fill (contained buttons, the active menu item) uses `primary.contrastText`, never hard-coded white.
 
 ### Surfaces
 
@@ -44,8 +47,10 @@ One accent (primary blue) ≤10% of surface. Neutrals tinted toward cool purple-
 
 ### Border on inputs (OutlinedInput)
 
-- Default: `rgba(main, 0.22)`
-- Hover: `rgba(main, 0.32)`
+The border is the only thing marking a field's bounds, so it must stay ≥ 3:1 against `background.paper` (WCAG 1.4.11).
+
+- Default: `rgba(main, 0.6)` light / `rgba(main, 0.45)` dark
+- Hover: `rgba(main, 0.7)` light / `rgba(main, 0.55)` dark
 - Disabled: `text.disabled`
 
 ---
@@ -189,7 +194,7 @@ Secondary text actions (map, preview): `variant='text'` `size='small'` `color='s
 ### TextField / OutlinedInput
 
 - Label color: `text.secondary`
-- Border: `rgba(main, 0.22)` → hover `0.32` → focused `primary.main`
+- Border: `rgba(main, 0.6)` light / `0.45` dark → hover `0.7` / `0.55` → focused `primary.main`
 - Disabled: `text.disabled` border, `borderBottomStyle: solid` for standard variant
 - `InputAdornment` + `IconButton` for end-of-input actions (clear, etc.)
 
@@ -243,6 +248,7 @@ Section label pattern:
 WCAG 2.1 AA:
 - Body text contrast ≥ 4.5:1
 - UI components / large text ≥ 3:1
+- Text on primary fills uses `primary.contrastText` (white text on `#16B1FF` is only 2.4:1)
 - Keyboard navigation on all interactive elements
 - Dark mode supported (primary mode)
 - Every interactive element **must** have an `id` prop (kebab-case)

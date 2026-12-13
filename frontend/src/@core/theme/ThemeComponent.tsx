@@ -23,6 +23,7 @@ import typography from './typography';
 
 // ** Theme
 import themeOptions from './ThemeOptions';
+import ColorSchemeSync from './ColorSchemeSync';
 import UserThemeOptions from '@/layouts/UserThemeOptions';
 
 // ** Global Styles
@@ -77,6 +78,7 @@ const ThemeComponent = (props: Props) => {
 
   return (
     <ThemeProvider theme={theme}>
+      <ColorSchemeSync mode={settings.mode} />
       <CssBaseline />
       <GlobalStyles styles={() => GlobalStyling(theme, settings) as any} />
       {children}

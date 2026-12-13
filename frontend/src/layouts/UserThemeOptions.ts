@@ -20,20 +20,6 @@ const UserThemeOptions = (): ThemeOptions => {
   // const palette = corePalette(mode, skin, themeColor)
 
   return {
-    palette: {
-      primary: {
-        light: '#32BAFF',
-        main: '#16B1FF',
-        dark: '#139CE0',
-        contrastText: '#FFF',
-      },
-      // secondary: {
-      //   light: '#32BAFF',
-      //   main: '#16B1FF',
-      //   dark: '#139CE0',
-      //   contrastText: '#FFF',
-      // },
-    },
     breakpoints: {
       values: {
         xs: 0,

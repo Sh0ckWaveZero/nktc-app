@@ -40,15 +40,17 @@ interface SecurityMenuItemProps {
 
 // ตัวเลือกที่ปิดอยู่ต้องมี tooltip อธิบายเหตุผล tooltip จึงห่อตัวข้างในของ MenuItem แทนการห่อ MenuItem ด้วย span
 // เพราะ role="menu" รับได้เฉพาะ menuitem เป็นลูก
-const MenuItemBody = styled('span')(({ theme }) => ({
+const MENU_ITEM_PADDING = '6px 16px';
+
+const MenuItemBody = styled('span')({
   display: 'flex',
   alignItems: 'center',
   width: '100%',
-  minHeight: 48,
-  padding: theme.spacing(0, 2),
+  // MenuItem ตัวนอกเป็น p: 0 เพื่อให้ tooltip ครอบทั้งแถว กล่องข้างในจึงต้องวาด padding เอง ค่าต้องเท่ากับ padding เริ่มต้นของ MenuItem ไม่งั้นแถวไม่เรียงตรงกับตัวเลือกอื่น
+  padding: MENU_ITEM_PADDING,
   // MenuItem ที่ disabled เป็น pointer-events: none ทั้งก้อน ต้องคืนให้ตัวข้างใน tooltip จึงยังขึ้นเมื่อชี้
   pointerEvents: 'auto',
-}));
+});
 
 const SecurityMenuItem = ({
   id,
