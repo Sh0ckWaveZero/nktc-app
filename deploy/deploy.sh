@@ -18,8 +18,7 @@ fail() {
 require_file() {
   local file_path="$1"
 
-  # -r instead of -f: env files may be 1Password-mounted named pipes.
-  [[ -r "$file_path" ]] || fail "Missing required file: $file_path"
+  [[ -f "$file_path" ]] || fail "Missing required file: $file_path"
 }
 
 detect_compose() {
