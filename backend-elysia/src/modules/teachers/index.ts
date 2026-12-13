@@ -29,6 +29,18 @@ export const teachers = new Elysia({ prefix: "/teachers" })
           },
         )
         .get(
+          "/stats",
+          async ({ query }) => {
+            return TeacherService.stats(query);
+          },
+          {
+            query: TeacherModel.statsQuery,
+            detail: {
+              summary: "Count teachers that match a search term",
+            },
+          },
+        )
+        .get(
           "/download-template",
           ({ set }) => {
             const buffer = TeacherService.generateTemplate();

@@ -4,6 +4,7 @@ import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
@@ -14,17 +15,14 @@ import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
 import Typography from '@mui/material/Typography';
 import { alpha, useTheme } from '@mui/material/styles';
+import { visuallyHidden } from '@mui/utils';
 import { HumanMaleBoard } from 'mdi-material-ui';
-import React, { Fragment, useCallback, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { Fragment, lazy, Suspense, useCallback, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { useResponsive } from '@/@core/hooks/useResponsive';
 import { AppTeacherDataGrid } from '@/@core/components/data-grid/AppListDataGrid';
 import { AppListCard, AppListCardHeader, type ListSummaryItem } from '@/@core/components/list-page';
 import { toast } from 'react-toastify';
 
-import AddTeacherDrawer from '@/views/apps/teacher/list/AddUserDrawer';
-import DialogEditUserInfo from '@/views/apps/admin/teacher/DialogEditUserInfo';
-import ResetPasswordDialog from '@/views/apps/admin/teacher/ResetPasswordDialog';
-import SidebarAddClassroom from '@/views/apps/teacher/list/AddClassroomDrawer';
 import TableHeader from '@/views/apps/teacher/list/TableHeader';
 import DialogDeleteTeacher from '@/views/apps/admin/teacher/DialogDeleteTeacher';
 import TeacherMobileCard from '@/views/apps/teacher/list/components/TeacherMobileCard';
@@ -33,12 +31,94 @@ import ConfirmDialog, { type ConfirmDialogOptions } from '@/@core/components/dia
 
 import { useTeacherList } from '@/views/apps/teacher/list/hooks/useTeacherList';
 import { getColumns } from '@/views/apps/teacher/list/utils/getColumns';
-import { PAGE_SIZE_OPTIONS } from '@/views/apps/teacher/list/constants';
+import { ITEMS_PER_PAGE, PAGE_SIZE_OPTIONS } from '@/views/apps/teacher/list/constants';
 import httpClient from '@/@core/utils/http';
 import { authConfig } from '@/configs/auth';
-import { useImportTeachers, useResetMfaForAdmin, useResetPasskeyForAdmin, type TeacherImportResult } from '@/hooks/queries';
+import {
+  fetchAllTeachers,
+  useImportTeachers,
+  useResetMfaForAdmin,
+  useResetPasskeyForAdmin,
+  type TeacherImportResult,
+} from '@/hooks/queries';
 import ConfirmResetDialog from '@/views/apps/user/view/ConfirmResetDialog';
 import { type Teacher, getFullName } from '@/views/apps/teacher/list/utils/teacherUtils';
+
+const loadAddTeacherDrawer = () => import('@/views/apps/teacher/list/AddUserDrawer');
+const loadAddClassroomDrawer = () => import('@/views/apps/teacher/list/AddClassroomDrawer');
+const loadDialogEditUserInfo = () => import('@/views/apps/admin/teacher/DialogEditUserInfo');
+const loadResetPasswordDialog = () => import('@/views/apps/admin/teacher/ResetPasswordDialog');
+
+const AddTeacherDrawer = lazy(loadAddTeacherDrawer);
+const SidebarAddClassroom = lazy(loadAddClassroomDrawer);
+const DialogEditUserInfo = lazy(loadDialogEditUserInfo);
+const ResetPasswordDialog = lazy(loadResetPasswordDialog);
+
+const preloadAddTeacherDrawer = () => {
+  void loadAddTeacherDrawer();
+};
+
+const preloadAddClassroomDrawer = () => {
+  void loadAddClassroomDrawer();
+};
+
+const preloadRowDialogs = () => {
+  void loadDialogEditUserInfo();
+  void loadResetPasswordDialog();
+  void loadAddClassroomDrawer();
+};
+
+const DialogLoadingFallback = () => (
+  <Box
+    role='status'
+    sx={{
+      position: 'fixed',
+      inset: 0,
+      zIndex: (theme) => theme.zIndex.modal - 1,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      bgcolor: (theme) => alpha(theme.palette.common.black, 0.32),
+    }}
+  >
+    <Box component='span' sx={visuallyHidden}>
+      กำลังเปิดหน้าต่าง
+    </Box>
+    <CircularProgress />
+  </Box>
+);
+
+const ListStatus = ({ message }: { message: string }) => (
+  <Box component='span' role='status' sx={visuallyHidden}>
+    {message}
+  </Box>
+);
+
+const getMobileListStatus = (isLoading: boolean, displayedCount: number, totalCount: number): string => {
+  if (isLoading) return 'กำลังโหลดรายชื่อครู';
+  if (totalCount === 0) return 'ไม่มีข้อมูลครู';
+
+  return `แสดงครู ${displayedCount} จาก ${totalCount} คน`;
+};
+
+const PAGINATION_ARIA_LABELS: Record<'first' | 'previous' | 'next' | 'last', string> = {
+  first: 'ไปหน้าแรก',
+  previous: 'ไปหน้าก่อนหน้า',
+  next: 'ไปหน้าถัดไป',
+  last: 'ไปหน้าสุดท้าย',
+};
+
+const TeacherListLoadError = ({ onRetry }: { onRetry: () => void }) => (
+  <Box sx={{ px: { xs: 3, sm: 4, lg: 5 }, py: 6, textAlign: 'center' }}>
+    <Alert severity='error' sx={{ justifyContent: 'center', mb: 3, textAlign: 'left' }}>
+      <AlertTitle>โหลดรายชื่อไม่สำเร็จ</AlertTitle>
+      ตรวจสอบการเชื่อมต่อ แล้วลองใหม่
+    </Alert>
+    <Button id='retry-teacher-list-button' variant='contained' onClick={onRetry}>
+      ลองใหม่
+    </Button>
+  </Box>
+);
 
 const getErrorMessage = (error: any, fallback: string) => {
   if (typeof error?.response?.data?.message === 'string') {
@@ -96,6 +176,7 @@ const TeacherListPage = () => {
   const {
     // State
     searchValue,
+    page,
     pageSize,
     addUserOpen,
     addClassroomOpen,
@@ -105,16 +186,21 @@ const TeacherListPage = () => {
     openResetLoginDays,
     currentTeacher,
     teachers,
+    totalCount,
+    allTeacherCount,
+    activeTeacherCount,
+    classroomAssignedCount,
+    hasNextPage,
+    isFetchingNextPage,
     isSubmittingClassroom,
     isLoadingTeachers,
-    displayedTeachers,
-    isLoadingMore,
+    isLoadError,
     isResettingLoginDays,
     isAdmin,
     defaultValue,
 
     // Actions
-    setPageSize,
+    handlePaginationModelChange,
     handleFilter,
     toggleAddUserDrawer,
     toggleAddClassroomDrawer,
@@ -135,6 +221,7 @@ const TeacherListPage = () => {
     handleAddClassroom,
     handleLoadMore,
     refreshTeachers,
+    retryLoadTeachers,
   } = useTeacherList();
   const { mutate: importTeachers, isPending: isImporting } = useImportTeachers();
   const resetMfaMutation = useResetMfaForAdmin();
@@ -157,19 +244,11 @@ const TeacherListPage = () => {
       toast.error(getErrorMessage(error, 'เกิดข้อผิดพลาดในการรีเซ็ต'));
     }
   };
-  const activeTeacherCount = useMemo(
-    () => teachers.filter((teacher) => String(teacher.status).toLowerCase() === 'active').length,
-    [teachers],
-  );
-  const classroomAssignedCount = useMemo(
-    () => teachers.filter((teacher) => (teacher.teacherOnClassroom || []).length > 0).length,
-    [teachers],
-  );
   const importToolIsBusy = isDownloadingTemplate || isExporting || isImporting;
   const teacherSummaryItems = useMemo<ListSummaryItem[]>(
     () => [
-      { label: 'เปิดใช้งาน', value: activeTeacherCount, color: 'success' },
-      { label: 'มีห้องที่ปรึกษา', value: classroomAssignedCount, color: 'primary' },
+      { label: 'เปิดใช้งาน', value: activeTeacherCount ?? '...', color: 'success' },
+      { label: 'มีห้องที่ปรึกษา', value: classroomAssignedCount ?? '...', color: 'primary' },
       {
         label: importToolIsBusy ? 'กำลังประมวลผลไฟล์' : 'พร้อมนำเข้าไฟล์',
         value: importToolIsBusy ? '...' : '.xlsx',
@@ -181,14 +260,16 @@ const TeacherListPage = () => {
   const resetLoginDaysDialogOptions = useMemo<ConfirmDialogOptions>(() => {
     return {
       title: 'ยืนยันการรีเซตวันเข้าใช้งานทั้งหมด',
-      message: `ระบบจะล้างประวัติวันเข้าใช้งานของครู / บุคลากรทั้งหมด ${teachers.length} คน และเริ่มนับใหม่ตั้งแต่การล็อกอินครั้งถัดไป`,
+      message: allTeacherCount
+        ? `ระบบจะล้างประวัติวันเข้าใช้งานของครู / บุคลากรทั้งหมด ${allTeacherCount} คน และเริ่มนับใหม่ตั้งแต่การล็อกอินครั้งถัดไป`
+        : 'ระบบจะล้างประวัติวันเข้าใช้งานของครู / บุคลากรทั้งหมด และเริ่มนับใหม่ตั้งแต่การล็อกอินครั้งถัดไป',
       severity: 'warning',
       confirmText: 'รีเซตทั้งหมด',
       cancelText: 'ยกเลิก',
       showWarning: true,
       warningMessage: 'การดำเนินการนี้จะล้างสถิติวันเข้าใช้งานของครูทุกคนพร้อมกัน และไม่สามารถกู้ค่าที่ลบไปแล้วกลับมาได้',
     };
-  }, [teachers.length]);
+  }, [allTeacherCount]);
 
   // ** Memoized Columns
   const columns = useMemo(
@@ -202,9 +283,21 @@ const TeacherListPage = () => {
         handleResetPasskey,
         isAdmin,
         onAddClassroom: handleAddClassroom,
+        onAddClassroomIntent: preloadAddClassroomDrawer,
+        onRowMenuOpen: preloadRowDialogs,
         theme,
       }),
-    [handleEdit, handleDelete, handleChangePassword, handleResetMfa, handleResetPasskey, isAdmin, handleAddClassroom, isMobile, theme],
+    [
+      handleEdit,
+      handleDelete,
+      handleChangePassword,
+      handleResetMfa,
+      handleResetPasskey,
+      isAdmin,
+      handleAddClassroom,
+      isMobile,
+      theme,
+    ],
   );
 
   const handleDownloadTemplate = async () => {
@@ -234,16 +327,23 @@ const TeacherListPage = () => {
   };
 
   const handleExport = async () => {
-    if (teachers.length === 0) {
+    if (totalCount === 0) {
       toast.warning('ไม่มีข้อมูลครู/บุคลากรสำหรับ export');
       return;
     }
 
     try {
       setIsExporting(true);
-      const XLSX = await import('xlsx');
+      // ตารางเก็บได้แค่หน้าที่เปิดอยู่ จึงขอครูที่ตรงกับคำค้นหาทุกคนจาก server ตอน export
+      const [XLSX, exportTeachers] = await Promise.all([import('xlsx'), fetchAllTeachers<Teacher>(searchValue.trim())]);
+
+      if (exportTeachers.length === 0) {
+        toast.warning('ไม่มีข้อมูลครู/บุคลากรสำหรับ export');
+        return;
+      }
+
       const worksheet = XLSX.utils.json_to_sheet(
-        teachers.map((teacher) => ({
+        exportTeachers.map((teacher) => ({
           ชื่อผู้ใช้: teacher.user?.username || '',
           รหัสครู: teacher.teacherId || '',
           คำนำหน้า: teacher.user?.account?.title || '',
@@ -294,7 +394,6 @@ const TeacherListPage = () => {
           onSuccess: (result) => {
             setImportResult(result);
             setIsImportResultOpen(true);
-            refreshTeachers();
 
             if (result.failed > 0 || result.imported === 0) {
               toast.warning(result.message);
@@ -321,9 +420,10 @@ const TeacherListPage = () => {
           <AppListCard id='teacher-list-card'>
             <AppListCardHeader
               id='teacher-list-card-header'
+              titleComponent='h1'
               icon={<HumanMaleBoard />}
               title='ครู / บุคลากร'
-              count={teachers.length}
+              count={totalCount}
               countUnit='คน'
               description='ค้นหา จัดการ และนำเข้าข้อมูลครู/บุคลากรได้จากแผงเดียว'
               summaryItems={teacherSummaryItems}
@@ -331,6 +431,7 @@ const TeacherListPage = () => {
             <TableHeader
               value={searchValue}
               handleFilter={handleFilter}
+              onAddIntent={preloadAddTeacherDrawer}
               toggle={toggleAddUserDrawer}
               onDownloadTemplate={handleDownloadTemplate}
               onResetLoginDays={handleOpenResetLoginDays}
@@ -340,13 +441,16 @@ const TeacherListPage = () => {
               isResettingLoginDays={isResettingLoginDays}
               isExporting={isExporting}
               isImporting={isImporting}
-              canExport={teachers.length > 0}
+              canExport={totalCount > 0}
               showResetLoginDays={isAdmin}
-              canResetLoginDays={isAdmin && teachers.length > 0}
+              canResetLoginDays={isAdmin && allTeacherCount !== 0}
             />
-            {isMobile ? (
+            {isLoadError ? (
+              <TeacherListLoadError onRetry={retryLoadTeachers} />
+            ) : isMobile ? (
               <Box
                 id='teacher-mobile-list-container'
+                aria-busy={isLoadingTeachers}
                 sx={{
                   display: 'flex',
                   flexDirection: 'column',
@@ -357,6 +461,7 @@ const TeacherListPage = () => {
                     alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.04 : 0.025),
                 }}
               >
+                <ListStatus message={getMobileListStatus(isLoadingTeachers, teachers.length, totalCount)} />
                 {isLoadingTeachers ? (
                   <Box
                     sx={{
@@ -372,7 +477,7 @@ const TeacherListPage = () => {
                       กำลังโหลด...
                     </Typography>
                   </Box>
-                ) : displayedTeachers.length === 0 ? (
+                ) : teachers.length === 0 ? (
                   <Box
                     sx={{
                       display: 'flex',
@@ -390,10 +495,11 @@ const TeacherListPage = () => {
                   </Box>
                 ) : (
                   <>
-                    {displayedTeachers.map((teacher) => (
+                    {teachers.map((teacher, index) => (
                       <TeacherMobileCard
                         key={teacher.id}
                         teacher={teacher}
+                        deferRender={index >= ITEMS_PER_PAGE}
                         onEdit={handleEdit}
                         onDelete={handleDelete}
                         onChangePassword={handleChangePassword}
@@ -401,37 +507,57 @@ const TeacherListPage = () => {
                         onResetPasskey={handleResetPasskey}
                         isAdmin={isAdmin}
                         onAddClassroom={handleAddClassroom}
+                        onMenuOpen={preloadRowDialogs}
                       />
                     ))}
-                    {/* Infinite scroll trigger */}
-                    {displayedTeachers.length < teachers.length && (
-                      <InfiniteScrollTrigger onLoadMore={handleLoadMore} isLoading={isLoadingMore} />
+                    {hasNextPage && <InfiniteScrollTrigger onLoadMore={handleLoadMore} itemCount={teachers.length} />}
+                    {isFetchingNextPage && (
+                      <Box role='status' sx={{ display: 'flex', justifyContent: 'center', py: 1 }}>
+                        <CircularProgress size={20} />
+                        <Box component='span' sx={visuallyHidden}>
+                          กำลังโหลดครูเพิ่มเติม
+                        </Box>
+                      </Box>
                     )}
                   </>
                 )}
               </Box>
             ) : (
-              <Box id='teacher-data-grid-container' sx={{ '& .MuiDataGrid-root': { minHeight: 440 } }}>
+              <Box
+                id='teacher-data-grid-container'
+                aria-busy={isLoadingTeachers}
+                sx={{
+                  '& .MuiDataGrid-root': { minHeight: 440 },
+                  // ธีมปิดเส้นขอบ focus ของช่องตารางไว้ ผู้ใช้คีย์บอร์ดจึงไม่เห็นว่าอยู่ช่องไหน (&& เพิ่ม specificity ให้ชนะธีม)
+                  '&& .MuiDataGrid-cell:focus-visible, && .MuiDataGrid-columnHeader:focus-visible': {
+                    outline: '2px solid',
+                    outlineColor: 'text.primary',
+                    outlineOffset: '-2px',
+                  },
+                }}
+              >
+                <ListStatus message={isLoadingTeachers ? 'กำลังโหลดรายชื่อครู' : ''} />
                 <AppTeacherDataGrid
+                  aria-labelledby='teacher-list-card-header-title'
                   disableColumnMenu
+                  paginationMode='server'
+                  rowCount={totalCount}
+                  paginationModel={{ page, pageSize }}
+                  onPaginationModelChange={handlePaginationModelChange}
                   rows={teachers}
                   loading={isLoadingTeachers}
                   getRowHeight={() => 'auto'}
                   columns={columns as any}
-                  initialState={{
-                    pagination: {
-                      paginationModel: { pageSize, page: 0 },
-                    },
-                  }}
                   pageSizeOptions={PAGE_SIZE_OPTIONS}
-                  onPaginationModelChange={(model) => setPageSize(model.pageSize)}
                   disableRowSelectionOnClick
                   localeText={{ noRowsLabel: 'ไม่มีข้อมูล' }}
                   slotProps={{
-                    pagination: {
+                    // v8 ส่ง prop ของแถบแบ่งหน้าผ่าน basePagination เท่านั้น ส่วน slot pagination เป็นตัว GridPagination ที่ไม่รับ prop
+                    basePagination: {
                       labelRowsPerPage: 'แถวต่อหน้า',
-                      labelDisplayedRows: ({ from, to, count }: { from: number; to: number; count: number }) =>
+                      labelDisplayedRows: ({ from, to, count }) =>
                         `${from}–${to} จาก ${count !== -1 ? count : `มากกว่า ${to}`}`,
+                      getItemAriaLabel: (type) => PAGINATION_ARIA_LABELS[type],
                     },
                   }}
                   sx={{
@@ -452,42 +578,50 @@ const TeacherListPage = () => {
           </AppListCard>
         </Grid>
         {addUserOpen && (
-          <AddTeacherDrawer
-            open={addUserOpen}
-            toggle={toggleAddUserDrawer}
-            data={teachers}
-            onSubmitForm={onHandleAddTeacher}
-          />
+          <Suspense fallback={<DialogLoadingFallback />}>
+            <AddTeacherDrawer
+              open={addUserOpen}
+              toggle={toggleAddUserDrawer}
+              data={teachers}
+              onSubmitForm={onHandleAddTeacher}
+            />
+          </Suspense>
         )}
         {addClassroomOpen && (
-          <SidebarAddClassroom
-            open={addClassroomOpen}
-            toggle={toggleAddClassroomDrawer}
-            onSubmitted={onSubmittedClassroom}
-            defaultValues={defaultValue}
-            isSubmitting={isSubmittingClassroom}
-          />
+          <Suspense fallback={<DialogLoadingFallback />}>
+            <SidebarAddClassroom
+              open={addClassroomOpen}
+              toggle={toggleAddClassroomDrawer}
+              onSubmitted={onSubmittedClassroom}
+              defaultValues={defaultValue}
+              isSubmitting={isSubmittingClassroom}
+            />
+          </Suspense>
         )}
       </Grid>
       {openDialogEdit && (
-        <Box id='teacher-edit-dialog-container'>
-          <DialogEditUserInfo
-            show={openDialogEdit}
-            data={currentTeacher}
-            onClose={onHandleEditClose}
-            onSubmitForm={handleEditTeacher}
-          />
-        </Box>
+        <Suspense fallback={<DialogLoadingFallback />}>
+          <Box id='teacher-edit-dialog-container'>
+            <DialogEditUserInfo
+              show={openDialogEdit}
+              data={currentTeacher}
+              onClose={onHandleEditClose}
+              onSubmitForm={handleEditTeacher}
+            />
+          </Box>
+        </Suspense>
       )}
       {openChangePassword && (
-        <Box id='teacher-change-password-dialog-container'>
-          <ResetPasswordDialog
-            show={openChangePassword}
-            data={currentTeacher}
-            onClose={onHandleChangePasswordClose}
-            onSubmitForm={handleChangePasswordTeacher}
-          />
-        </Box>
+        <Suspense fallback={<DialogLoadingFallback />}>
+          <Box id='teacher-change-password-dialog-container'>
+            <ResetPasswordDialog
+              show={openChangePassword}
+              data={currentTeacher}
+              onClose={onHandleChangePasswordClose}
+              onSubmitForm={handleChangePasswordTeacher}
+            />
+          </Box>
+        </Suspense>
       )}
       <ConfirmResetDialog
         dialogId='teacher-reset-mfa'
@@ -635,6 +769,7 @@ const TeacherListPage = () => {
         hidden
         type='file'
         accept='.xlsx'
+        aria-label='เลือกไฟล์ Excel สำหรับนำเข้าข้อมูลครู'
         onChange={handleImportFile}
       />
     </Fragment>

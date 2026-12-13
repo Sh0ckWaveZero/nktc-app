@@ -1,5 +1,5 @@
 // ** React Imports
-import { useState, useMemo, useEffect, useCallback, memo } from 'react';
+import { useState, useMemo, useCallback, memo } from 'react';
 
 // ** MUI Imports
 import {
@@ -12,6 +12,7 @@ import {
   Checkbox,
   CircularProgress,
   Button,
+  IconButton,
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { BoxProps } from '@mui/material/Box';
@@ -51,9 +52,10 @@ const checkedIcon = <MdCheckBox />;
 const LoadingFallback = memo(() => (
   <Box
     id='classroom-loading-fallback'
+    role='status'
     sx={{ p: 5, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 200 }}
   >
-    <CircularProgress id='classroom-loading-spinner' />
+    <CircularProgress id='classroom-loading-spinner' aria-label='กำลังโหลดข้อมูล' />
     <Typography id='classroom-loading-text' sx={{ ml: 2 }}>
       กำลังโหลดข้อมูล...
     </Typography>
@@ -112,16 +114,7 @@ const AddClassroomForm = memo(
     const { data: classroomsData, isLoading } = useClassrooms();
 
     // All hooks must be called before any conditional returns
-    const [values, setValues] = useState<Classroom[]>(defaultValues || []);
-
-    // Reset values when defaultValues change
-    // Using JSON.stringify for deep comparison to prevent unnecessary updates when array reference changes but content is the same
-    const defaultValuesKey = useMemo(() => JSON.stringify(defaultValues), [defaultValues]);
-
-    useEffect(() => {
-      setValues(defaultValues || []);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [defaultValuesKey]);
+    const [values, setValues] = useState<Classroom[]>(() => defaultValues || []);
 
     // Ensure classrooms is always an array - memoized
     const classrooms = useMemo(() => {
@@ -251,16 +244,24 @@ const SidebarAddClassroom = memo((props: SidebarAddClassroomType) => {
       variant='temporary'
       onClose={handleClose}
       ModalProps={{ keepMounted: true }}
+      slotProps={{ paper: { 'aria-labelledby': 'add-classroom-drawer-title' } }}
       sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
     >
       <Header id='add-classroom-drawer-header'>
         <Typography id='add-classroom-drawer-title' variant='h6'>
           เพิ่มห้องที่ปรึกษา
         </Typography>
-        <Close id='add-classroom-drawer-close' fontSize='small' onClick={handleClose} sx={{ cursor: 'pointer' }} />
+        <IconButton id='add-classroom-drawer-close' aria-label='ปิด' onClick={handleClose}>
+          <Close fontSize='small' />
+        </IconButton>
       </Header>
       <Box id='add-classroom-drawer-content' sx={{ p: 5 }}>
-        <AddClassroomForm onSubmitted={onSubmitted} defaultValues={defaultValues} isSubmitting={isSubmitting} />
+        <AddClassroomForm
+          key={JSON.stringify(defaultValues)}
+          onSubmitted={onSubmitted}
+          defaultValues={defaultValues}
+          isSubmitting={isSubmitting}
+        />
       </Box>
     </Drawer>
   );

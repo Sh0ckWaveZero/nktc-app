@@ -1,58 +1,37 @@
 'use client';
 
-import { Box, CircularProgress } from '@mui/material';
-import React, { useEffect, useRef } from 'react';
+import { Box } from '@mui/material';
+import { useEffect, useRef } from 'react';
 
 interface InfiniteScrollTriggerProps {
   onLoadMore: () => void;
-  isLoading: boolean;
+  itemCount: number;
 }
 
-const InfiniteScrollTrigger = ({ onLoadMore, isLoading }: InfiniteScrollTriggerProps) => {
-  const observerRef = useRef<IntersectionObserver | null>(null);
+const InfiniteScrollTrigger = ({ onLoadMore, itemCount }: InfiniteScrollTriggerProps) => {
   const triggerRef = useRef<HTMLDivElement | null>(null);
 
+  // The observer reports once per observe(), so re-observing after each page keeps loading while the trigger stays in view
   useEffect(() => {
-    if (!triggerRef.current) return;
+    const trigger = triggerRef.current;
 
-    // Create Intersection Observer
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        const [entry] = entries;
-        if (entry.isIntersecting && !isLoading) {
+    if (!trigger) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
           onLoadMore();
         }
       },
-      {
-        root: null,
-        rootMargin: '100px', // Start loading 100px before reaching the trigger
-        threshold: 0.1,
-      },
+      { root: null, rootMargin: '100px', threshold: 0.1 },
     );
 
-    observerRef.current.observe(triggerRef.current);
+    observer.observe(trigger);
 
-    return () => {
-      if (observerRef.current && triggerRef.current) {
-        observerRef.current.unobserve(triggerRef.current);
-      }
-    };
-  }, [onLoadMore, isLoading]);
+    return () => observer.disconnect();
+  }, [onLoadMore, itemCount]);
 
-  return (
-    <Box
-      ref={triggerRef}
-      sx={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        py: 3,
-        minHeight: 60,
-      }}
-    >
-      {isLoading && <CircularProgress size={24} />}
-    </Box>
-  );
+  return <Box ref={triggerRef} aria-hidden='true' sx={{ minHeight: 48 }} />;
 };
 
 export default InfiniteScrollTrigger;

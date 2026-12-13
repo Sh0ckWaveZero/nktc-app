@@ -1,16 +1,16 @@
 'use client';
 
-import { BriefcasePlusOutline } from 'mdi-material-ui';
+import { BriefcasePlusOutline, SchoolOutline } from 'mdi-material-ui';
 import { Badge, Box, Card, IconButton, Typography } from '@mui/material';
 import React from 'react';
 import Link from 'next/link';
 import { alpha, styled, useTheme } from '@mui/material/styles';
+import { visuallyHidden } from '@mui/utils';
 import RenderAvatar from '@/@core/components/avatar';
 import CustomChip from '@/@core/components/mui/chip';
-import IconifyIcon from '@/@core/components/icon';
 import { userRoleType, userStatusType } from '@/@core/utils/types';
 import { USER_ROLE_ICONS, USER_STATUS_COLORS } from '../constants';
-import { Teacher, getFullName, getTeacherDisplayData } from '../utils/teacherUtils';
+import { Teacher, getClassroomListText, getFullName, getTeacherDisplayData } from '../utils/teacherUtils';
 import RowOptions from './RowOptions';
 
 const StyledLink = styled(Link)({
@@ -19,8 +19,11 @@ const StyledLink = styled(Link)({
   textDecoration: 'none',
 });
 
+const CARD_PLACEHOLDER_HEIGHT = '15rem';
+
 interface TeacherMobileCardProps {
   teacher: Teacher;
+  deferRender?: boolean;
   onEdit: (teacher: Teacher) => void;
   onDelete: (teacher: Teacher) => void;
   onChangePassword: (teacher: Teacher) => void;
@@ -28,16 +31,28 @@ interface TeacherMobileCardProps {
   onResetPasskey?: (teacher: Teacher) => void;
   isAdmin?: boolean;
   onAddClassroom: (teacher: Teacher) => void;
+  onMenuOpen?: () => void;
 }
 
 const InfoLabel = ({ children }: { children: React.ReactNode }) => (
-  <Typography variant='caption' sx={{ color: 'text.disabled', fontWeight: 600, display: 'block', mb: 0.5 }}>
+  <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 0.5 }}>
     {children}
   </Typography>
 );
 
 const TeacherMobileCard = React.memo(
-  ({ teacher, onEdit, onDelete, onChangePassword, onResetMfa, onResetPasskey, isAdmin, onAddClassroom }: TeacherMobileCardProps) => {
+  ({
+    teacher,
+    deferRender = false,
+    onEdit,
+    onDelete,
+    onChangePassword,
+    onResetMfa,
+    onResetPasskey,
+    isAdmin,
+    onAddClassroom,
+    onMenuOpen,
+  }: TeacherMobileCardProps) => {
     const theme = useTheme();
     const displayData = getTeacherDisplayData(teacher);
     const fullName = getFullName(teacher);
@@ -63,6 +78,11 @@ const TeacherMobileCard = React.memo(
               : `linear-gradient(145deg, ${alpha(theme.palette.primary.main, 0.04)} 0%, ${theme.palette.background.paper} 55%)`,
           boxShadow: (theme) =>
             `0 10px 24px ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.12 : 0.07)}`,
+          ...(deferRender && {
+            contentVisibility: 'auto',
+            containIntrinsicInlineSize: 'none',
+            containIntrinsicBlockSize: `auto ${CARD_PLACEHOLDER_HEIGHT}`,
+          }),
         }}
       >
         {/* Header row: avatar + name + actions */}
@@ -70,7 +90,7 @@ const TeacherMobileCard = React.memo(
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flex: 1, minWidth: 0 }}>
             <RenderAvatar row={displayData} />
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <StyledLink href={`/apps/user/view/${teacher.id}`} passHref>
+              <StyledLink href={`/apps/user/view/${teacher.id}`} passHref prefetch={false}>
                 <Typography
                   variant='body2'
                   sx={{
@@ -85,7 +105,7 @@ const TeacherMobileCard = React.memo(
                   {fullName}
                 </Typography>
               </StyledLink>
-              <Typography variant='caption' sx={{ color: 'primary.main', fontWeight: 700 }}>
+              <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 700 }}>
                 @{displayData.username}
               </Typography>
             </Box>
@@ -98,6 +118,7 @@ const TeacherMobileCard = React.memo(
             handleResetMfa={onResetMfa}
             handleResetPasskey={onResetPasskey}
             isAdmin={isAdmin}
+            onMenuOpen={onMenuOpen}
           />
         </Box>
 
@@ -144,6 +165,7 @@ const TeacherMobileCard = React.memo(
               size='small'
               label={userStatusType[teacher.status as string]}
               color={USER_STATUS_COLORS[status]}
+              sx={{ color: 'text.primary' }}
             />
           </Box>
 
@@ -178,12 +200,24 @@ const TeacherMobileCard = React.memo(
           >
             <InfoLabel>ครูประจำชั้น</InfoLabel>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <Box component='span' sx={visuallyHidden}>
+                {getClassroomListText(teacher.classroomNames || [])}
+              </Box>
               <Badge
-                badgeContent={teacherOnClassroom.length > 0 ? teacherOnClassroom.length : '0'}
-                color={teacherOnClassroom.length > 0 ? 'primary' : 'secondary'}
-                sx={{ '& .MuiBadge-badge': { fontSize: 8, height: 16, minWidth: 16 } }}
+                badgeContent={teacherOnClassroom.length}
+                showZero
+                sx={{
+                  // สีขาวบนสีหลักของธีมคอนทราสต์ 2.4:1 ต่ำกว่าเกณฑ์ 4.5:1 จึงใช้คู่สีของตัวอักษรหลักแทน
+                  '& .MuiBadge-badge': {
+                    fontSize: 8,
+                    height: 16,
+                    minWidth: 16,
+                    color: 'background.paper',
+                    bgcolor: 'text.primary',
+                  },
+                }}
               >
-                <IconifyIcon icon='mdi:school-outline' width={20} height={20} style={{ color: classroomColor }} />
+                <SchoolOutline sx={{ fontSize: 20, color: classroomColor }} />
               </Badge>
               <IconButton
                 size='small'
@@ -204,21 +238,6 @@ const TeacherMobileCard = React.memo(
           </Box>
         </Box>
       </Card>
-    );
-  },
-  (prevProps, nextProps) => {
-    const prevDisplay = getTeacherDisplayData(prevProps.teacher);
-    const nextDisplay = getTeacherDisplayData(nextProps.teacher);
-
-    return (
-      prevDisplay.id === nextDisplay.id &&
-      prevDisplay.avatar === nextDisplay.avatar &&
-      prevDisplay.firstName === nextDisplay.firstName &&
-      prevDisplay.lastName === nextDisplay.lastName &&
-      prevDisplay.role === nextDisplay.role &&
-      prevDisplay.status === nextDisplay.status &&
-      JSON.stringify(prevProps.teacher.teacherOnClassroom) === JSON.stringify(nextProps.teacher.teacherOnClassroom) &&
-      prevProps.teacher.loginCountByUser?.length === nextProps.teacher.loginCountByUser?.length
     );
   },
 );

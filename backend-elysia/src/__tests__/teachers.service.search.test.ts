@@ -155,6 +155,54 @@ describe("TeacherService.search", () => {
   });
 });
 
+describe("TeacherService.stats", () => {
+  beforeEach(() => {
+    mockTeacherFindMany.mockReset();
+    mockTeacherCount.mockReset();
+    mockAuditLogFindMany.mockReset();
+  });
+
+  it("counts all, active and classroom-advising teachers when no search term is sent", async () => {
+    mockTeacherCount
+      .mockResolvedValueOnce(134)
+      .mockResolvedValueOnce(7)
+      .mockResolvedValueOnce(80);
+
+    const result = await TeacherService.stats({});
+
+    expect(mockTeacherCount.mock.calls.map(([args]) => args)).toEqual([
+      { where: undefined },
+      { where: { status: { equals: "active", mode: "insensitive" } } },
+      { where: { classrooms: { some: {} } } },
+    ]);
+    expect(result).toEqual({ total: 134, active: 7, withClassrooms: 80 });
+  });
+
+  it("narrows every count by the same condition the search uses", async () => {
+    mockTeacherCount.mockResolvedValue(0);
+    mockTeacherFindMany.mockResolvedValueOnce([]);
+    mockAuditLogFindMany.mockResolvedValueOnce([]);
+
+    await TeacherService.stats({ q: "som" });
+    await TeacherService.search({ q: "som" });
+
+    const searchWhere = mockTeacherFindMany.mock.calls[0][0].where;
+    const statsWheres = mockTeacherCount.mock.calls
+      .slice(0, 3)
+      .map(([args]) => args.where);
+
+    expect(statsWheres[0]).toEqual(searchWhere);
+    expect(statsWheres[1]).toEqual({
+      ...searchWhere,
+      status: { equals: "active", mode: "insensitive" },
+    });
+    expect(statsWheres[2]).toEqual({
+      ...searchWhere,
+      classrooms: { some: {} },
+    });
+  });
+});
+
 describe("TeacherService.resetAllLoginDays", () => {
   beforeEach(() => {
     mockTeacherFindMany.mockReset();

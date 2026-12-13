@@ -122,7 +122,7 @@ const normalizeClassroom = (classroom: any): ClassroomItem => ({
 /**
  * Hook to fetch classrooms list
  */
-export const useClassrooms = (params?: ClassroomQuery) => {
+export const useClassrooms = (params?: ClassroomQuery, options?: { enabled?: boolean }) => {
   return useQuery({
     queryKey: queryKeys.classrooms.list(params),
     queryFn: async () => {
@@ -132,8 +132,12 @@ export const useClassrooms = (params?: ClassroomQuery) => {
       return unwrapArrayResponse<ClassroomItem>(data).map(normalizeClassroom);
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
+    enabled: options?.enabled,
   });
 };
+
+/** อ่านห้องเรียนจาก cache และตามผลเมื่อ cache ถูกโหลด โดยไม่ส่ง request เอง */
+export const useCachedClassrooms = () => useClassrooms(undefined, { enabled: false });
 
 /**
  * Hook to fetch teacher's assigned classrooms with students

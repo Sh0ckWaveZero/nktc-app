@@ -36,6 +36,8 @@ const textFieldStyles = {
   },
 };
 
+const MAX_BIRTH_DATE = new Date();
+
 const DialogEditUserInfo = ({ show, data, onClose, onSubmitForm }: DialogEditUserInfoProps) => {
   const { control, errors, handleSubmit, reset } = useEditTeacherForm(data);
 
@@ -63,7 +65,15 @@ const DialogEditUserInfo = ({ show, data, onClose, onSubmitForm }: DialogEditUse
   });
 
   return (
-    <Dialog fullWidth open={show} maxWidth='md' scroll='body' onClose={handleClose} slots={{ transition: Fade }}>
+    <Dialog
+      fullWidth
+      open={show}
+      maxWidth='md'
+      scroll='body'
+      onClose={handleClose}
+      slots={{ transition: Fade }}
+      aria-labelledby='dialog-edit-user-info-title'
+    >
       <form onSubmit={onSubmit}>
         <DialogContent
           sx={{
@@ -77,13 +87,13 @@ const DialogEditUserInfo = ({ show, data, onClose, onSubmitForm }: DialogEditUse
             size='small'
             onClick={handleClose}
             sx={{ position: 'absolute', right: '1rem', top: '1rem' }}
-            aria-label='close dialog'
+            aria-label='ปิด'
           >
             <IconifyIcon icon='mdi:close' />
           </IconButton>
 
           <Box sx={{ mb: 8, textAlign: 'center' }}>
-            <Typography variant='h5' sx={{ mb: 3 }}>
+            <Typography id='dialog-edit-user-info-title' variant='h5' sx={{ mb: 3 }}>
               แก้ไขข้อมูลของครู/อาจารย์
             </Typography>
             <Typography variant='body2'>การแก้ไข้ข้อมูลนี้จะมีผลทันที</Typography>
@@ -190,7 +200,7 @@ const DialogEditUserInfo = ({ show, data, onClose, onSubmitForm }: DialogEditUse
                       value={field.value ? new Date(field.value) : null}
                       onChange={(newValue) => field.onChange(newValue)}
                       format='d MMMM yyyy'
-                      maxDate={new Date()}
+                      maxDate={MAX_BIRTH_DATE}
                       slotProps={{
                         textField: {
                           fullWidth: true,

@@ -9,7 +9,6 @@ import {
   IconButton,
   Stack,
   Tooltip,
-  Typography,
   styled,
   Button,
   DialogTitle,
@@ -18,12 +17,11 @@ import {
   DialogActions,
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
-import type { DataGridProps, GridColDef, GridPaginationModel, GridRenderCellParams, GridRowId } from '@mui/x-data-grid';
+import type { DataGridProps, GridPaginationModel, GridRowId } from '@mui/x-data-grid';
 import { useQueryClient } from '@tanstack/react-query';
 import RestoreAlert from 'mdi-material-ui/RestoreAlert';
-import TimelineCheckOutline from 'mdi-material-ui/TimelineCheckOutline';
 import Trophy from 'mdi-material-ui/Trophy';
-import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { AbilityContext } from '@/layouts/components/acl/Can';
 import CloseIcon from '@mui/icons-material/Close';
@@ -46,8 +44,7 @@ import ConfirmDialog, { type ConfirmDialogOptions } from '@/@core/components/dia
 import { SectionBox } from '@/@core/components/filter-panel';
 import { ToolButton, ToolButtonSlot } from '@/@core/components/toolbar';
 import { alpha } from '@mui/material/styles';
-
-type CellType = GridRenderCellParams<GoodnessSummaryRow>;
+import { useGoodnessSummaryColumns } from './components/GoodnessSummaryColumns';
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
   '& .MuiDialogContent-root': {
@@ -61,7 +58,6 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
 const TOOLBAR_RADIUS = 14;
 const DEFAULT_PAGE_SIZE = 10;
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
-const CELL_TEXT_SX = { fontWeight: 400, color: 'text.primary', textDecoration: 'none' } as const;
 const EMPTY_SUMMARY_ROWS: GoodnessSummaryRow[] = [];
 
 // ค่าคงที่ของ DataGrid ยกขึ้น module scope แทนการสร้างใหม่ทุก render
@@ -90,7 +86,6 @@ const DATA_GRID_SX = {
 /** ใช้ studentKey เป็น id ของแถว ไม่ต้องให้ server ส่ง field id เพิ่ม */
 const getRowId = (row: GoodnessSummaryRow): GridRowId => row.studentKey;
 const getRowHeight = (): 'auto' => 'auto';
-const getFullName = (row: GoodnessSummaryRow): string => `${row.title}${row.firstName} ${row.lastName}`.trim();
 
 const GoodnessSummaryReportPage = () => {
   // ** Hooks
@@ -117,8 +112,8 @@ const GoodnessSummaryReportPage = () => {
   const [info, setInfo] = useState<GoodnessSummaryRecord[]>([]);
   const [openConfirm, setOpenConfirm] = useState(false);
   const [openResetConfirm, setOpenResetConfirm] = useState(false);
-  const [goodnessId, setGoodnessId] = useState('');
   const [isResettingAll, setIsResettingAll] = useState(false);
+  const goodnessIdRef = useRef('');
 
   // ** Server State: รวมคะแนนและแบ่งหน้าฝั่ง server แล้ว cache รายหน้าด้วย React Query
   const summaryParams = useMemo<GoodnessSummaryParams>(
@@ -152,7 +147,7 @@ const GoodnessSummaryReportPage = () => {
   const onDeletedGoodness = (id: string): void => {
     handleClose();
     setOpenConfirm(true);
-    setGoodnessId(id);
+    goodnessIdRef.current = id;
   };
 
   const handleCloseConfirm = () => {
@@ -178,7 +173,7 @@ const GoodnessSummaryReportPage = () => {
       autoClose: false,
       hideProgressBar: true,
     });
-    deleteGoodnessIndividualById(goodnessId).then((res: any) => {
+    deleteGoodnessIndividualById(goodnessIdRef.current).then((res: any) => {
       if (res?.status === 204) {
         invalidateSummary();
         toast.dismiss(toastId);
@@ -232,127 +227,7 @@ const GoodnessSummaryReportPage = () => {
     [],
   );
 
-  // ** Columns (memo เพราะ renderCell ผูกกับ handleClickOpen เท่านั้น ไม่ต้องสร้างใหม่ทุก render)
-  const columns = useMemo<GridColDef<GoodnessSummaryRow>[]>(
-    () => [
-      {
-        flex: 0.05,
-        minWidth: 60,
-        field: 'runningNumber',
-        headerName: 'ลำดับ',
-        editable: false,
-        sortable: false,
-        hideSortIcons: true,
-        align: 'right',
-        renderCell: ({ row }: CellType) => (
-          <Typography noWrap variant='subtitle2' sx={CELL_TEXT_SX}>
-            {row.runningNumber}
-          </Typography>
-        ),
-      },
-      {
-        flex: 0.13,
-        minWidth: 160,
-        field: 'studentCode',
-        headerName: 'รหัสนักเรียน',
-        editable: false,
-        sortable: false,
-        hideSortIcons: true,
-        renderCell: ({ row }: CellType) => (
-          <Typography noWrap variant='subtitle2' sx={CELL_TEXT_SX}>
-            {row.studentCode}
-          </Typography>
-        ),
-      },
-      {
-        flex: 0.17,
-        minWidth: 150,
-        field: 'firstName',
-        headerName: 'ชื่อ-นามสกุล',
-        editable: false,
-        sortable: false,
-        hideSortIcons: true,
-        renderCell: ({ row }: CellType) => {
-          const fullName = getFullName(row);
-
-          return (
-            <Tooltip title={fullName} arrow>
-              <span>
-                <Typography noWrap variant='subtitle2' sx={CELL_TEXT_SX}>
-                  {fullName}
-                </Typography>
-              </span>
-            </Tooltip>
-          );
-        },
-      },
-      {
-        flex: 0.15,
-        minWidth: 160,
-        field: 'classroomName',
-        headerName: 'ชั้นเรียน',
-        editable: false,
-        sortable: false,
-        hideSortIcons: true,
-        renderCell: ({ row }: CellType) => (
-          <Tooltip title={row.classroomName} arrow>
-            <span>
-              <Typography variant='subtitle2' sx={CELL_TEXT_SX}>
-                {row.classroomName}
-              </Typography>
-            </span>
-          </Tooltip>
-        ),
-      },
-      {
-        flex: 0.15,
-        minWidth: 160,
-        field: 'records',
-        headerName: 'รายละเอียด',
-        editable: false,
-        sortable: false,
-        hideSortIcons: true,
-        align: 'center',
-        renderCell: ({ row }: CellType) => (
-          <Tooltip title={'รายละเอียด'} arrow>
-            <span>
-              <Button
-                aria-label='more'
-                aria-controls='long-menu'
-                aria-haspopup='true'
-                onClick={() => handleClickOpen(row.records)}
-                variant='contained'
-                startIcon={<TimelineCheckOutline sx={{ fontSize: 20 }} />}
-                size='medium'
-                color='success'
-                sx={{ color: 'text.secondary' }}
-              >
-                <Typography variant='subtitle2' sx={CELL_TEXT_SX}>
-                  รายละเอียด
-                </Typography>
-              </Button>
-            </span>
-          </Tooltip>
-        ),
-      },
-      {
-        flex: 0.1,
-        minWidth: 80,
-        field: 'goodnessScore',
-        headerName: 'คะแนนรวม',
-        editable: false,
-        sortable: false,
-        hideSortIcons: true,
-        align: 'center',
-        renderCell: ({ row }: CellType) => (
-          <Typography variant='subtitle2' sx={CELL_TEXT_SX}>
-            {row.goodnessScore}
-          </Typography>
-        ),
-      },
-    ],
-    [handleClickOpen],
-  );
+  const columns = useGoodnessSummaryColumns({ onOpenRecords: handleClickOpen });
 
   return (
     ability?.can('read', 'student-goodness-summary-report') && (

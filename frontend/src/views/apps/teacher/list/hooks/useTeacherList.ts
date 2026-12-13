@@ -1,53 +1,59 @@
-import { useState, useEffect, useCallback, useMemo, useDeferredValue } from 'react';
-import { useClassroomStore, useTeacherStore, useUserStore } from '@/store/index';
-import { useEffectOnce } from '@/hooks/userCommon';
-import { useResponsive } from '@/@core/hooks/useResponsive';
+import { useCallback, useMemo, useState } from 'react';
+import { useTeacherStore, useUserStore } from '@/store/index';
 import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
 import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
 import { generateErrorMessages } from '@/utils/event';
+import { useCachedClassrooms } from '@/hooks/queries/useClassrooms';
 import { Classroom } from '@/types/apps/teacherTypes';
 import { ResetPasswordByAdminRequest } from '@/types/apps/userTypes';
 import {
   Teacher,
-  TeacherArray,
-  extractTeacherArray,
   getClassroomDefaultValues,
   UpdateClassroomInfo,
   AddTeacherInfo,
   UpdateTeacherBody,
 } from '../utils/teacherUtils';
-import { ITEMS_PER_PAGE, SEARCH_DEBOUNCE_MS, INFINITE_SCROLL_LOAD_DELAY_MS } from '../constants';
+import { useTeacherCollection } from './useTeacherCollection';
 
 export const useTeacherList = () => {
   // ** Local State
-  const [searchValue, setSearchValue] = useState<string>('');
-  const [pageSize, setPageSize] = useState<number>(10);
   const [addUserOpen, setAddUserOpen] = useState<boolean>(false);
   const [addClassroomOpen, setAddClassroomOpen] = useState<boolean>(false);
   const [currentData, setCurrentData] = useState<Teacher | null>(null);
-  const deferredValue = useDeferredValue(searchValue);
   const [openDialogEdit, setOpenDialogEdit] = useState(false);
   const [openDialogDelete, setOpenDialogDelete] = useState(false);
   const [openChangePassword, setOpenChangePassword] = useState(false);
   const [openResetLoginDays, setOpenResetLoginDays] = useState(false);
   const [currentTeacher, setCurrentTeacher] = useState<Teacher | null>(null);
-  const [teachers, setTeachers] = useState<TeacherArray>([]);
   const [isSubmittingClassroom, setIsSubmittingClassroom] = useState(false);
-  const [refreshTrigger, setRefreshTrigger] = useState(0);
-  const [isLoadingTeachers, setIsLoadingTeachers] = useState(false);
   const [isResettingLoginDays, setIsResettingLoginDays] = useState(false);
 
-  // ** Infinite scroll state for mobile
-  const [displayedTeachers, setDisplayedTeachers] = useState<TeacherArray>([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  // ** Data
+  const {
+    searchValue,
+    teachers,
+    totalCount,
+    allTeacherCount,
+    activeTeacherCount,
+    classroomAssignedCount,
+    page,
+    pageSize,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading: isLoadingTeachers,
+    isError: isLoadError,
+    retryLoad: retryLoadTeachers,
+    handleFilter,
+    handlePaginationModelChange,
+    handleLoadMore,
+    refreshTeachers,
+  } = useTeacherCollection();
 
   // ** Hooks
   const { user } = useAuth();
   const { isAdmin } = useRole();
-  const { isMobile } = useResponsive();
 
   const { resetPasswordByAdmin } = useUserStore(
     (state) => ({
@@ -56,10 +62,9 @@ export const useTeacherList = () => {
     shallow,
   );
 
-  const { addTeacher, removeTeacher, resetAllLoginDays, update, updateClassroom, fetchTeacher } = useTeacherStore(
+  const { addTeacher, removeTeacher, resetAllLoginDays, update, updateClassroom } = useTeacherStore(
     (state) => ({
       addTeacher: state.addTeacher,
-      fetchTeacher: state.fetchTeacher,
       removeTeacher: state.removeTeacher,
       resetAllLoginDays: state.resetAllLoginDays,
       update: state.update,
@@ -68,86 +73,16 @@ export const useTeacherList = () => {
     shallow,
   );
 
-  const { classroom, fetchClassroom } = useClassroomStore(
-    (state) => ({
-      classroom: state.classroom,
-      fetchClassroom: state.fetchClassroom,
-    }),
-    shallow,
-  );
-
-  useEffectOnce(() => {
-    fetchClassroom();
-  });
-
-  // ** Fetch data on page load and when dependencies change
-  useEffect(() => {
-    let isMounted = true;
-    let timeoutId: NodeJS.Timeout;
-
-    const fetchData = async () => {
-      setIsLoadingTeachers(true);
-      try {
-        const res = await fetchTeacher({
-          q: deferredValue,
-          take: 1000,
-        });
-
-        if (isMounted) {
-          const teacherArray = extractTeacherArray(res);
-          setTeachers(teacherArray);
-          // Reset pagination when data changes
-          if (isMobile) {
-            setCurrentPage(1);
-            setDisplayedTeachers(teacherArray.slice(0, ITEMS_PER_PAGE));
-          }
-        }
-      } catch (error) {
-        console.error('Error fetching teachers:', error);
-        if (isMounted) {
-          setTeachers([]);
-          if (isMobile) {
-            setDisplayedTeachers([]);
-          }
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoadingTeachers(false);
-        }
-      }
-    };
-
-    // Debounce the search
-    timeoutId = setTimeout(() => {
-      fetchData();
-    }, SEARCH_DEBOUNCE_MS);
-
-    return () => {
-      isMounted = false;
-      clearTimeout(timeoutId);
-    };
-  }, [deferredValue, refreshTrigger, fetchTeacher, isMobile]);
-
-  // ** Update displayed teachers when teachers data changes (for mobile)
-  useEffect(() => {
-    if (isMobile && teachers.length > 0) {
-      const endIndex = currentPage * ITEMS_PER_PAGE;
-      setDisplayedTeachers(teachers.slice(0, endIndex));
-    } else if (!isMobile) {
-      // Reset displayed teachers when switching to desktop
-      setDisplayedTeachers([]);
-      setCurrentPage(1);
-    }
-  }, [teachers, currentPage, isMobile]);
+  const { data: classroomData } = useCachedClassrooms();
 
   // ** Memoized Values
-  const defaultValue = useMemo(() => getClassroomDefaultValues(currentData, classroom), [currentData, classroom]);
+  const classrooms = useMemo(
+    () => (classroomData ?? []).map(({ id, classroomId, name }) => ({ id, classroomId, name })),
+    [classroomData],
+  );
+  const defaultValue = useMemo(() => getClassroomDefaultValues(currentData, classrooms), [currentData, classrooms]);
 
   // ** Handlers
-  const handleFilter = useCallback((val: string) => {
-    setSearchValue(val);
-  }, []);
-
   const toggleAddUserDrawer = useCallback(() => {
     setAddUserOpen((prev) => !prev);
   }, []);
@@ -184,7 +119,7 @@ export const useTeacherList = () => {
         await updateClassroom(info);
         toast.dismiss(toastId);
         toast.success('บันทึกสำเร็จ');
-        setRefreshTrigger((prev) => prev + 1);
+        refreshTeachers();
         toggleAddClassroomDrawer();
       } catch (error) {
         toast.dismiss(toastId);
@@ -194,7 +129,7 @@ export const useTeacherList = () => {
         setIsSubmittingClassroom(false);
       }
     },
-    [currentData, updateClassroom, toggleAddClassroomDrawer],
+    [currentData, updateClassroom, toggleAddClassroomDrawer, refreshTeachers],
   );
 
   const handleEdit = useCallback((data: Teacher) => {
@@ -264,7 +199,7 @@ export const useTeacherList = () => {
         if (res?.name !== 'AxiosError') {
           toast.dismiss(toastId);
           toast.success('บันทึกข้อมูลสำเร็จ');
-          setRefreshTrigger((prev) => prev + 1);
+          refreshTeachers();
         } else {
           const { data: errorData } = res?.response || {};
           const message = generateErrorMessages[errorData?.message] || errorData?.message;
@@ -276,7 +211,7 @@ export const useTeacherList = () => {
         toast.error('เกิดข้อผิดพลาด');
       }
     },
-    [user, currentTeacher, update],
+    [user, currentTeacher, update, refreshTeachers],
   );
 
   const handleChangePasswordTeacher = useCallback(
@@ -303,7 +238,7 @@ export const useTeacherList = () => {
         if (res?.name !== 'AxiosError') {
           toast.dismiss(toastId);
           toast.success('เปลี่ยนรหัสผ่านสำเร็จ');
-          setRefreshTrigger((prev) => prev + 1);
+          refreshTeachers();
         } else {
           const { data: errorData } = res?.response || {};
           const message = generateErrorMessages[errorData?.message] || errorData?.message;
@@ -315,7 +250,7 @@ export const useTeacherList = () => {
         toast.error('เกิดข้อผิดพลาด');
       }
     },
-    [user, resetPasswordByAdmin],
+    [user, resetPasswordByAdmin, refreshTeachers],
   );
 
   const onHandleAddTeacher = useCallback(
@@ -356,7 +291,7 @@ export const useTeacherList = () => {
         if (res?.name !== 'AxiosError') {
           toast.dismiss(toastId);
           toast.success('เพิ่มข้อมูลสำเร็จ');
-          setRefreshTrigger((prev) => prev + 1);
+          refreshTeachers();
         } else {
           const { data: errorData } = res?.response || {};
           const message = generateErrorMessages[errorData?.message] || errorData?.message;
@@ -368,7 +303,7 @@ export const useTeacherList = () => {
         toast.error('เกิดข้อผิดพลาด');
       }
     },
-    [user, addTeacher],
+    [user, addTeacher, refreshTeachers],
   );
 
   const handleDeleteConfirm = useCallback(async () => {
@@ -388,7 +323,7 @@ export const useTeacherList = () => {
       if (res?.name !== 'AxiosError') {
         toast.dismiss(toastId);
         toast.success('ลบข้อมูลสำเร็จ');
-        setRefreshTrigger((prev) => prev + 1);
+        refreshTeachers();
       } else {
         const { data: errorData } = res?.response || {};
         const message = generateErrorMessages[errorData?.message] || errorData?.message;
@@ -399,17 +334,17 @@ export const useTeacherList = () => {
       toast.dismiss(toastId);
       toast.error('เกิดข้อผิดพลาด');
     }
-  }, [currentTeacher, removeTeacher]);
+  }, [currentTeacher, removeTeacher, refreshTeachers]);
 
   const handleResetLoginDaysConfirm = useCallback(async () => {
-    if (teachers.length === 0) {
+    if (allTeacherCount === 0) {
       toast.error('ไม่พบข้อมูลครู');
       return;
     }
 
     setIsResettingLoginDays(true);
 
-    const toastId = toast.info('กำลังรีเซตวันเข้าใช้งานของครูทั้งหมด...', {
+    const toastId = toast.info('กำลังรีเซ็ตวันเข้าใช้งานของครูทั้งหมด...', {
       autoClose: false,
       hideProgressBar: true,
     });
@@ -419,9 +354,9 @@ export const useTeacherList = () => {
 
       if (res?.name !== 'AxiosError') {
         toast.dismiss(toastId);
-        toast.success('รีเซตวันเข้าใช้งานของครูทั้งหมดสำเร็จ');
+        toast.success('รีเซ็ตวันเข้าใช้งานของครูทั้งหมดสำเร็จ');
         setOpenResetLoginDays(false);
-        setRefreshTrigger((prev) => prev + 1);
+        refreshTeachers();
       } else {
         const { data: errorData } = res?.response || {};
         const message = generateErrorMessages[errorData?.message] || errorData?.message;
@@ -434,30 +369,17 @@ export const useTeacherList = () => {
     } finally {
       setIsResettingLoginDays(false);
     }
-  }, [teachers.length, resetAllLoginDays]);
+  }, [allTeacherCount, resetAllLoginDays, refreshTeachers]);
 
   const handleAddClassroom = useCallback((teacher: Teacher) => {
     setAddClassroomOpen(true);
     setCurrentData(teacher);
   }, []);
 
-  const handleLoadMore = useCallback(() => {
-    if (!isLoadingMore) {
-      setIsLoadingMore(true);
-      setTimeout(() => {
-        setCurrentPage((prev) => prev + 1);
-        setIsLoadingMore(false);
-      }, INFINITE_SCROLL_LOAD_DELAY_MS);
-    }
-  }, [isLoadingMore]);
-
-  const refreshTeachers = useCallback(() => {
-    setRefreshTrigger((prev) => prev + 1);
-  }, []);
-
   return {
     // State
     searchValue,
+    page,
     pageSize,
     addUserOpen,
     addClassroomOpen,
@@ -468,17 +390,22 @@ export const useTeacherList = () => {
     openResetLoginDays,
     currentTeacher,
     teachers,
+    totalCount,
+    allTeacherCount,
+    activeTeacherCount,
+    classroomAssignedCount,
+    hasNextPage,
+    isFetchingNextPage,
     isSubmittingClassroom,
     isLoadingTeachers,
-    displayedTeachers,
-    isLoadingMore,
+    isLoadError,
     isResettingLoginDays,
     isAdmin,
     defaultValue,
 
     // Actions
-    setPageSize,
     handleFilter,
+    handlePaginationModelChange,
     toggleAddUserDrawer,
     toggleAddClassroomDrawer,
     onSubmittedClassroom,
@@ -498,5 +425,6 @@ export const useTeacherList = () => {
     handleAddClassroom,
     handleLoadMore,
     refreshTeachers,
+    retryLoadTeachers,
   };
 };

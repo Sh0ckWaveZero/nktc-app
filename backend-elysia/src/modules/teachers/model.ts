@@ -7,6 +7,9 @@ export const TeacherModel = {
     skip: t.Optional(t.Numeric()),
     take: t.Optional(t.Numeric()),
   }),
+  statsQuery: t.Object({
+    q: t.Optional(t.String()),
+  }),
   uploadBody: t.Object({
     file: t.String(),
   }),

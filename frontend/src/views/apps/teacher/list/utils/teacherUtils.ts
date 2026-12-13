@@ -57,12 +57,7 @@ export interface Teacher {
 export type TeacherArray = Teacher[];
 
 export type TeacherResponse =
-  | TeacherArray
-  | { data: TeacherArray }
-  | { teachers: TeacherArray }
-  | { items: TeacherArray }
-  | null
-  | undefined;
+  TeacherArray | { data: TeacherArray } | { teachers: TeacherArray } | { items: TeacherArray } | null | undefined;
 
 export interface UpdateClassroomInfo {
   id: string;
@@ -114,14 +109,33 @@ export const getFullName = (teacher: Teacher): string => {
   return `${title}${firstName} ${lastName}`.trim();
 };
 
+/** สร้าง key ของรายชื่อชั้นเรียนโดยไม่พึ่ง index ของ array ชื่อที่ซ้ำกันจะต่อลำดับที่เจอเข้าไปใน key */
+export const getClassroomTooltipRows = (names: string[]): { key: string; name: string }[] => {
+  const seenCounts = new Map<string, number>();
+
+  return names.map((name) => {
+    const seenCount = seenCounts.get(name) ?? 0;
+    seenCounts.set(name, seenCount + 1);
+
+    return { key: seenCount === 0 ? name : `${name}#${seenCount}`, name };
+  });
+};
+
+/** ข้อความทางเลือกของตัวนับชั้นเรียน สำหรับ screen reader ที่เข้าถึงรายชื่อใน tooltip ไม่ได้ */
+export const getClassroomListText = (names: string[]): string =>
+  names.length > 0 ? `ครูประจำชั้น ${names.length} ห้อง: ${names.join(', ')}` : 'ยังไม่ได้เลือกเป็นปรึกษา';
+
 export const getClassroomDefaultValues = (currentData: Teacher | null, classrooms: Classroom[]): Classroom[] => {
-  if (!currentData?.teacherOnClassroom) {
+  const assignedClassroomIds = new Set(currentData?.teacherOnClassroom);
+
+  if (assignedClassroomIds.size === 0) {
     return [];
   }
 
   return classrooms.filter((item: Classroom) => {
     const classroomId = item.id || item.classroomId;
-    return classroomId && currentData.teacherOnClassroom?.includes(classroomId);
+
+    return classroomId !== undefined && classroomId !== '' && assignedClassroomIds.has(classroomId);
   });
 };
 

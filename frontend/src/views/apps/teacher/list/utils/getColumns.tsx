@@ -1,15 +1,20 @@
 import { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
 import { Fragment } from 'react';
-import { BriefcasePlusOutline } from 'mdi-material-ui';
+import { BriefcasePlusOutline, SchoolOutline } from 'mdi-material-ui';
 import { Badge, Box, Divider, IconButton, Stack, Tooltip, Typography, Theme } from '@mui/material';
 import Link from 'next/link';
 import { alpha, styled } from '@mui/material/styles';
 import RenderAvatar from '@/@core/components/avatar';
 import CustomChip from '@/@core/components/mui/chip';
-import IconifyIcon from '@/@core/components/icon';
 import { userRoleType, userStatusType } from '@/@core/utils/types';
 import { USER_ROLE_ICONS, USER_STATUS_COLORS } from '../constants';
-import { Teacher, getFullName, getTeacherDisplayData } from './teacherUtils';
+import {
+  Teacher,
+  getClassroomListText,
+  getClassroomTooltipRows,
+  getFullName,
+  getTeacherDisplayData,
+} from './teacherUtils';
 import RowOptions from '../components/RowOptions';
 
 const StyledLink = styled(Link)(({ theme }) => ({
@@ -29,6 +34,8 @@ interface GetColumnsParams {
   handleResetPasskey?: (data: Teacher) => void;
   isAdmin?: boolean;
   onAddClassroom: (teacher: Teacher) => void;
+  onAddClassroomIntent?: () => void;
+  onRowMenuOpen?: () => void;
   theme: Theme;
 }
 
@@ -41,6 +48,8 @@ export const getColumns = ({
   handleResetPasskey,
   isAdmin,
   onAddClassroom,
+  onAddClassroomIntent,
+  onRowMenuOpen,
   theme,
 }: GetColumnsParams): GridColDef<Teacher>[] => [
   {
@@ -60,28 +69,29 @@ export const getColumns = ({
       return (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75 }}>
           <RenderAvatar row={displayData} />
-          <Box sx={{ display: 'flex', alignItems: 'flex-start', flexDirection: 'column', minWidth: 0 }}>
-            <StyledLink href={`/apps/user/view/${id}`} passHref id={`teacher-name-link-${id}`}>
-              <Typography
-                noWrap
-                component='p'
-                variant='body2'
-                sx={{ fontWeight: 800, color: 'text.primary', letterSpacing: '-0.01em', textDecoration: 'none' }}
-              >
-                {fullName}
-              </Typography>
-            </StyledLink>
-            <StyledLink href={`/apps/user/view/${id}`} passHref id={`teacher-username-link-${id}`}>
-              <Typography
-                noWrap
-                component='p'
-                variant='caption'
-                sx={{ color: 'primary.main', fontWeight: 700, textDecoration: 'none' }}
-              >
-                @{username}
-              </Typography>
-            </StyledLink>
-          </Box>
+          <StyledLink
+            href={`/apps/user/view/${id}`}
+            id={`teacher-name-link-${id}`}
+            prefetch={false}
+            sx={{ flexDirection: 'column', alignItems: 'flex-start', minWidth: 0 }}
+          >
+            <Typography
+              noWrap
+              component='p'
+              variant='body2'
+              sx={{ fontWeight: 800, color: 'text.primary', letterSpacing: '-0.01em', textDecoration: 'none' }}
+            >
+              {fullName}
+            </Typography>
+            <Typography
+              noWrap
+              component='p'
+              variant='caption'
+              sx={{ color: 'text.secondary', fontWeight: 700, textDecoration: 'none' }}
+            >
+              @{username}
+            </Typography>
+          </StyledLink>
         </Box>
       );
     },
@@ -118,9 +128,9 @@ export const getColumns = ({
               title={
                 hasClassrooms ? (
                   <Fragment>
-                    {classrooms.map((item: string, index: number) => (
-                      <Typography key={`${item}-${index}`} variant='body2' sx={{ color: 'common.white' }}>
-                        {item}
+                    {getClassroomTooltipRows(classrooms).map(({ key, name }) => (
+                      <Typography key={key} variant='body2' sx={{ color: 'common.white' }}>
+                        {name}
                       </Typography>
                     ))}
                   </Fragment>
@@ -131,61 +141,60 @@ export const getColumns = ({
                 )
               }
             >
-              <span>
-                <IconButton
-                  id={`teacher-classroom-badge-${params.row.id}`}
+              {/* ตัวนับชั้นเรียนเป็นภาพเท่านั้น role="img" ให้ screen reader ได้รายชื่อแทนที่จะเข้าถึง tooltip ไม่ได้ */}
+              <Box
+                component='span'
+                id={`teacher-classroom-badge-${params.row.id}`}
+                role='img'
+                aria-label={getClassroomListText(classrooms)}
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 40,
+                  height: 40,
+                  borderRadius: 2,
+                  border: `1px solid ${alpha(hasClassrooms ? theme.palette.success.main : theme.palette.text.primary, hasClassrooms ? 0.22 : 0.1)}`,
+                  backgroundColor: hasClassrooms
+                    ? alpha(theme.palette.success.main, theme.palette.mode === 'dark' ? 0.12 : 0.08)
+                    : alpha(theme.palette.text.primary, theme.palette.mode === 'dark' ? 0.08 : 0.04),
+                }}
+              >
+                <Badge
+                  badgeContent={teacherOnClassroom.length}
+                  showZero
                   sx={{
-                    cursor: 'default',
-                    borderRadius: 2,
-                    border: `1px solid ${alpha(hasClassrooms ? theme.palette.success.main : theme.palette.text.primary, hasClassrooms ? 0.22 : 0.1)}`,
-                    backgroundColor: hasClassrooms
-                      ? alpha(theme.palette.success.main, theme.palette.mode === 'dark' ? 0.12 : 0.08)
-                      : alpha(theme.palette.text.primary, theme.palette.mode === 'dark' ? 0.08 : 0.04),
-                    '&:hover': {
-                      backgroundColor: hasClassrooms
-                        ? alpha(theme.palette.success.main, theme.palette.mode === 'dark' ? 0.12 : 0.08)
-                        : alpha(theme.palette.text.primary, theme.palette.mode === 'dark' ? 0.08 : 0.04),
-                    },
-                    '&:active': {
-                      backgroundColor: hasClassrooms
-                        ? alpha(theme.palette.success.main, theme.palette.mode === 'dark' ? 0.12 : 0.08)
-                        : alpha(theme.palette.text.primary, theme.palette.mode === 'dark' ? 0.08 : 0.04),
-                    },
-                    '&:disabled': {
-                      backgroundColor: hasClassrooms
-                        ? alpha(theme.palette.success.main, theme.palette.mode === 'dark' ? 0.12 : 0.08)
-                        : alpha(theme.palette.text.primary, theme.palette.mode === 'dark' ? 0.08 : 0.04),
+                    // สีขาวบนสีหลักของธีมคอนทราสต์ 2.4:1 ต่ำกว่าเกณฑ์ 4.5:1 จึงใช้คู่สีของตัวอักษรหลักแทน
+                    '& .MuiBadge-badge': {
+                      fontSize: 9,
+                      height: 15,
+                      minWidth: 15,
+                      color: 'background.paper',
+                      bgcolor: 'text.primary',
                     },
                   }}
-                  disabled
                 >
-                  <Badge
-                    badgeContent={teacherOnClassroom.length > 0 ? teacherOnClassroom.length : '0'}
-                    color={teacherOnClassroom.length > 0 ? 'primary' : 'secondary'}
-                    sx={{ '& .MuiBadge-badge': { fontSize: 9, height: 15, minWidth: 15 } }}
-                  >
-                    <IconifyIcon
-                      icon={'mdi:school-outline'}
-                      width={22}
-                      height={22}
-                      style={{
-                        color:
-                          teacherOnClassroom.length > 0
-                            ? theme.palette.success.main
-                            : theme.palette.mode === 'dark'
-                              ? 'rgba(255, 255, 255, 0.68)'
-                              : 'rgba(58, 53, 65, 0.68)',
-                      }}
-                    />
-                  </Badge>
-                </IconButton>
-              </span>
+                  <SchoolOutline
+                    sx={{
+                      fontSize: 22,
+                      color:
+                        teacherOnClassroom.length > 0
+                          ? theme.palette.success.main
+                          : theme.palette.mode === 'dark'
+                            ? 'rgba(255, 255, 255, 0.68)'
+                            : 'rgba(58, 53, 65, 0.68)',
+                    }}
+                  />
+                </Badge>
+              </Box>
             </Tooltip>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
             <IconButton
               id={`teacher-add-classroom-${params.row.id}`}
               onClick={() => onAddClassroom(params.row)}
+              onMouseEnter={onAddClassroomIntent}
+              onFocus={onAddClassroomIntent}
               aria-label='เพิ่มห้องที่ปรึกษา'
               sx={{
                 width: 36,
@@ -267,7 +276,7 @@ export const getColumns = ({
             px: 1.5,
             py: 0.75,
             borderRadius: 999,
-            color: loginCount > 0 ? 'primary.dark' : 'text.secondary',
+            color: loginCount > 0 ? 'text.primary' : 'text.secondary',
             bgcolor: (muiTheme) =>
               alpha(
                 loginCount > 0 ? muiTheme.palette.primary.main : muiTheme.palette.text.primary,
@@ -300,7 +309,7 @@ export const getColumns = ({
           size='small'
           label={userStatusType[params.row.status as string]}
           color={USER_STATUS_COLORS[statusKey]}
-          sx={{ textTransform: 'capitalize' }}
+          sx={{ textTransform: 'capitalize', color: 'text.primary' }}
         />
       );
     },
@@ -323,6 +332,7 @@ export const getColumns = ({
         handleResetMfa={handleResetMfa}
         handleResetPasskey={handleResetPasskey}
         isAdmin={isAdmin}
+        onMenuOpen={onRowMenuOpen}
       />
     ),
   },

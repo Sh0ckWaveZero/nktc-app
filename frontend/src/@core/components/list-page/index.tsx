@@ -2,25 +2,13 @@
 
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
 import CardHeader from '@mui/material/CardHeader';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { alpha, styled } from '@mui/material/styles';
+import { alpha } from '@mui/material/styles';
 import type { ReactNode } from 'react';
 
-// ─── AppListCard ──────────────────────────────────────────────────────────────
-
-export const AppListCard = styled(Card)(({ theme }) => ({
-  borderRadius: Number(theme.shape.borderRadius) * 1.5,
-  overflow: 'hidden',
-  border: `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.22 : 0.08)}`,
-  boxShadow: 'none',
-  background:
-    theme.palette.mode === 'dark'
-      ? `linear-gradient(180deg, ${alpha(theme.palette.primary.main, 0.1)} 0%, ${alpha(theme.palette.background.paper, 0.98)} 32%)`
-      : `linear-gradient(180deg, ${alpha(theme.palette.primary.main, 0.05)} 0%, ${theme.palette.background.paper} 32%)`,
-}));
+export { default as AppListCard } from './AppListCard';
 
 // ─── AppListCardHeader ────────────────────────────────────────────────────────
 
@@ -34,6 +22,8 @@ interface AppListCardHeaderProps {
   id?: string;
   icon: ReactNode;
   title: string;
+  /** ให้หัวข้อเป็น heading จริงเมื่อ component นี้เป็นหัวข้อหลักของหน้า */
+  titleComponent?: 'h1' | 'h2' | 'span';
   count?: number;
   countUnit?: string;
   description?: string;
@@ -44,6 +34,7 @@ export const AppListCardHeader = ({
   id,
   icon,
   title,
+  titleComponent = 'span',
   count,
   countUnit = 'รายการ',
   description,
@@ -109,7 +100,7 @@ export const AppListCardHeader = ({
               bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.14 : 0.08),
               border: (theme) =>
                 `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.2 : 0.12)}`,
-              color: 'primary.main',
+              color: 'text.primary',
               lineHeight: 1,
             }}
           >
@@ -184,7 +175,7 @@ export const AppListCardHeader = ({
                     fontSize: '0.8rem',
                     fontWeight: 800,
                     lineHeight: 1,
-                    color: `${item.color}.dark`,
+                    color: 'text.primary',
                     fontVariantNumeric: 'tabular-nums',
                   }}
                 >
@@ -202,6 +193,9 @@ export const AppListCardHeader = ({
         )}
       </Box>
     }
-    slotProps={{ subheader: { component: 'div' } }}
+    slotProps={{
+      title: { component: titleComponent, id: id ? `${id}-title` : undefined },
+      subheader: { component: 'div' },
+    }}
   />
 );
