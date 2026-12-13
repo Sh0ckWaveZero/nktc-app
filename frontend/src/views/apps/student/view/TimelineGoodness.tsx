@@ -13,7 +13,7 @@ import { TimelineConnector, TimelineContent, TimelineDot, TimelineItem, Timeline
 
 import { calculateTimeAgo } from '@/utils/datetime';
 import useImageQuery from '@/hooks/useImageQuery';
-import IconifyIcon from '@/@core/components/icon';
+import DeleteOffOutline from 'mdi-material-ui/DeleteOffOutline';
 import { Roles } from '@/configs/roles';
 
 interface Props {
@@ -28,6 +28,11 @@ interface ImageDisplayProps {
 
 const ImageDisplay = ({ image }: ImageDisplayProps) => {
   const { isLoading, image: goodnessImage } = useImageQuery(image);
+  const openImage = () => {
+    if (goodnessImage) {
+      window.open(goodnessImage, '_blank', 'noopener,noreferrer');
+    }
+  };
 
   return isLoading ? (
     <CircularProgress size={24} />
@@ -36,9 +41,9 @@ const ImageDisplay = ({ image }: ImageDisplayProps) => {
       role='button'
       tabIndex={0}
       style={{ cursor: 'pointer' }}
-      onClick={() => window.open(goodnessImage, '_blank')}
+      onClick={openImage}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') window.open(goodnessImage, '_blank');
+        if (e.key === 'Enter' || e.key === ' ') openImage();
       }}
     >
       <Avatar alt='บันทึกความดี' src={goodnessImage as any} sx={{ width: '5.5rem', height: '5.5rem' }} />
@@ -138,7 +143,7 @@ const TimelineGoodness = ({ info, user, onDeleted }: Props) => {
                               size='small'
                               variant='outlined'
                               color='error'
-                              startIcon={<IconifyIcon icon='fluent:delete-off-24-regular' />}
+                              startIcon={<DeleteOffOutline />}
                               onClick={() => onDeleted?.(record?.id)}
                             >
                               ลบบันทึก

@@ -1,5 +1,8 @@
 import { t, type UnwrapSchema } from "elysia";
 
+// จำกัดขนาดหน้าของ summary เพื่อให้ payload มีขอบเขต (ตรงกับ pageSize ที่มากที่สุดใน UI)
+const MAX_SUMMARY_PAGE_SIZE = 100;
+
 export const GoodnessModel = {
 	goodnessBody: t.Object({
 		studentId: t.String(),
@@ -28,6 +31,8 @@ export const GoodnessModel = {
 		classroomId: t.Optional(t.String()),
 		startDate: t.Optional(t.String()),
 		endDate: t.Optional(t.String()),
+		skip: t.Optional(t.Integer({ minimum: 0 })),
+		take: t.Optional(t.Integer({ minimum: 1, maximum: MAX_SUMMARY_PAGE_SIZE })),
 	}),
 } as const;
 

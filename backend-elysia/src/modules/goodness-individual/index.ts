@@ -96,13 +96,14 @@ export const goodnessIndividual = new Elysia({ prefix: "/goodness-individual" })
 			.post(
 				"/summary",
 				async ({ body }) => {
-					const { classroomId, startDate, endDate } = body;
-					return GoodnessService.summary({ classroomId, startDate, endDate });
+					const { classroomId, startDate, endDate, skip, take } = body;
+					return GoodnessService.summary({ classroomId, startDate, endDate, skip, take });
 				},
 				{
 					body: GoodnessModel.summaryBody,
 					detail: {
 						summary: "Get goodness summary",
+						description: "Rank students by total goodness score, paginated per student with skip/take",
 					},
 				},
 			)

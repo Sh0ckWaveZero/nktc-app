@@ -15,7 +15,6 @@ interface GoodnessIndividualState {
   createGoodnessIndividual: (body: any) => any;
   createGoodnessGroup: (body: any) => any;
   search: (body: Body) => any;
-  summary: (body: any) => any;
   deleteGoodnessIndividualById: (id: string) => any;
   resetAllGoodnessRecords: () => any;
   fetchGoodnessIndividualById: (body: Body) => any;
@@ -46,15 +45,6 @@ export const goodnessIndividualStore = createWithEqualityFn<GoodnessIndividualSt
       return response?.data;
     } catch (err) {
       console.error('Error creating goodness individual:', err);
-      return err;
-    }
-  },
-  summary: async (body: any) => {
-    try {
-      const response = await httpClient.post(`${authConfig.goodnessIndividualEndpoint}/summary`, body);
-      return response?.data;
-    } catch (err) {
-      console.error('Error get summary:', err);
       return err;
     }
   },

@@ -1,8 +1,37 @@
 import { prisma } from "@/libs/prisma";
 import { userMinimalSelect } from "@/libs/prisma/userSelectExclude";
 import { persistInlineImage } from "@/libs/inline-image";
+import type { Prisma } from "../../../generated/client";
 
 const IMAGE_FOLDER = "goodness-individual";
+const DEFAULT_SUMMARY_PAGE_SIZE = 10;
+
+/** รายการความดีหนึ่งรายการในสรุปของนักเรียนแต่ละคน */
+interface GoodnessSummaryRecord {
+  id: string;
+  goodnessDetail: string | null;
+  goodnessScore: number | null;
+  goodDate: Date | null;
+  image: string | null;
+}
+
+/** นักเรียนหนึ่งแถวในอันดับคะแนนความดีรวม */
+interface GoodnessSummaryRow {
+  runningNumber: number;
+  studentKey: string;
+  studentCode: string;
+  title: string;
+  firstName: string;
+  lastName: string;
+  classroomName: string;
+  goodnessScore: number;
+  records: GoodnessSummaryRecord[];
+}
+
+interface GoodnessSummary {
+  total: number;
+  rows: GoodnessSummaryRow[];
+}
 
 // Helper function to search students by full name using raw query
 async function findStudentsByFullName(
@@ -167,35 +196,115 @@ export abstract class GoodnessService {
     });
   }
 
+  /**
+   * จัดอันดับนักเรียนตามคะแนนความดีรวม โดยให้ database aggregate คะแนนรายคน
+   * แล้วดึงข้อมูลเฉพาะนักเรียนในหน้านั้น แทนการโหลดทุกรายการพร้อม
+   * student/user/classroom ซ้ำ ๆ มาทั้งหมด
+   *
+   * จัดกลุ่มด้วย studentKey (ตัวนักเรียนจริง) เพราะรายการบางส่วนเก็บ studentId
+   * เป็น cuid แทนรหัสนักเรียน ทำให้นักเรียนคนเดียวกันถูกนับเป็น 2 แถว
+   */
   static async summary(params: {
     classroomId?: string;
     startDate?: string;
     endDate?: string;
-  }) {
-    const { classroomId, startDate, endDate } = params;
-    const records = await prisma.goodnessIndividual.findMany({
-      where: {
-        ...(classroomId ? { classroomId } : {}),
-        ...(startDate || endDate
-          ? {
-              goodDate: {
-                ...(startDate ? { gte: new Date(startDate) } : {}),
-                ...(endDate ? { lte: new Date(endDate) } : {}),
-              },
-            }
-          : {}),
-      },
-      include: {
-        student: {
-          include: {
-            user: { select: userMinimalSelect },
-            classroom: true,
-          },
-        },
-      },
+    skip?: number;
+    take?: number;
+  }): Promise<GoodnessSummary> {
+    const {
+      classroomId,
+      startDate,
+      endDate,
+      skip = 0,
+      take = DEFAULT_SUMMARY_PAGE_SIZE,
+    } = params;
+
+    const where: Prisma.GoodnessIndividualWhereInput = {
+      ...(classroomId ? { classroomId } : {}),
+      ...(startDate || endDate
+        ? {
+            goodDate: {
+              ...(startDate ? { gte: new Date(startDate) } : {}),
+              ...(endDate ? { lte: new Date(endDate) } : {}),
+            },
+          }
+        : {}),
+    };
+
+    // รวมคะแนนรายคนทั้งหมดใน query เดียว แล้วค่อยหั่นเป็นหน้า (ข้อมูลที่ได้เล็ก: แถวละ 1 นักเรียน)
+    const rankedStudents = await prisma.goodnessIndividual.groupBy({
+      by: ["studentKey"],
+      where,
+      _sum: { goodnessScore: true },
+      // คะแนนเท่ากันเรียงด้วย studentKey เพื่อให้ลำดับคงที่ทุกครั้ง
+      orderBy: [{ _sum: { goodnessScore: "desc" } }, { studentKey: "asc" }],
     });
-    const totalScore = records.reduce((s, r) => s + (r.goodnessScore ?? 0), 0);
-    return { total: records.length, totalScore, records };
+    const total = rankedStudents.length;
+    const page = rankedStudents.slice(skip, skip + take);
+
+    if (page.length === 0) {
+      return { total, rows: [] };
+    }
+
+    const studentKeys = page.map((entry) => entry.studentKey);
+
+    // ดึงเฉพาะนักเรียนในหน้านี้ และรายการความดีของนักเรียนเหล่านั้น
+    const [students, records] = await Promise.all([
+      prisma.student.findMany({
+        where: { id: { in: studentKeys } },
+        select: {
+          id: true,
+          studentId: true,
+          user: {
+            select: { account: { select: { firstName: true, lastName: true, title: true } } },
+          },
+          classroom: { select: { name: true } },
+        },
+      }),
+      prisma.goodnessIndividual.findMany({
+        where: { ...where, studentKey: { in: studentKeys } },
+        select: {
+          id: true,
+          studentKey: true,
+          goodnessDetail: true,
+          goodnessScore: true,
+          goodDate: true,
+          image: true,
+        },
+        orderBy: [{ goodDate: "desc" }, { id: "asc" }],
+      }),
+    ]);
+
+    const studentsByKey = new Map(students.map((student) => [student.id, student]));
+    const recordsByStudentKey = new Map<string, GoodnessSummaryRecord[]>();
+
+    for (const { studentKey, ...record } of records) {
+      const studentRecords = recordsByStudentKey.get(studentKey);
+      if (studentRecords) {
+        studentRecords.push(record);
+      } else {
+        recordsByStudentKey.set(studentKey, [record]);
+      }
+    }
+
+    const rows = page.map((entry, index) => {
+      const student = studentsByKey.get(entry.studentKey);
+      const account = student?.user?.account;
+
+      return {
+        runningNumber: skip + index + 1,
+        studentKey: entry.studentKey,
+        studentCode: student?.studentId ?? "",
+        title: account?.title ?? "",
+        firstName: account?.firstName ?? "",
+        lastName: account?.lastName ?? "",
+        classroomName: student?.classroom?.name ?? "",
+        goodnessScore: entry._sum.goodnessScore ?? 0,
+        records: recordsByStudentKey.get(entry.studentKey) ?? [],
+      };
+    });
+
+    return { total, rows };
   }
 
   static async delete(id: string) {
