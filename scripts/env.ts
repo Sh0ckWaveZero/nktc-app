@@ -264,23 +264,42 @@ const isPipeMounted = (filePath: string): boolean => {
   }
 };
 
-const assertNotPipeMounted = (filePaths: string[]): void => {
-  const mounted = filePaths.filter(isPipeMounted).map(toRelativePath);
+/**
+ * When the app env files are mounted from 1Password they are the source of
+ * truth: read them, apply the profile's NODE_ENV in the child environment, and
+ * start the apps without writing any file.
+ */
+const runWithMountedEnv = (
+  selected: CliOptions,
+  environment: Environment,
+  frontendFile: string,
+  backendFile: string
+): void => {
+  const readEnvFile = (filePath: string): EnvMap =>
+    existsSync(filePath) ? parseEnvText(readFileSync(filePath, "utf8")) : new Map();
+  const nodeEnv = profileTargets[environment].nodeEnv;
+  const frontend = readEnvFile(frontendFile);
+  const backend = readEnvFile(backendFile);
+  frontend.set("NODE_ENV", nodeEnv);
+  backend.set("NODE_ENV", nodeEnv);
 
-  if (mounted.length === 0) {
-    return;
-  }
+  const mounted = [frontendFile, backendFile].filter(isPipeMounted).map(toRelativePath);
+  log(`Selected environment: ${environment}`);
+  log(`Source: 1Password mount (${mounted.join(", ")}); files are read, not written.`);
+  log(`NODE_ENV=${nodeEnv} is passed to the started apps only.`);
 
-  throw new Error(
-    `${mounted.join(" and ")} ${
-      mounted.length === 1 ? "is" : "are"
-    } mounted from 1Password; env.ts will not overwrite ${
-      mounted.length === 1 ? "it" : "them"
-    }.\n` +
-      "  - Change values in the 1Password Environment instead.\n" +
-      "  - Start the apps directly: bun run dev:tui (or dev:stream).\n" +
-      "  - To use env.ts again, disable the mount in 1Password first."
+  writeState(
+    {
+      environment,
+      frontendFile: toRelativePath(frontendFile),
+      backendFile: toRelativePath(backendFile),
+      sourceFile: "1Password mount",
+      updatedAt: new Date().toISOString(),
+    },
+    selected.dryRun
   );
+
+  startServices(environment, selected, frontend, backend);
 };
 
 const readState = (): EnvState | null => {
@@ -537,6 +556,33 @@ const runServices = (
   return result.status ?? 1;
 };
 
+const startServices = (
+  environment: Environment,
+  selected: CliOptions,
+  frontend: EnvMap,
+  backend: EnvMap
+): void => {
+  const runTarget = selected.run;
+  const command = getRunCommand(environment, runTarget);
+
+  if (!command) {
+    log("No service started.");
+    return;
+  }
+
+  const runEnvironment =
+    runTarget === "frontend"
+      ? frontend
+      : runTarget === "backend"
+      ? backend
+      : new Map([...backend, ...frontend].filter(([key]) => key !== "PORT"));
+  const exitCode = runServices(command, runEnvironment, selected.dryRun);
+
+  if (exitCode !== 0) {
+    process.exitCode = exitCode;
+  }
+};
+
 const run = async (): Promise<void> => {
   printProjectBanner();
   const options = parseArgs();
@@ -550,6 +596,14 @@ const run = async (): Promise<void> => {
   const selected = await promptForOptions(options, currentState);
   const environment =
     selected.environment || currentState?.environment || "local";
+  const activeFrontendFile = join(frontendRoot, ".env");
+  const activeBackendFile = join(backendRoot, ".env");
+
+  if ([activeFrontendFile, activeBackendFile].some(isPipeMounted)) {
+    runWithMountedEnv(selected, environment, activeFrontendFile, activeBackendFile);
+    return;
+  }
+
   if (!existsSync(rootEnvFilePath)) {
     throw new Error(
       "Root env file not found. Copy .env.example to .env, then fill in the values."
@@ -567,13 +621,6 @@ const run = async (): Promise<void> => {
 
   const source = parseEnvText(toggledRootEnv.content);
   const split = splitEnvironment(source, environment);
-  const activeFrontendFile = join(frontendRoot, ".env");
-  const activeBackendFile = join(backendRoot, ".env");
-
-  if (!selected.dryRun) {
-    assertNotPipeMounted([activeFrontendFile, activeBackendFile]);
-  }
-
   const frontendContent = serializeEnvFile(
     split.frontend,
     environment,
@@ -625,28 +672,7 @@ const run = async (): Promise<void> => {
     }; current environment is ${environment}.`
   );
 
-  const runTarget = selected.run;
-  const command = getRunCommand(environment, runTarget);
-
-  if (command) {
-    const runEnvironment =
-      runTarget === "frontend"
-        ? split.frontend
-        : runTarget === "backend"
-        ? split.backend
-        : new Map(
-            [...split.backend, ...split.frontend].filter(
-              ([key]) => key !== "PORT"
-            )
-          );
-    const exitCode = runServices(command, runEnvironment, selected.dryRun);
-
-    if (exitCode !== 0) {
-      process.exitCode = exitCode;
-    }
-  } else {
-    log("No service started.");
-  }
+  startServices(environment, selected, split.frontend, split.backend);
 };
 
 run().catch((error: unknown) => {
