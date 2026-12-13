@@ -1,5 +1,8 @@
 import { prisma } from "@/libs/prisma";
 import { userMinimalSelect } from "@/libs/prisma/userSelectExclude";
+import { persistInlineImage } from "@/libs/inline-image";
+
+const IMAGE_FOLDER = "badness-individual";
 
 export abstract class BadnessService {
   static async getByStudent(
@@ -25,6 +28,7 @@ export abstract class BadnessService {
     return prisma.badnessIndividual.create({
       data: {
         ...rest,
+        image: await persistInlineImage(rest.image, IMAGE_FOLDER),
         studentId,
         badDate: badDate ? new Date(badDate) : new Date(),
         student: { connect: { id: resolvedStudentKey } },
@@ -36,12 +40,14 @@ export abstract class BadnessService {
   }
 
   static async createMany(records: any[]) {
-    return prisma.badnessIndividual.createMany({
-      data: records.map(({ badDate, ...rest }: any) => ({
+    const data = await Promise.all(
+      records.map(async ({ badDate, ...rest }: any) => ({
         ...rest,
+        image: await persistInlineImage(rest.image, IMAGE_FOLDER),
         badDate: badDate ? new Date(badDate) : new Date(),
       })),
-    });
+    );
+    return prisma.badnessIndividual.createMany({ data });
   }
 
   static async search(params: {

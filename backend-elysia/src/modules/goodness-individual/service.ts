@@ -1,5 +1,8 @@
 import { prisma } from "@/libs/prisma";
 import { userMinimalSelect } from "@/libs/prisma/userSelectExclude";
+import { persistInlineImage } from "@/libs/inline-image";
+
+const IMAGE_FOLDER = "goodness-individual";
 
 // Helper function to search students by full name using raw query
 async function findStudentsByFullName(
@@ -69,6 +72,7 @@ export abstract class GoodnessService {
     return prisma.goodnessIndividual.create({
       data: {
         ...rest,
+        image: await persistInlineImage(rest.image, IMAGE_FOLDER),
         studentId,
         studentKey,
         goodDate: goodDate ? new Date(goodDate) : new Date(),
@@ -77,12 +81,14 @@ export abstract class GoodnessService {
   }
 
   static async createMany(records: any[]) {
-    return prisma.goodnessIndividual.createMany({
-      data: records.map(({ goodDate, ...rest }: any) => ({
+    const data = await Promise.all(
+      records.map(async ({ goodDate, ...rest }: any) => ({
         ...rest,
+        image: await persistInlineImage(rest.image, IMAGE_FOLDER),
         goodDate: goodDate ? new Date(goodDate) : new Date(),
       })),
-    });
+    );
+    return prisma.goodnessIndividual.createMany({ data });
   }
 
   static async search(params: {
