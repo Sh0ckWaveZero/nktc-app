@@ -37,17 +37,15 @@ const ImageDisplay = ({ image }: ImageDisplayProps) => {
   return isLoading ? (
     <CircularProgress size={24} />
   ) : goodnessImage ? (
-    <div
-      role='button'
-      tabIndex={0}
-      style={{ cursor: 'pointer' }}
+    <Box
+      component='button'
+      type='button'
+      aria-label='เปิดรูปภาพบันทึกความดี'
       onClick={openImage}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') openImage();
-      }}
+      sx={{ display: 'block', p: 0, border: 0, bgcolor: 'transparent', cursor: 'pointer' }}
     >
       <Avatar alt='บันทึกความดี' src={goodnessImage as any} sx={{ width: '5.5rem', height: '5.5rem' }} />
-    </div>
+    </Box>
   ) : (
     <Typography variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary' }}>
       ไม่มีรูปภาพ
