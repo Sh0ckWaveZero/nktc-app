@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readFileSync,
   writeFileSync,
@@ -251,6 +252,35 @@ const splitEnvironment = (
   assign(backend, "NODE_ENV", profileTargets[environment].nodeEnv);
 
   return { frontend, backend };
+};
+
+// 1Password local .env mounts are named pipes (FIFOs). Writing to one blocks
+// until something reads it, so env.ts must never write over a mounted file.
+const isPipeMounted = (filePath: string): boolean => {
+  try {
+    return lstatSync(filePath).isFIFO();
+  } catch {
+    return false;
+  }
+};
+
+const assertNotPipeMounted = (filePaths: string[]): void => {
+  const mounted = filePaths.filter(isPipeMounted).map(toRelativePath);
+
+  if (mounted.length === 0) {
+    return;
+  }
+
+  throw new Error(
+    `${mounted.join(" and ")} ${
+      mounted.length === 1 ? "is" : "are"
+    } mounted from 1Password; env.ts will not overwrite ${
+      mounted.length === 1 ? "it" : "them"
+    }.\n` +
+      "  - Change values in the 1Password Environment instead.\n" +
+      "  - Start the apps directly: bun run dev:tui (or dev:stream).\n" +
+      "  - To use env.ts again, disable the mount in 1Password first."
+  );
 };
 
 const readState = (): EnvState | null => {
@@ -539,6 +569,11 @@ const run = async (): Promise<void> => {
   const split = splitEnvironment(source, environment);
   const activeFrontendFile = join(frontendRoot, ".env");
   const activeBackendFile = join(backendRoot, ".env");
+
+  if (!selected.dryRun) {
+    assertNotPipeMounted([activeFrontendFile, activeBackendFile]);
+  }
+
   const frontendContent = serializeEnvFile(
     split.frontend,
     environment,
