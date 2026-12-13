@@ -1,15 +1,7 @@
 'use client';
 
 import { ReactElement, Ref, forwardRef } from 'react';
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  IconButton,
-  Typography,
-} from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, IconButton, Typography } from '@mui/material';
 import Fade, { FadeProps } from '@mui/material/Fade';
 import Alert from '@mui/material/Alert';
 import IconifyIcon from '@/@core/components/icon';
@@ -69,6 +61,7 @@ const ConfirmResetDialog = ({
           id={dialogId ? `${idPrefix}close-btn` : undefined}
           size='small'
           onClick={onClose}
+          aria-label='ปิด'
           sx={{ position: 'absolute', right: '1rem', top: '1rem' }}
         >
           <IconifyIcon icon='mdi:close' />

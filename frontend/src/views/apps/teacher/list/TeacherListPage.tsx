@@ -4,6 +4,7 @@ import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
@@ -14,17 +15,14 @@ import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
 import Typography from '@mui/material/Typography';
 import { alpha, useTheme } from '@mui/material/styles';
+import { visuallyHidden } from '@mui/utils';
 import { HumanMaleBoard } from 'mdi-material-ui';
-import React, { Fragment, useCallback, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { Fragment, lazy, Suspense, useCallback, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { useResponsive } from '@/@core/hooks/useResponsive';
 import { AppTeacherDataGrid } from '@/@core/components/data-grid/AppListDataGrid';
 import { AppListCard, AppListCardHeader, type ListSummaryItem } from '@/@core/components/list-page';
 import { toast } from 'react-toastify';
 
-import AddTeacherDrawer from '@/views/apps/teacher/list/AddUserDrawer';
-import DialogEditUserInfo from '@/views/apps/admin/teacher/DialogEditUserInfo';
-import ResetPasswordDialog from '@/views/apps/admin/teacher/ResetPasswordDialog';
-import SidebarAddClassroom from '@/views/apps/teacher/list/AddClassroomDrawer';
 import TableHeader from '@/views/apps/teacher/list/TableHeader';
 import DialogDeleteTeacher from '@/views/apps/admin/teacher/DialogDeleteTeacher';
 import TeacherMobileCard from '@/views/apps/teacher/list/components/TeacherMobileCard';
@@ -33,12 +31,87 @@ import ConfirmDialog, { type ConfirmDialogOptions } from '@/@core/components/dia
 
 import { useTeacherList } from '@/views/apps/teacher/list/hooks/useTeacherList';
 import { getColumns } from '@/views/apps/teacher/list/utils/getColumns';
-import { PAGE_SIZE_OPTIONS } from '@/views/apps/teacher/list/constants';
+import { ITEMS_PER_PAGE, PAGE_SIZE_OPTIONS } from '@/views/apps/teacher/list/constants';
 import httpClient from '@/@core/utils/http';
 import { authConfig } from '@/configs/auth';
-import { useImportTeachers, useResetMfaForAdmin, useResetPasskeyForAdmin, type TeacherImportResult } from '@/hooks/queries';
+import {
+  useImportTeachers,
+  useResetMfaForAdmin,
+  useResetPasskeyForAdmin,
+  type TeacherImportResult,
+} from '@/hooks/queries';
 import ConfirmResetDialog from '@/views/apps/user/view/ConfirmResetDialog';
 import { type Teacher, getFullName } from '@/views/apps/teacher/list/utils/teacherUtils';
+
+const loadAddTeacherDrawer = () => import('@/views/apps/teacher/list/AddUserDrawer');
+const loadAddClassroomDrawer = () => import('@/views/apps/teacher/list/AddClassroomDrawer');
+const loadDialogEditUserInfo = () => import('@/views/apps/admin/teacher/DialogEditUserInfo');
+const loadResetPasswordDialog = () => import('@/views/apps/admin/teacher/ResetPasswordDialog');
+
+const AddTeacherDrawer = lazy(loadAddTeacherDrawer);
+const SidebarAddClassroom = lazy(loadAddClassroomDrawer);
+const DialogEditUserInfo = lazy(loadDialogEditUserInfo);
+const ResetPasswordDialog = lazy(loadResetPasswordDialog);
+
+const preloadAddTeacherDrawer = () => {
+  void loadAddTeacherDrawer();
+};
+
+const preloadAddClassroomDrawer = () => {
+  void loadAddClassroomDrawer();
+};
+
+const preloadRowDialogs = () => {
+  void loadDialogEditUserInfo();
+  void loadResetPasswordDialog();
+  void loadAddClassroomDrawer();
+};
+
+const DialogLoadingFallback = () => (
+  <Box
+    role='status'
+    sx={{
+      position: 'fixed',
+      inset: 0,
+      zIndex: (theme) => theme.zIndex.modal - 1,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      bgcolor: (theme) => alpha(theme.palette.common.black, 0.32),
+    }}
+  >
+    <Box component='span' sx={visuallyHidden}>
+      กำลังเปิดหน้าต่าง
+    </Box>
+    <CircularProgress />
+  </Box>
+);
+
+/** ประกาศการเปลี่ยนแปลงของรายการให้ screen reader โดยไม่ย้าย focus */
+const ListStatus = ({ message }: { message: string }) => (
+  <Box component='span' role='status' sx={visuallyHidden}>
+    {message}
+  </Box>
+);
+
+const getMobileListStatus = (isLoading: boolean, displayedCount: number, totalCount: number): string => {
+  if (isLoading) return 'กำลังโหลดรายชื่อครู';
+  if (totalCount === 0) return 'ไม่มีข้อมูลครู';
+
+  return `แสดงครู ${displayedCount} จาก ${totalCount} คน`;
+};
+
+const TeacherListLoadError = ({ onRetry }: { onRetry: () => void }) => (
+  <Box sx={{ px: { xs: 3, sm: 4, lg: 5 }, py: 6, textAlign: 'center' }}>
+    <Alert severity='error' sx={{ justifyContent: 'center', mb: 3, textAlign: 'left' }}>
+      <AlertTitle>โหลดรายชื่อไม่สำเร็จ</AlertTitle>
+      ตรวจสอบการเชื่อมต่อ แล้วลองใหม่
+    </Alert>
+    <Button id='retry-teacher-list-button' variant='contained' onClick={onRetry}>
+      ลองใหม่
+    </Button>
+  </Box>
+);
 
 const getErrorMessage = (error: any, fallback: string) => {
   if (typeof error?.response?.data?.message === 'string') {
@@ -107,8 +180,8 @@ const TeacherListPage = () => {
     teachers,
     isSubmittingClassroom,
     isLoadingTeachers,
+    isLoadError,
     displayedTeachers,
-    isLoadingMore,
     isResettingLoginDays,
     isAdmin,
     defaultValue,
@@ -135,6 +208,7 @@ const TeacherListPage = () => {
     handleAddClassroom,
     handleLoadMore,
     refreshTeachers,
+    retryLoadTeachers,
   } = useTeacherList();
   const { mutate: importTeachers, isPending: isImporting } = useImportTeachers();
   const resetMfaMutation = useResetMfaForAdmin();
@@ -202,9 +276,21 @@ const TeacherListPage = () => {
         handleResetPasskey,
         isAdmin,
         onAddClassroom: handleAddClassroom,
+        onAddClassroomIntent: preloadAddClassroomDrawer,
+        onRowMenuOpen: preloadRowDialogs,
         theme,
       }),
-    [handleEdit, handleDelete, handleChangePassword, handleResetMfa, handleResetPasskey, isAdmin, handleAddClassroom, isMobile, theme],
+    [
+      handleEdit,
+      handleDelete,
+      handleChangePassword,
+      handleResetMfa,
+      handleResetPasskey,
+      isAdmin,
+      handleAddClassroom,
+      isMobile,
+      theme,
+    ],
   );
 
   const handleDownloadTemplate = async () => {
@@ -294,7 +380,6 @@ const TeacherListPage = () => {
           onSuccess: (result) => {
             setImportResult(result);
             setIsImportResultOpen(true);
-            refreshTeachers();
 
             if (result.failed > 0 || result.imported === 0) {
               toast.warning(result.message);
@@ -321,6 +406,7 @@ const TeacherListPage = () => {
           <AppListCard id='teacher-list-card'>
             <AppListCardHeader
               id='teacher-list-card-header'
+              titleComponent='h1'
               icon={<HumanMaleBoard />}
               title='ครู / บุคลากร'
               count={teachers.length}
@@ -331,6 +417,7 @@ const TeacherListPage = () => {
             <TableHeader
               value={searchValue}
               handleFilter={handleFilter}
+              onAddIntent={preloadAddTeacherDrawer}
               toggle={toggleAddUserDrawer}
               onDownloadTemplate={handleDownloadTemplate}
               onResetLoginDays={handleOpenResetLoginDays}
@@ -344,9 +431,12 @@ const TeacherListPage = () => {
               showResetLoginDays={isAdmin}
               canResetLoginDays={isAdmin && teachers.length > 0}
             />
-            {isMobile ? (
+            {isLoadError ? (
+              <TeacherListLoadError onRetry={retryLoadTeachers} />
+            ) : isMobile ? (
               <Box
                 id='teacher-mobile-list-container'
+                aria-busy={isLoadingTeachers}
                 sx={{
                   display: 'flex',
                   flexDirection: 'column',
@@ -357,6 +447,9 @@ const TeacherListPage = () => {
                     alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.04 : 0.025),
                 }}
               >
+                <ListStatus
+                  message={getMobileListStatus(isLoadingTeachers, displayedTeachers.length, teachers.length)}
+                />
                 {isLoadingTeachers ? (
                   <Box
                     sx={{
@@ -390,10 +483,11 @@ const TeacherListPage = () => {
                   </Box>
                 ) : (
                   <>
-                    {displayedTeachers.map((teacher) => (
+                    {displayedTeachers.map((teacher, index) => (
                       <TeacherMobileCard
                         key={teacher.id}
                         teacher={teacher}
+                        deferRender={index >= ITEMS_PER_PAGE}
                         onEdit={handleEdit}
                         onDelete={handleDelete}
                         onChangePassword={handleChangePassword}
@@ -401,18 +495,32 @@ const TeacherListPage = () => {
                         onResetPasskey={handleResetPasskey}
                         isAdmin={isAdmin}
                         onAddClassroom={handleAddClassroom}
+                        onMenuOpen={preloadRowDialogs}
                       />
                     ))}
-                    {/* Infinite scroll trigger */}
                     {displayedTeachers.length < teachers.length && (
-                      <InfiniteScrollTrigger onLoadMore={handleLoadMore} isLoading={isLoadingMore} />
+                      <InfiniteScrollTrigger onLoadMore={handleLoadMore} itemCount={displayedTeachers.length} />
                     )}
                   </>
                 )}
               </Box>
             ) : (
-              <Box id='teacher-data-grid-container' sx={{ '& .MuiDataGrid-root': { minHeight: 440 } }}>
+              <Box
+                id='teacher-data-grid-container'
+                aria-busy={isLoadingTeachers}
+                sx={{
+                  '& .MuiDataGrid-root': { minHeight: 440 },
+                  // ธีมปิดเส้นขอบ focus ของช่องตารางไว้ ผู้ใช้คีย์บอร์ดจึงไม่เห็นว่าอยู่ช่องไหน (&& เพิ่ม specificity ให้ชนะธีม)
+                  '&& .MuiDataGrid-cell:focus-visible, && .MuiDataGrid-columnHeader:focus-visible': {
+                    outline: '2px solid',
+                    outlineColor: 'text.primary',
+                    outlineOffset: '-2px',
+                  },
+                }}
+              >
+                <ListStatus message={isLoadingTeachers ? 'กำลังโหลดรายชื่อครู' : ''} />
                 <AppTeacherDataGrid
+                  aria-labelledby='teacher-list-card-header-title'
                   disableColumnMenu
                   rows={teachers}
                   loading={isLoadingTeachers}
@@ -452,42 +560,50 @@ const TeacherListPage = () => {
           </AppListCard>
         </Grid>
         {addUserOpen && (
-          <AddTeacherDrawer
-            open={addUserOpen}
-            toggle={toggleAddUserDrawer}
-            data={teachers}
-            onSubmitForm={onHandleAddTeacher}
-          />
+          <Suspense fallback={<DialogLoadingFallback />}>
+            <AddTeacherDrawer
+              open={addUserOpen}
+              toggle={toggleAddUserDrawer}
+              data={teachers}
+              onSubmitForm={onHandleAddTeacher}
+            />
+          </Suspense>
         )}
         {addClassroomOpen && (
-          <SidebarAddClassroom
-            open={addClassroomOpen}
-            toggle={toggleAddClassroomDrawer}
-            onSubmitted={onSubmittedClassroom}
-            defaultValues={defaultValue}
-            isSubmitting={isSubmittingClassroom}
-          />
+          <Suspense fallback={<DialogLoadingFallback />}>
+            <SidebarAddClassroom
+              open={addClassroomOpen}
+              toggle={toggleAddClassroomDrawer}
+              onSubmitted={onSubmittedClassroom}
+              defaultValues={defaultValue}
+              isSubmitting={isSubmittingClassroom}
+            />
+          </Suspense>
         )}
       </Grid>
       {openDialogEdit && (
-        <Box id='teacher-edit-dialog-container'>
-          <DialogEditUserInfo
-            show={openDialogEdit}
-            data={currentTeacher}
-            onClose={onHandleEditClose}
-            onSubmitForm={handleEditTeacher}
-          />
-        </Box>
+        <Suspense fallback={<DialogLoadingFallback />}>
+          <Box id='teacher-edit-dialog-container'>
+            <DialogEditUserInfo
+              show={openDialogEdit}
+              data={currentTeacher}
+              onClose={onHandleEditClose}
+              onSubmitForm={handleEditTeacher}
+            />
+          </Box>
+        </Suspense>
       )}
       {openChangePassword && (
-        <Box id='teacher-change-password-dialog-container'>
-          <ResetPasswordDialog
-            show={openChangePassword}
-            data={currentTeacher}
-            onClose={onHandleChangePasswordClose}
-            onSubmitForm={handleChangePasswordTeacher}
-          />
-        </Box>
+        <Suspense fallback={<DialogLoadingFallback />}>
+          <Box id='teacher-change-password-dialog-container'>
+            <ResetPasswordDialog
+              show={openChangePassword}
+              data={currentTeacher}
+              onClose={onHandleChangePasswordClose}
+              onSubmitForm={handleChangePasswordTeacher}
+            />
+          </Box>
+        </Suspense>
       )}
       <ConfirmResetDialog
         dialogId='teacher-reset-mfa'
@@ -635,6 +751,7 @@ const TeacherListPage = () => {
         hidden
         type='file'
         accept='.xlsx'
+        aria-label='เลือกไฟล์ Excel สำหรับนำเข้าข้อมูลครู'
         onChange={handleImportFile}
       />
     </Fragment>

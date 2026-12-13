@@ -1,6 +1,5 @@
 'use client';
 
-import IconifyIcon from '@/@core/components/icon';
 import { SectionBox } from '@/@core/components/filter-panel';
 import { AppSearchTextField, AppContainedButton } from '@/@core/components/form';
 import { ToolButton, ToolButtonSlot, ToolDivider } from '@/@core/components/toolbar';
@@ -9,8 +8,18 @@ import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
 import { alpha } from '@mui/material/styles';
+import { visuallyHidden } from '@mui/utils';
+import {
+  AccountPlusOutline,
+  CalendarRefreshOutline,
+  DatabaseExportOutline,
+  FileDownloadOutline,
+  FileImportOutline,
+  Magnify,
+} from 'mdi-material-ui';
 
 const TOOLBAR_RADIUS = 14;
+const TOOL_ICON_FONT_SIZE = 18;
 
 interface TableHeaderProps {
   value: string;
@@ -20,6 +29,7 @@ interface TableHeaderProps {
   onResetLoginDays: () => void;
   onExport: () => void;
   onImportClick: () => void;
+  onAddIntent?: () => void;
   isDownloadingTemplate: boolean;
   isResettingLoginDays: boolean;
   isExporting: boolean;
@@ -29,6 +39,24 @@ interface TableHeaderProps {
   canResetLoginDays: boolean;
 }
 
+// ปุ่มที่ disabled บอกสถานะด้วยภาพอย่างเดียว จึงประกาศให้ screen reader รู้ว่าเครื่องมือไหนกำลังทำงาน
+const getActiveStatus = ({
+  isDownloadingTemplate,
+  isResettingLoginDays,
+  isExporting,
+  isImporting,
+}: Pick<
+  TableHeaderProps,
+  'isDownloadingTemplate' | 'isResettingLoginDays' | 'isExporting' | 'isImporting'
+>): string => {
+  if (isDownloadingTemplate) return 'กำลังดาวน์โหลด Template';
+  if (isImporting) return 'กำลังนำเข้าข้อมูล';
+  if (isExporting) return 'กำลัง export ข้อมูล';
+  if (isResettingLoginDays) return 'กำลังรีเซตวันเข้าใช้งาน';
+
+  return '';
+};
+
 const TableHeader = ({
   value,
   toggle,
@@ -37,6 +65,7 @@ const TableHeader = ({
   onResetLoginDays,
   onExport,
   onImportClick,
+  onAddIntent,
   isDownloadingTemplate,
   isResettingLoginDays,
   isExporting,
@@ -47,9 +76,22 @@ const TableHeader = ({
 }: TableHeaderProps) => {
   const busy = isDownloadingTemplate || isResettingLoginDays || isExporting || isImporting;
 
+  // tooltip ให้ผู้ใช้ที่เห็นภาพ และเป็นชื่อของปุ่มให้ screen reader ด้วยข้อความเดียวกัน
+  const downloadLabel = isDownloadingTemplate ? 'กำลังดาวน์โหลด...' : 'ดาวน์โหลด Template';
+  const importLabel = isImporting ? 'กำลังนำเข้า...' : 'นำเข้าข้อมูล (.xlsx)';
+  const exportLabel = isExporting ? 'กำลัง export...' : !canExport ? 'ไม่มีข้อมูลสำหรับ export' : 'Export ข้อมูล (.xlsx)';
+  const resetLabel = isResettingLoginDays
+    ? 'กำลังรีเซตวันเข้าใช้งาน...'
+    : !canResetLoginDays
+      ? 'ไม่มีข้อมูลครูสำหรับรีเซต'
+      : 'รีเซตวันเข้าใช้งานของครูทั้งหมด';
+
   return (
     <Box sx={{ px: { xs: 3, sm: 4, lg: 5 }, pb: { xs: 3, sm: 4 } }}>
       <SectionBox id='teacher-list-toolbar-surface'>
+        <Box component='span' role='status' sx={visuallyHidden}>
+          {getActiveStatus({ isDownloadingTemplate, isResettingLoginDays, isExporting, isImporting })}
+        </Box>
         <Stack
           id='teacher-list-toolbar-row'
           direction={{ xs: 'column', sm: 'row' }}
@@ -59,17 +101,22 @@ const TableHeader = ({
             gap: { xs: 1.75, sm: 2 },
           }}
         >
+          {/* label แยกจากช่อง เพราะ placeholder หายไปเมื่อกรอกข้อความแล้ว */}
+          <Box component='label' htmlFor='teacher-search-input' sx={visuallyHidden}>
+            ค้นหาครู / บุคลากร
+          </Box>
           <AppSearchTextField
             id='teacher-search-input'
             size='small'
             value={value}
             placeholder='ค้นหา ชื่อ, นามสกุล, ชื่อผู้ใช้'
             onChange={(e) => handleFilter(e.target.value)}
+            enterKeyHint='search'
             slotProps={{
               input: {
                 startAdornment: (
                   <InputAdornment position='start'>
-                    <IconifyIcon icon='tabler:search' fontSize='1.1rem' />
+                    <Magnify sx={{ fontSize: '1.1rem' }} />
                   </InputAdornment>
                 ),
               },
@@ -101,15 +148,17 @@ const TableHeader = ({
                 width: { xs: '100%', sm: 'auto' },
               }}
             >
-              <Tooltip title={isDownloadingTemplate ? 'กำลังดาวน์โหลด...' : 'ดาวน์โหลด Template'}>
+              {/* describeChild ให้ tooltip บรรยายตัวช่อง (span) ไม่ใช่ตั้งชื่อให้มัน ชื่อของปุ่มมาจาก aria-label ของปุ่มเอง */}
+              <Tooltip title={downloadLabel} describeChild>
                 <ToolButtonSlot>
                   <ToolButton
                     id='download-teacher-template-button'
                     size='small'
                     disabled={busy}
                     onClick={onDownloadTemplate}
+                    aria-label={downloadLabel}
                   >
-                    <IconifyIcon icon='tabler:file-download' width={18} />
+                    <FileDownloadOutline sx={{ fontSize: TOOL_ICON_FONT_SIZE }} />
                   </ToolButton>
                 </ToolButtonSlot>
               </Tooltip>
@@ -118,23 +167,16 @@ const TableHeader = ({
                 <>
                   <ToolDivider />
 
-                  <Tooltip
-                    title={
-                      isResettingLoginDays
-                        ? 'กำลังรีเซตวันเข้าใช้งาน...'
-                        : !canResetLoginDays
-                          ? 'ไม่มีข้อมูลครูสำหรับรีเซต'
-                          : 'รีเซตวันเข้าใช้งานของครูทั้งหมด'
-                    }
-                  >
+                  <Tooltip title={resetLabel} describeChild>
                     <ToolButtonSlot>
                       <ToolButton
                         id='reset-teacher-login-days-button'
                         size='small'
                         disabled={busy || !canResetLoginDays}
                         onClick={onResetLoginDays}
+                        aria-label={resetLabel}
                       >
-                        <IconifyIcon icon='mdi:calendar-refresh-outline' width={18} />
+                        <CalendarRefreshOutline sx={{ fontSize: TOOL_ICON_FONT_SIZE }} />
                       </ToolButton>
                     </ToolButtonSlot>
                   </Tooltip>
@@ -143,24 +185,32 @@ const TableHeader = ({
 
               <ToolDivider />
 
-              <Tooltip title={isImporting ? 'กำลังนำเข้า...' : 'นำเข้าข้อมูล (.xlsx)'}>
+              <Tooltip title={importLabel} describeChild>
                 <ToolButtonSlot>
-                  <ToolButton id='import-teacher-button' size='small' disabled={busy} onClick={onImportClick}>
-                    <IconifyIcon icon='tabler:file-import' width={18} />
+                  <ToolButton
+                    id='import-teacher-button'
+                    size='small'
+                    disabled={busy}
+                    onClick={onImportClick}
+                    aria-label={importLabel}
+                  >
+                    <FileImportOutline sx={{ fontSize: TOOL_ICON_FONT_SIZE }} />
                   </ToolButton>
                 </ToolButtonSlot>
               </Tooltip>
 
               <ToolDivider />
 
-              <Tooltip
-                title={
-                  isExporting ? 'กำลัง export...' : !canExport ? 'ไม่มีข้อมูลสำหรับ export' : 'Export ข้อมูล (.xlsx)'
-                }
-              >
+              <Tooltip title={exportLabel} describeChild>
                 <ToolButtonSlot>
-                  <ToolButton id='export-teacher-button' size='small' disabled={busy || !canExport} onClick={onExport}>
-                    <IconifyIcon icon='tabler:database-export' width={18} />
+                  <ToolButton
+                    id='export-teacher-button'
+                    size='small'
+                    disabled={busy || !canExport}
+                    onClick={onExport}
+                    aria-label={exportLabel}
+                  >
+                    <DatabaseExportOutline sx={{ fontSize: TOOL_ICON_FONT_SIZE }} />
                   </ToolButton>
                 </ToolButtonSlot>
               </Tooltip>
@@ -171,7 +221,10 @@ const TableHeader = ({
               variant='contained'
               disableElevation
               onClick={toggle}
-              startIcon={<IconifyIcon icon='tabler:user-plus' />}
+              onMouseEnter={onAddIntent}
+              onFocus={onAddIntent}
+              onTouchStart={onAddIntent}
+              startIcon={<AccountPlusOutline />}
               sx={{ width: { xs: '100%', sm: 'auto' } }}
             >
               เพิ่มครู / บุคลากร

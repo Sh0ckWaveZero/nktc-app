@@ -6,26 +6,24 @@ import {
   Drawer,
   FormControl,
   IconButton,
-  InputAdornment,
   InputLabel,
   MenuItem,
   Select,
   TextField,
-  Tooltip,
   Typography,
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
-import React, { Fragment, useState } from 'react';
+import React, { useState } from 'react';
 
 import { BoxProps } from '@mui/material/Box';
 import Close from 'mdi-material-ui/Close';
 import { FcCalendar } from 'react-icons/fc';
-import IconifyIcon from '@/@core/components/icon';
 import PasswordStrengthBar from 'react-password-strength-bar';
 import { PatternFormat } from 'react-number-format';
 import { styled } from '@mui/material/styles';
 import { zodResolver } from '@hookform/resolvers/zod';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
+import PasswordVisibilityAdornment from '@/@core/components/form/PasswordVisibilityAdornment';
 
 interface SidebarAddTeacherType {
   open: boolean;
@@ -33,6 +31,9 @@ interface SidebarAddTeacherType {
   data: any;
   onSubmitForm: (data: any) => void;
 }
+
+// คำนวณครั้งเดียวตอนโหลด แทนการสร้างวันที่ใหม่ทุกครั้งที่ render
+const MAX_BIRTH_DATE = new Date();
 
 interface UserData {
   fullName: string;
@@ -84,10 +85,7 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
       password: z
         .string()
         .min(8, 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร')
-        .regex(
-          /^[A-Za-z0-9!@#\$%\^&\*\(\)-_+=\[\]\{\}\\\|;:'",<.>\/?`~]+$/,
-          'กรุณากรอกเฉพาะภาษาอังกฤษและตัวเลขเท่านั้น',
-        ),
+        .regex(/^[A-Za-z0-9!@#\$%\^&\*\(\)-_+=\[\]\{\}\\\|;:'",<.>\/?`~]+$/, 'กรุณากรอกเฉพาะภาษาอังกฤษและตัวเลขเท่านั้น'),
       birthDate: z.date().nullable(),
       idCard: z.string().optional(),
       jobTitle: z.string().optional(),
@@ -146,11 +144,16 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
       variant='temporary'
       onClose={handleClose}
       ModalProps={{ keepMounted: true }}
+      slotProps={{ paper: { role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'add-teacher-drawer-title' } }}
       sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
     >
       <Header>
-        <Typography variant='h6'>เพิ่มรายชื่อครู/อาจารย์</Typography>
-        <Close fontSize='small' onClick={handleClose} sx={{ cursor: 'pointer' }} />
+        <Typography id='add-teacher-drawer-title' variant='h6'>
+          เพิ่มรายชื่อครู/อาจารย์
+        </Typography>
+        <IconButton aria-label='ปิด' onClick={handleClose}>
+          <Close fontSize='small' />
+        </IconButton>
       </Header>
       <Box sx={{ p: 5 }}>
         <form noValidate onSubmit={handleSubmit(onSubmit)}>
@@ -208,29 +211,14 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
                     placeholder='รหัสผ่าน'
                     error={Boolean(errors.password)}
                     helperText={errors.password?.message as string}
-                    aria-describedby='validation-schema-first-name'
                     required
                     slotProps={{
                       input: {
                         endAdornment: (
-                          <InputAdornment aria-label='สลับการแสดงรหัสผ่านปัจจุบัน' position='end'>
-                            <Tooltip title='สลับการแสดงรหัสผ่านปัจจุบัน' arrow>
-                              <span>
-                                <IconButton
-                                  edge='end'
-                                  aria-label='สลับการแสดงรหัสผ่านปัจจุบัน'
-                                  onClick={() => setShowPassword(!showPassword)}
-                                  onMouseDown={(event) => event.preventDefault()}
-                                >
-                                  {showPassword ? (
-                                    <IconifyIcon icon='mdi:eye-remove' />
-                                  ) : (
-                                    <IconifyIcon icon='ic:round-remove-red-eye' />
-                                  )}
-                                </IconButton>
-                              </span>
-                            </Tooltip>
-                          </InputAdornment>
+                          <PasswordVisibilityAdornment
+                            showPassword={showPassword}
+                            onToggle={() => setShowPassword(!showPassword)}
+                          />
                         ),
                       },
                     }}
@@ -274,7 +262,7 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
                   value={value ? new Date(value) : null}
                   onChange={onChange}
                   format='d MMMM yyyy'
-                  maxDate={new Date()}
+                  maxDate={MAX_BIRTH_DATE}
                   slotProps={{
                     textField: {
                       fullWidth: true,

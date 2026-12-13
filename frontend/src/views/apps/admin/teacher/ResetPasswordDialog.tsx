@@ -10,9 +10,7 @@ import {
   FormControl,
   Grid,
   IconButton,
-  InputAdornment,
   TextField,
-  Tooltip,
   Typography,
   styled,
 } from '@mui/material';
@@ -22,6 +20,7 @@ import Fade, { FadeProps } from '@mui/material/Fade';
 import React, { Fragment, ReactElement, Ref, forwardRef, useState } from 'react';
 
 import IconifyIcon from '@/@core/components/icon';
+import PasswordVisibilityAdornment from '@/@core/components/form/PasswordVisibilityAdornment';
 import PasswordStrengthBar from 'react-password-strength-bar';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -87,7 +86,15 @@ const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUs
   };
 
   return (
-    <Dialog fullWidth open={show} maxWidth='sm' scroll='body' onClose={onClose} slots={{ transition: Transition }}>
+    <Dialog
+      fullWidth
+      open={show}
+      maxWidth='sm'
+      scroll='body'
+      onClose={onClose}
+      slots={{ transition: Transition }}
+      aria-labelledby='dialog-reset-password-title'
+    >
       <form onSubmit={handleSubmit(onSubmit)}>
         <DialogContent
           sx={{
@@ -97,16 +104,20 @@ const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUs
             pt: (theme) => [`${theme.spacing(8)} !important`, `${theme.spacing(12.5)} !important`],
           }}
         >
-          <IconButton size='small' onClick={onClose} sx={{ position: 'absolute', right: '1rem', top: '1rem' }}>
+          <IconButton
+            size='small'
+            onClick={onClose}
+            aria-label='ปิด'
+            sx={{ position: 'absolute', right: '1rem', top: '1rem' }}
+          >
             <IconifyIcon icon='mdi:close' />
           </IconButton>
           <Box sx={{ mb: 8, textAlign: 'center' }}>
-            <Typography variant='h5' sx={{ mb: 3 }}>
+            <Typography id='dialog-reset-password-title' variant='h5' sx={{ mb: 3 }}>
               เปลี่ยนรหัสผ่านของครู/อาจารย์
             </Typography>
             <Typography variant='body2'>
-              การเปลี่ยนรหัสผ่านนี้จะมีผลทันที และจำทำให้เจ้าของบัญชีจะไม่สามารถใช้งานได้
-              จนกว่าจะทำการลงชื่อเข้าใจงานด้วย รหัสใหม่อีกครั้ง
+              การเปลี่ยนรหัสผ่านนี้จะมีผลทันที และจำทำให้เจ้าของบัญชีจะไม่สามารถใช้งานได้ จนกว่าจะทำการลงชื่อเข้าใจงานด้วย รหัสใหม่อีกครั้ง
             </Typography>
           </Box>
 
@@ -128,31 +139,16 @@ const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUs
                         placeholder='รหัสผ่าน'
                         error={Boolean(errors.password)}
                         helperText={errors.password?.message as string}
-                        aria-describedby='validation-schema-first-name'
                         slotProps={{
                           inputLabel: {
                             required: true,
                           },
                           input: {
                             endAdornment: (
-                              <InputAdornment aria-label='สลับการแสดงรหัสผ่านปัจจุบัน' position='end'>
-                                <Tooltip title='สลับการแสดงรหัสผ่านปัจจุบัน' arrow>
-                                  <span>
-                                    <IconButton
-                                      edge='end'
-                                      aria-label='สลับการแสดงรหัสผ่านปัจจุบัน'
-                                      onClick={() => setShowPassword(!showPassword)}
-                                      onMouseDown={(event) => event.preventDefault()}
-                                    >
-                                      {showPassword ? (
-                                        <IconifyIcon icon='mdi:eye-remove' />
-                                      ) : (
-                                        <IconifyIcon icon='ic:round-remove-red-eye' />
-                                      )}
-                                    </IconButton>
-                                  </span>
-                                </Tooltip>
-                              </InputAdornment>
+                              <PasswordVisibilityAdornment
+                                showPassword={showPassword}
+                                onToggle={() => setShowPassword(!showPassword)}
+                              />
                             ),
                           },
                         }}

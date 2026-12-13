@@ -13,9 +13,11 @@ type Props = {
 
 const DialogDeleteTeacher = (props: Props) => {
   const { data, onClose, onSubmitted, open } = props;
-  const fullName = `${data?.title ? data?.title : ''}${data?.firstName} ${data?.lastName}`;
+  // หน้ารายชื่อครูส่ง object Teacher มา ชื่อของครูอยู่ที่ user.account
+  const account = data?.user?.account;
+  const fullName = `${account?.title ?? ''}${account?.firstName ?? ''} ${account?.lastName ?? ''}`.trim();
   return (
-    <Dialog fullWidth maxWidth='xs' onClose={onClose} aria-labelledby='ยืนยันการลบข้อมูลครู / บุคลากร' open={open}>
+    <Dialog fullWidth maxWidth='xs' onClose={onClose} aria-labelledby='dialog-delete-teacher-title' open={open}>
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', px: 6, pt: 6, pb: 2 }}>
         <Box
           sx={{
@@ -33,6 +35,7 @@ const DialogDeleteTeacher = (props: Props) => {
           <IconifyIcon icon='tabler:trash' fontSize={28} />
         </Box>
         <Typography
+          id='dialog-delete-teacher-title'
           variant='h6'
           sx={{
             fontWeight: 600,
