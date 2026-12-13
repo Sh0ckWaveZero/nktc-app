@@ -265,11 +265,12 @@ const isPipeMounted = (filePath: string): boolean => {
 };
 
 /**
- * When the app env files are mounted from 1Password they are the source of
- * truth: read them, apply the profile's NODE_ENV in the child environment, and
- * start the apps without writing any file.
+ * When the app env files are the source of truth (mounted from 1Password, or
+ * there is no root .env to generate them from): read them, apply the
+ * profile's NODE_ENV in the child environment, and start the apps without
+ * writing any file.
  */
-const runWithMountedEnv = (
+const runWithAppEnvFiles = (
   selected: CliOptions,
   environment: Environment,
   frontendFile: string,
@@ -283,9 +284,12 @@ const runWithMountedEnv = (
   frontend.set("NODE_ENV", nodeEnv);
   backend.set("NODE_ENV", nodeEnv);
 
-  const mounted = [frontendFile, backendFile].filter(isPipeMounted).map(toRelativePath);
+  const mounted = [frontendFile, backendFile].some(isPipeMounted);
+  const files = [frontendFile, backendFile].map(toRelativePath).join(", ");
   log(`Selected environment: ${environment}`);
-  log(`Source: 1Password mount (${mounted.join(", ")}); files are read, not written.`);
+  log(
+    `Source: ${mounted ? "1Password mount" : "app env files"} (${files}); files are read, not written.`
+  );
   log(`NODE_ENV=${nodeEnv} is passed to the started apps only.`);
 
   writeState(
@@ -293,7 +297,7 @@ const runWithMountedEnv = (
       environment,
       frontendFile: toRelativePath(frontendFile),
       backendFile: toRelativePath(backendFile),
-      sourceFile: "1Password mount",
+      sourceFile: mounted ? "1Password mount" : "app env files",
       updatedAt: new Date().toISOString(),
     },
     selected.dryRun
@@ -599,14 +603,19 @@ const run = async (): Promise<void> => {
   const activeFrontendFile = join(frontendRoot, ".env");
   const activeBackendFile = join(backendRoot, ".env");
 
-  if ([activeFrontendFile, activeBackendFile].some(isPipeMounted)) {
-    runWithMountedEnv(selected, environment, activeFrontendFile, activeBackendFile);
+  const appFilesAreSource =
+    [activeFrontendFile, activeBackendFile].some(isPipeMounted) ||
+    (!existsSync(rootEnvFilePath) &&
+      [activeFrontendFile, activeBackendFile].some((file) => existsSync(file)));
+
+  if (appFilesAreSource) {
+    runWithAppEnvFiles(selected, environment, activeFrontendFile, activeBackendFile);
     return;
   }
 
   if (!existsSync(rootEnvFilePath)) {
     throw new Error(
-      "Root env file not found. Copy .env.example to .env, then fill in the values."
+      "No env files found. Create frontend/.env and backend-elysia/.env (values are kept in 1Password), or copy .env.example to .env."
     );
   }
 
