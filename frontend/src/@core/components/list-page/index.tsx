@@ -12,7 +12,7 @@ import type { ReactNode } from 'react';
 // ─── AppListCard ──────────────────────────────────────────────────────────────
 
 export const AppListCard = styled(Card)(({ theme }) => ({
-  borderRadius: theme.shape.borderRadius * 1.5,
+  borderRadius: Number(theme.shape.borderRadius) * 1.5,
   overflow: 'hidden',
   border: `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.22 : 0.08)}`,
   boxShadow: 'none',
