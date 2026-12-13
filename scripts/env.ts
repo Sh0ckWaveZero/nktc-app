@@ -264,42 +264,15 @@ const isPipeMounted = (filePath: string): boolean => {
   }
 };
 
-/**
- * When the app env files are mounted from 1Password they are the source of
- * truth: read them, apply the profile's NODE_ENV in the child environment, and
- * start the apps without writing any file.
- */
-const runWithMountedEnv = (
-  selected: CliOptions,
-  environment: Environment,
-  frontendFile: string,
-  backendFile: string
-): void => {
-  const readEnvFile = (filePath: string): EnvMap =>
-    existsSync(filePath) ? parseEnvText(readFileSync(filePath, "utf8")) : new Map();
-  const nodeEnv = profileTargets[environment].nodeEnv;
-  const frontend = readEnvFile(frontendFile);
-  const backend = readEnvFile(backendFile);
-  frontend.set("NODE_ENV", nodeEnv);
-  backend.set("NODE_ENV", nodeEnv);
+const assertNotPipeMounted = (filePaths: string[]): void => {
+  const mounted = filePaths.filter(isPipeMounted).map(toRelativePath);
 
-  const mounted = [frontendFile, backendFile].filter(isPipeMounted).map(toRelativePath);
-  log(`Selected environment: ${environment}`);
-  log(`Source: 1Password mount (${mounted.join(", ")}); files are read, not written.`);
-  log(`NODE_ENV=${nodeEnv} is passed to the started apps only.`);
-
-  writeState(
-    {
-      environment,
-      frontendFile: toRelativePath(frontendFile),
-      backendFile: toRelativePath(backendFile),
-      sourceFile: "1Password mount",
-      updatedAt: new Date().toISOString(),
-    },
-    selected.dryRun
-  );
-
-  startServices(environment, selected, frontend, backend);
+  if (mounted.length > 0) {
+    throw new Error(
+      `${mounted.join(", ")} is a 1Password mount (named pipe) and cannot be written. ` +
+        "Remove the Local .env file destination in 1Password, then run again."
+    );
+  }
 };
 
 const readState = (): EnvState | null => {
@@ -599,14 +572,8 @@ const run = async (): Promise<void> => {
   const activeFrontendFile = join(frontendRoot, ".env");
   const activeBackendFile = join(backendRoot, ".env");
 
-  if ([activeFrontendFile, activeBackendFile].some(isPipeMounted)) {
-    if (existsSync(rootEnvFilePath)) {
-      log(
-        "Warning: frontend/.env or backend-elysia/.env is mounted from 1Password, so the root .env is ignored. Remove the mounts to switch environments from the root .env."
-      );
-    }
-    runWithMountedEnv(selected, environment, activeFrontendFile, activeBackendFile);
-    return;
+  if (!selected.dryRun) {
+    assertNotPipeMounted([activeFrontendFile, activeBackendFile]);
   }
 
   if (!existsSync(rootEnvFilePath)) {
