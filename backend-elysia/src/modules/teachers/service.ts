@@ -58,37 +58,39 @@ const stripSensitive = (teacher: any) => {
   };
 };
 
+const buildSearchWhere = (q?: string) =>
+  q
+    ? {
+        OR: [
+          { teacherId: { contains: q, mode: "insensitive" as const } },
+          {
+            user: {
+              username: { contains: q, mode: "insensitive" as const },
+            },
+          },
+          {
+            user: {
+              account: {
+                firstName: { contains: q, mode: "insensitive" as const },
+              },
+            },
+          },
+          {
+            user: {
+              account: {
+                lastName: { contains: q, mode: "insensitive" as const },
+              },
+            },
+          },
+        ],
+      }
+    : undefined;
+
 export abstract class TeacherService {
   static async search(params: TeacherModel["searchQuery"]) {
     const { q, skip = 0, take = 20 } = params;
     log.info("[TeacherService] search", { query: q, skip, take });
-
-    const whereCondition = q
-      ? {
-          OR: [
-            { teacherId: { contains: q, mode: "insensitive" as const } },
-            {
-              user: {
-                username: { contains: q, mode: "insensitive" as const },
-              },
-            },
-            {
-              user: {
-                account: {
-                  firstName: { contains: q, mode: "insensitive" as const },
-                },
-              },
-            },
-            {
-              user: {
-                account: {
-                  lastName: { contains: q, mode: "insensitive" as const },
-                },
-              },
-            },
-          ],
-        }
-      : undefined;
+    const whereCondition = buildSearchWhere(q);
 
     const data = await prisma.teacher.findMany({
       where: whereCondition,
@@ -148,6 +150,24 @@ export abstract class TeacherService {
       }),
       total,
     };
+  }
+
+  static async stats(params: TeacherModel["statsQuery"]) {
+    const whereCondition = buildSearchWhere(params.q);
+    const [total, active, withClassrooms] = await Promise.all([
+      prisma.teacher.count({ where: whereCondition }),
+      prisma.teacher.count({
+        where: {
+          ...whereCondition,
+          status: { equals: "active", mode: "insensitive" },
+        },
+      }),
+      prisma.teacher.count({
+        where: { ...whereCondition, classrooms: { some: {} } },
+      }),
+    ]);
+    log.debug("[TeacherService] stats", { total, active, withClassrooms });
+    return { total, active, withClassrooms };
   }
 
   static async resetAllLoginDays(resetBy: { username: string }) {
