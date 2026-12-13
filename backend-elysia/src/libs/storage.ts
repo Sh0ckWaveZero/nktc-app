@@ -1,58 +1,55 @@
 import "dotenv/config";
 import fs from "fs";
 import * as crypto from "crypto";
-import { Client as MinioClient } from "minio";
+import { S3Client } from "bun";
 import { logger } from "../infrastructure/logging/index.ts";
 
 const BUCKET_NAME = process.env.MINIO_BUCKET_NAME || process.env.STORAGE_BUCKET || process.env.MINIO_BUCKET || "nktc-uploads";
 
-let storageClient: MinioClient | null = null;
+let storageClient: S3Client | null = null;
 let isConnected = false;
 
-function getClient(): MinioClient {
+function getClient(): S3Client {
   if (!storageClient) {
-    let endpoint = process.env.MINIO_ENDPOINT || process.env.STORAGE_ENDPOINT || "localhost";
-    
-    // If endpoint is set to 'minio' (Docker container hostname) but app is running outside Docker, fallback to localhost
-    if (endpoint === "minio" && !fs.existsSync("/.dockerenv") && !process.env.DOCKER_CONTAINER) {
-      endpoint = "localhost";
+    let host = process.env.MINIO_ENDPOINT || process.env.STORAGE_ENDPOINT || "localhost";
+
+    // If endpoint is a Docker service hostname ('silo', or legacy 'minio') but app is running outside Docker, fallback to localhost
+    if ((host === "silo" || host === "minio") && !fs.existsSync("/.dockerenv") && !process.env.DOCKER_CONTAINER) {
+      host = "localhost";
     }
 
     const port = parseInt(process.env.MINIO_PORT || process.env.STORAGE_PORT || "9000");
     const useSSL = (process.env.MINIO_USE_SSL || process.env.STORAGE_USE_SSL) === "true";
-    const accessKey = process.env.MINIO_ACCESS_KEY || process.env.MINIO_ROOT_USER || process.env.STORAGE_ACCESS_KEY || "minioadmin";
-    const secretKey = process.env.MINIO_SECRET_KEY || process.env.MINIO_ROOT_PASSWORD || process.env.STORAGE_SECRET_KEY || "minioadmin";
+    const accessKeyId = process.env.MINIO_ACCESS_KEY || process.env.MINIO_ROOT_USER || process.env.STORAGE_ACCESS_KEY || "minioadmin";
+    const secretAccessKey = process.env.MINIO_SECRET_KEY || process.env.MINIO_ROOT_PASSWORD || process.env.STORAGE_SECRET_KEY || "minioadmin";
+    const region = process.env.MINIO_REGION || process.env.STORAGE_REGION || "us-east-1";
 
     logger.info("📀 Initializing storage client", {
       useSSL,
       bucket: BUCKET_NAME,
     });
 
-    storageClient = new MinioClient({
-      endPoint: endpoint,
-      port,
-      useSSL,
-      accessKey,
-      secretKey,
+    storageClient = new S3Client({
+      endpoint: `${useSSL ? "https" : "http"}://${host}:${port}`,
+      region,
+      bucket: BUCKET_NAME,
+      accessKeyId,
+      secretAccessKey,
     });
   }
   return storageClient;
 }
 
 export const storage = {
-  get client() {
-    return getClient();
-  },
   bucket: BUCKET_NAME,
 
+  /**
+   * Verifies the bucket is reachable. The bucket itself is created by the
+   * silo-init container (scripts/silo-init.sh), not by the app.
+   */
   async ensureBucket(): Promise<void> {
-    const client = getClient();
     try {
-      const exists = await client.bucketExists(BUCKET_NAME);
-      if (!exists) {
-        await client.makeBucket(BUCKET_NAME);
-        logger.info(`Bucket "${BUCKET_NAME}" created`, { bucket: BUCKET_NAME });
-      }
+      await getClient().list({ maxKeys: 1 });
       isConnected = true;
       logger.info(`✅ Storage connected to bucket "${BUCKET_NAME}"`, {
         bucket: BUCKET_NAME,
@@ -60,7 +57,7 @@ export const storage = {
       });
     } catch (error) {
       isConnected = false;
-      logger.error("❌ Failed to ensure bucket", {
+      logger.error("❌ Failed to reach bucket", {
         bucket: BUCKET_NAME,
         error: error instanceof Error ? error.message : String(error),
       });
@@ -76,9 +73,7 @@ export const storage = {
     const hash = crypto.createHash("md5").update(buffer).digest("hex");
     const filename = `${folder}/${hash}.webp`;
 
-    await getClient().putObject(BUCKET_NAME, filename, buffer, buffer.length, {
-      "Content-Type": "image/webp",
-    });
+    await getClient().write(filename, buffer, { type: "image/webp" });
 
     logger.debug("File uploaded", { filename, folder, size: buffer.length });
 
@@ -90,9 +85,7 @@ export const storage = {
     filename: string,
     contentType: string = "application/octet-stream"
   ): Promise<string> {
-    await getClient().putObject(BUCKET_NAME, filename, buffer, buffer.length, {
-      "Content-Type": contentType,
-    });
+    await getClient().write(filename, buffer, { type: contentType });
 
     logger.debug("Buffer uploaded", { filename, contentType, size: buffer.length });
 
@@ -101,23 +94,21 @@ export const storage = {
 
   async getFile(filename: string): Promise<Buffer> {
     logger.debug("Fetching file", { filename });
-    const dataStream = await getClient().getObject(BUCKET_NAME, filename);
-    return new Promise((resolve, reject) => {
-      const chunks: Buffer[] = [];
-      dataStream.on("data", (chunk: Buffer) => chunks.push(chunk));
-      dataStream.on("end", () => {
-        logger.debug("File fetched", { filename, size: Buffer.concat(chunks).length });
-        resolve(Buffer.concat(chunks));
+    try {
+      const buffer = Buffer.from(await getClient().file(filename).arrayBuffer());
+      logger.debug("File fetched", { filename, size: buffer.length });
+      return buffer;
+    } catch (error) {
+      logger.error("Failed to fetch file", {
+        filename,
+        error: error instanceof Error ? error.message : String(error),
       });
-      dataStream.on("error", (error) => {
-        logger.error("Failed to fetch file", { filename, error: error.message });
-        reject(error);
-      });
-    });
+      throw error;
+    }
   },
 
   async deleteFile(filename: string): Promise<void> {
-    await getClient().removeObject(BUCKET_NAME, filename);
+    await getClient().delete(filename);
     logger.debug("File deleted", { filename });
   },
 

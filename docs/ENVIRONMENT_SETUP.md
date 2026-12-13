@@ -59,11 +59,11 @@ JWT_SECRET="your-32-character-secret-key-here"
 JWT_REFRESH_EXPIRES_IN="30m"
 JWT_REFRESH_SECRET="your-64-character-refresh-token-secret-here"
 
-# File Storage (MinIO)
+# File Storage (Silo; MINIO_* names kept for compatibility)
 MINIO_ENDPOINT="localhost"
 MINIO_PORT=9000
-MINIO_ACCESS_KEY="vc3T9a31TwCfGF2I"
-MINIO_SECRET_KEY="Mdr6hBwZZ8ITtvAmdkRtlQYjCcOZX7ak"
+MINIO_ACCESS_KEY="replace-me"
+MINIO_SECRET_KEY="replace-me"
 MINIO_USE_SSL=false
 MINIO_BUCKET_NAME="nktc-app"
 
@@ -197,14 +197,14 @@ env:
 | `JWT_SECRET`              | ✅       | -                           | JWT signing secret (min 32 chars)                                                               |
 | `JWT_REFRESH_EXPIRES_IN`  | ✅       | `30m`                       | JWT token expiration                                                                            |
 | `JWT_REFRESH_SECRET`      | ✅       | -                           | Refresh token secret (min 64 chars)                                                             |
-| `MINIO_ENDPOINT`          | ❌       | `localhost`                 | MinIO server endpoint                                                                           |
-| `MINIO_PORT`              | ❌       | `9000`                      | MinIO server port                                                                               |
-| `MINIO_ACCESS_KEY`        | ❌       | -                           | MinIO access key                                                                                |
-| `MINIO_SECRET_KEY`        | ❌       | -                           | MinIO secret key                                                                                |
-| `MINIO_USE_SSL`           | ❌       | `false`                     | Use SSL for MinIO connection                                                                    |
-| `MINIO_BUCKET_NAME`       | ❌       | `nktc-app`                  | MinIO bucket name                                                                               |
-| `MINIO_ROOT_USER`         | ❌       | -                           | MinIO root username (container setup)                                                           |
-| `MINIO_ROOT_PASSWORD`     | ❌       | -                           | MinIO root password (container setup)                                                           |
+| `MINIO_ENDPOINT`          | ❌       | `localhost`                 | Silo (S3) endpoint                                                                              |
+| `MINIO_PORT`              | ❌       | `9000`                      | Silo (S3) port                                                                                  |
+| `MINIO_ACCESS_KEY`        | ❌       | -                           | Silo access key                                                                                 |
+| `MINIO_SECRET_KEY`        | ❌       | -                           | Silo secret key                                                                                 |
+| `MINIO_USE_SSL`           | ❌       | `false`                     | Use SSL for Silo connection                                                                     |
+| `MINIO_BUCKET_NAME`       | ❌       | `nktc-app`                  | Silo bucket name                                                                                |
+| `MINIO_ROOT_USER`         | ❌       | -                           | Silo root username (container setup)                                                            |
+| `MINIO_ROOT_PASSWORD`     | ❌       | -                           | Silo root password (container setup)                                                            |
 | `USER_ADMIN`              | ❌       | `admin`                     | Default admin username                                                                          |
 | `USER_PASSWORD`           | ❌       | `password`                  | Default admin password                                                                          |
 | `POSTGRES_DB`             | ❌       | `edu`                       | PostgreSQL database name                                                                        |
@@ -251,7 +251,7 @@ env:
    - Rotate all exposed secrets immediately
    - Generate new JWT_SECRET, JWT_REFRESH_SECRET
    - Update database passwords
-   - Regenerate MinIO access keys
+   - Regenerate Silo access keys
 
 2. **Notify Your Team**:
 
@@ -265,7 +265,7 @@ env:
    - Update deployment configurations
    - Update CI/CD secrets
    - Update database access
-   - Update MinIO access
+   - Update Silo access
 
 4. **Audit & Monitor**:
    - Check server logs for suspicious access
@@ -299,14 +299,14 @@ See `SECURITY_REMEDIATION.md` for detailed procedures.
 - Verify port (default 5432)
 - Verify username and password
 
-### Issue: "MinIO connection failed"
+### Issue: "Storage connection failed"
 
-**Solution**: Check MinIO configuration:
+**Solution**: Check Silo configuration:
 
 - Verify MINIO_ENDPOINT and MINIO_PORT
 - Verify access key and secret key
 - Verify MINIO_USE_SSL setting
-- Check if MinIO service is running
+- Check if the `silo` service is running
 
 ---
 
@@ -334,7 +334,7 @@ openssl rand -base64 64
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-### Generate MinIO keys
+### Generate Silo keys
 
 ```bash
 # Access Key (20 chars)
@@ -353,7 +353,7 @@ If you encounter issues with environment setup:
 1. Check this guide and `.env.example` files
 2. Verify all required variables are present
 3. Check file permissions (`.env` should be readable)
-4. Verify services are running (PostgreSQL, MinIO)
+4. Verify services are running (PostgreSQL, Silo)
 5. Check application logs for error messages
 6. Ask team lead or DevOps engineer
 

@@ -1,12 +1,12 @@
 # Docker App-Only Deployment
 
-คู่มือนี้ใช้สำหรับ deploy เฉพาะ `frontend` และ `backend-elysia` โดยไม่เปิด `backend` ออก public และไม่ bundle `Postgres`, `MinIO`, `Cloudflare Tunnel` เข้า Compose stack นี้
+คู่มือนี้ใช้สำหรับ deploy เฉพาะ `frontend` และ `backend-elysia` โดยไม่เปิด `backend` ออก public และไม่ bundle `Postgres`, `Silo`, `Cloudflare Tunnel` เข้า Compose stack นี้
 
 ## Overview
 
 - Public ingress มีแค่ `frontend` ผ่าน Cloudflare Tunnel
 - `backend` อยู่ใน internal Docker network เท่านั้น
-- `Postgres`, `MinIO`, `Cloudflare Tunnel` แยกติดตั้งคนละส่วน
+- `Postgres`, `Silo` (`pgsty/silo`), `Cloudflare Tunnel` แยกติดตั้งคนละส่วน
 - Production database ใช้ `prisma migrate deploy`
 
 ## Topology
@@ -66,7 +66,7 @@ NEXT_PUBLIC_EDUCATION_YEARS=2567
 # deploy/env/backend.env
 PORT=3001
 DATABASE_URL=postgresql://db_user:db_password@db.example.com:5432/edu?schema=public&connection_limit=20&pool_timeout=0
-MINIO_ENDPOINT=minio.example.com
+MINIO_ENDPOINT=silo.example.com
 MINIO_PORT=9000
 MINIO_USE_SSL=true
 MINIO_BUCKET_NAME=nktc-app

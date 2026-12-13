@@ -69,7 +69,7 @@ nktc-app/
 - Node.js >= 18.0.0
 - Bun >= 1.0.0
 - PostgreSQL
-- MinIO (สำหรับ file storage)
+- [Silo](https://github.com/pgsty/silo) (`pgsty/silo` — MinIO fork ที่ community ดูแลต่อ สำหรับ file storage)
 
 ### การติดตั้ง Dependencies
 
@@ -88,7 +88,7 @@ bun install --cwd backend-elysia
 # รัน frontend + backend local พร้อมกัน
 # backend local จะใช้ port 3001 ก่อน และถ้าชนจะขยับไป port ถัดไปอัตโนมัติ
 # frontend proxy จะชี้ไป backend port ที่ถูกเลือกให้อัตโนมัติ
-# ต้องมี PostgreSQL/MinIO ของ backend1 stack รันอยู่ที่ 5434 และ 9010/9011
+# ต้องมี PostgreSQL/Silo ของ backend1 stack รันอยู่ที่ 5434 และ 9010/9011
 bun run dev
 
 # รันแบบ TUI (Terminal User Interface - สวยงามแต่ copy text ยาก)
@@ -177,7 +177,7 @@ Production deployment แบบ Docker app-only ถูกแยกไว้ท�
 
 - เปิด public แค่ `frontend` ผ่าน Cloudflare Tunnel
 - ไม่ publish `backend` ออก host
-- ใช้ external `Postgres` และ `MinIO`
+- ใช้ external `Postgres` และ `Silo`
 - ใช้ `prisma migrate deploy` สำหรับ Production database
 
 คำสั่งลัด:
@@ -224,7 +224,7 @@ bun run dev:tui     # สำหรับ UI ที่สวยงาม
 - **MongoDB** - Secondary NoSQL Database (สำหรับ Audit Logs)
 - **@elysiajs/jwt** - JWT Authentication
 - **@elysiajs/swagger** - Swagger/OpenAPI Documentation
-- **MinIO 8.x** - S3-Compatible Object Storage
+- **Silo** (`pgsty/silo`) - S3-Compatible Object Storage ผ่าน `Bun.S3Client`
 - **Pino** - High-performance Logger
 
 ### DevOps & Tools
@@ -358,7 +358,7 @@ MONGODB_DATABASE_URL="mongodb://localhost:27017/nktc_mongo"
 JWT_SECRET="your-super-secret-jwt-key"
 JWT_REFRESH_EXPIRES_IN="7d"
 
-# File Storage (MinIO)
+# File Storage (Silo; MINIO_* names kept for compatibility)
 MINIO_ENDPOINT="localhost"
 MINIO_PORT=9000
 MINIO_ACCESS_KEY="minioadmin"
