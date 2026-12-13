@@ -22,11 +22,11 @@ const AuthGuard = (props: AuthGuardProps) => {
   useEffect(() => {
     // Check localStorage immediately
     const hasToken = typeof window !== 'undefined' ? window.localStorage.getItem('accessToken') : null;
-    const hasUserData = typeof window !== 'undefined' ? window.localStorage.getItem('userData') : null;
 
-    // If no token and no user data, redirect to login immediately
-    if (!hasToken && !hasUserData) {
-      console.log('🔒 No auth data found, redirecting to login...');
+    // Without an access token, initAuth never calls /me and never sets a user, so the
+    // guard would spin forever. Drop any stale userData and send the user to login.
+    if (!hasToken) {
+      window.localStorage.removeItem('userData');
       if (pathname !== '/') {
         router.replace(`/login?returnUrl=${encodeURIComponent(pathname)}`);
       } else {
