@@ -231,16 +231,24 @@ export abstract class GoodnessService {
         : {}),
     };
 
-    // รวมคะแนนรายคนทั้งหมดใน query เดียว แล้วค่อยหั่นเป็นหน้า (ข้อมูลที่ได้เล็ก: แถวละ 1 นักเรียน)
-    const rankedStudents = await prisma.goodnessIndividual.groupBy({
+    // รวมคะแนนรายคนทั้งหมดใน query เดียว (ข้อมูลที่ได้เล็ก: แถวละ 1 นักเรียน)
+    const totals = await prisma.goodnessIndividual.groupBy({
       by: ["studentKey"],
       where,
       _sum: { goodnessScore: true },
-      // คะแนนเท่ากันเรียงด้วย studentKey เพื่อให้ลำดับคงที่ทุกครั้ง
-      orderBy: [{ _sum: { goodnessScore: "desc" } }, { studentKey: "asc" }],
     });
-    const total = rankedStudents.length;
-    const page = rankedStudents.slice(skip, skip + take);
+
+    // เรียงในแอปเอง: นักเรียนที่มีแต่รายการคะแนน null จะได้ SUM เป็น null ซึ่ง PostgreSQL
+    // วางไว้ก่อนคะแนนจริงเวลาเรียง DESC จึงนับ null เป็น 0 ก่อนเรียง
+    // คะแนนเท่ากันเรียงด้วย studentKey เพื่อให้ลำดับคงที่ทุกครั้ง
+    totals.sort(
+      (a, b) =>
+        (b._sum.goodnessScore ?? 0) - (a._sum.goodnessScore ?? 0) ||
+        a.studentKey.localeCompare(b.studentKey),
+    );
+
+    const total = totals.length;
+    const page = totals.slice(skip, skip + take);
 
     if (page.length === 0) {
       return { total, rows: [] };

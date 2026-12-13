@@ -124,7 +124,6 @@ describe("GoodnessService.summary", () => {
       by: ["studentKey"],
       where: {},
       _sum: { goodnessScore: true },
-      orderBy: [{ _sum: { goodnessScore: "desc" } }, { studentKey: "asc" }],
     });
     expect(mockStudentFindMany).toHaveBeenCalledTimes(1);
     expect(mockStudentFindMany).toHaveBeenCalledWith(
@@ -185,6 +184,25 @@ describe("GoodnessService.summary", () => {
         },
       ],
     });
+  });
+
+  it("counts a student whose records all have a null score as zero instead of ranking them first", async () => {
+    // This is the order PostgreSQL returns for ORDER BY SUM(...) DESC: NULL comes before real scores
+    mockRanked([
+      ["s-null", null],
+      ["s-top", 30],
+      ["s-zero", 0],
+    ]);
+    mockStudentFindMany.mockResolvedValue([]);
+    mockGoodnessFindMany.mockResolvedValue([]);
+
+    const result = await GoodnessService.summary({ skip: 0, take: 10 });
+
+    expect(result.rows.map((row) => [row.studentKey, row.goodnessScore])).toEqual([
+      ["s-top", 30],
+      ["s-null", 0],
+      ["s-zero", 0],
+    ]);
   });
 
   it("returns no rows without loading student data when the page is past the last student", async () => {
