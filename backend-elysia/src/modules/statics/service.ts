@@ -1,5 +1,5 @@
 import { storage } from "@/libs/storage";
-import { NotFoundError } from "@/libs/errors";
+import { BadRequestError, NotFoundError } from "@/libs/errors";
 
 const contentTypes: Record<string, string> = {
 	webp: "image/webp",
@@ -12,13 +12,23 @@ const contentTypes: Record<string, string> = {
 	xls: "application/vnd.ms-excel",
 };
 
+const SAFE_SEGMENT = /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
+
 export abstract class StaticsService {
-	static async getFile(folder: string, filename: string) {
-		const objectName = `${folder}/${filename}`;
+	/** Joins path segments into an object key, rejecting traversal and unsafe characters. */
+	static toObjectName(segments: string[]): string {
+		if (segments.length === 0 || segments.some((s) => !SAFE_SEGMENT.test(s) || s.includes(".."))) {
+			throw new BadRequestError("Invalid file path");
+		}
+		return segments.join("/");
+	}
+
+	static async getFile(...segments: string[]) {
+		const objectName = StaticsService.toObjectName(segments);
 		try {
 			return await storage.getFile(objectName);
 		} catch {
-			throw new NotFoundError(`File not found: ${filename}`);
+			throw new NotFoundError(`File not found: ${segments[segments.length - 1]}`);
 		}
 	}
 
