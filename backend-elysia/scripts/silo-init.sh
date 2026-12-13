@@ -1,13 +1,14 @@
 #!/bin/sh
 set -e
 
-MINIO_HOST="${MINIO_HOST:-minio:9000}"
+# SILO_HOST wins; MINIO_HOST is still honoured for older env files.
+SILO_HOST="${SILO_HOST:-${MINIO_HOST:-silo:9000}}"
 BUCKET="${MINIO_BUCKET_NAME:-nktc-app}"
 ACCESS_KEY="${MINIO_ACCESS_KEY}"
 SECRET_KEY="${MINIO_SECRET_KEY}"
 
-echo "Waiting for MinIO to be ready..."
-until mc alias set local http://${MINIO_HOST} "${MINIO_ROOT_USER}" "${MINIO_ROOT_PASSWORD}" 2>/dev/null; do
+echo "Waiting for Silo to be ready..."
+until mc alias set local http://${SILO_HOST} "${MINIO_ROOT_USER}" "${MINIO_ROOT_PASSWORD}" 2>/dev/null; do
   sleep 2
 done
 
@@ -25,4 +26,4 @@ if [ -n "${ACCESS_KEY}" ] && [ -n "${SECRET_KEY}" ]; then
   mc admin policy attach local readwrite --user "${ACCESS_KEY}"
 fi
 
-echo "MinIO init complete."
+echo "Silo init complete."

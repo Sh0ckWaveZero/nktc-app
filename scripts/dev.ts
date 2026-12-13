@@ -33,7 +33,7 @@ const PROJECT_NAME = "NKTC Student Management System";
 const FRONTEND_DEFAULT_PORT = 3000;
 const BACKEND_DEFAULT_PORT = 3001;
 const POSTGRES_DEFAULT_PORT = 5434;
-const MINIO_DEFAULT_PORT = 9010;
+const SILO_DEFAULT_PORT = 9010;
 
 const sleep = (milliseconds: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
@@ -344,7 +344,7 @@ const buildBackendEnv = (
     HOST_URL: `http://localhost:${backendPort}/api`,
     DATABASE_URL: `postgresql://${postgresUser}:${postgresPassword}@localhost:${POSTGRES_DEFAULT_PORT}/${postgresDatabase}?schema=public`,
     MINIO_ENDPOINT: "localhost",
-    MINIO_PORT: String(MINIO_DEFAULT_PORT),
+    MINIO_PORT: String(SILO_DEFAULT_PORT),
     MINIO_USE_SSL: "false",
     CORS_DEV_ORIGINS: `http://localhost:${frontendPort}`,
   };

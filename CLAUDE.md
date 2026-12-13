@@ -251,7 +251,6 @@ src/
 │   ├── badness-individual/   # Bad behavior records
 │   ├── visits/        # Home visit records
 │   ├── audit-log/     # Audit logging
-│   ├── minio/         # File storage
 │   └── ...
 ├── common/            # Shared utilities and guards
 ├── config/            # Configuration modules
@@ -280,7 +279,7 @@ src/
 ### Key Features
 
 - **Multi-database support**: PostgreSQL + MongoDB via Prisma
-- **File upload**: MinIO integration for file storage
+- **File upload**: Silo (S3) integration for file storage via `src/libs/storage.ts`
 - **Security**: Helmet, rate limiting, audit logging
 - **Authentication**: JWT with refresh tokens
 - **Authorization**: Role-based access control (RBAC)

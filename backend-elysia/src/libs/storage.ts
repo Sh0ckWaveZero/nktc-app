@@ -13,8 +13,8 @@ function getClient(): S3Client {
   if (!storageClient) {
     let host = process.env.MINIO_ENDPOINT || process.env.STORAGE_ENDPOINT || "localhost";
 
-    // If endpoint is set to 'minio' (Docker container hostname) but app is running outside Docker, fallback to localhost
-    if (host === "minio" && !fs.existsSync("/.dockerenv") && !process.env.DOCKER_CONTAINER) {
+    // If endpoint is a Docker service hostname ('silo', or legacy 'minio') but app is running outside Docker, fallback to localhost
+    if ((host === "silo" || host === "minio") && !fs.existsSync("/.dockerenv") && !process.env.DOCKER_CONTAINER) {
       host = "localhost";
     }
 
@@ -45,7 +45,7 @@ export const storage = {
 
   /**
    * Verifies the bucket is reachable. The bucket itself is created by the
-   * minio-init container (scripts/minio-init.sh), not by the app.
+   * silo-init container (scripts/silo-init.sh), not by the app.
    */
   async ensureBucket(): Promise<void> {
     try {
