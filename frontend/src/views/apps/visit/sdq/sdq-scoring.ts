@@ -25,8 +25,6 @@ export interface SdqSubscaleResult {
   readonly score: number;
   readonly maxScore: number;
   readonly classification: SdqClassification;
-  readonly icon: string;
-  readonly color: string;
 }
 
 /** ผลการประเมิน SDQ ทั้งหมด */
@@ -144,8 +142,6 @@ export const calculateSdqResult = (answers: SdqAnswers): SdqAssessmentResult => 
       score,
       maxScore: 10,
       classification,
-      icon: info.icon,
-      color: info.color,
     };
   }
 

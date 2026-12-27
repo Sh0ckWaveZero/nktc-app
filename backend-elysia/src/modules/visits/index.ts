@@ -102,6 +102,23 @@ export const visits = new Elysia({ prefix: "/visits" })
 						},
 					},
 				)
+				.post(
+					"/sdq-assessments",
+					async ({ body, user, set }) => {
+						const visit = await VisitService.addSdqAssessment((user as any).sub, body);
+						set.status = 201;
+						return visit;
+					},
+					{
+						body: t.Object({
+							studentKey: t.String(),
+							assessment: t.Record(t.String(), t.Any()),
+						}),
+						detail: {
+							summary: "Append an SDQ assessment to a student",
+						},
+					},
+				)
 				.put(
 					"/:id",
 					async ({ params: { id }, body, user }) => {

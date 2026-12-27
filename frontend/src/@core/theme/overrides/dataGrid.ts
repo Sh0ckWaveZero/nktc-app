@@ -1,5 +1,14 @@
 // ** MUI Imports
 import { Theme } from '@mui/material/styles';
+import type { GridLocaleText } from '@mui/x-data-grid';
+
+/** localeText ที่ส่งผ่าน prop จะแทนค่าจาก theme ทั้งก้อน grid ที่ตั้ง localeText เองจึงต้อง spread ค่านี้ด้วย */
+export const THAI_GRID_PAGINATION: Partial<GridLocaleText> = {
+  noRowsLabel: 'ไม่พบข้อมูล',
+  paginationRowsPerPage: 'แถวต่อหน้า',
+  paginationDisplayedRows: ({ from, to, count }) =>
+    `${from}-${to} จาก ${count === -1 ? `มากกว่า ${to}` : count.toLocaleString('th-TH')}`,
+};
 
 const DataGrid = (theme: Theme) => {
   return {
@@ -54,7 +63,8 @@ const DataGrid = (theme: Theme) => {
           marginTop: '0px !important',
         },
         virtualScrollerRenderZone: {
-          '& .MuiDataGrid-row': {
+          // Rows using getRowHeight 'auto' must be free to grow with their content.
+          '& .MuiDataGrid-row:not(.MuiDataGrid-row--dynamicHeight)': {
             maxHeight: '50px !important',
             minHeight: '50px !important',
           },
@@ -109,6 +119,7 @@ const DataGrid = (theme: Theme) => {
       defaultProps: {
         rowHeight: 50,
         headerHeight: 54,
+        localeText: THAI_GRID_PAGINATION,
       },
     },
   };

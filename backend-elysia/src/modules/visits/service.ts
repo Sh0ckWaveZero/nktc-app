@@ -1,5 +1,6 @@
 import { BadRequestError, ForbiddenError, NotFoundError } from "@/libs/errors";
 import { prisma } from "@/libs/prisma";
+import type { Prisma } from "../../../generated/client";
 
 const VISIT_ACCOUNT_SELECT = {
 	firstName: true,
@@ -45,6 +46,33 @@ type VisitWriteParams = {
 	academicYear?: string;
 	visitDetail?: unknown;
 	visitMap?: string | null;
+};
+
+type VisitDetail = Record<string, unknown> & {
+	sdqAssessments?: Record<string, unknown>[] | null;
+};
+
+/** Oldest first. Older saves copied assessments between visits, so repeats are dropped. */
+const collectSdqAssessments = (newestFirst: { visitDetail: unknown }[]) => {
+	const unique = new Map<string, Record<string, unknown>>();
+	for (const visit of [...newestFirst].reverse()) {
+		for (const assessment of (visit.visitDetail as VisitDetail | null)?.sdqAssessments ?? []) {
+			unique.set(JSON.stringify(assessment), assessment);
+		}
+	}
+	return [...unique.values()].sort((a, b) =>
+		String(a.assessmentDate ?? "").localeCompare(String(b.assessmentDate ?? "")),
+	);
+};
+
+/** The visit form does not send assessments; leaving them out must not erase them. */
+const keepSdqAssessments = (stored: unknown, incoming: unknown): any => {
+	const sdqAssessments = (stored as VisitDetail | null)?.sdqAssessments;
+	const detail = incoming as VisitDetail | null | undefined;
+	if (!sdqAssessments || detail?.sdqAssessments) {
+		return detail ?? null;
+	}
+	return { ...detail, sdqAssessments };
 };
 
 type AdminVisitReportRow = {
@@ -394,21 +422,7 @@ export abstract class VisitService {
 					(v) => v.images && v.images.length > 0 && v.images.some((img) => img && img.trim() !== "")
 				);
 
-				// Collect all SDQ assessments from all visits of this student
-				const allSdqAssessments: any[] = [];
-				for (const v of studentVisits) {
-					const detail = v.visitDetail as any;
-					if (detail && Array.isArray(detail.sdqAssessments)) {
-						allSdqAssessments.push(...detail.sdqAssessments);
-					}
-				}
-
-				// Sort allSdqAssessments by submittedAt descending to ensure chronological order
-				allSdqAssessments.sort((a, b) => {
-					const dateA = a.submittedAt ? new Date(a.submittedAt).getTime() : 0;
-					const dateB = b.submittedAt ? new Date(b.submittedAt).getTime() : 0;
-					return dateB - dateA;
-				});
+				const allSdqAssessments = collectSdqAssessments(studentVisits);
 
 				const account = student.user?.account;
 				const fullName = `${account?.title ?? ""}${account?.firstName ?? ""} ${account?.lastName ?? ""}`.trim();
@@ -566,6 +580,7 @@ export abstract class VisitService {
 				classroomId: true,
 				studentId: true,
 				academicYear: true,
+				visitDetail: true,
 			},
 		});
 
@@ -593,12 +608,66 @@ export abstract class VisitService {
 				visitDate: new Date(data.visitDate),
 				images: data.images,
 				academicYear: data.academicYear ?? existingVisit.academicYear ?? this.getCurrentAcademicYear(),
-				visitDetail: data.visitDetail ?? null,
+				visitDetail: keepSdqAssessments(existingVisit.visitDetail, data.visitDetail),
 				visitMap: data.visitMap ?? null,
 				updatedBy: userId,
 			},
 			include: VISIT_INCLUDE,
 		});
+	}
+
+	static async addSdqAssessment(userId: string, data: { studentKey: string; assessment: Record<string, unknown> }) {
+		const student = await prisma.student.findUnique({
+			where: { id: data.studentKey },
+			select: { id: true, studentId: true, classroomId: true },
+		});
+
+		if (!student) {
+			throw new NotFoundError("Student not found");
+		}
+
+		await this.assertTeacherCanAccessVisit(userId, student.classroomId);
+
+		// Serializable: the append is a read-modify-write on a JSON column.
+		return prisma.$transaction(
+			async (tx) => {
+				const visit = await tx.visitStudent.findFirst({
+					where: { studentKey: student.id },
+					orderBy: { updatedAt: "desc" },
+					select: { id: true, visitDetail: true },
+				});
+
+				if (visit) {
+					const detail = (visit.visitDetail ?? {}) as VisitDetail;
+					return tx.visitStudent.update({
+						where: { id: visit.id },
+						data: {
+							visitDetail: {
+								...detail,
+								sdqAssessments: [...(detail.sdqAssessments ?? []), data.assessment],
+							} as Prisma.InputJsonObject,
+							updatedBy: userId,
+						},
+					});
+				}
+
+				return tx.visitStudent.create({
+					data: {
+						studentKey: student.id,
+						studentId: student.studentId ?? "",
+						classroomId: student.classroomId,
+						visitDate: null,
+						images: [],
+						academicYear: this.getCurrentAcademicYear(),
+						visitDetail: { sdqAssessments: [data.assessment] } as Prisma.InputJsonObject,
+						visitNo: 1,
+						createdBy: userId,
+						updatedBy: userId,
+					},
+				});
+			},
+			{ isolationLevel: "Serializable" },
+		);
 	}
 
 	private static async getTeacherScope(userId: string, classroomId?: string) {

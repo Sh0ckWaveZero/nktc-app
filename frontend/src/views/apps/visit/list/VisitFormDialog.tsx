@@ -5,10 +5,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Alert from '@mui/material/Alert';
-import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import CircularProgress from '@mui/material/CircularProgress';
 import Collapse from '@mui/material/Collapse';
 import Dialog from '@mui/material/Dialog';
@@ -21,12 +19,10 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
-import AccountOutline from 'mdi-material-ui/AccountOutline';
 import Close from 'mdi-material-ui/Close';
 import ContentSaveEditOutline from 'mdi-material-ui/ContentSaveEditOutline';
 import ContentSaveOutline from 'mdi-material-ui/ContentSaveOutline';
 import ImageOutline from 'mdi-material-ui/ImageOutline';
-import MapMarkerOutline from 'mdi-material-ui/MapMarkerOutline';
 import { toast } from 'react-toastify';
 import {
   type VisitDetailData,
@@ -201,48 +197,14 @@ const sectionCardSx = {
   bgcolor: 'background.paper',
 } as const;
 
-const InfoRow = ({ label, value }: { label: string; value: React.ReactNode }) => (
-  <Box>
-    <Typography variant='caption' sx={{ display: 'block', color: 'text.secondary', fontWeight: 600, fontSize: '0.72rem', mb: 0.3, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-      {label}
-    </Typography>
-    <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 700, fontSize: '0.9rem' }}>
-      {value ?? '-'}
-    </Typography>
-  </Box>
-);
-
-const SectionTitle = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => (
-  <Stack direction='row' spacing={1} sx={{ alignItems: 'center', mb: 2 }}>
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: 30,
-        height: 30,
-        borderRadius: 1.5,
-        bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.22 : 0.1),
-        color: 'primary.main',
-        flexShrink: 0,
-      }}
-    >
-      {icon}
-    </Box>
-    <Typography variant='subtitle2' sx={{ fontWeight: 800, fontSize: '0.92rem', letterSpacing: '-0.01em' }}>
-      {children}
-    </Typography>
-  </Stack>
+const SectionTitle = ({ children }: { children: React.ReactNode }) => (
+  <Typography variant='subtitle2' sx={{ mb: 2, fontWeight: 500 }}>
+    {children}
+  </Typography>
 );
 
 const formatThaiDate = (date: Date) =>
   new Intl.DateTimeFormat('th-TH-u-ca-buddhist', { year: 'numeric', month: 'long', day: 'numeric' }).format(date);
-
-const getNameInitials = (fullName: string) => {
-  const segments = fullName.trim().split(/\s+/).filter(Boolean);
-  if (segments.length === 0) return '?';
-  return segments.slice(0, 2).map((s) => s.charAt(0)).join('').toUpperCase();
-};
 
 const getErrorMessage = (error: unknown) => {
   if (error && typeof error === 'object' && 'response' in error) {
@@ -382,7 +344,7 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
       setMapError(message);
       return;
     }
-    const { mapData: _removedMapData, ...remainingVisitDetail } = currentVisitDetail;
+    const { mapData: _removedMapData, sdqAssessments: _sdqAssessments, ...remainingVisitDetail } = currentVisitDetail;
     const visitDetail = mapResult
       ? ({ ...remainingVisitDetail, mapData: mapResult.mapData } as VisitDetailData)
       : Object.keys(remainingVisitDetail).length > 0
@@ -436,78 +398,29 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
           px: { xs: 2.5, sm: 3.5 },
           pt: { xs: 2.5, sm: 3 },
           pb: 2.5,
-          background: (theme) =>
-            theme.palette.mode === 'dark'
-              ? `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.28)} 0%, ${alpha(theme.palette.background.paper, 0.95)} 100%)`
-              : `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.06)} 0%, ${theme.palette.background.paper} 100%)`,
         }}
       >
         <Stack direction='row' sx={{ alignItems: 'flex-start', justifyContent: 'space-between', gap: 1.5 }}>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: { xs: 'flex-start', sm: 'center' }, minWidth: 0, flex: 1 }}>
-            <Avatar
-              id='visit-record-student-avatar'
-              sx={{
-                width: { xs: 52, sm: 64 },
-                height: { xs: 52, sm: 64 },
-                bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.3 : 0.15),
-                color: 'primary.main',
-                fontSize: { xs: '1.1rem', sm: '1.3rem' },
-                fontWeight: 800,
-                flexShrink: 0,
-                border: (theme) => `2px solid ${alpha(theme.palette.primary.main, 0.2)}`,
-              }}
-            >
-              {row ? getNameInitials(row.fullName) : '?'}
-            </Avatar>
-            <Box sx={{ minWidth: 0 }}>
-              <Typography
-                id='visit-record-dialog-title'
-                variant='h6'
-                sx={{ fontWeight: 800, fontSize: { xs: '1rem', sm: '1.15rem' }, letterSpacing: '-0.02em', lineHeight: 1.3 }}
-              >
-                {row?.fullName ?? '—'}
+          <Box sx={{ minWidth: 0 }}>
+            <Typography id='visit-record-dialog-title' variant='h6'>
+              {row?.visitId ? 'แก้ไขบันทึกเยี่ยมบ้าน' : 'บันทึกเยี่ยมบ้าน'}
+            </Typography>
+            <Stack direction='row' useFlexGap sx={{ flexWrap: 'wrap', columnGap: 3, rowGap: 0.5, mt: 0.5 }}>
+              <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                {row?.fullName}
               </Typography>
-              <Typography variant='body2' sx={{ color: 'text.secondary', mt: 0.4, fontWeight: 600 }}>
-                รหัสนักเรียน {row?.studentId}
-              </Typography>
-              {visitDate ? (
-                <Typography variant='caption' sx={{ color: 'text.secondary', mt: 0.25, display: 'block', fontWeight: 500 }}>
-                  วันที่เยี่ยมบ้าน {formatThaiDate(visitDate)}
-                </Typography>
-              ) : null}
-              <Stack direction='row' spacing={0.75} sx={{ flexWrap: 'wrap', mt: 1, rowGap: 0.75 }}>
-                {row?.classroomName ? (
-                  <Chip
-                    id='visit-record-classroom-chip'
-                    size='small'
-                    label={row.classroomName}
-                    color='info'
-                    variant='outlined'
-                    sx={{ fontWeight: 700, height: 22, fontSize: '0.72rem' }}
-                  />
-                ) : null}
-                <Chip
-                  id='visit-record-mode-chip'
-                  size='small'
-                  label={row?.visitId ? 'แก้ไขบันทึก' : 'บันทึกใหม่'}
-                  color={row?.visitId ? 'warning' : 'success'}
-                  variant='outlined'
-                  sx={{ fontWeight: 700, height: 22, fontSize: '0.72rem' }}
-                />
-              </Stack>
-            </Box>
-          </Stack>
+              <Typography variant='body2'>รหัสนักเรียน {row?.studentId}</Typography>
+              {row?.classroomName ? <Typography variant='body2'>{row.classroomName}</Typography> : null}
+              {visitDate ? <Typography variant='body2'>วันที่เยี่ยมบ้าน {formatThaiDate(visitDate)}</Typography> : null}
+            </Stack>
+          </Box>
           <IconButton
             id='visit-record-close-icon-button'
             size='small'
             onClick={onClose}
             disabled={isSaving}
-            sx={{
-              flexShrink: 0,
-              color: 'text.secondary',
-              border: (theme) => `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.22 : 0.14)}`,
-              '&:hover': { bgcolor: 'action.hover' },
-            }}
+            aria-label='ปิด'
+            sx={{ flexShrink: 0 }}
           >
             <Close fontSize='small' />
           </IconButton>
@@ -519,7 +432,6 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
         sx={{
           p: { xs: 2, sm: 3 },
           bgcolor: 'background.default',
-          '& .MuiFormHelperText-root:not(.Mui-error)': { color: 'text.disabled' },
         }}
       >
         {row ? (
@@ -541,8 +453,8 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
                   p: { xs: 2.25, md: 3 },
                 }}
               >
-                <SectionTitle icon={<MapMarkerOutline sx={{ fontSize: '1rem' }} />}>
-                  ข้อมูลพิกัดบ้านจาก Google Maps
+                <SectionTitle>
+                  พิกัดบ้าน
                 </SectionTitle>
 
                 {/* Input */}
@@ -580,13 +492,13 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
                       setIsMapPreviewOpen(true);
                       setMapError('');
                     }}
-                    helperText='วางลิงก์แชร์หรือพิกัด lat,lng จาก Google Maps'
                     slotProps={{
                       input: {
                         endAdornment: mapInput ? (
                           <InputAdornment position='end'>
                             <IconButton
                               id='visit-map-input-clear-button'
+                              aria-label='ล้างพิกัดบ้าน'
                               size='small'
                               edge='end'
                               onClick={() => {
@@ -605,7 +517,7 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
                   />
 
                 {/* Secondary actions */}
-                <Stack direction='row' spacing={0.5} sx={{ mt: 1, mb: mapError ? 2 : 2 }}>
+                <Stack direction='row' spacing={0.5} sx={{ mt: 1, mb: 2 }}>
                   <Button
                     id='visit-map-open-google-button'
                     size='small'
@@ -614,7 +526,7 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
                     onClick={handleOpenGoogleMaps}
                     sx={{ fontSize: '0.72rem', px: 1, minWidth: 0 }}
                   >
-                    เปิด Google Maps ↗
+                    เปิด Google Maps
                   </Button>
                   {mapEmbedUrl ? (
                     <Button
@@ -644,7 +556,6 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
                       label='ชื่อจุดบ้านหรือชื่อหมุด'
                       placeholder='เช่น บ้านน้องต้น ซอย 3'
                       {...register('mapPlaceLabel')}
-                      helperText='ใช้เป็นชื่อเรียกตำแหน่งบ้านเวลาค้นในภายหลัง'
                     />
                   </Grid>
                   <Grid size={{ xs: 12, md: 6 }}>
@@ -654,7 +565,6 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
                       label='พิกัดที่อ่านได้'
                       value={mapPreview?.coordinates ?? '-'}
                       slotProps={{ input: { readOnly: true } }}
-                      helperText='ระบบแสดงพิกัดหลังจากกดอ่านพิกัด'
                     />
                   </Grid>
                   <Grid size={{ xs: 12, md: 6 }}>
@@ -695,7 +605,7 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
                       <Box
                         id='visit-map-preview-iframe'
                         component='iframe'
-                        title='visit-map-preview'
+                        title='แผนที่บ้านนักเรียน'
                         src={mapEmbedUrl}
                         loading='lazy'
                         referrerPolicy='no-referrer-when-downgrade'
@@ -716,7 +626,7 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
             {/* ── Image section ── */}
             <Grid size={12}>
               <Box id='visit-record-images-section' sx={sectionCardSx}>
-                <SectionTitle icon={<ImageOutline sx={{ fontSize: '1rem' }} />}>รูปบ้านที่อัปโหลด</SectionTitle>
+                <SectionTitle>รูปบ้าน</SectionTitle>
 
                 {/* Thumbnails */}
                 {images.some(Boolean) ? (
@@ -737,12 +647,13 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
                             <Box
                               component='img'
                               src={image}
-                              alt={`visit-preview-${index + 1}`}
+                              alt={`รูปบ้านที่ ${index + 1}`}
                               sx={{ width: 120, height: 90, objectFit: 'cover', display: 'block' }}
                             />
                           )}
                           <IconButton
                             id={`visit-image-remove-button-${index + 1}`}
+                            aria-label={`ลบรูปบ้านที่ ${index + 1}`}
                             size='small'
                             onClick={(e) => { e.stopPropagation(); handleClearImage(index); }}
                             disabled={isSaving}
@@ -759,24 +670,6 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
                           >
                             <Close sx={{ fontSize: '0.75rem' }} />
                           </IconButton>
-                          <Typography
-                            variant='caption'
-                            sx={{
-                              position: 'absolute',
-                              bottom: 0,
-                              left: 0,
-                              right: 0,
-                              px: 0.75,
-                              py: 0.25,
-                              bgcolor: 'rgba(0,0,0,0.45)',
-                              color: '#fff',
-                              fontSize: '0.65rem',
-                              fontWeight: 600,
-                              lineHeight: 1.6,
-                            }}
-                          >
-                            รูป {index + 1}
-                          </Typography>
                         </Box>
                       ) : null
                     )}
@@ -812,11 +705,11 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
                     }}
                   >
                     <ImageOutline sx={{ fontSize: '2rem', color: isDragging ? 'primary.main' : 'text.disabled' }} />
-                    <Typography variant='body2' sx={{ color: isDragging ? 'primary.main' : 'text.secondary', fontWeight: 600 }}>
+                    <Typography variant='body2' sx={{ color: isDragging ? 'primary.main' : 'text.secondary' }}>
                       {isDragging ? 'วางรูปที่นี่' : 'ลากวางรูป หรือคลิกเพื่อเลือก'}
                     </Typography>
-                    <Typography variant='caption' sx={{ color: 'text.disabled' }}>
-                      {images.filter(Boolean).length}/3 รูป · ระบบปรับขนาดเป็น 800×600 อัตโนมัติ
+                    <Typography variant='caption'>
+                      เพิ่มแล้ว {images.filter(Boolean).length} จาก 3 รูป
                     </Typography>
                     <input
                       id='visit-image-add-input'
@@ -853,10 +746,6 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
           px: { xs: 2.5, sm: 3.5 },
           pt: 2,
           pb: 3,
-          background: (theme) =>
-            theme.palette.mode === 'dark'
-              ? `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.28)} 0%, ${alpha(theme.palette.background.paper, 0.95)} 100%)`
-              : `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.06)} 0%, ${theme.palette.background.paper} 100%)`,
         }}
       >
         <Stack direction='row' spacing={1.5} sx={{ justifyContent: 'flex-end', alignItems: 'center', width: '100%' }}>
@@ -884,7 +773,7 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
             disabled={isSaveDisabled}
             sx={{ px: 3, py: 1.2 }}
           >
-            {isSaving ? 'กำลังบันทึก...' : row?.visitId ? 'อัปเดตข้อมูล' : 'บันทึกข้อมูล'}
+            {isSaving ? 'กำลังบันทึก...' : row?.visitId ? 'บันทึกการแก้ไข' : 'บันทึกเยี่ยมบ้าน'}
           </Button>
         </Stack>
       </DialogActions>
@@ -903,11 +792,12 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
           <Box
             component='img'
             src={images[previewIndex]}
-            alt={`visit-preview-full-${previewIndex + 1}`}
+            alt={`รูปบ้านที่ ${previewIndex + 1}`}
             sx={{ display: 'block', maxWidth: '90vw', maxHeight: '85vh', borderRadius: 2, objectFit: 'contain' }}
           />
           <IconButton
             id='visit-image-preview-close-button'
+            aria-label='ปิดรูป'
             onClick={() => setPreviewIndex(null)}
             sx={{
               position: 'absolute',

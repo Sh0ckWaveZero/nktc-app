@@ -11,8 +11,11 @@ const mockVisitFindUnique = mock();
 const mockVisitCreate = mock();
 const mockVisitUpdate = mock();
 
+const mockTransaction = mock();
+
 mock.module("@/libs/prisma", () => ({
 	prisma: {
+		$transaction: mockTransaction,
 		teacher: {
 			findMany: mockTeacherFindMany,
 			findUnique: mockTeacherFindUnique,
@@ -65,6 +68,12 @@ describe("VisitService", () => {
 		mockStudentFindMany.mockResolvedValue([]);
 		mockVisitFindMany.mockResolvedValue([]);
 		mockVisitFindFirst.mockResolvedValue(null);
+		mockTransaction.mockReset();
+		mockTransaction.mockImplementation((run: (tx: unknown) => unknown) =>
+			run({
+				visitStudent: { findFirst: mockVisitFindFirst, create: mockVisitCreate, update: mockVisitUpdate },
+			}),
+		);
 	});
 
 	it("aggregates admin visit summary by advisor classrooms with recorded and total students", async () => {
@@ -395,5 +404,88 @@ describe("VisitService", () => {
 				images: ["img-1", "img-2"],
 			}),
 		).rejects.toBeInstanceOf(BadRequestError);
+	});
+
+	describe("SDQ assessments", () => {
+		const first = { assessmentDate: "2026-06-01T03:00:00.000Z", assessedBy: "user-1" };
+		const second = { assessmentDate: "2026-11-01T03:00:00.000Z", assessedBy: "user-1" };
+		const student = { id: "student-1", studentId: "S1", classroomId: "class-1" };
+
+		it("appends to what is stored instead of what the client last loaded", async () => {
+			mockStudentFindUnique.mockResolvedValue(student);
+			mockVisitFindFirst.mockResolvedValue({
+				id: "visit-1",
+				visitDetail: { mapData: { landmark: "wat" }, sdqAssessments: [first] },
+			});
+
+			await VisitService.addSdqAssessment("user-1", { studentKey: "student-1", assessment: second });
+
+			expect(mockVisitCreate).not.toHaveBeenCalled();
+			expect(mockVisitUpdate).toHaveBeenCalledWith({
+				where: { id: "visit-1" },
+				data: {
+					visitDetail: { mapData: { landmark: "wat" }, sdqAssessments: [first, second] },
+					updatedBy: "user-1",
+				},
+			});
+		});
+
+		it("does not invent a home visit date for a student who was only assessed", async () => {
+			mockStudentFindUnique.mockResolvedValue(student);
+
+			await VisitService.addSdqAssessment("user-1", { studentKey: "student-1", assessment: first });
+
+			const { data } = mockVisitCreate.mock.calls[0]?.[0] as { data: Record<string, unknown> };
+			expect(data.visitDate).toBeNull();
+			expect(data.images).toEqual([]);
+			expect(data.visitDetail).toEqual({ sdqAssessments: [first] });
+		});
+
+		it("rejects an assessment from a teacher who does not advise the student", async () => {
+			mockStudentFindUnique.mockResolvedValue({ ...student, classroomId: "class-2" });
+
+			await expect(
+				VisitService.addSdqAssessment("user-1", { studentKey: "student-1", assessment: first }),
+			).rejects.toBeInstanceOf(ForbiddenError);
+			expect(mockVisitCreate).not.toHaveBeenCalled();
+		});
+
+		it("keeps stored assessments when the visit form saves without them", async () => {
+			mockVisitFindUnique.mockResolvedValue({
+				id: "visit-1",
+				studentKey: "student-1",
+				studentId: "S1",
+				classroomId: "class-1",
+				academicYear: "2569",
+				visitDetail: { sdqAssessments: [first] },
+			});
+
+			await VisitService.update("user-1", "visit-1", {
+				studentKey: "student-1",
+				studentId: "S1",
+				classroomId: "class-1",
+				visitDate: "2026-12-01",
+				images: ["a", "b", "c"],
+				visitDetail: { mapData: { landmark: "wat" } },
+			});
+
+			const { data } = mockVisitUpdate.mock.calls[0]?.[0] as { data: Record<string, unknown> };
+			expect(data.visitDetail).toEqual({ mapData: { landmark: "wat" }, sdqAssessments: [first] });
+		});
+
+		it("lists each assessment once with the latest last across visits", async () => {
+			mockStudentFindMany.mockResolvedValue([
+				{ ...student, classroom: { name: "A" }, user: { username: "S1", account: null } },
+			]);
+			const visit = { studentKey: "student-1", visitDate: null, visitNo: 1, academicYear: "2569", images: [] };
+			mockVisitFindMany.mockResolvedValue([
+				{ ...visit, id: "visit-2", visitDetail: { sdqAssessments: [first, second] } },
+				{ ...visit, id: "visit-1", visitDetail: { sdqAssessments: [first] } },
+			]);
+
+			const [row] = await VisitService.getTeacherStudentVisits("user-1", {});
+
+			expect(row?.visitDetail.sdqAssessments).toEqual([first, second]);
+		});
 	});
 });

@@ -219,6 +219,23 @@ export const useCreateVisit = () => {
 };
 
 /**
+ * Hook to append an SDQ assessment to a student
+ */
+export const useAddSdqAssessment = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (params: { studentKey: string; assessment: object }) => {
+      const { data } = await httpClient.post(`${authConfig.visitEndpoint}/sdq-assessments`, params);
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.visits.all });
+    },
+  });
+};
+
+/**
  * Hook to update visit record
  */
 export const useUpdateVisit = () => {
