@@ -17,7 +17,7 @@ import type { DataGridProps, GridPaginationModel, GridRowId } from '@mui/x-data-
 import { useQueryClient } from '@tanstack/react-query';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { AbilityContext } from '@/layouts/components/acl/Can';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import CloseIcon from '@mui/icons-material/Close';
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import Grid from '@mui/material/Grid';

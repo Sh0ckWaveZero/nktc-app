@@ -49,7 +49,13 @@ const VisitStatusChip = memo(({ row }: { row: TeacherVisitStudentRow }) =>
   row.visitStatus === 'recorded' ? (
     <Typography variant='body2'>บันทึกแล้ว</Typography>
   ) : (
-    <Chip id={`visit-status-chip-${row.id}`} size='small' color='warning' label='รอบันทึก' sx={{ color: 'common.black' }} />
+    <Chip
+      id={`visit-status-chip-${row.id}`}
+      size='small'
+      color='warning'
+      label='รอบันทึก'
+      sx={{ color: 'common.black' }}
+    />
   ),
 );
 
@@ -61,20 +67,23 @@ const VisitImagePreviewCell = memo(({ row }: { row: TeacherVisitStudentRow }) =>
   }
   return (
     <Stack direction='row' spacing={1} sx={{ alignItems: 'center' }}>
-      {row.images.filter(Boolean).slice(0, 3).map((image, index) => (
-        <Box
-          key={`${row.id}-image-${index}`}
-          component='img'
-          src={image}
-          alt={`รูปเยี่ยมบ้าน ${row.fullName} รูปที่ ${index + 1}`}
-          sx={{
-            width: 48,
-            height: 36,
-            borderRadius: 1.5,
-            objectFit: 'cover',
-          }}
-        />
-      ))}
+      {row.images
+        .filter(Boolean)
+        .slice(0, 3)
+        .map((image, index) => (
+          <Box
+            key={`${row.id}-image-${index}`}
+            component='img'
+            src={image}
+            alt={`รูปเยี่ยมบ้าน ${row.fullName} รูปที่ ${index + 1}`}
+            sx={{
+              width: 48,
+              height: 36,
+              borderRadius: 1.5,
+              objectFit: 'cover',
+            }}
+          />
+        ))}
     </Stack>
   );
 });
@@ -93,6 +102,8 @@ const VisitListPage = () => {
   const [visitStatusFilter, setVisitStatusFilter] = useState<'all' | 'recorded' | 'pending'>('all');
   const [detailRow, setDetailRow] = useState<TeacherVisitStudentRow | null>(null);
   const [selectedRow, setSelectedRow] = useState<TeacherVisitStudentRow | null>(null);
+  // Bumped on every open so the form starts fresh, but not on close so the exit transition still plays
+  const [recordSession, setRecordSession] = useState(0);
 
   const handleClassroomChange = useCallback((value: { id: string; name: string } | null) => {
     setSelectedClassroomId(value?.id ?? null);
@@ -116,11 +127,13 @@ const VisitListPage = () => {
 
   const handleDetailRecord = useCallback(() => {
     setSelectedRow(detailRow);
+    setRecordSession((current) => current + 1);
     setDetailRow(null);
   }, [detailRow]);
 
   const handleOpenRecord = useCallback((row: TeacherVisitStudentRow) => {
     setSelectedRow(row);
+    setRecordSession((current) => current + 1);
   }, []);
 
   const handleCloseRecord = useCallback(() => {
@@ -136,10 +149,7 @@ const VisitListPage = () => {
   }, [user?.teacherOnClassroom]);
   const hasAdvisorClassrooms = advisorClassroomIds.length > 0;
 
-  const {
-    data: advisorStudents = [],
-    isLoading,
-  } = useTeacherVisitStudents(undefined, {
+  const { data: advisorStudents = [], isLoading } = useTeacherVisitStudents(undefined, {
     enabled: Boolean(isInitialized && !loading && isTeacher),
     advisorClassroomIds,
   });
@@ -312,7 +322,10 @@ const VisitListPage = () => {
                 onVisitStatusChange={handleVisitStatusChange}
               />
 
-              <Box id='visit-list-datagrid-container' sx={{ px: { xs: 1.5, sm: 2.5, lg: 3 }, pb: { xs: 2.5, sm: 3.5 } }}>
+              <Box
+                id='visit-list-datagrid-container'
+                sx={{ px: { xs: 1.5, sm: 2.5, lg: 3 }, pb: { xs: 2.5, sm: 3.5 } }}
+              >
                 <AppListDataGrid
                   autoHeight
                   rows={filteredRows}
@@ -353,11 +366,7 @@ const VisitListPage = () => {
         onRecord={handleDetailRecord}
       />
 
-      <VisitFormDialog
-        open={Boolean(selectedRow)}
-        row={selectedRow}
-        onClose={handleCloseRecord}
-      />
+      <VisitFormDialog key={recordSession} open={Boolean(selectedRow)} row={selectedRow} onClose={handleCloseRecord} />
     </Grid>
   );
 };

@@ -1,13 +1,6 @@
 'use client';
 
-// ** React Imports
-import { useEffect } from 'react';
-
-// ** Next Import
-import { usePathname } from 'next/navigation';
-
 // ** MUI Imports
-import Chip from '@mui/material/Chip';
 import Collapse from '@mui/material/Collapse';
 import ListItem from '@mui/material/ListItem';
 import Box, { BoxProps } from '@mui/material/Box';
@@ -25,8 +18,9 @@ import ChevronRight from 'mdi-material-ui/ChevronRight';
 // ** Configs Import
 import themeConfig from '@/configs/themeConfig';
 
-// ** Utils
-import { hasActiveChild, removeChildren } from '@/@core/layouts/utils';
+// ** Utils & Styles
+import { toggleAccordionGroup, toggleGroup } from './nav-groups.utils';
+import { getGroupButtonColors, getGroupToggleColor, getNavRowPadding } from './nav-styles';
 
 // ** Types
 import { NavGroup } from '@/@core/layouts/types';
@@ -37,7 +31,7 @@ import VerticalNavItems from './VerticalNavItems';
 import UserIcon from '@/layouts/components/UserIcon';
 import NavMenuText from './NavMenuText';
 import CanViewNavGroup from '@/layouts/components/acl/CanViewNavGroup';
-import React from 'react';
+import NavItemBadge from '@/@core/layouts/components/shared-components/NavItemBadge';
 
 interface Props {
   item: NavGroup;
@@ -52,7 +46,6 @@ interface Props {
   isSubToSub?: NavGroup | undefined;
   saveSettings: (values: Settings) => void;
   setGroupActive: (values: string[]) => void;
-  setCurrentActiveGroup: (items: string[]) => void;
 }
 
 const MenuItemTextWrapper = styled(Box)<BoxProps>(() => ({
@@ -73,6 +66,52 @@ const MenuGroupToggleLeftIcon = styled(ChevronLeft)(({ theme }) => ({
   transition: 'transform .25s ease-in-out',
 }));
 
+interface VerticalNavGroupIconProps {
+  icon: NavGroup['icon'];
+  isRail: boolean;
+  hasParent: boolean;
+}
+
+const VerticalNavGroupIcon = ({ icon, isRail, hasParent }: VerticalNavGroupIconProps) => (
+  <ListItemIcon
+    sx={{
+      color: 'text.primary',
+      transition: 'margin .25s ease-in-out',
+      ...(isRail ? { mr: 0 } : { mr: 2.5 }),
+      ...(hasParent ? { ml: 1.25, mr: 3.75 } : {}), // This line should be after the isRail condition for proper styling
+    }}
+  >
+    <UserIcon
+      icon={icon}
+      componentType='vertical-menu'
+      iconProps={{
+        sx: { ...(hasParent ? { fontSize: '0.875rem' } : {}) },
+      }}
+    />
+  </ListItemIcon>
+);
+
+interface VerticalNavGroupToggleIconProps {
+  isOpen: boolean;
+  skin: Settings['skin'];
+  direction: Settings['direction'];
+}
+
+const VerticalNavGroupToggleIcon = ({ isOpen, skin, direction }: VerticalNavGroupToggleIconProps) => {
+  const theme = useTheme();
+  const isLtr = direction === 'ltr';
+  const ToggleIcon = isLtr ? MenuGroupToggleRightIcon : MenuGroupToggleLeftIcon;
+
+  return (
+    <ToggleIcon
+      sx={{
+        ...getGroupToggleColor(theme, skin),
+        ...(isOpen ? { transform: isLtr ? 'rotate(90deg)' : 'rotate(-90deg)' } : {}),
+      }}
+    />
+  );
+};
+
 const VerticalNavGroup = (props: Props) => {
   // ** Props
   const {
@@ -86,269 +125,92 @@ const VerticalNavGroup = (props: Props) => {
     setGroupActive,
     collapsedNavWidth,
     currentActiveGroup,
-    setCurrentActiveGroup,
     navigationBorderWidth,
   } = props;
 
   // ** Hooks & Vars
   const theme = useTheme();
-  const pathname = usePathname();
-  const currentURL = pathname;
   const { skin, direction, navCollapsed, verticalNavToggleType } = settings;
 
-  // ** Accordion menu group open toggle
-  const toggleActiveGroup = (item: NavGroup, parent: NavGroup | undefined) => {
-    let openGroup = groupActive;
+  const isRail = navCollapsed && !navHover;
+  const isOpen = groupActive.includes(item.title);
+  const isSelected = isOpen || currentActiveGroup.includes(item.title);
 
-    // ** If Group is already open and clicked, close the group
-    if (openGroup.includes(item.title)) {
-      openGroup.splice(openGroup.indexOf(item.title), 1);
-
-      // If clicked Group has open group children, Also remove those children to close those groups
-      if (item.children) {
-        removeChildren(item.children, openGroup, currentActiveGroup);
-      }
-    } else if (parent) {
-      // ** If Group clicked is the child of an open group, first remove all the open groups under that parent
-      if (parent.children) {
-        removeChildren(parent.children, openGroup, currentActiveGroup);
-      }
-
-      // ** After removing all the open groups under that parent, add the clicked group to open group array
-      if (!openGroup.includes(item.title)) {
-        openGroup.push(item.title);
-      }
-    } else {
-      // ** If clicked on another group that is not active or open, create openGroup array from scratch
-
-      // ** Empty Open Group array
-      openGroup = [];
-
-      // ** push Current Active Group To Open Group array
-      if (currentActiveGroup.every((elem) => groupActive.includes(elem))) {
-        openGroup.push(...currentActiveGroup);
-      }
-
-      // ** Push current clicked group item to Open Group array
-      if (!openGroup.includes(item.title)) {
-        openGroup.push(item.title);
-      }
-    }
-    setGroupActive([...openGroup]);
-  };
-
-  // ** Menu Group Click
   const handleGroupClick = () => {
-    const openGroup = groupActive;
-    if (verticalNavToggleType === 'collapse') {
-      if (openGroup.includes(item.title)) {
-        openGroup.splice(openGroup.indexOf(item.title), 1);
-      } else {
-        openGroup.push(item.title);
-      }
-      setGroupActive([...openGroup]);
-    } else {
-      toggleActiveGroup(item, parent);
-    }
+    setGroupActive(
+      verticalNavToggleType === 'collapse'
+        ? toggleGroup({ item, openGroups: groupActive })
+        : toggleAccordionGroup({ item, parent, openGroups: groupActive, activeGroups: currentActiveGroup }),
+    );
   };
 
-  useEffect(() => {
-    if (hasActiveChild(item, currentURL)) {
-      if (!groupActive.includes(item.title)) groupActive.push(item.title);
-    } else {
-      const index = groupActive.indexOf(item.title);
-      if (index > -1) groupActive.splice(index, 1);
-    }
-    setGroupActive([...groupActive]);
-    setCurrentActiveGroup([...groupActive]);
+  const groupIcon = parent && !item.icon ? themeConfig.navSubItemIcon : item.icon;
 
-    // Empty Active Group When Menu is collapsed and not hovered, to fix issue route change
-    if (navCollapsed && !navHover) {
-      setGroupActive([]);
-    }
-  }, [pathname]);
-
-  useEffect(() => {
-    if (navCollapsed && !navHover) {
-      setGroupActive([]);
-    }
-
-    if ((navCollapsed && navHover) || (groupActive.length === 0 && !navCollapsed)) {
-      setGroupActive([...currentActiveGroup]);
-    }
-  }, [navCollapsed, navHover]);
-
-  useEffect(() => {
-    if (groupActive.length === 0 && !navCollapsed) {
-      setGroupActive([]);
-    }
-  }, [navHover]);
-
-  const IconTag = parent && !item.icon ? themeConfig.navSubItemIcon : item.icon;
-
-  const menuGroupCollapsedStyles = navCollapsed && !navHover ? { opacity: 0 } : { opacity: 1 };
-
-  const conditionalColorStyles =
-    skin === 'semi-dark'
-      ? {
-          color: `rgba(${theme.palette.customColors.dark}, 0.68) !important`,
-          ...theme.applyStyles('dark', {
-            color: `rgba(${theme.palette.customColors.light}, 0.68) !important`,
-          }),
-        }
-      : {
-          color: `${theme.palette.text.secondary} !important`,
-        };
-
-  const conditionalBgColorStyles =
-    skin === 'semi-dark'
-      ? {
-          color: `rgba(${theme.palette.customColors.dark}, 0.87)`,
-          '&:hover': {
-            backgroundColor: `rgba(${theme.palette.customColors.dark}, 0.04)`,
-          },
-          '&.Mui-selected': {
-            backgroundColor: `rgba(${theme.palette.customColors.dark}, 0.08)`,
-            '&:hover': {
-              backgroundColor: `rgba(${theme.palette.customColors.dark}, 0.12)`,
-            },
-          },
-          ...theme.applyStyles('dark', {
-            color: `rgba(${theme.palette.customColors.light}, 0.87)`,
-            '&:hover': {
-              backgroundColor: `rgba(${theme.palette.customColors.light}, 0.04)`,
-            },
-            '&.Mui-selected': {
-              backgroundColor: `rgba(${theme.palette.customColors.light}, 0.08)`,
-              '&:hover': {
-                backgroundColor: `rgba(${theme.palette.customColors.light}, 0.12)`,
-              },
-            },
-          }),
-        }
-      : {
-          '&.Mui-selected': {
-            backgroundColor: theme.palette.action.hover,
-            '&:hover': {
-              backgroundColor: theme.palette.action.hover,
-            },
-          },
-        };
+  const railTextStyles = { opacity: isRail ? 0 : 1 };
 
   return (
     <CanViewNavGroup navGroup={item}>
-      <React.Fragment>
-        <ListItem
-          disablePadding
-          className='nav-group'
-          onClick={handleGroupClick}
-          sx={{ mt: 1.5, px: '0 !important', flexDirection: 'column' }}
+      <ListItem
+        disablePadding
+        className='nav-group'
+        onClick={handleGroupClick}
+        sx={{ mt: 1.5, px: '0 !important', flexDirection: 'column' }}
+      >
+        <ListItemButton
+          className={clsx({ 'Mui-selected': isSelected })}
+          sx={{
+            py: 2.25,
+            width: '100%',
+            ...getGroupButtonColors(theme, skin),
+            borderTopRightRadius: 100,
+            borderBottomRightRadius: 100,
+            transition: 'padding-left .25s ease-in-out',
+            ...getNavRowPadding(isRail, collapsedNavWidth, navigationBorderWidth),
+            '& .nav-text-inner': {
+              display: 'inline-block',
+              whiteSpace: 'nowrap',
+              transform: 'translateX(0)',
+              transition: 'transform 1.5s ease-in-out',
+            },
+            '&:hover .nav-text-inner': {
+              transform: 'translateX(var(--nav-scroll-dist, 0px))',
+            },
+          }}
         >
-          <ListItemButton
-            className={clsx({
-              'Mui-selected': groupActive.includes(item.title) || currentActiveGroup.includes(item.title),
-            })}
+          {isSubToSub ? null : <VerticalNavGroupIcon icon={groupIcon} isRail={isRail} hasParent={!!parent} />}
+          <MenuItemTextWrapper
             sx={{
-              py: 2.25,
-              width: '100%',
-              ...conditionalBgColorStyles,
-              borderTopRightRadius: 100,
-              borderBottomRightRadius: 100,
-              transition: 'padding-left .25s ease-in-out',
-              pl: navCollapsed && !navHover ? (collapsedNavWidth - navigationBorderWidth - 24) / 8 : 5.5,
-              pr: navCollapsed && !navHover ? ((collapsedNavWidth - navigationBorderWidth - 24) / 2 - 5) / 4 : 3.5,
-              '& .nav-text-inner': {
-                display: 'inline-block',
-                whiteSpace: 'nowrap',
-                transform: 'translateX(0)',
-                transition: 'transform 1.5s ease-in-out',
-              },
-              '&:hover .nav-text-inner': {
-                transform: 'translateX(var(--nav-scroll-dist, 0px))',
-              },
+              ...railTextStyles,
+              ...(isSubToSub ? { ml: 9 } : {}),
             }}
           >
-            {isSubToSub ? null : (
-              <ListItemIcon
-                sx={{
-                  color: 'text.primary',
-                  transition: 'margin .25s ease-in-out',
-                  ...(parent && navCollapsed && !navHover ? {} : { mr: 2.5 }),
-                  ...(navCollapsed && !navHover ? { mr: 0 } : {}), // this condition should come after (parent && navCollapsed && !navHover) condition for proper styling
-                  ...(parent && item.children ? { ml: 1.25, mr: 3.75 } : {}),
-                }}
-              >
-                <UserIcon
-                  icon={IconTag}
-                  componentType='vertical-menu'
-                  iconProps={{
-                    sx: { ...(parent ? { fontSize: '0.875rem' } : {}) },
-                  }}
-                />
-              </ListItemIcon>
-            )}
-            <MenuItemTextWrapper
-              sx={{
-                ...menuGroupCollapsedStyles,
-                ...(isSubToSub ? { ml: 9 } : {}),
-              }}
-            >
-              <NavMenuText text={item.title} collapsed={navCollapsed && !navHover} />
-              <Box className='menu-item-meta' sx={{ ml: 0.8, display: 'flex', alignItems: 'center' }}>
-                {item.badgeContent ? (
-                  <Chip
-                    label={item.badgeContent}
-                    color={item.badgeColor || 'primary'}
-                    sx={{
-                      mr: 0.8,
-                      height: 20,
-                      fontWeight: 500,
-                      '& .MuiChip-label': {
-                        px: 1.5,
-                        textTransform: 'capitalize',
-                      },
-                    }}
-                  />
-                ) : null}
-                {direction === 'ltr' ? (
-                  <MenuGroupToggleRightIcon
-                    sx={{
-                      ...conditionalColorStyles,
-                      ...(groupActive.includes(item.title) ? { transform: 'rotate(90deg)' } : {}),
-                    }}
-                  />
-                ) : (
-                  <MenuGroupToggleLeftIcon
-                    sx={{
-                      ...conditionalColorStyles,
-                      ...(groupActive.includes(item.title) ? { transform: 'rotate(-90deg)' } : {}),
-                    }}
-                  />
-                )}
-              </Box>
-            </MenuItemTextWrapper>
-          </ListItemButton>
-          <Collapse
-            component='ul'
-            onClick={(e) => e.stopPropagation()}
-            in={groupActive.includes(item.title)}
-            sx={{
-              pl: 0,
-              width: '100%',
-              ...menuGroupCollapsedStyles,
-              transition: 'all .25s ease-in-out',
-            }}
-          >
-            <VerticalNavItems
-              {...props}
-              parent={item}
-              navVisible={navVisible}
-              verticalNavItems={item.children}
-              isSubToSub={parent && item.children ? item : undefined}
-            />
-          </Collapse>
-        </ListItem>
-      </React.Fragment>
+            <NavMenuText text={item.title} collapsed={isRail} />
+            <Box className='menu-item-meta' sx={{ ml: 0.8, display: 'flex', alignItems: 'center' }}>
+              <NavItemBadge item={item} mr={0.8} />
+              <VerticalNavGroupToggleIcon isOpen={isOpen} skin={skin} direction={direction} />
+            </Box>
+          </MenuItemTextWrapper>
+        </ListItemButton>
+        <Collapse
+          component='ul'
+          onClick={(e) => e.stopPropagation()}
+          in={isOpen}
+          sx={{
+            pl: 0,
+            width: '100%',
+            ...railTextStyles,
+            transition: 'all .25s ease-in-out',
+          }}
+        >
+          <VerticalNavItems
+            {...props}
+            parent={item}
+            navVisible={navVisible}
+            verticalNavItems={item.children}
+            isSubToSub={parent && item.children ? item : undefined}
+          />
+        </Collapse>
+      </ListItem>
     </CanViewNavGroup>
   );
 };

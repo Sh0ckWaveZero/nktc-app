@@ -17,11 +17,11 @@ import WindowWrapper from '@/@core/components/window-wrapper';
 
 // ** Contexts
 import { AuthProvider, AuthContext } from '@/context/AuthContext';
-import { SettingsProvider } from '@/@core/context/settingsContext';
+import { SettingsProvider } from '@/@core/context/SettingsProvider';
 import { useSettings } from '@/@core/hooks/useSettings';
 
 // ** ACL Imports
-import { AbilityContext } from '@/layouts/components/acl/Can';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { buildAbilityFor } from '@/configs/acl';
 
 // ** Utils Imports

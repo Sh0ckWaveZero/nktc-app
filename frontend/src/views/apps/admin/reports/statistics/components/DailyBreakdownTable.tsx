@@ -19,15 +19,7 @@ import {
 
 import type { DailyBreakdownDatum } from '@/hooks/queries/useStatistics';
 
-const formatThaiShortDate = (value: string) =>
-  new Intl.DateTimeFormat('th-TH', {
-    dateStyle: 'medium',
-  }).format(new Date(value));
-
-const formatThaiWeekday = (value: string) =>
-  new Intl.DateTimeFormat('th-TH', {
-    weekday: 'long',
-  }).format(new Date(value));
+import { formatThaiShortDate, formatThaiWeekday } from '../statistics-format.utils';
 
 const FOLLOW_UP_BELOW_RATE = 75;
 

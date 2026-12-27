@@ -1,7 +1,7 @@
 'use client';
 
 // ** React Import
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 // ** Type Import
 import { LayoutProps } from '@/@core/layouts/types';
@@ -14,48 +14,17 @@ const Layout = (props: LayoutProps) => {
   // ** Props
   const { hidden, children, settings, saveSettings } = props;
 
-  // ** State to prevent double rendering
-  const [mounted, setMounted] = useState(false);
-  const [hasInitialized, setHasInitialized] = useState(false);
+  const isLayoutSaved = useRef(false);
 
-  // ** Ref
-  const isCollapsed = useRef(settings.navCollapsed);
-
+  // Runs once: a small screen needs the expanded vertical menu, a large one goes back to the last chosen layout.
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    if (isLayoutSaved.current) return;
+    isLayoutSaved.current = true;
 
-  useEffect(() => {
-    if (!mounted || hasInitialized) return;
-
-    if (hidden) {
-      if (settings.navCollapsed) {
-        saveSettings({ ...settings, navCollapsed: false, layout: 'vertical' });
-        isCollapsed.current = true;
-      } else {
-        saveSettings({ ...settings, layout: 'vertical' });
-      }
-    } else {
-      if (isCollapsed.current) {
-        saveSettings({
-          ...settings,
-          navCollapsed: true,
-          layout: settings.lastLayout,
-        });
-        isCollapsed.current = false;
-      } else {
-        saveSettings({ ...settings, layout: settings.lastLayout });
-      }
-    }
-
-    setHasInitialized(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hidden, mounted]);
-
-  // Prevent rendering until mounted to avoid hydration mismatch
-  if (!mounted) {
-    return null;
-  }
+    saveSettings(
+      hidden ? { ...settings, navCollapsed: false, layout: 'vertical' } : { ...settings, layout: settings.lastLayout },
+    );
+  }, [hidden, settings, saveSettings]);
 
   if (settings.layout === 'horizontal') {
     return <HorizontalLayout {...props}>{children}</HorizontalLayout>;

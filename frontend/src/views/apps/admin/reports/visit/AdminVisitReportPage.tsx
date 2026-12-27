@@ -33,6 +33,13 @@ const ALL_DEPARTMENTS_VALUE = 'all';
 
 const getRecordedAt = (row: AdminVisitSummaryRow) => row.latestRecordedAt || row.visitDate;
 
+const visitDateFormatter = new Intl.DateTimeFormat('th-TH', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
 const formatVisitDate = (value: string) => {
   const [year, month, day] = value.split('-').map(Number);
 
@@ -40,11 +47,7 @@ const formatVisitDate = (value: string) => {
     return value;
   }
 
-  return new Date(year, month - 1, day).toLocaleDateString('th-TH', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
+  return visitDateFormatter.format(new Date(Date.UTC(year, month - 1, day)));
 };
 
 const numberFormatter = new Intl.NumberFormat('th-TH');

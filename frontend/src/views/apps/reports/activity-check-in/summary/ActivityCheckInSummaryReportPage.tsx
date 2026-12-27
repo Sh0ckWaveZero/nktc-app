@@ -7,7 +7,7 @@ import { useActivityCheckInStore, useClassroomStore } from '@/store/index';
 import { useEffectOnce } from '@/hooks/userCommon';
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import { isEmpty } from '@/@core/utils/utils';
-import { AbilityContext } from '@/layouts/components/acl/Can';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { useRouter } from 'next/navigation';
 import TableHeaderSummary from '@/views/apps/reports/activity-check-in/TableHeaderSummary';
 import { useAuth } from '@/hooks/useAuth';

@@ -3,7 +3,7 @@
 import { Box, Dialog, Grid, IconButton, styled, useMediaQuery, useTheme } from '@mui/material';
 import React, { useContext, useMemo } from 'react';
 
-import { AbilityContext } from '@/layouts/components/acl/Can';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import CloseIcon from '@mui/icons-material/Close';
 import TableHeader from '@/views/apps/reports/goodness/TableHeader';
 import { useAuth } from '@/hooks/useAuth';

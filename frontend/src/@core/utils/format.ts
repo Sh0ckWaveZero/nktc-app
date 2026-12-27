@@ -1,5 +1,8 @@
 import { DateFormatting, PaymentTypes } from './types';
 
+const SHORT_MONTH_DAY_FORMAT = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+const TIME_FORMAT = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: 'numeric' });
+
 /**
  ** Format and return date in Humanize format
  ** Intl docs: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/format
@@ -35,13 +38,9 @@ export const formatDate = (
 // ** Returns short month of passed date
 export const formatDateToMonthShort = (value: Date | string, toTimeForCurrentDay = true) => {
   const date = new Date(value);
-  let formatting: any | DateFormatting = { month: 'short', day: 'numeric' };
+  const formatter = toTimeForCurrentDay && isToday(date) ? TIME_FORMAT : SHORT_MONTH_DAY_FORMAT;
 
-  if (toTimeForCurrentDay && isToday(date)) {
-    formatting = { hour: 'numeric', minute: 'numeric' };
-  }
-
-  return new Intl.DateTimeFormat('en-US', formatting).format(new Date(value));
+  return formatter.format(date);
 };
 
 // ? The following functions are taken from https://codesandbox.io/s/ovvwzkzry9?file=/utils.js for formatting credit card details

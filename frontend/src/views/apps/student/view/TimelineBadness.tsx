@@ -16,25 +16,31 @@ interface Props {
 }
 
 interface ImageDisplayProps {
+  recordId: string;
   image: string;
 }
 
-const ImageDisplay = ({ image }: ImageDisplayProps) => {
+const ImageDisplay = ({ recordId, image }: ImageDisplayProps) => {
   const { isLoading, image: badnessImage } = useImageQuery(image);
+  const openImage = () => {
+    if (badnessImage) {
+      window.open(badnessImage, '_blank', 'noopener,noreferrer');
+    }
+  };
 
   return isLoading ? (
     <CircularProgress />
   ) : badnessImage ? (
-    <div
-      style={{
-        cursor: 'pointer',
-      }}
-      onClick={() => {
-        window.open(badnessImage, '_blank');
-      }}
+    <Box
+      component='button'
+      type='button'
+      id={`badness-image-button-${recordId}`}
+      aria-label='เปิดรูปภาพบันทึกความประพฤติ'
+      onClick={openImage}
+      sx={{ display: 'block', p: 0, border: 0, bgcolor: 'transparent', cursor: 'pointer' }}
     >
       <Avatar alt='บันทึกความประพฤติ' src={badnessImage as any} sx={{ width: '5.5rem', height: '5.5rem' }} />
-    </div>
+    </Box>
   ) : (
     <Typography variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
       ไม่มีรูปภาพ
@@ -122,7 +128,7 @@ const TimelineBadness = ({ info, user, onDeleted }: Props) => {
                       }}
                     >
                       <Box sx={{ width: 200, height: 'auto' }}>
-                        <ImageDisplay image={item?.image} />
+                        <ImageDisplay recordId={item?.id} image={item?.image} />
                       </Box>
                       {user?.role === Roles.Admin && (
                         <Box sx={{ ml: 2 }}>

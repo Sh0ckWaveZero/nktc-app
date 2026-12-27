@@ -45,8 +45,8 @@ export const BadnessReportMobileView = ({
   return (
     <Box id='badness-report-mobile-view-section' sx={{ px: { xs: 4, sm: 6 }, py: { xs: 4, sm: 6 } }}>
       <Stack id='badness-report-mobile-cards' spacing={3}>
-        {students.map((student: any, index: number) => (
-          <Card key={student.id || student.studentId || index}>
+        {students.map((student: any) => (
+          <Card key={student.id || student.studentId}>
             <CardContent sx={{ p: 3 }}>
               {/* Student Info Header */}
               <Box sx={{ mb: 2 }}>
@@ -118,7 +118,7 @@ export const BadnessReportMobileView = ({
               {/* Detail Button */}
               <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
                 <Button
-                  id={`badness-student-detail-btn-${student.id || student.studentId || index}`}
+                  id={`badness-student-detail-btn-${student.id || student.studentId}`}
                   variant='outlined'
                   size='small'
                   onClick={() => onDetailClick(student.info)}

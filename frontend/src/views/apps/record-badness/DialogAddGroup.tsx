@@ -10,11 +10,6 @@ import {
   TextField,
   Typography,
   styled,
-  Select,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  FormHelperText,
 } from '@mui/material';
 import { MouseEvent, ReactElement, Ref, forwardRef, useEffect, useState, useCallback } from 'react';
 import Fade, { FadeProps } from '@mui/material/Fade';
@@ -25,7 +20,8 @@ import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
 import useImageCompression from '@/hooks/useImageCompression';
 import { badnessIndividualStore } from '@/store/index';
-import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
+import BadnessScoreField from '@/views/apps/record-badness/components/BadnessScoreField';
+import RecordDatePicker from '@/views/apps/record-goodness/components/RecordDatePicker';
 
 const Transition = forwardRef(function Transition(
   props: FadeProps & { children?: ReactElement<any, any> },
@@ -187,15 +183,7 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
                   sm: 6,
                 }}
               >
-                <ThaiDatePicker
-                  label='เลือกวันที่'
-                  value={selectedDate}
-                  onChange={handleSelectedDate}
-                  format='dd MMMM yyyy'
-                  minDate={new Date(new Date().getFullYear() - 1, 0, 1)}
-                  maxDate={new Date()}
-                  placeholder='วัน เดือน ปี (พ.ศ.)'
-                />
+                <RecordDatePicker value={selectedDate} onChange={handleSelectedDate} />
               </Grid>
               <Grid
                 size={{
@@ -203,28 +191,11 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
                   sm: 6,
                 }}
               >
-                <FormControl required fullWidth error={onSubmit && !badTypeScore}>
-                  <InputLabel id='badTypeScore-label'>คะแนนพฤติกรรมที่ไม่เหมาะสม</InputLabel>
-                  <Select
-                    labelId='badTypeScore-label'
-                    id='badTypeScore'
-                    name='badTypeScore'
-                    value={badTypeScore}
-                    label='คะแนนพฤติกรรมที่ไม่เหมาะสม'
-                    onChange={handleInputChange}
-                  >
-                    <MenuItem value=''>
-                      <em>คะแนนพฤติกรรมที่ไม่เหมาะสม</em>
-                    </MenuItem>
-                    <MenuItem value={0}>ตักเตือน</MenuItem>
-                    <MenuItem value={5}>5</MenuItem>
-                    <MenuItem value={10}>10</MenuItem>
-                    <MenuItem value={20}>20</MenuItem>
-                    <MenuItem value={30}>30</MenuItem>
-                    <MenuItem value={40}>40</MenuItem>
-                  </Select>
-                  {onSubmit && !badTypeScore && <FormHelperText>กรุณากรอกคะแนนพฤติกรรมที่ไม่เหมาะสม</FormHelperText>}
-                </FormControl>
+                <BadnessScoreField
+                  value={badTypeScore}
+                  showError={onSubmit && !badTypeScore}
+                  onChange={handleInputChange}
+                />
               </Grid>
               <Grid size={12}>
                 <TextField

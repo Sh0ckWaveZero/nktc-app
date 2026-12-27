@@ -1,14 +1,13 @@
 'use client';
 
 import { Card, CardHeader, Typography } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import Grid from '@mui/material/Grid';
-import { ReportCheckIn } from '@/types/apps/reportCheckIn';
 import Spinner from '@/@core/components/spinner';
+import { useDailyReportAdmin } from '@/views/apps/admin/reports/hooks/useDailyReportAdmin';
 import TableCollapsible from '@/views/apps/admin/reports/activity-check-in/TableCollapsible';
 import TableHeader from '@/views/apps/admin/reports/check-in/TableHeader';
-import { shallow } from 'zustand/shallow';
 import { useActivityCheckInStore } from '@/store/index';
 import { formatFullDateThai } from '@/utils/datetime';
 import {
@@ -19,35 +18,19 @@ import {
 
 const AdminActivityCheckInDailyReportPage = () => {
   // ** Store Vars
-  const { findDailyReportAdmin }: any = useActivityCheckInStore(
-    (state) => ({
-      findDailyReportAdmin: state.findDailyReportAdmin,
-    }),
-    shallow,
-  );
+  const findDailyReportAdmin = useActivityCheckInStore((state) => state.findDailyReportAdmin);
 
   // ** State
-  const [value, setValue] = useState<ReportCheckIn>({} as ReportCheckIn);
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
   const [activityType, setActivityType] = useState<string>('CLUB');
-  const [loading, setLoading] = useState<boolean>(true);
 
   const activityTypeLabel = getActivityTypeLabel(activityType);
 
-  useEffect(() => {
-    if (!selectedDate) return;
-
-    setLoading(true);
-    (async () => {
-      const res = await findDailyReportAdmin({
-        startDate: selectedDate,
-        endDate: selectedDate,
-        activityType,
-      });
-      setValue(res ?? {});
-      setLoading(false);
-    })();
-  }, [activityType, selectedDate]);
+  const params = useMemo(
+    () => (selectedDate ? { startDate: selectedDate, endDate: selectedDate, activityType } : null),
+    [activityType, selectedDate],
+  );
+  const { value, loading } = useDailyReportAdmin(findDailyReportAdmin, params);
 
   const handleSelectedDate = (date: Date | null) => {
     setSelectedDate(date);

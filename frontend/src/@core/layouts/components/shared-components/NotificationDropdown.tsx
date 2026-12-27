@@ -1,7 +1,7 @@
 'use client';
 
 // ** React Imports
-import { useState, SyntheticEvent, useEffect } from 'react';
+import { useState, SyntheticEvent } from 'react';
 
 // ** MUI Imports
 import Box from '@mui/material/Box';
@@ -98,20 +98,10 @@ const NotificationDropdown = (props: Props) => {
 
   // ** States
   const [anchorEl, setAnchorEl] = useState<(EventTarget & Element) | null>(null);
-  const [mounted, setMounted] = useState(false);
 
   // ** Hooks
   const theme = useTheme();
   const hidden = useMediaQuery(theme.breakpoints.down('lg'));
-
-  // ** Fix hydration mismatch
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return null;
-  }
 
   // ** Vars
   const { direction } = settings;

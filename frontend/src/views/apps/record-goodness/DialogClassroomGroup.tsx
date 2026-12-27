@@ -10,19 +10,13 @@ import IconButton from '@mui/material/IconButton';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { createFilterOptions } from '@mui/material';
-import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import React, { ChangeEvent, startTransition, useCallback, useMemo, useState } from 'react';
 import { ViewTransition } from 'react';
 
 import CloseIcon from '@mui/icons-material/Close';
-import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import { isEmpty } from '@/@core/utils/utils';
-import { getStudentName } from '@/utils/student';
+import ClassroomStudentSelection from '@/views/apps/record-goodness/components/ClassroomStudentSelection';
 import { StyledClassroomDialog } from './DialogClassroomGroup.styles';
-
-interface CellType {
-  row: any;
-}
 
 interface Classroom {
   id: string;
@@ -67,63 +61,6 @@ const filterOptions = createFilterOptions<any>({
   stringify: (option: any) => option?.name || '',
 });
 
-// Define columns outside component to avoid recreation on each render (Vercel best practice: rerender-hoist-jsx)
-const columns: GridColDef[] = [
-  {
-    flex: 0.13,
-    minWidth: 160,
-    field: 'studentId',
-    headerName: 'รหัสนักเรียน',
-    editable: false,
-    sortable: false,
-    hideSortIcons: true,
-    renderCell: ({ row }: CellType) => {
-      const studentId = row?.studentId || row?.student?.studentId || row?.username;
-      return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
-          {studentId}
-        </Typography>
-      );
-    },
-  },
-  {
-    flex: 0.17,
-    minWidth: 150,
-    field: 'fullName',
-    headerName: 'ชื่อ-นามสกุล',
-    editable: false,
-    sortable: false,
-    hideSortIcons: true,
-    renderCell: ({ row }: CellType) => {
-      const studentName = getStudentName(row);
-
-      return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
-          {studentName}
-        </Typography>
-      );
-    },
-  },
-  {
-    flex: 0.15,
-    minWidth: 120,
-    field: 'classroom',
-    headerName: 'ชั้นเรียน',
-    editable: false,
-    sortable: false,
-    hideSortIcons: true,
-    renderCell: ({ row }: CellType) => {
-      const classroomName = row?.classroom?.name || row?.student?.classroom?.name || '-';
-
-      return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
-          {classroomName}
-        </Typography>
-      );
-    },
-  },
-];
-
 export default function DialogClassroomGoodnessGroup({
   classroomLoading,
   classrooms,
@@ -154,8 +91,6 @@ export default function DialogClassroomGoodnessGroup({
     if (!studentsList || !Array.isArray(studentsList)) return new Set<string>();
     return new Set(studentsList.filter((s) => s?.id).map((s) => String(s.id)));
   }, [studentsList]);
-
-  const currentClassroomSelectedCount = localSelection.length;
 
   // Memoize rows to prevent undefined errors
   const rows = useMemo(() => {
@@ -200,8 +135,9 @@ export default function DialogClassroomGoodnessGroup({
           })
         : [];
 
+      const selectedIds = new Set(idArray);
       const currentRoomStudents = Array.isArray(studentsList)
-        ? studentsList.filter((s) => s && s.id && idArray.includes(String(s.id)))
+        ? studentsList.filter((s) => s && s.id && selectedIds.has(String(s.id)))
         : [];
 
       onSelectionModelChange([...otherRoomsSelected, ...currentRoomStudents]);
@@ -212,7 +148,7 @@ export default function DialogClassroomGoodnessGroup({
   // Sort classrooms by department name to prevent duplicate headers in Autocomplete groupBy
   const sortedClassrooms = useMemo(() => {
     if (!Array.isArray(classrooms)) return [];
-    return [...classrooms].sort((a, b) => {
+    return classrooms.toSorted((a, b) => {
       const deptA = a?.department?.name ?? '';
       const deptB = b?.department?.name ?? '';
       return deptA.localeCompare(deptB, 'th');
@@ -308,101 +244,15 @@ export default function DialogClassroomGoodnessGroup({
               </Typography>
             </Box>
           ) : (
-            <Box id='dialog-classroom-group-content'>
-              <Box
-                id='dialog-classroom-group-selection-controls'
-                sx={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  mb: 2,
-                  gap: 2,
-                }}
-              >
-                <Typography
-                  id='dialog-classroom-group-selection-count'
-                  variant='body2'
-                  sx={{
-                    color: 'text.secondary',
-                  }}
-                >
-                  เลือกแล้ว {currentClassroomSelectedCount} คน
-                </Typography>
-                <Box id='dialog-classroom-group-selection-buttons' sx={{ display: 'flex', gap: 1 }}>
-                  <Button
-                    id='dialog-classroom-group-select-all-button'
-                    size='small'
-                    variant='outlined'
-                    color='primary'
-                    onClick={() => {
-                      const allIds = rows.map((row) => row.id);
-                      handleSelectionChange({ type: 'include', ids: new Set(allIds) });
-                    }}
-                    disabled={rows.length === 0}
-                  >
-                    เลือกทั้งหมด
-                  </Button>
-                  <Button
-                    id='dialog-classroom-group-clear-selection-button'
-                    size='small'
-                    variant='outlined'
-                    color='secondary'
-                    onClick={() => {
-                      handleSelectionChange({ type: 'include', ids: new Set() });
-                    }}
-                    disabled={currentClassroomSelectedCount === 0}
-                  >
-                    ยกเลิกการเลือก
-                  </Button>
-                </Box>
-              </Box>
-              <DataGrid
-                key={`datagrid-${defaultClassroom?.id || 'none'}`}
-                autoHeight
-                checkboxSelection
-                columns={columns}
-                rows={rows}
-                disableColumnMenu
-                loading={studentLoading}
-                getRowId={(row) => String(row.id)}
-                getRowHeight={() => 'auto'}
-                paginationModel={{ pageSize: pageSize, page: 0 }}
-                pageSizeOptions={[10, 20, 50, 100]}
-                onPaginationModelChange={(model) => setPageSize(model.pageSize)}
-                rowSelectionModel={{ type: 'include' as const, ids: new Set(localSelection) }}
-                onRowSelectionModelChange={handleSelectionChange}
-                slots={{
-                  noRowsOverlay: CustomNoRowsOverlay,
-                }}
-                slotProps={{
-                  pagination: {
-                    labelRowsPerPage: 'แสดง:',
-                  },
-                }}
-                sx={{
-                  minHeight: 300,
-                  my: 2,
-                  '& .MuiDataGrid-row': {
-                    '&:hover': {
-                      backgroundColor: 'action.hover',
-                    },
-                    maxHeight: 'none !important',
-                  },
-                  '& .MuiDataGrid-cell': {
-                    display: 'flex',
-                    alignItems: 'center',
-                    lineHeight: 'unset !important',
-                    maxHeight: 'none !important',
-                    overflow: 'visible',
-                    whiteSpace: 'normal',
-                    wordWrap: 'break-word',
-                  },
-                  '& .MuiDataGrid-renderingZone': {
-                    maxHeight: 'none !important',
-                  },
-                }}
-              />
-            </Box>
+            <ClassroomStudentSelection
+              key={defaultClassroom.id}
+              rows={rows}
+              selectedIds={localSelection}
+              loading={studentLoading}
+              pageSize={pageSize}
+              onPageSizeChange={setPageSize}
+              onSelectionChange={handleSelectionChange}
+            />
           )}
         </ViewTransition>
       </DialogContent>

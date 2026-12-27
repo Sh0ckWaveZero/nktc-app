@@ -21,6 +21,8 @@ import { BoxProps } from '@mui/material/Box';
 // ** Icons Imports
 import Close from 'mdi-material-ui/Close';
 
+import { formatThaiFullDate } from '../utils/format-thai-full-date';
+
 // ** Utils
 
 interface SidebarAddClassroomType {
@@ -67,12 +69,7 @@ const SidebarEditCheckInDrawer = (props: SidebarAddClassroomType) => {
       <form onSubmit={(event) => onSubmitted(event, { isCheckInStatus: values, data })}>
         <Stack sx={{ p: 5 }} spacing={5}>
           <Typography variant='subtitle1' component='h2'>
-            {new Date(selectedDate as Date).toLocaleDateString('th-TH', {
-              weekday: 'long',
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-            }) || ''}
+            {formatThaiFullDate(selectedDate)}
           </Typography>
           <TextField
             fullWidth

@@ -227,7 +227,7 @@ const StudentPersonalInfoSection = ({
               value={value ?? null}
               options={
                 Array.isArray(classrooms)
-                  ? [...classrooms].sort((a, b) =>
+                  ? classrooms.toSorted((a, b) =>
                       (a.department?.name ?? '').localeCompare(b.department?.name ?? '', 'th'),
                     )
                   : []
@@ -489,7 +489,8 @@ const StudentAddPage = () => {
   const classroom = useMemo<ClassroomOption[]>(() => {
     if (!classroomsData?.length) return [];
     if (user?.role?.toLowerCase() === 'admin') return classroomsData as ClassroomOption[];
-    return classroomsData.filter((item: ClassroomOption) => user?.teacherOnClassroom?.includes(item.id));
+    const advisedClassroomIds = new Set<string>(user?.teacherOnClassroom ?? []);
+    return classroomsData.filter((item: ClassroomOption) => advisedClassroomIds.has(item.id));
   }, [classroomsData, user]);
 
   const [imgSrc, setImgSrc] = useState(DEFAULT_IMG);

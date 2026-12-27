@@ -2,6 +2,7 @@ import { Box, Button, FormControl, InputLabel, MenuItem, OutlinedInput, Select }
 import { useTheme } from '@mui/material';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import { FaFileExcel } from 'react-icons/fa';
+import { getReportDateBounds } from '@/views/apps/admin/reports/report-date.utils';
 
 interface TableHeaderProps {
   selectedDate: Date | null;
@@ -23,6 +24,7 @@ const TableHeader = ({
   isExportDisabled,
 }: TableHeaderProps) => {
   const theme = useTheme();
+  const { minDate, maxDate } = getReportDateBounds();
 
   return (
     <Box
@@ -75,8 +77,8 @@ const TableHeader = ({
         value={selectedDate}
         onChange={handleSelectedDate}
         format='dd/MM/yyyy'
-        minDate={new Date(new Date().getFullYear() - 1, 0, 1)}
-        maxDate={new Date()}
+        minDate={minDate}
+        maxDate={maxDate}
         placeholder='วัน เดือน ปี (พ.ศ.)'
         sx={{ width: 250 }}
       />

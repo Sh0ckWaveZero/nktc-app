@@ -9,7 +9,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 // ** MUI Imports
-import Chip from '@mui/material/Chip';
 import ListItem from '@mui/material/ListItem';
 import { styled } from '@mui/material/styles';
 import Box, { BoxProps } from '@mui/material/Box';
@@ -26,6 +25,11 @@ import { Settings } from '@/@core/context/settingsContext';
 
 // ** Custom Components Imports
 import CanViewNavLink from '@/layouts/components/acl/CanViewNavLink';
+import NavItemBadge from '@/@core/layouts/components/shared-components/NavItemBadge';
+
+// ** Utils & Styles
+import { isNavLinkActive } from '@/@core/layouts/utils';
+import { getNavRowPadding } from './nav-styles';
 
 interface Props {
   parent?: boolean;
@@ -81,6 +85,28 @@ const MenuItemTextMetaWrapper = styled(Box)<BoxProps>(({ theme }) => ({
   ...(themeConfig.menuTextTruncate && { overflow: 'hidden' }),
 }));
 
+interface VerticalNavLinkIconProps {
+  icon: NavLink['icon'];
+  isRail: boolean;
+  hasParent: boolean;
+}
+
+const VerticalNavLinkIcon = ({ icon, isRail, hasParent }: VerticalNavLinkIconProps) => (
+  <ListItemIcon
+    sx={{
+      color: 'text.primary',
+      transition: 'margin .25s ease-in-out',
+      ...(isRail ? { mr: 0 } : { mr: 2.5 }),
+      ...(hasParent ? { ml: 1.25, mr: 3.75 } : {}), // This line should be after the isRail condition for proper styling
+      '& svg': {
+        fontSize: hasParent ? '0.875rem' : '1.5rem',
+      },
+    }}
+  >
+    <Icon icon={icon as string} />
+  </ListItemIcon>
+);
+
 const VerticalNavLink = ({
   item,
   parent,
@@ -100,39 +126,7 @@ const VerticalNavLink = ({
 
   const icon = parent && !item.icon ? themeConfig.navSubItemIcon : item.icon;
 
-  const isNavLinkActive = () => {
-    if (!item.path) {
-      return false;
-    }
-
-    // Normalize paths by removing trailing slashes (except root)
-    const normalizePath = (path: string) => {
-      return path === '/' ? path : path.replace(/\/$/, '');
-    };
-
-    const normalizedPathname = normalizePath(pathname);
-    const normalizedItemPath = normalizePath(item.path);
-
-    // Exact match
-    if (normalizedPathname === normalizedItemPath) {
-      return true;
-    }
-
-    // Check if pathname starts with item.path for nested routes
-    // Make sure we're matching full path segments, not just substrings
-    if (normalizedItemPath !== '/' && normalizedPathname.startsWith(normalizedItemPath)) {
-      // Ensure we're matching a full path segment (not partial match)
-      // e.g., '/apps/record-goodness/individual' should match '/apps/record-goodness/individual'
-      // and '/apps/record-goodness/individual/something' should also match
-      // However, '/apps/record-goodness/group' should NOT match '/apps/record-goodness/individual'
-      const nextChar = normalizedPathname[normalizedItemPath.length];
-      if (!nextChar || nextChar === '/' || nextChar === '?') {
-        return true;
-      }
-    }
-
-    return false;
-  };
+  const isRail = Boolean(navCollapsed && !navHover);
 
   return (
     <CanViewNavLink navLink={item}>
@@ -151,7 +145,7 @@ const VerticalNavLink = ({
           href={item.path === undefined ? '/' : item.path}
           {...(item.openInNewTab ? { target: '_blank' } : {})}
           {...(item.disabled && { tabIndex: -1 })}
-          className={isNavLinkActive() ? 'active' : ''}
+          className={isNavLinkActive(item.path, pathname) ? 'active' : ''}
           onClick={(e) => {
             if (item.path === undefined) {
               e.preventDefault();
@@ -164,46 +158,19 @@ const VerticalNavLink = ({
           sx={{
             py: 2.25,
             ...(item.disabled ? { pointerEvents: 'none' } : { cursor: 'pointer' }),
-            pl: navCollapsed && !navHover ? (collapsedNavWidth - navigationBorderWidth - 24) / 8 : 5.5,
-            pr: navCollapsed && !navHover ? ((collapsedNavWidth - navigationBorderWidth - 24) / 2 - 5) / 4 : 3.5,
+            ...getNavRowPadding(isRail, collapsedNavWidth, navigationBorderWidth),
           }}
         >
-          {isSubToSub ? null : (
-            <ListItemIcon
-              sx={{
-                color: 'text.primary',
-                transition: 'margin .25s ease-in-out',
-                ...(navCollapsed && !navHover ? { mr: 0 } : { mr: 2.5 }),
-                ...(parent ? { ml: 1.25, mr: 3.75 } : {}), // This line should be after (navCollapsed && !navHover) condition for proper styling
-                '& svg': {
-                  fontSize: '0.875rem',
-                  ...(!parent ? { fontSize: '1.5rem' } : {}),
-                  ...(parent && item.icon ? { fontSize: '0.875rem' } : {}),
-                },
-              }}
-            >
-              <Icon icon={icon as string} />
-            </ListItemIcon>
-          )}
+          {isSubToSub ? null : <VerticalNavLinkIcon icon={icon} isRail={isRail} hasParent={!!parent} />}
 
           <MenuItemTextMetaWrapper
             sx={{
               ...(isSubToSub ? { ml: 9 } : {}),
-              ...(navCollapsed && !navHover ? { opacity: 0 } : { opacity: 1 }),
+              opacity: isRail ? 0 : 1,
             }}
           >
-            <NavMenuText text={item.title} collapsed={navCollapsed && !navHover} />
-            {item.badgeContent ? (
-              <Chip
-                label={item.badgeContent}
-                color={item.badgeColor || 'primary'}
-                sx={{
-                  height: 20,
-                  fontWeight: 500,
-                  '& .MuiChip-label': { px: 1.5, textTransform: 'capitalize' },
-                }}
-              />
-            ) : null}
+            <NavMenuText text={item.title} collapsed={isRail} />
+            <NavItemBadge item={item} />
           </MenuItemTextMetaWrapper>
         </MenuNavLink>
       </ListItem>

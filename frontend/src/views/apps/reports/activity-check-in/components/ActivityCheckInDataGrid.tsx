@@ -1,122 +1,69 @@
 'use client';
 
-import { Box, Typography, Chip, Paper, CircularProgress } from '@mui/material';
-import RenderAvatar from '@/@core/components/avatar';
+import { Box, Paper, Typography } from '@mui/material';
+
+import { CheckboxStyled } from '@/@core/components/mui/table/CheckboxStyled';
 import {
-  CheckboxStyled,
+  TableBodyCustom,
+  TableCellHeaderCustom,
   TableContainerCustom,
   TableCustom,
   TableHeadCustom,
-  TableBodyCustom,
   TableHeaderRowCustom,
   TableRowCustom,
-  TableCellHeaderCustom,
-  TableCellCustom,
-  TablePaginationCustom,
 } from '@/@core/components/mui/table';
 
+import {
+  CheckInHeaderLabel,
+  CheckInTableMessageRow,
+  SelectAllHeaderCell,
+  StatusCheckboxCell,
+  StudentNameCell,
+  StudentStatusCell,
+  type CheckInStatusColumn,
+} from '../../components/CheckInTableCells';
+import CheckInTablePagination from '../../components/CheckInTablePagination';
+import { fitPageSize } from '../../utils/page-size';
+import type { ActivityStudent } from '../hooks/useActivityCheckInEntry';
+
 interface ActivityCheckInDataGridProps {
-  students: any[];
+  students: ActivityStudent[];
   loading: boolean;
   pageSize: number;
   currentPage: number;
-  isPresentCheckAll: boolean;
-  isAbsentCheckAll: boolean;
-  isPresentCheck: any[];
-  isAbsentCheck: any[];
+  presentIds: string[];
+  absentIds: string[];
   hasSavedCheckIn: boolean;
   onPaginationModelChange: (model: { page: number; pageSize: number }) => void;
-  onCellClick: (params: { field: string; row: any }) => void;
+  onCellClick: (params: { field: string; row: ActivityStudent }) => void;
   onColumnHeaderClick: (params: { field: string }) => void;
 }
 
-// Column configuration for activity check-in (only present and absent)
-const CHECKBOX_COLUMNS = [
-  {
-    field: 'present',
-    label: 'เข้าร่วม',
-    color: 'success' as const,
-    status: 'เข้าร่วม',
-    statusColor: 'success' as const,
-  },
-  {
-    field: 'absent',
-    label: 'ไม่เข้าร่วม',
-    color: 'error' as const,
-    status: 'ไม่เข้าร่วม',
-    statusColor: 'error' as const,
-  },
-] as const;
+const STATUS_COLUMNS: CheckInStatusColumn[] = [
+  { field: 'present', label: 'เข้าร่วม', color: 'success', status: 'เข้าร่วม' },
+  { field: 'absent', label: 'ไม่เข้าร่วม', color: 'error', status: 'ไม่เข้าร่วม' },
+];
 
-// Total columns: ชื่อ-สกุล (1) + checkbox columns (2) + สถานะ (1) = 4
-const TOTAL_COLUMNS = 1 + CHECKBOX_COLUMNS.length + 1;
+// Name, one checkbox column per status, and the status chip.
+const TOTAL_COLUMNS = STATUS_COLUMNS.length + 2;
 
 const ActivityCheckInDataGrid = ({
   students,
   loading,
   pageSize,
   currentPage,
-  isPresentCheckAll,
-  isAbsentCheckAll,
-  isPresentCheck,
-  isAbsentCheck,
+  presentIds,
+  absentIds,
   hasSavedCheckIn,
   onPaginationModelChange,
   onCellClick,
   onColumnHeaderClick,
 }: ActivityCheckInDataGridProps) => {
-  // Map check states
-  const checkStates = {
-    present: { checkAll: isPresentCheckAll, checks: isPresentCheck },
-    absent: { checkAll: isAbsentCheckAll, checks: isAbsentCheck },
-  };
-  const selectableStudentIds = new Set(
-    students.filter((student) => student?.status !== 'internship').map((student) => student.id),
-  );
-  const selectableStudentCount = selectableStudentIds.size;
-
-  const getStudentStatus = (studentId: any) => {
-    for (const column of CHECKBOX_COLUMNS) {
-      if (checkStates[column.field as keyof typeof checkStates].checks.includes(studentId)) {
-        return { status: column.status, color: column.statusColor };
-      }
-    }
-    return { status: 'ยังไม่เช็ค', color: 'default' as const };
-  };
-
-  // Ensure pageSize is always one of the valid options
-  const validPageSizeOptions = [5, 10, 25, 50, 100];
-  const validPageSize = validPageSizeOptions.includes(pageSize)
-    ? pageSize
-    : validPageSizeOptions.find((size) => size >= pageSize) || validPageSizeOptions[validPageSizeOptions.length - 1];
-
-  // Calculate paginated data
-  const startIndex = currentPage * validPageSize;
-  const endIndex = startIndex + validPageSize;
-  const paginatedStudents = students.slice(startIndex, endIndex);
-
-  // Check if there are no students
-  const isEmpty = students.length === 0;
-
-  // Handle pagination change
-  const handleChangePage = (event: unknown, newPage: number) => {
-    onPaginationModelChange({ page: newPage, pageSize: validPageSize });
-  };
-
-  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const newPageSize = parseInt(event.target.value, 10);
-    onPaginationModelChange({ page: 0, pageSize: newPageSize });
-  };
-
-  // Handle cell click
-  const handleCellClick = (field: string, row: any) => {
-    onCellClick({ field, row });
-  };
-
-  // Handle column header click
-  const handleHeaderClick = (field: string) => {
-    onColumnHeaderClick({ field });
-  };
+  const checkedIds: Record<string, Set<string>> = { present: new Set(presentIds), absent: new Set(absentIds) };
+  const selectableStudents = students.filter(({ status }) => status !== 'internship');
+  const validPageSize = fitPageSize(pageSize);
+  const paginatedStudents = students.slice(currentPage * validPageSize, (currentPage + 1) * validPageSize);
+  const isSelectAllDisabled = hasSavedCheckIn || selectableStudents.length === 0;
 
   return (
     <Box
@@ -133,241 +80,104 @@ const ActivityCheckInDataGrid = ({
         <TableCustom id='activity-checkin-students-table' stickyHeader size='small'>
           <TableHeadCustom id='activity-checkin-students-table-head'>
             <TableHeaderRowCustom id='activity-checkin-students-table-header-row'>
-              {/* ชื่อ-สกุล Column */}
-              <TableCellHeaderCustom
-                id='activity-checkin-students-table-header-cell-fullname'
-                sx={{
-                  minWidth: 220,
-                }}
-              >
-                <Typography
-                  sx={{
-                    fontWeight: 600,
-                    fontSize: '0.9375rem',
-                    color: 'text.primary',
-                  }}
-                >
-                  ชื่อ-สกุล
-                </Typography>
+              <TableCellHeaderCustom id='activity-checkin-students-table-header-cell-fullname' sx={{ minWidth: 220 }}>
+                <CheckInHeaderLabel>ชื่อ-สกุล</CheckInHeaderLabel>
               </TableCellHeaderCustom>
 
-              {/* Checkbox Columns */}
-              {CHECKBOX_COLUMNS.map((column) => {
-                const state = checkStates[column.field as keyof typeof checkStates];
-                const selectedCount = state.checks.filter((studentId) => selectableStudentIds.has(studentId)).length;
-                const isAllChecked = selectableStudentCount > 0 && selectedCount === selectableStudentCount;
-                const isDisabled = hasSavedCheckIn || isEmpty || selectableStudentCount === 0;
+              {STATUS_COLUMNS.map(({ field, label, color }) => {
+                const selectedCount = selectableStudents.filter(({ id }) => checkedIds[field].has(id)).length;
+                const isAllChecked = selectedCount > 0 && selectedCount === selectableStudents.length;
 
                 return (
-                  <TableCellHeaderCustom
-                    key={column.field}
-                    id={`activity-checkin-students-table-header-cell-${column.field}`}
-                    align='right'
-                    sx={{
-                      minWidth: 110,
-                      cursor: isDisabled ? 'default' : 'pointer',
-                    }}
-                    onClick={() => !isDisabled && handleHeaderClick(column.field)}
+                  <SelectAllHeaderCell
+                    key={field}
+                    cellId={`activity-checkin-students-table-header-cell-${field}`}
+                    contentId={`activity-checkin-${field}-header`}
+                    label={label}
+                    disabled={isSelectAllDisabled}
+                    onSelectAll={() => onColumnHeaderClick({ field })}
                   >
-                    <Box
-                      id={`activity-checkin-${column.field}-header`}
-                      sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5 }}
-                    >
-                      <Typography
-                        sx={{
-                          fontWeight: 600,
-                          fontSize: '0.9375rem',
-                          color: 'text.primary',
-                        }}
-                      >
-                        {column.label}
-                      </Typography>
-                      <CheckboxStyled
-                        id={`activity-checkin-${column.field}-select-all`}
-                        color={column.color}
-                        checked={isAllChecked}
-                        indeterminate={selectedCount > 0 && !isAllChecked}
-                        disabled={isDisabled}
-                      />
-                    </Box>
-                  </TableCellHeaderCustom>
+                    <CheckboxStyled
+                      id={`activity-checkin-${field}-select-all`}
+                      color={color}
+                      checked={isAllChecked}
+                      indeterminate={selectedCount > 0 && !isAllChecked}
+                      disabled={isSelectAllDisabled}
+                    />
+                  </SelectAllHeaderCell>
                 );
               })}
 
-              {/* สถานะ Column */}
               <TableCellHeaderCustom
                 id='activity-checkin-students-table-header-cell-status'
                 align='center'
-                sx={{
-                  minWidth: 110,
-                }}
+                sx={{ minWidth: 110 }}
               >
-                <Typography
-                  sx={{
-                    fontWeight: 600,
-                    fontSize: '0.9375rem',
-                    color: 'text.primary',
-                  }}
-                >
-                  สถานะ
-                </Typography>
+                <CheckInHeaderLabel>สถานะ</CheckInHeaderLabel>
               </TableCellHeaderCustom>
             </TableHeaderRowCustom>
           </TableHeadCustom>
           <TableBodyCustom id='activity-checkin-students-table-body'>
-            {loading ? (
-              <TableRowCustom id='activity-checkin-students-table-loading-row'>
-                <TableCellCustom
-                  id='activity-checkin-students-table-loading-cell'
-                  colSpan={TOTAL_COLUMNS}
-                  align='center'
-                  sx={{ height: 400 }}
-                >
-                  <CircularProgress />
-                </TableCellCustom>
-              </TableRowCustom>
-            ) : paginatedStudents.length === 0 ? (
-              <TableRowCustom id='activity-checkin-students-table-empty-row'>
-                <TableCellCustom
-                  id='activity-checkin-students-table-empty-cell'
-                  colSpan={TOTAL_COLUMNS}
-                  align='center'
-                  sx={{ height: 400 }}
-                >
-                  <Typography
-                    variant='body2'
-                    sx={{
-                      color: 'text.secondary',
-                    }}
-                  >
-                    ไม่พบข้อมูลนักเรียน
-                  </Typography>
-                </TableCellCustom>
-              </TableRowCustom>
-            ) : (
-              paginatedStudents.map((row: any, index: number) => {
-                const { status, color } = getStudentStatus(row.id);
+            {loading && (
+              <CheckInTableMessageRow idPrefix='activity-checkin-students-table-loading' colSpan={TOTAL_COLUMNS} />
+            )}
+            {!loading && paginatedStudents.length === 0 && (
+              <CheckInTableMessageRow idPrefix='activity-checkin-students-table-empty' colSpan={TOTAL_COLUMNS}>
+                <Typography variant='body2' sx={{ color: 'text.secondary' }}>
+                  ไม่พบข้อมูลนักเรียน
+                </Typography>
+              </CheckInTableMessageRow>
+            )}
+            {!loading &&
+              paginatedStudents.map((row, index) => {
                 const isLastRow = index === paginatedStudents.length - 1;
-                const account = row?.user?.account ?? row;
+                const isLocked = hasSavedCheckIn || row.status === 'internship';
+                const account = row.user?.account ?? row;
 
                 return (
                   <TableRowCustom key={row.id} id={`activity-checkin-students-table-row-${row.id}`}>
-                    {/* ชื่อ-สกุล Cell */}
-                    <TableCellCustom
+                    <StudentNameCell
                       id={`activity-checkin-students-table-cell-fullname-${row.id}`}
                       isLastRow={isLastRow}
-                      sx={{
-                        minWidth: 220,
-                        ...(isLastRow && { borderBottom: 'none' }),
-                      }}
-                    >
-                      <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <RenderAvatar row={{ ...row, ...account }} />
-                        <Box sx={{ display: 'flex', alignItems: 'flex-start', flexDirection: 'column' }}>
-                          <Typography
-                            noWrap
-                            variant='body1'
-                            sx={{
-                              fontWeight: 600,
-                              color: 'text.primary',
-                              textDecoration: 'none',
-                              fontSize: '0.9375rem',
-                            }}
-                          >
-                            {account?.title + '' + account?.firstName + ' ' + account?.lastName}
-                          </Typography>
-                          <Typography
-                            noWrap
-                            variant='body2'
-                            sx={{
-                              textDecoration: 'none',
-                              fontSize: '0.8125rem',
-                              color: 'text.secondary',
-                            }}
-                          >
-                            @{row?.studentId}
-                          </Typography>
-                        </Box>
-                      </Box>
-                    </TableCellCustom>
-
-                    {/* Checkbox Cells */}
-                    {CHECKBOX_COLUMNS.map((column) => {
-                      const state = checkStates[column.field as keyof typeof checkStates];
-
-                      return (
-                        <TableCellCustom
-                          key={column.field}
-                          id={`activity-checkin-students-table-cell-${column.field}-${row.id}`}
-                          align='right'
-                          isLastRow={isLastRow}
-                          sx={{
-                            minWidth: 110,
-                            cursor: hasSavedCheckIn || row.status === 'internship' ? 'default' : 'pointer',
-                            paddingRight: 2.85,
-                            ...(isLastRow && { borderBottom: 'none' }),
-                          }}
-                          onClick={() =>
-                            !hasSavedCheckIn && row.status !== 'internship' && handleCellClick(column.field, row)
-                          }
-                        >
-                          <CheckboxStyled
-                            id={`activity-checkin-${column.field}-${row.id}`}
-                            color={column.color}
-                            checked={state.checks.includes(row.id) || false}
-                            disabled={hasSavedCheckIn || row.status === 'internship'}
-                            sx={{ padding: '4px' }}
-                          />
-                        </TableCellCustom>
-                      );
-                    })}
-
-                    {/* สถานะ Cell */}
-                    <TableCellCustom
-                      id={`activity-checkin-students-table-cell-status-${row.id}`}
-                      align='center'
+                      avatarRow={{ ...row, ...account }}
+                      fullName={`${account.title}${account.firstName} ${account.lastName}`}
+                      studentId={row.studentId}
+                    />
+                    {STATUS_COLUMNS.map(({ field, color }) => (
+                      <StatusCheckboxCell
+                        key={field}
+                        id={`activity-checkin-students-table-cell-${field}-${row.id}`}
+                        isLastRow={isLastRow}
+                        disabled={isLocked}
+                        onToggle={() => onCellClick({ field, row })}
+                      >
+                        <CheckboxStyled
+                          id={`activity-checkin-${field}-${row.id}`}
+                          color={color}
+                          checked={checkedIds[field].has(row.id)}
+                          disabled={isLocked}
+                          sx={{ padding: '4px' }}
+                        />
+                      </StatusCheckboxCell>
+                    ))}
+                    <StudentStatusCell
+                      cellId={`activity-checkin-students-table-cell-status-${row.id}`}
+                      chipId={`activity-checkin-status-${row.id}`}
                       isLastRow={isLastRow}
-                      sx={{
-                        minWidth: 110,
-                        ...(isLastRow && { borderBottom: 'none' }),
-                      }}
-                    >
-                      <Chip
-                        id={`activity-checkin-status-${row.id}`}
-                        label={status}
-                        color={color as any}
-                        size='small'
-                        sx={{
-                          fontSize: '0.8125rem',
-                          height: 'auto',
-                          '& .MuiChip-label': {
-                            px: 1,
-                            py: 0.5,
-                          },
-                        }}
-                      />
-                    </TableCellCustom>
+                      column={STATUS_COLUMNS.find(({ field }) => checkedIds[field].has(row.id))}
+                    />
                   </TableRowCustom>
                 );
-              })
-            )}
+              })}
           </TableBodyCustom>
         </TableCustom>
       </TableContainerCustom>
-      {/* Pagination */}
-      <TablePaginationCustom
+      <CheckInTablePagination
         id='activity-checkin-students-table-pagination'
-        component='div'
         count={students.length}
         page={currentPage}
-        onPageChange={handleChangePage}
-        rowsPerPage={validPageSize}
-        onRowsPerPageChange={handleChangeRowsPerPage}
-        rowsPerPageOptions={isEmpty ? [] : validPageSizeOptions}
-        labelRowsPerPage={isEmpty ? '' : 'แสดง:'}
-        labelDisplayedRows={({ from, to, count }) => {
-          return `${from}-${to} จากทั้งหมด ${count}`;
-        }}
+        pageSize={validPageSize}
+        onChange={onPaginationModelChange}
       />
     </Box>
   );

@@ -6,6 +6,7 @@ import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 
 // ** Icons Imports
 import { FaFileExcel } from 'react-icons/fa';
+import { getReportDateBounds } from '@/views/apps/admin/reports/report-date.utils';
 
 interface TableHeaderProps {
   selectedDate: Date | null;
@@ -19,10 +20,19 @@ interface TableHeaderProps {
 
 const TableHeaderMonthly = (props: TableHeaderProps) => {
   // ** Props
-  const { selectedDate, handleSelectedDate, activityType, handleActivityTypeChange, activityTypes, onExport, isExportDisabled } = props;
+  const {
+    selectedDate,
+    handleSelectedDate,
+    activityType,
+    handleActivityTypeChange,
+    activityTypes,
+    onExport,
+    isExportDisabled,
+  } = props;
 
   // ** Hooks
   const theme = useTheme();
+  const { minDate, maxDate } = getReportDateBounds();
 
   return (
     <Box sx={{ p: 5, pb: 3, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -65,8 +75,8 @@ const TableHeaderMonthly = (props: TableHeaderProps) => {
           onChange={handleSelectedDate}
           format='MMMM yyyy'
           views={['month', 'year']}
-          minDate={new Date(new Date().getFullYear() - 1, 0, 1)}
-          maxDate={new Date()}
+          minDate={minDate}
+          maxDate={maxDate}
           placeholder='เดือน ปี (พ.ศ.)'
           sx={{ mr: 4, mb: 2, width: 250 }}
         />

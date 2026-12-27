@@ -6,17 +6,10 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 
 import type { DailyChartDatum } from '@/hooks/queries/useStatistics';
 
+import { formatChartDate } from '../statistics-format.utils';
+
 const MARK_SIZE = 7;
 const MAX_POINTS_WITH_MARKS = 31;
-
-const formatChartDate = (dateInput: string): string => {
-  const date = new Date(dateInput);
-
-  return new Intl.DateTimeFormat('th-TH', {
-    day: 'numeric',
-    month: 'short',
-  }).format(date);
-};
 
 interface DailyAttendanceChartProps {
   dailyData: DailyChartDatum[];

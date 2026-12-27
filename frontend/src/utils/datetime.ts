@@ -3,6 +3,10 @@
  */
 export type DateFormatOptions = Intl.DateTimeFormatOptions;
 
+const THAI_WEEKDAY_FORMAT = new Intl.DateTimeFormat('th-TH', { weekday: 'long' });
+const THAI_MONTH_FORMAT = new Intl.DateTimeFormat('th-TH', { month: 'long' });
+const BUDDHIST_YEAR_FORMAT = new Intl.DateTimeFormat('th-TH-u-ca-buddhist', { year: 'numeric' });
+
 /**
  * Format date using Intl.DateTimeFormat with Thai Buddhist calendar (พ.ศ.)
  * @param date - Date object, string, or number timestamp
@@ -113,7 +117,7 @@ export function formatDateTimeThai(date: Date | string | number, includeSeconds:
  */
 export function getThaiDayName(date: Date | string | number): string {
   const dateObj = typeof date === 'string' || typeof date === 'number' ? new Date(date) : date;
-  return new Intl.DateTimeFormat('th-TH', { weekday: 'long' }).format(dateObj);
+  return THAI_WEEKDAY_FORMAT.format(dateObj);
 }
 
 /**
@@ -122,7 +126,7 @@ export function getThaiDayName(date: Date | string | number): string {
  */
 export function getThaiMonthName(date: Date | string | number): string {
   const dateObj = typeof date === 'string' || typeof date === 'number' ? new Date(date) : date;
-  return new Intl.DateTimeFormat('th-TH', { month: 'long' }).format(dateObj);
+  return THAI_MONTH_FORMAT.format(dateObj);
 }
 
 /**
@@ -131,7 +135,7 @@ export function getThaiMonthName(date: Date | string | number): string {
  */
 export function getBuddhistYear(date: Date | string | number): string {
   const dateObj = typeof date === 'string' || typeof date === 'number' ? new Date(date) : date;
-  return new Intl.DateTimeFormat('th-TH-u-ca-buddhist', { year: 'numeric' }).format(dateObj);
+  return BUDDHIST_YEAR_FORMAT.format(dateObj);
 }
 
 /**

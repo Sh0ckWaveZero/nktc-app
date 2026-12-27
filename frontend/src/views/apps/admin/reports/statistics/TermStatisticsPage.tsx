@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Box, Button, Card, CardContent, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid';
@@ -12,19 +13,24 @@ import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import { formatDateForAPI, formatThaiDate } from '@/@core/components/mui/date-picker-thai/utils';
 import { useDepartments, usePrograms, useTermStatistics } from '@/hooks/queries';
 
-import AttendanceChart from './components/AttendanceChart';
-import DailyAttendanceChart from './components/DailyAttendanceChart';
 import DailyBreakdownTable from './components/DailyBreakdownTable';
 import TeacherActivityTable from './components/TeacherActivityTable';
-import TeacherUsageChart from './components/TeacherUsageChart';
+import { formatThaiDateTime } from './statistics-format.utils';
+
+const DailyAttendanceChart = dynamic(() => import('./components/DailyAttendanceChart'), {
+  ssr: false,
+  loading: () => <Skeleton variant='rounded' height={372} />,
+});
+const AttendanceChart = dynamic(() => import('./components/AttendanceChart'), {
+  ssr: false,
+  loading: () => <Skeleton variant='rounded' height={328} />,
+});
+const TeacherUsageChart = dynamic(() => import('./components/TeacherUsageChart'), {
+  ssr: false,
+  loading: () => <Skeleton variant='rounded' height={328} />,
+});
 
 const ACADEMIC_YEAR_START_MONTH_INDEX = 4;
-
-const formatThaiDateTime = (value: string) =>
-  new Intl.DateTimeFormat('th-TH', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(value));
 
 const getErrorMessage = (error: unknown) => {
   if (typeof error === 'object' && error !== null) {
@@ -45,8 +51,7 @@ const getErrorMessage = (error: unknown) => {
 
 const getDefaultStatisticsStartDate = (): Date => {
   const today = new Date();
-  const startYear =
-    today.getMonth() >= ACADEMIC_YEAR_START_MONTH_INDEX ? today.getFullYear() : today.getFullYear() - 1;
+  const startYear = today.getMonth() >= ACADEMIC_YEAR_START_MONTH_INDEX ? today.getFullYear() : today.getFullYear() - 1;
 
   return new Date(startYear, ACADEMIC_YEAR_START_MONTH_INDEX, 1);
 };
@@ -180,7 +185,7 @@ const TermStatisticsPage = () => {
         teacher.department ?? '-',
         teacher.program ?? '-',
         teacher.checkInCount,
-        teacher.lastCheckInDate ? formatThaiDateTime(teacher.lastCheckInDate) : '-',
+        formatThaiDateTime(teacher.lastCheckInDate),
         teacher.isActive ? 'มีการใช้งาน' : 'ยังไม่ใช้งาน',
       ]),
     ];

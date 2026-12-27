@@ -67,7 +67,7 @@ interface UseCheckInReportReturn {
   isInternshipCheck: any[];
   isInternshipCheckAll: boolean;
   hasSavedCheckIn: boolean;
-  selectedDate: Date | null;
+  selectedDate: Date;
 
   // Loading states
   isSaving: boolean;
@@ -176,8 +176,8 @@ export const useCheckInReport = (): UseCheckInReportReturn => {
   const [mobilePage, setMobilePage] = useState<number>(0);
   const mobilePageSize = MOBILE_PAGE_SIZE;
   const [mobileStudentFilter, setMobileStudentFilter] = useState<'pending' | 'all'>('pending');
-  const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
-  const checkInDate = useMemo(() => toApiDate(selectedDate ?? new Date()), [selectedDate]);
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const checkInDate = useMemo(() => toApiDate(selectedDate), [selectedDate]);
   const [classroomDropdownOpen, setClassroomDropdownOpen] = useState<boolean>(false);
 
   // Check-in status states

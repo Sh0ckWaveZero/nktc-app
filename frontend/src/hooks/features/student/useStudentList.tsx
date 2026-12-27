@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useDeferredValue } from 'react';
-import { SelectChangeEvent } from '@mui/material/Select';
+import { useCallback, useEffect, useMemo, useRef, useState, useDeferredValue, type SyntheticEvent } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'react-toastify';
@@ -17,6 +16,7 @@ import {
   useDeleteAllClassroom,
   type StudentImportResult,
 } from '@/hooks/queries/useStudents';
+import type { ClassroomFilterOption } from '@/views/apps/student/list/types';
 
 interface SearchValue {
   fullName: string;
@@ -80,7 +80,7 @@ interface UseStudentListReturn {
   pageSize: number;
 
   // Handlers
-  handleChangeClassroom: (e: SelectChangeEvent, value: any) => void;
+  handleChangeClassroom: (e: SyntheticEvent, value: ClassroomFilterOption | null) => void;
   handleChangeFullName: (e: any, newValue: any) => void;
   handleSearchChange: (event: any, value: any, reason: any) => void;
   handleStudentId: (value: any) => void;
@@ -202,7 +202,8 @@ export const useStudentList = (): UseStudentListReturn => {
     if (!allClassrooms.length) return [];
     if (isAdmin) return allClassrooms;
     if (user && user.teacherOnClassroom?.length > 0) {
-      return allClassrooms.filter((item: any) => user.teacherOnClassroom.includes(item.id));
+      const advisedClassroomIds = new Set(user.teacherOnClassroom);
+      return allClassrooms.filter((item: any) => advisedClassroomIds.has(item.id));
     }
     return allClassrooms;
   }, [allClassrooms, isAdmin, user]);
@@ -241,7 +242,7 @@ export const useStudentList = (): UseStudentListReturn => {
   // ─── Handlers ────────────────────────────────────────────────────────────────
 
   const handleChangeClassroom = useCallback(
-    (e: SelectChangeEvent, value: any) => {
+    (e: SyntheticEvent, value: ClassroomFilterOption | null) => {
       e.preventDefault();
       setCurrentClassroomId(value?.id ?? null);
       setInitClassroom(value);

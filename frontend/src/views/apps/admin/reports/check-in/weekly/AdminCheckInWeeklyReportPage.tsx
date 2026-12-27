@@ -3,48 +3,27 @@
 // ** Types Imports
 import { Card, CardHeader, Typography } from '@mui/material';
 // ** React Imports
-import { useEffect, useState } from 'react';
-import { startOfWeek, endOfWeek, addDays, subDays } from 'date-fns';
+import { useMemo, useState } from 'react';
 
 import Grid from '@mui/material/Grid';
-import { ReportCheckIn } from '@/types/apps/reportCheckIn';
 import Spinner from '@/@core/components/spinner';
+import { useDailyReportAdmin } from '@/views/apps/admin/reports/hooks/useDailyReportAdmin';
+import { getSchoolWeekRange } from '@/views/apps/admin/reports/report-date.utils';
 import TableCollapsible from '@/views/apps/admin/reports/check-in/TableCollapsible';
 import TableHeaderWeekly from '@/views/apps/admin/reports/check-in/TableHeaderWeekly';
 import { isEmpty } from '@/@core/utils/utils';
-import { shallow } from 'zustand/shallow';
 import { useReportCheckInStore } from '@/store/index';
 import { formatLongDateThai } from '@/utils/datetime';
 
 const AdminCheckInWeeklyReportPage = () => {
   // ** Store Vars
-  const { findDailyReportAdmin }: any = useReportCheckInStore(
-    (state) => ({
-      findDailyReportAdmin: state.findDailyReportAdmin,
-    }),
-    shallow,
-  );
+  const findDailyReportAdmin = useReportCheckInStore((state) => state.findDailyReportAdmin);
 
   // ** State
-  const [value, setValue] = useState<ReportCheckIn>({} as ReportCheckIn);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const [startOfWeekDate, setStartOfWeekDate] = useState<Date>(
-    addDays(startOfWeek(new Date(), { weekStartsOn: 1 }), 0),
-  );
-  const [endOfWeekDate, setEndOfWeekDate] = useState<Date>(addDays(startOfWeek(new Date(), { weekStartsOn: 1 }), 4));
 
-  useEffect(() => {
-    const fetch = async () => {
-      const start = addDays(startOfWeek(selectedDate, { weekStartsOn: 1 }), 0);
-      setStartOfWeekDate(start);
-      const end = addDays(start, 4); // Friday
-      setEndOfWeekDate(end);
-      await findDailyReportAdmin({ startDate: start, endDate: end }).then(async (res: any) => {
-        setValue(await res);
-      });
-    };
-    fetch();
-  }, [selectedDate]);
+  const params = useMemo(() => getSchoolWeekRange(selectedDate), [selectedDate]);
+  const { value } = useDailyReportAdmin(findDailyReportAdmin, params);
 
   const handleSelectedDate = (date: Date | null) => {
     if (date) {
@@ -58,7 +37,7 @@ const AdminCheckInWeeklyReportPage = () => {
         <Card>
           <CardHeader
             title='รายงานสถิติการมาเรียนของนักเรียน'
-            subheader={`ประจำสัปดาห์ที่ ${formatLongDateThai(startOfWeekDate)} ถึง ${formatLongDateThai(endOfWeekDate)}`}
+            subheader={`ประจำสัปดาห์ที่ ${formatLongDateThai(params.startDate)} ถึง ${formatLongDateThai(params.endDate)}`}
             action={
               value?.students === undefined ? null : (
                 <Typography variant='body2'>นักเรียนทั้งหมด {value.students.toLocaleString()} คน</Typography>

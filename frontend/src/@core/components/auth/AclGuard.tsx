@@ -10,7 +10,7 @@ import { usePathname } from 'next/navigation';
 import type { ACLObj, AppAbility } from '@/configs/acl';
 
 // ** Context Imports
-import { AbilityContext } from '@/layouts/components/acl/Can';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 
 // ** Config Import
 import { buildAbilityFor } from '@/configs/acl';

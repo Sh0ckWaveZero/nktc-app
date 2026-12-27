@@ -9,8 +9,6 @@ vi.mock('@/@core/components/mui/date-picker-thai', () => ({
 
 const defaultProps = {
   isMobile: false,
-  isTablet: false,
-  isSmallMobile: false,
   classrooms: [{ id: 'classroom-1', name: 'ปวช.1/1' }],
   defaultClassroom: { id: 'classroom-1', name: 'ปวช.1/1' },
   currentStudentsCount: 2,
@@ -20,10 +18,7 @@ const defaultProps = {
   selectedDate: new Date('2026-08-12T00:00:00+07:00'),
   formSize: 'small' as const,
   inputFontSize: '0.9rem',
-  inputPadding: '12px 14px',
   buttonSize: 'small' as const,
-  buttonMinWidth: '80px',
-  buttonFontSize: '0.875rem',
   onClassroomChange: vi.fn(),
   onDateChange: vi.fn(),
   onSaveCheckIn: vi.fn(),

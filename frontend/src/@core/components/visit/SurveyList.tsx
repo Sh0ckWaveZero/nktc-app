@@ -17,9 +17,9 @@ interface ListProps {
 const SurveyList = ({ list }: ListProps) => (
   <React.Fragment>
     {list.length
-      ? list.map((item: ListItem, index: number) => (
+      ? list.map((item: ListItem) => (
           <Box
-            key={index}
+            key={item.key}
             sx={{
               display: 'flex',
               fontSize: 22,

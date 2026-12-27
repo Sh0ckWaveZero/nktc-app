@@ -1,0 +1,100 @@
+'use client';
+
+import Link from 'next/link';
+import { Button, Card, CardContent, CardHeader, Grid, Typography } from '@mui/material';
+import type { SelectChangeEvent } from '@mui/material';
+
+import { isEmpty } from '@/@core/utils/utils';
+import TableHeaderDaily from '@/views/apps/reports/check-in/TableHeaderDaily';
+
+import type { DailyReportRow } from '../daily-report.types';
+import type { DailyCheckInReport } from '../hooks/useDailyCheckInReport';
+import { formatThaiFullDate } from '../utils/format-thai-full-date';
+import DailyCheckInDataGrid from './DailyCheckInDataGrid';
+
+interface DailyCheckInReportCardProps {
+  title: string;
+  report: DailyCheckInReport;
+  attendanceLabels: { present: string; absent: string };
+  editButtonIdPrefix: string;
+  activityFilter?: {
+    activityType: string;
+    activityTypes: { value: string; label: string }[];
+    onActivityTypeChange: (event: SelectChangeEvent) => void;
+  };
+  onEdit: (row: DailyReportRow) => void;
+  onDelete: () => void;
+}
+
+const DailyCheckInReportCard = ({
+  title,
+  report,
+  attendanceLabels,
+  editButtonIdPrefix,
+  activityFilter,
+  onEdit,
+  onDelete,
+}: DailyCheckInReportCardProps) => {
+  const { classrooms, classroom, students, record, selectedDate, isLoading } = report;
+  const note = record?.note?.trim();
+
+  if (report.hasNoClassroom) {
+    return (
+      <Card>
+        <CardHeader sx={{ color: 'text.primary' }} title={title} />
+        <CardContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
+          <Typography>ไม่พบข้อมูลห้องเรียนที่รับผิดชอบ เลือกห้องเรียนก่อนจึงจะดูรายงานได้</Typography>
+          <Button
+            id='daily-report-choose-classroom-button'
+            component={Link}
+            href='/pages/account-settings'
+            variant='contained'
+          >
+            เลือกห้องเรียน
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Grid container spacing={6}>
+      <Grid size={12}>
+        <Card>
+          <CardHeader sx={{ color: 'text.primary' }} title={title} subheader={formatThaiFullDate(selectedDate)} />
+          <CardContent>
+            {students.length > 0 && (
+              <Typography variant='subtitle1'>{`ชั้น ${classroom?.name} จำนวน ${students.length} คน`}</Typography>
+            )}
+            {note && (
+              <Typography variant='body2' sx={{ mt: 1, color: 'text.secondary', whiteSpace: 'pre-wrap' }}>
+                {`หมายเหตุ: ${note}`}
+              </Typography>
+            )}
+          </CardContent>
+          <TableHeaderDaily
+            value={classrooms}
+            handleChange={(event: SelectChangeEvent) => report.selectClassroom(event.target.value)}
+            defaultValue={classroom?.name}
+            selectedDate={selectedDate}
+            handleDateChange={report.selectDate}
+            handleClickOpen={onDelete}
+            isDisabled={isLoading || isEmpty(record)}
+            {...activityFilter}
+          />
+          <DailyCheckInDataGrid
+            rows={students}
+            loading={isLoading}
+            attendanceLabels={attendanceLabels}
+            editButtonIdPrefix={editButtonIdPrefix}
+            paginationModel={report.paginationModel}
+            onPaginationModelChange={report.setPaginationModel}
+            onEdit={onEdit}
+          />
+        </Card>
+      </Grid>
+    </Grid>
+  );
+};
+
+export default DailyCheckInReportCard;

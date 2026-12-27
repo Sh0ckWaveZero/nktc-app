@@ -4,7 +4,7 @@
 import { useContext } from 'react';
 
 // ** Context Imports
-import { AbilityContext } from '@/layouts/components/acl/Can';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 
 // ** MUI Imports
 import Grid from '@mui/material/Grid';

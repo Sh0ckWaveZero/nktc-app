@@ -2,41 +2,30 @@
 
 import { Card, CardHeader, Typography } from '@mui/material';
 // ** React Imports
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import Grid from '@mui/material/Grid';
-import { ReportCheckIn } from '@/types/apps/reportCheckIn';
 import Spinner from '@/@core/components/spinner';
+import { useDailyReportAdmin } from '@/views/apps/admin/reports/hooks/useDailyReportAdmin';
 import TableCollapsible from '@/views/apps/admin/reports/check-in/TableCollapsible';
 // ** Types Imports
 import TableHeader from '@/views/apps/admin/reports/check-in/TableHeader';
 import { isEmpty } from '@/@core/utils/utils';
-import { shallow } from 'zustand/shallow';
 import { useReportCheckInStore } from '@/store/index';
 import { formatFullDateThai } from '@/utils/datetime';
 
 const AdminCheckInDailyReportPage = () => {
   // ** Store Vars
-  const { findDailyReportAdmin }: any = useReportCheckInStore(
-    (state) => ({
-      findDailyReportAdmin: state.findDailyReportAdmin,
-    }),
-    shallow,
-  );
+  const findDailyReportAdmin = useReportCheckInStore((state) => state.findDailyReportAdmin);
 
   // ** State
-  const [value, setValue] = useState<ReportCheckIn>({} as ReportCheckIn);
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
 
-  useEffect(() => {
-    if (!selectedDate) return;
-
-    (async () => {
-      await findDailyReportAdmin({ startDate: selectedDate, endDate: selectedDate }).then(async (res: any) => {
-        setValue(await res);
-      });
-    })();
-  }, [selectedDate]);
+  const params = useMemo(
+    () => (selectedDate ? { startDate: selectedDate, endDate: selectedDate } : null),
+    [selectedDate],
+  );
+  const { value } = useDailyReportAdmin(findDailyReportAdmin, params);
 
   const handleSelectedDate = (date: Date | null) => {
     setSelectedDate(date);

@@ -29,7 +29,7 @@ import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
 import useImageQuery from '@/hooks/useImageQuery';
 import useImageCompression from '@/hooks/useImageCompression';
-import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
+import RecordDatePicker from '@/views/apps/record-goodness/components/RecordDatePicker';
 
 const Transition = forwardRef(function Transition(
   props: FadeProps & { children?: ReactElement<any, any> },
@@ -235,15 +235,7 @@ const DialogAddCard = (props: DialogAddCardProps) => {
                   sm: 6,
                 }}
               >
-                <ThaiDatePicker
-                  label='เลือกวันที่'
-                  value={selectedDate}
-                  onChange={handleSelectedDate}
-                  format='dd MMMM yyyy'
-                  minDate={new Date(new Date().getFullYear() - 1, 0, 1)}
-                  maxDate={new Date()}
-                  placeholder='วัน เดือน ปี (พ.ศ.)'
-                />
+                <RecordDatePicker value={selectedDate} onChange={handleSelectedDate} />
               </Grid>
               <Grid
                 size={{

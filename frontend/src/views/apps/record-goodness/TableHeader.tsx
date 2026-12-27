@@ -27,6 +27,8 @@ const TableHeader = ({ fullName, id, onChangeFullName, onChangeId, onSearch, onC
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // keyCode 229: Safari fires the IME-confirming Enter after isComposing is already false
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     if (e.key === 'Enter') {
       e.preventDefault();
       e.stopPropagation();

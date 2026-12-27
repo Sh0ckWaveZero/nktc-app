@@ -1,7 +1,9 @@
-import { EffectCallback, useEffect } from 'react';
+import { EffectCallback, useEffect, useEffectEvent } from 'react';
 
 const useEffectOnce = (effect: EffectCallback) => {
-  useEffect(effect, []);
+  const onMount = useEffectEvent(effect);
+
+  useEffect(() => onMount(), []);
 };
 
 export { useEffectOnce };

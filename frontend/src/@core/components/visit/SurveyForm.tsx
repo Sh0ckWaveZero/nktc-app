@@ -20,7 +20,6 @@ interface SurveyFormProps {
 }
 
 const SurveyForm = ({ list, control }: SurveyFormProps) => {
-  console.log('🚀 ~ file: SurveyForm.tsx:19 ~ SurveyForm ~ list:', list);
   return (
     <React.Fragment>
       {list.map((item: Survey) => {
@@ -39,12 +38,9 @@ const SurveyForm = ({ list, control }: SurveyFormProps) => {
                   control={control}
                   rules={{ required: true }}
                   render={({ field: { value, onChange } }) => {
-                    // is toggle last item in choices array and  add last item to value
-                    const isCheckedLastItem =
-                      (item?.choices &&
-                        item.choices.length > 0 &&
-                        value.includes(item?.choices?.[item?.choices.length - 1])) ||
-                      value === item?.choices?.[item?.choices.length - 1];
+                    const lastChoice = item.choices?.at(-1);
+                    // The last choice is the free-text one, so picking it opens the text field.
+                    const isCheckedLastItem = lastChoice !== undefined && value === lastChoice;
 
                     return (
                       <React.Fragment>

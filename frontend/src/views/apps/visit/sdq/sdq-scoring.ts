@@ -223,3 +223,6 @@ export const rebuildResultFromRecord = (record: SdqAssessmentRecord): SdqAssessm
 
 /** Re-export classification info and recommendations */
 export { SDQ_CLASSIFICATION_INFO, SDQ_RECOMMENDATIONS, SDQ_SUBSCALES, SDQ_SUBSCALE_ORDER, SDQ_QUESTIONS };
+
+export const getSubscaleQuestions = (subscaleKey: SdqSubscaleKey) =>
+  SDQ_QUESTIONS.filter((question) => question.subscale === subscaleKey);

@@ -2,8 +2,8 @@
 
 import { Button, Card, CardHeader, Grid, Tooltip, Typography } from '@mui/material';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
-import React, { useCallback, useContext, useDeferredValue, useState } from 'react';
-import { AbilityContext } from '@/layouts/components/acl/Can';
+import React, { useCallback, useContext, useDeferredValue, useRef, useState } from 'react';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { TableEmptyState } from '@/@core/components/check-in/CustomNoRowsOverlay';
 import DialogClassroomGoodnessGroup from '@/views/apps/record-goodness/DialogClassroomGroup';
 import DialogStudentGroup from '@/views/apps/record-goodness/DialogStudentsGroup';
@@ -35,7 +35,7 @@ const RecordBadnessGroupPage = () => {
   const [students, setStudents] = useState<any>([]);
   const [pageSize, setPageSize] = useState<number>(10);
   const [defaultClassroom, setDefaultClassroom] = useState<any>(null);
-  const [selectStudents, setSelectStudents] = useState<any>([]);
+  const selectedStudentsRef = useRef<Array<{ id: string }>>([]);
   const [searchValue, setSearchValue] = useState<any>({});
   const deferredValue = useDeferredValue(searchValue);
   const [openSelectStudents, setOpenSelectStudents] = useState(false);
@@ -61,14 +61,11 @@ const RecordBadnessGroupPage = () => {
     toast.error((studentsError as any)?.message || 'เกิดข้อผิดพลาดในการค้นหานักเรียน');
   }
 
-  const onSelectStudents = useCallback(
-    (e: any, newValue: any) => {
-      e.preventDefault();
-      setSelectStudents(newValue);
-      setSearchValue({ fullName: null });
-    },
-    [setSelectStudents],
-  );
+  const onSelectStudents = useCallback((e: any, newValue: any) => {
+    e.preventDefault();
+    selectedStudentsRef.current = newValue;
+    setSearchValue({ fullName: null });
+  }, []);
 
   const onSearchStudents = useCallback((event: any, value: any) => {
     setSearchValue({ fullName: value });
@@ -89,10 +86,11 @@ const RecordBadnessGroupPage = () => {
 
   const handleAddStudents = useCallback(() => {
     handleCloseSelectStudents();
-    const selectedIds = selectStudents.map((student: any) => student.id);
-    const uniqueStudents = students.filter((student: any) => !selectedIds.includes(student.id));
-    setStudents([...uniqueStudents, ...selectStudents]);
-  }, [students, selectStudents]);
+    const selectedStudents = selectedStudentsRef.current;
+    const selectedIds = new Set(selectedStudents.map((student) => student.id));
+    const uniqueStudents = students.filter((student: any) => !selectedIds.has(student.id));
+    setStudents([...uniqueStudents, ...selectedStudents]);
+  }, [students]);
 
   const handleDeleteStudent = useCallback(
     (id: any) => {
@@ -135,10 +133,10 @@ const RecordBadnessGroupPage = () => {
 
     const validSelectedStudents = Array.isArray(selectClassrooms) ? selectClassrooms.filter((s: any) => s && s.id) : [];
 
-    const selectedIds = validSelectedStudents.map((student: any) => student.id);
+    const selectedIds = new Set(validSelectedStudents.map((student: any) => student.id));
 
     const currentStudents = Array.isArray(students) ? students : [];
-    const uniqueStudents = currentStudents.filter((student: any) => student && !selectedIds.includes(student.id));
+    const uniqueStudents = currentStudents.filter((student: any) => student && !selectedIds.has(student.id));
 
     setStudents([...uniqueStudents, ...validSelectedStudents]);
     setSearchValue({ classroomId: null });

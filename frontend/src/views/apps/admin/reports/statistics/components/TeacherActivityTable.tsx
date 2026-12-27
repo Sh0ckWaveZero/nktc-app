@@ -24,16 +24,7 @@ import Grid from '@mui/material/Grid';
 
 import type { TeacherActivityDetail } from '@/hooks/queries/useStatistics';
 
-const formatThaiDateTime = (value: string | null) => {
-  if (!value) {
-    return '-';
-  }
-
-  return new Intl.DateTimeFormat('th-TH', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(value));
-};
+import { formatThaiDateTime } from '../statistics-format.utils';
 
 interface TeacherActivityTableProps {
   teachers: TeacherActivityDetail[];

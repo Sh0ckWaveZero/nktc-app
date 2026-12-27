@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from 'react-toastify';
 
-import { AbilityContext } from '@/layouts/components/acl/Can';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import type { GoodnessSummaryResponse, GoodnessSummaryRow } from '@/hooks/queries/useGoodness';
 import { queryKeys } from '@/libs/react-query/queryKeys';
 import { goodnessIndividualStore } from '@/store/index';

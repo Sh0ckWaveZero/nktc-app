@@ -75,13 +75,15 @@ const BackupCodesRecovery = ({
           กดแสดงรหัสเพื่ออ่านหรือดาวน์โหลดเป็นไฟล์ข้อความ แล้วเก็บไว้ในที่ปลอดภัย
         </Typography>
         <Box
-          component='div'
-          role='list'
+          component='ul'
           aria-label='รายการรหัสสำรอง'
           aria-hidden={!isVisible}
           sx={(theme) => ({
             display: 'grid',
             maxWidth: 500,
+            m: 0,
+            // Safari drops the list role for `list-style: none`, but not for an empty marker.
+            listStyleType: '""',
             gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
             gap: 0.75,
             p: 1,
@@ -93,7 +95,7 @@ const BackupCodesRecovery = ({
             transition: 'filter 180ms ease, opacity 180ms ease',
             fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
             backgroundColor: alpha(theme.palette.background.paper, 0.7),
-            '& span': {
+            '& li': {
               px: 1.25,
               py: 0.75,
               borderRadius: 1,
@@ -106,9 +108,7 @@ const BackupCodesRecovery = ({
           })}
         >
           {codes.map((code) => (
-            <span key={code} role='listitem'>
-              {code}
-            </span>
+            <li key={code}>{code}</li>
           ))}
         </Box>
         {!isVisible ? (

@@ -119,7 +119,7 @@ const AddClassroomForm = memo(
     // Ensure classrooms is always an array - memoized
     const classrooms = useMemo(() => {
       const data = normalizeClassroomsData(classroomsData);
-      return [...data].sort((a, b) => (a.department?.name ?? '').localeCompare(b.department?.name ?? '', 'th'));
+      return data.toSorted((a, b) => (a.department?.name ?? '').localeCompare(b.department?.name ?? '', 'th'));
     }, [classroomsData]);
 
     // Memoize enable state computation

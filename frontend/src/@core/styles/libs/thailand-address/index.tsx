@@ -1,6 +1,7 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  getSuggestionOptionId,
   type ThailandAddressValue,
   ThailandAddressValueHelper,
   typeaheadAddressContext,
@@ -19,6 +20,7 @@ const fieldMap: {
 };
 
 type SuggestionPanelPropTypes = {
+  listId: string;
   ds: DataSourceItem[];
   shouldVisible: boolean;
   onDataSourceItemSelected?: (ds: ThailandAddressValue) => void;
@@ -32,6 +34,7 @@ type SuggestionPanelPropTypes = {
   onOptionMouseEnter?: (i: number) => void;
 };
 const SuggestionPanel = ({
+  listId,
   ds,
   shouldVisible,
   onDataSourceItemSelected,
@@ -54,11 +57,14 @@ const SuggestionPanel = ({
     return null;
   }
   return (
-    <ul {...containerProps}>
+    <ul aria-label='รายการที่อยู่ที่แนะนำ' {...containerProps} id={listId} role='listbox'>
       {ds.map((d, i) => {
         return (
           <li
             {...optionItemProps}
+            id={getSuggestionOptionId(listId, i)}
+            role='option'
+            aria-selected={highlightedItemIndex === i}
             className={`${highlightedItemIndex === i ? 'highlighted ' : ''}${optionItemProps?.className || ''}`}
             onMouseDown={onClick(i)}
             onMouseEnter={onOptionMouseEnterCallback(i)}
@@ -84,7 +90,9 @@ const AddressInputComponent = ({ fieldName, containerProps, ...inputProps }: Add
     onInputFieldChange,
     setSuggestions,
     suggestions,
+    shouldDisplaySuggestion,
     setShouldDisplaySuggestion,
+    suggestionListId,
     setSuggestionContainerElem,
     setHighlightedItemIndex,
     highlightedItemIndex,
@@ -104,10 +112,14 @@ const AddressInputComponent = ({ fieldName, containerProps, ...inputProps }: Add
     [fieldName, onInputFieldChange, searchByField, setSuggestions, setHighlightedItemIndex],
   );
 
+  // All four address inputs share one suggestion list, which is rendered under the focused input.
+  const [ownsSuggestions, setOwnsSuggestions] = useState(false);
   const suggestPanelContainerRef = useRef<HTMLDivElement>(null);
 
   const onKeydown = useCallback(
     (evt: React.KeyboardEvent) => {
+      if (evt.nativeEvent.isComposing || evt.keyCode === 229) return;
+
       if (evt.key === 'Escape') {
         return setShouldDisplaySuggestion(false);
       } else if (evt.key === 'ArrowUp') {
@@ -117,7 +129,10 @@ const AddressInputComponent = ({ fieldName, containerProps, ...inputProps }: Add
           highlightedItemIndex < suggestions.length - 1 ? highlightedItemIndex + 1 : suggestions.length - 1,
         );
       } else if (evt.key === 'Enter') {
-        onValueChange?.(ThailandAddressValueHelper.fromDataSourceItem(suggestions[highlightedItemIndex]));
+        const suggestion = suggestions[highlightedItemIndex];
+        if (suggestion) {
+          onValueChange?.(ThailandAddressValueHelper.fromDataSourceItem(suggestion));
+        }
         return setShouldDisplaySuggestion(false);
       }
     },
@@ -125,18 +140,30 @@ const AddressInputComponent = ({ fieldName, containerProps, ...inputProps }: Add
   );
 
   const onBlur = useCallback(() => {
+    setOwnsSuggestions(false);
     setShouldDisplaySuggestion(false);
   }, [setShouldDisplaySuggestion]);
 
   const onFocus = useCallback(() => {
+    setOwnsSuggestions(true);
     setShouldDisplaySuggestion(true);
     setSuggestionContainerElem(suggestPanelContainerRef.current);
   }, [setShouldDisplaySuggestion, setSuggestionContainerElem]);
+
+  const isExpanded = ownsSuggestions && shouldDisplaySuggestion && suggestions.length > 0;
+  const hasHighlightedOption = isExpanded && highlightedItemIndex >= 0 && highlightedItemIndex < suggestions.length;
 
   return (
     <div {...containerProps}>
       <input
         {...inputProps}
+        role='combobox'
+        aria-autocomplete='list'
+        aria-expanded={isExpanded}
+        aria-controls={isExpanded ? suggestionListId : undefined}
+        aria-activedescendant={
+          hasHighlightedOption ? getSuggestionOptionId(suggestionListId, highlightedItemIndex) : undefined
+        }
         onBlur={onBlur}
         onFocus={onFocus}
         onChange={onInputChange}
@@ -167,6 +194,7 @@ export const ThailandAddressTypeahead = ({
   onValueChange,
   dataSource,
 }: ThailandAddressTypeaheadPropTypes) => {
+  const suggestionListId = useId();
   const [suggestions, setSuggestions] = useState<DataSourceItem[]>([]);
   const { searchByField } = useThailandAddressDataSource(dataSource);
   const [suggestionContainerElem, setSuggestionContainerElem] = useState<Element | null>(null);
@@ -193,6 +221,7 @@ export const ThailandAddressTypeahead = ({
       searchByField,
       onInputFieldChange,
       onValueChange,
+      suggestionListId,
       suggestionContainerElem,
       setSuggestionContainerElem,
       suggestions,
@@ -207,6 +236,7 @@ export const ThailandAddressTypeahead = ({
     searchByField,
     onInputFieldChange,
     onValueChange,
+    suggestionListId,
     suggestionContainerElem,
     suggestions,
     shouldDisplaySuggestion,
@@ -222,6 +252,7 @@ export type DefaultSuggestionPanelPropTypes = {
 };
 const DefaultSuggestionPanel = ({ containerProps, optionItemProps }: DefaultSuggestionPanelPropTypes) => {
   const {
+    suggestionListId,
     suggestionContainerElem,
     suggestions,
     shouldDisplaySuggestion,
@@ -235,6 +266,7 @@ const DefaultSuggestionPanel = ({ containerProps, optionItemProps }: DefaultSugg
   }
   return createPortal(
     <SuggestionPanel
+      listId={suggestionListId}
       ds={suggestions}
       shouldVisible={shouldDisplaySuggestion}
       onDataSourceItemSelected={onValueChange}

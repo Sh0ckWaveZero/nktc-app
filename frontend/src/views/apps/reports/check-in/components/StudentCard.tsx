@@ -5,18 +5,19 @@ import EventNoteOutlined from '@mui/icons-material/EventNoteOutlined';
 import HowToRegOutlined from '@mui/icons-material/HowToRegOutlined';
 import PersonOffOutlined from '@mui/icons-material/PersonOffOutlined';
 import WorkOutlineOutlined from '@mui/icons-material/WorkOutlineOutlined';
-import { Box, Button, Card, CardContent, Stack, Typography } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import { Box, Card, CardContent, Stack, Typography } from '@mui/material';
 
 import RenderAvatar from '@/@core/components/avatar';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
-const STATUS_OPTIONS = [
-  { value: 'present', label: 'มาเรียน', color: 'success' as const, icon: HowToRegOutlined },
-  { value: 'absent', label: 'ขาดเรียน', color: 'error' as const, icon: PersonOffOutlined },
-  { value: 'late', label: 'มาสาย', color: 'warning' as const, icon: AccessTimeOutlined },
-  { value: 'leave', label: 'ลา', color: 'info' as const, icon: EventNoteOutlined },
-  { value: 'internship', label: 'ฝึกงาน', color: 'secondary' as const, icon: WorkOutlineOutlined },
+import StudentStatusButton, { type CheckInStatus, type StatusOption } from './StudentStatusButton';
+
+const STATUS_OPTIONS: StatusOption[] = [
+  { value: 'present', label: 'มาเรียน', color: 'success', icon: HowToRegOutlined },
+  { value: 'absent', label: 'ขาดเรียน', color: 'error', icon: PersonOffOutlined },
+  { value: 'late', label: 'มาสาย', color: 'warning', icon: AccessTimeOutlined },
+  { value: 'leave', label: 'ลา', color: 'info', icon: EventNoteOutlined },
+  { value: 'internship', label: 'ฝึกงาน', color: 'secondary', icon: WorkOutlineOutlined },
 ];
 
 interface StudentCardProps {
@@ -43,19 +44,15 @@ const StudentCard = ({
   onCheckboxChange,
 }: StudentCardProps) => {
   const isTransitioning = previewStatus !== undefined;
+  const checkedIds: Record<CheckInStatus, string[]> = {
+    present: isPresentCheck,
+    absent: isAbsentCheck,
+    late: isLateCheck,
+    leave: isLeaveCheck,
+    internship: isInternshipCheck,
+  };
   const selectedStatus =
-    previewStatus ??
-    (isPresentCheck.includes(student.id)
-      ? 'present'
-      : isAbsentCheck.includes(student.id)
-        ? 'absent'
-        : isLateCheck.includes(student.id)
-          ? 'late'
-          : isLeaveCheck.includes(student.id)
-            ? 'leave'
-            : isInternshipCheck.includes(student.id)
-              ? 'internship'
-              : '');
+    previewStatus ?? STATUS_OPTIONS.find(({ value }) => checkedIds[value].includes(student.id))?.value;
 
   return (
     <Card
@@ -108,62 +105,17 @@ const StudentCard = ({
             pointerEvents: isTransitioning ? 'none' : 'auto',
           }}
         >
-          {STATUS_OPTIONS.map((option) => {
-            const isSelected = selectedStatus === option.value;
-            const StatusIcon = option.icon;
-
-            return (
-              <Button
-                key={option.value}
-                id={`checkin-student-${option.value}-btn-${student.id}`}
-                variant={isSelected ? 'contained' : 'outlined'}
-                color={option.color}
-                disabled={hasSavedCheckIn}
-                aria-pressed={isSelected}
-                startIcon={<StatusIcon fontSize='small' />}
-                onClick={() => onCheckboxChange(student.id, isSelected ? '' : option.value)}
-                sx={{
-                  minWidth: 0,
-                  minHeight: 44,
-                  px: 1,
-                  borderRadius: SHAPE_TOKENS.control,
-                  gridColumn: option.value === 'internship' ? '1 / -1' : 'auto',
-                  backgroundColor: (theme) =>
-                    isSelected
-                      ? undefined
-                      : alpha(theme.palette[option.color].main, theme.palette.mode === 'dark' ? 0.16 : 0.08),
-                  borderColor: (theme) =>
-                    isSelected
-                      ? undefined
-                      : alpha(theme.palette[option.color].main, theme.palette.mode === 'dark' ? 0.64 : 0.4),
-                  fontSize: '0.8125rem',
-                  fontWeight: 600,
-                  whiteSpace: 'nowrap',
-                  transform: isSelected && isTransitioning ? 'scale(1.025)' : 'scale(1)',
-                  '& .MuiButton-startIcon': {
-                    ml: 0,
-                    mr: 0.75,
-                  },
-                  transition: (theme) =>
-                    theme.transitions.create(['background-color', 'border-color', 'transform'], { duration: 160 }),
-                  '&:hover': {
-                    backgroundColor: (theme) =>
-                      isSelected
-                        ? undefined
-                        : alpha(theme.palette[option.color].main, theme.palette.mode === 'dark' ? 0.24 : 0.14),
-                    borderColor: `${option.color}.main`,
-                  },
-                  '&:active': { transform: 'scale(0.96)' },
-                  '@media (prefers-reduced-motion: reduce)': {
-                    transition: 'none',
-                    '&:active': { transform: 'none' },
-                  },
-                }}
-              >
-                {option.label}
-              </Button>
-            );
-          })}
+          {STATUS_OPTIONS.map((option) => (
+            <StudentStatusButton
+              key={option.value}
+              studentId={student.id}
+              option={option}
+              isSelected={selectedStatus === option.value}
+              isTransitioning={isTransitioning}
+              disabled={hasSavedCheckIn}
+              onChange={onCheckboxChange}
+            />
+          ))}
         </Box>
       </CardContent>
     </Card>

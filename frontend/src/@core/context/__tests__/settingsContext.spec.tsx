@@ -2,7 +2,8 @@ import { use } from 'react';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { SettingsContext, SettingsProvider } from '../settingsContext';
+import { SettingsContext } from '../settingsContext';
+import { SettingsProvider } from '../SettingsProvider';
 
 const SettingsReader = () => {
   const { settings, saveSettings } = use(SettingsContext);

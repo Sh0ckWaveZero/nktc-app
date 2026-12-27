@@ -4,14 +4,13 @@
 import { Card, CardHeader, Typography } from '@mui/material';
 import { startOfMonth, endOfMonth } from 'date-fns';
 // ** React Imports
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import Grid from '@mui/material/Grid';
-import { ReportCheckIn } from '@/types/apps/reportCheckIn';
 import Spinner from '@/@core/components/spinner';
+import { useDailyReportAdmin } from '@/views/apps/admin/reports/hooks/useDailyReportAdmin';
 import TableCollapsible from '@/views/apps/admin/reports/activity-check-in/TableCollapsible';
 import TableHeaderMonthly from '@/views/apps/admin/reports/check-in/TableHeaderMonthly';
-import { shallow } from 'zustand/shallow';
 import { useActivityCheckInStore } from '@/store/index';
 import { getThaiMonthName, getBuddhistYear } from '@/utils/datetime';
 import {
@@ -22,35 +21,20 @@ import {
 
 const AdminActivityCheckInMonthlyReportPage = () => {
   // ** Store Vars
-  const { findDailyReportAdmin }: any = useActivityCheckInStore(
-    (state) => ({
-      findDailyReportAdmin: state.findDailyReportAdmin,
-    }),
-    shallow,
-  );
+  const findDailyReportAdmin = useActivityCheckInStore((state) => state.findDailyReportAdmin);
 
   // ** State
-  const [value, setValue] = useState<ReportCheckIn>({} as ReportCheckIn);
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
   const [activityType, setActivityType] = useState<string>('CLUB');
-  const [loading, setLoading] = useState<boolean>(true);
 
   const activityTypeLabel = getActivityTypeLabel(activityType);
 
-  useEffect(() => {
-    if (!selectedDate) return;
-
-    const fetch = async () => {
-      setLoading(true);
-      const start = startOfMonth(selectedDate);
-      const end = endOfMonth(selectedDate);
-      await findDailyReportAdmin({ startDate: start, endDate: end, activityType }).then(async (res: any) => {
-        setValue(await res);
-        setLoading(false);
-      });
-    };
-    fetch();
-  }, [activityType, selectedDate]);
+  const params = useMemo(
+    () =>
+      selectedDate ? { startDate: startOfMonth(selectedDate), endDate: endOfMonth(selectedDate), activityType } : null,
+    [activityType, selectedDate],
+  );
+  const { value, loading } = useDailyReportAdmin(findDailyReportAdmin, params);
 
   const handleSelectedDate = (date: Date | null) => {
     setSelectedDate(date);

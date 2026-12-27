@@ -14,6 +14,9 @@ import { Settings } from '@/@core/context/settingsContext';
 import Translations from '@/layouts/components/Translations';
 import CanViewNavSectionTitle from '@/layouts/components/acl/CanViewNavSectionTitle';
 
+// ** Styles
+import { getSectionTitleColors } from './nav-styles';
+
 interface Props {
   navHover: boolean;
   settings: Settings;
@@ -53,34 +56,15 @@ const VerticalNavSectionTitle = (props: Props) => {
   // ** Vars
   const { skin, navCollapsed } = settings;
 
-  const conditionalStylingStyles =
-    skin === 'semi-dark'
-      ? {
-          color: `rgba(${theme.palette.customColors.dark}, 0.38)`,
-          '& .MuiDivider-root:before, & .MuiDivider-root:after, & hr': {
-            borderColor: `rgba(${theme.palette.customColors.dark}, ${navCollapsed && !navHover ? 0.3 : 0.12})`,
-          },
-          ...theme.applyStyles('dark', {
-            color: `rgba(${theme.palette.customColors.light}, 0.38)`,
-            '& .MuiDivider-root:before, & .MuiDivider-root:after, & hr': {
-              borderColor: `rgba(${theme.palette.customColors.light}, ${navCollapsed && !navHover ? 0.3 : 0.12})`,
-            },
-          }),
-        }
-      : {
-          color: theme.palette.text.disabled,
-          '& .MuiDivider-root:before, & .MuiDivider-root:after, & hr': {
-            borderColor: `rgba(${theme.palette.customColors.main}, ${navCollapsed && !navHover ? 0.3 : 0.12})`,
-          },
-        };
+  const isRail = navCollapsed && !navHover;
 
   return (
     <CanViewNavSectionTitle navTitle={item}>
       <ListSubheader
         className='nav-section-title'
         sx={{
-          ...conditionalStylingStyles,
-          ...(navCollapsed && !navHover
+          ...getSectionTitleColors(theme, skin, isRail),
+          ...(isRail
             ? {
                 py: 3.5,
                 pr: (collapsedNavWidth - navigationBorderWidth - 24) / 8 - 1,
@@ -94,7 +78,7 @@ const VerticalNavSectionTitle = (props: Props) => {
           sx={{
             m: 0,
             lineHeight: 'normal',
-            ...(navCollapsed && !navHover
+            ...(isRail
               ? { width: 22 }
               : {
                   width: '100%',
@@ -108,7 +92,7 @@ const VerticalNavSectionTitle = (props: Props) => {
                 }),
           }}
         >
-          {navCollapsed && !navHover ? null : (
+          {isRail ? null : (
             <TypographyHeaderText noWrap>
               <Translations text={item.sectionTitle} />
             </TypographyHeaderText>

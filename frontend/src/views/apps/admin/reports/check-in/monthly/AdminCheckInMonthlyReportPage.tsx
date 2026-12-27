@@ -4,43 +4,29 @@
 import { Card, CardHeader, Typography } from '@mui/material';
 import { startOfMonth, endOfMonth } from 'date-fns';
 // ** React Imports
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import Grid from '@mui/material/Grid';
-import { ReportCheckIn } from '@/types/apps/reportCheckIn';
 import Spinner from '@/@core/components/spinner';
+import { useDailyReportAdmin } from '@/views/apps/admin/reports/hooks/useDailyReportAdmin';
 import TableCollapsible from '@/views/apps/admin/reports/check-in/TableCollapsible';
 import TableHeaderMonthly from '@/views/apps/admin/reports/check-in/TableHeaderMonthly';
 import { isEmpty } from '@/@core/utils/utils';
-import { shallow } from 'zustand/shallow';
 import { useReportCheckInStore } from '@/store/index';
 import { getThaiMonthName, getBuddhistYear } from '@/utils/datetime';
 
 const AdminCheckInMonthlyReportPage = () => {
   // ** Store Vars
-  const { findDailyReportAdmin }: any = useReportCheckInStore(
-    (state) => ({
-      findDailyReportAdmin: state.findDailyReportAdmin,
-    }),
-    shallow,
-  );
+  const findDailyReportAdmin = useReportCheckInStore((state) => state.findDailyReportAdmin);
 
   // ** State
-  const [value, setValue] = useState<ReportCheckIn>({} as ReportCheckIn);
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
 
-  useEffect(() => {
-    if (!selectedDate) return;
-
-    const fetch = async () => {
-      const start = startOfMonth(selectedDate);
-      const end = endOfMonth(selectedDate);
-      await findDailyReportAdmin({ startDate: start, endDate: end }).then(async (res: any) => {
-        setValue(await res);
-      });
-    };
-    fetch();
-  }, [selectedDate]);
+  const params = useMemo(
+    () => (selectedDate ? { startDate: startOfMonth(selectedDate), endDate: endOfMonth(selectedDate) } : null),
+    [selectedDate],
+  );
+  const { value } = useDailyReportAdmin(findDailyReportAdmin, params);
 
   const handleSelectedDate = (date: Date | null) => {
     setSelectedDate(date);

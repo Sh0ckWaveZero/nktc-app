@@ -7,26 +7,20 @@ import { usePathname } from 'next/navigation';
 
 // ** MUI Imports
 import Box from '@mui/material/Box';
-import Chip from '@mui/material/Chip';
 import List from '@mui/material/List';
 import { styled } from '@mui/material/styles';
-import Typography from '@mui/material/Typography';
-import ListItemIcon from '@mui/material/ListItemIcon';
 import MuiListItem, { ListItemProps } from '@mui/material/ListItem';
 
 // ** Third Party Imports
 import clsx from 'clsx';
-
-// ** Theme Config Import
-import themeConfig from '@/configs/themeConfig';
 
 // ** Types
 import { NavLink } from '@/@core/layouts/types';
 import { Settings } from '@/@core/context/settingsContext';
 
 // ** Custom Components Imports
-import UserIcon from '@/layouts/components/UserIcon';
-import Translations from '@/layouts/components/Translations';
+import HorizontalNavItemLabel from './HorizontalNavItemLabel';
+import NavItemBadge from '@/@core/layouts/components/shared-components/NavItemBadge';
 import CanViewNavLink from '@/layouts/components/acl/CanViewNavLink';
 
 // ** Util Import
@@ -62,19 +56,7 @@ const HorizontalNavLink = (props: Props) => {
 
   // ** Hook & Vars
   const pathname = usePathname();
-  const { navSubItemIcon, menuTextTruncate } = themeConfig;
-
-  const IconTag = item.icon ? item.icon : navSubItemIcon;
-
   const Wrapper = !hasParent ? List : React.Fragment;
-
-  const isNavLinkActive = () => {
-    if (pathname === item.path) {
-      return true;
-    } else {
-      return false;
-    }
-  };
 
   return (
     <CanViewNavLink navLink={item}>
@@ -89,7 +71,7 @@ const HorizontalNavLink = (props: Props) => {
         <Link href={`${item.path}`} passHref>
           <ListItem
             component={'p'}
-            className={clsx({ active: isNavLinkActive() })}
+            className={clsx({ active: pathname === item.path })}
             target={item.openInNewTab ? '_blank' : undefined}
             onClick={(e) => {
               if (item.path === undefined) {
@@ -125,41 +107,8 @@ const HorizontalNavLink = (props: Props) => {
                 justifyContent: 'space-between',
               }}
             >
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  ...(menuTextTruncate && { overflow: 'hidden' }),
-                }}
-              >
-                <ListItemIcon sx={{ color: 'text.primary', mr: !hasParent ? 2 : 3 }}>
-                  <UserIcon
-                    icon={IconTag}
-                    componentType='horizontal-menu'
-                    iconProps={{
-                      sx: IconTag === navSubItemIcon ? { fontSize: '0.875rem' } : { fontSize: '1.375rem' },
-                    }}
-                  />
-                </ListItemIcon>
-                <Typography {...(menuTextTruncate && { noWrap: true })}>
-                  <Translations text={item.title} />
-                </Typography>
-              </Box>
-              {item.badgeContent ? (
-                <Chip
-                  label={item.badgeContent}
-                  color={item.badgeColor || 'primary'}
-                  sx={{
-                    ml: 1.6,
-                    height: 20,
-                    fontWeight: 500,
-                    '& .MuiChip-label': {
-                      px: 1.5,
-                      textTransform: 'capitalize',
-                    },
-                  }}
-                />
-              ) : null}
+              <HorizontalNavItemLabel item={item} hasParent={hasParent} />
+              <NavItemBadge item={item} ml={1.6} />
             </Box>
           </ListItem>
         </Link>

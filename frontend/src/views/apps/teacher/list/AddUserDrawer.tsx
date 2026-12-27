@@ -1,17 +1,6 @@
 import { z } from 'zod';
 
-import {
-  Box,
-  Button,
-  Drawer,
-  FormControl,
-  IconButton,
-  InputLabel,
-  MenuItem,
-  Select,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Box, Button, Drawer, FormControl, IconButton, TextField, Typography } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import React, { useState } from 'react';
 
@@ -23,6 +12,7 @@ import { PatternFormat } from 'react-number-format';
 import { styled } from '@mui/material/styles';
 import { zodResolver } from '@hookform/resolvers/zod';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
+import JobTitleSelect from './components/JobTitleSelect';
 import PasswordVisibilityAdornment from '@/@core/components/form/PasswordVisibilityAdornment';
 
 interface SidebarAddTeacherType {
@@ -281,32 +271,7 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
             <Controller
               name='jobTitle'
               control={control}
-              render={({ field: { value, onChange } }) => (
-                <React.Fragment>
-                  <InputLabel id='jobTitle-label'>ตำแหน่ง</InputLabel>
-                  <Select
-                    id='jobTitle'
-                    labelId='jobTitle-label'
-                    label='ตำแหน่ง'
-                    defaultValue={value}
-                    value={value}
-                    onChange={onChange}
-                  >
-                    <MenuItem value=''>
-                      <em>เลือกตำแหน่ง</em>
-                    </MenuItem>
-                    <MenuItem value='ผู้อำนวยการ'>ผู้อำนวยการ</MenuItem>
-                    <MenuItem value='รองผู้อำนวยการ'>รองผู้อำนวยการ</MenuItem>
-                    <MenuItem value='ข้าราชการ'>ข้าราชการ</MenuItem>
-                    <MenuItem value='พนักงานราชการ'>พนักงานราชการ</MenuItem>
-                    <MenuItem value='ครูอัตราจ้าง'>ครูอัตราจ้าง</MenuItem>
-                    <MenuItem value='เจ้าหน้าที่ธุรการ'>เจ้าหน้าที่ธุรการ</MenuItem>
-                    <MenuItem value='นักการภารโรง'>นักการภารโรง</MenuItem>
-                    <MenuItem value='ลูกจ้างประจำ'>ลูกจ้างประจำ</MenuItem>
-                    <MenuItem value='อื่น ๆ'>อื่น ๆ</MenuItem>
-                  </Select>
-                </React.Fragment>
-              )}
+              render={({ field: { value, onChange } }) => <JobTitleSelect value={value ?? ''} onChange={onChange} />}
             />
           </FormControl>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>

@@ -20,7 +20,7 @@ import { MouseEvent, ReactElement, Ref, forwardRef } from 'react';
 import Fade, { FadeProps } from '@mui/material/Fade';
 
 import Icon from '@/@core/components/icon';
-import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
+import RecordDatePicker from '@/views/apps/record-goodness/components/RecordDatePicker';
 import { useGoodnessGroupForm } from '@/hooks/features/goodness';
 
 const Transition = forwardRef(function Transition(
@@ -97,15 +97,7 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
                   sm: 6,
                 }}
               >
-                <ThaiDatePicker
-                  label='เลือกวันที่'
-                  value={form.selectedDate}
-                  onChange={form.handleSelectedDate}
-                  format='dd MMMM yyyy'
-                  minDate={new Date(new Date().getFullYear() - 1, 0, 1)}
-                  maxDate={new Date()}
-                  placeholder='วัน เดือน ปี (พ.ศ.)'
-                />
+                <RecordDatePicker value={form.selectedDate} onChange={form.handleSelectedDate} />
               </Grid>
               <Grid
                 size={{

@@ -132,6 +132,7 @@ const CardAward = ({ trophyOverview, account }: PropsTypes) => {
             <embed
               src={pdfData}
               type='application/pdf'
+              aria-label='ตัวอย่างเกียรติบัตรความประพฤติดี'
               width='100%'
               height='100%'
               style={{

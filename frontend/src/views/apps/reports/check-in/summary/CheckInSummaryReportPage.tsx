@@ -1,13 +1,13 @@
 'use client';
 
 import React, { useContext, useState } from 'react';
-import { Typography, CardHeader, Card, Grid } from '@mui/material';
-import { DataGrid, GridColDef } from '@mui/x-data-grid';
+import { CardHeader, Card, Grid } from '@mui/material';
+import { DataGrid } from '@mui/x-data-grid';
 import { useReportCheckInStore, useClassroomStore } from '@/store/index';
 import { useEffectOnce } from '@/hooks/userCommon';
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import { isEmpty } from '@/@core/utils/utils';
-import { AbilityContext } from '@/layouts/components/acl/Can';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { useRouter } from 'next/navigation';
 import TableHeaderSummary from '@/views/apps/reports/check-in/TableHeaderSummary';
 import { useAuth } from '@/hooks/useAuth';
@@ -16,9 +16,7 @@ import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
 import { sortStudentRecordsByStudentId } from '@/utils/student-sort';
 
-interface CellType {
-  row: any;
-}
+import { CHECK_IN_SUMMARY_COLUMNS } from './CheckInSummaryColumns';
 
 const CheckInSummaryReportPage = () => {
   // ** Hooks
@@ -86,267 +84,6 @@ const CheckInSummaryReportPage = () => {
     }
   });
 
-  const ccyFormat = (num: number) => {
-    return `${isNaN(num) || isEmpty(num) ? '0.00' : num.toFixed(2)}`;
-  };
-
-  const columns: GridColDef[] = [
-    {
-      flex: 0.13,
-      minWidth: 130,
-      field: 'studentId',
-      headerName: 'รหัสนักเรียน',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { student } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-          >
-            {student.studentId}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.15,
-      minWidth: 200,
-      field: 'fullName',
-      headerName: 'ชื่อ-นามสกุล',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { account } = row;
-        const fullName = `${account.title}${account?.firstName} ${account?.lastName}`;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-          >
-            {fullName}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.1,
-      minWidth: 60,
-      field: 'present',
-      headerName: 'มาเรียน',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { present } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            sx={{ fontWeight: 400, color: 'success.dark', textDecoration: 'none' }}
-          >
-            {present}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.13,
-      minWidth: 70,
-      field: 'presentPercent',
-      headerName: 'มาเรียน(%)',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { presentPercent } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            sx={{ fontWeight: 400, color: 'success.dark', textDecoration: 'none' }}
-          >
-            {ccyFormat(presentPercent)}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.1,
-      minWidth: 60,
-      field: 'absent',
-      headerName: 'ขาดเรียน',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { absent } = row;
-        return (
-          <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'error.dark', textDecoration: 'none' }}>
-            {absent}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.13,
-      minWidth: 70,
-      field: 'absentPercent',
-      headerName: 'ขาดเรียน(%)',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { absentPercent } = row;
-        return (
-          <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'error.dark', textDecoration: 'none' }}>
-            {ccyFormat(absentPercent)}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.1,
-      minWidth: 60,
-      field: 'leave',
-      headerName: 'ลา',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { leave } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            sx={{ fontWeight: 400, color: 'secondary.dark', textDecoration: 'none' }}
-          >
-            {leave}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.13,
-      minWidth: 70,
-      field: 'leavePercent',
-      headerName: 'ลา(%)',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { leavePercent } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            sx={{ fontWeight: 400, color: 'secondary.dark', textDecoration: 'none' }}
-          >
-            {ccyFormat(leavePercent)}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.1,
-      minWidth: 60,
-      field: 'late',
-      headerName: 'มาสาย',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { late } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            sx={{ fontWeight: 400, color: 'warning.dark', textDecoration: 'none' }}
-          >
-            {late}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.13,
-      minWidth: 70,
-      field: 'latePercent',
-      headerName: 'มาสาย(%)',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { latePercent } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            sx={{ fontWeight: 400, color: 'warning.dark', textDecoration: 'none' }}
-          >
-            {ccyFormat(latePercent)}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.1,
-      minWidth: 60,
-      field: 'internship',
-      headerName: 'ฝึกงาน',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { internship } = row;
-        return (
-          <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, textDecoration: 'none' }}>
-            {internship}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.13,
-      minWidth: 70,
-      field: 'internshipPercent',
-      headerName: 'ฝึกงาน(%)',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { internshipPercent } = row;
-        return (
-          <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, textDecoration: 'none' }}>
-            {ccyFormat(internshipPercent)}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.12,
-      minWidth: 80,
-      field: 'checkInTotal',
-      headerName: 'รวมทั้งหมด',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { checkInTotal } = row;
-        return (
-          <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'info.dark', textDecoration: 'none' }}>
-            {checkInTotal}
-          </Typography>
-        );
-      },
-    },
-  ];
-
   const handleSelectChange = async (event: any) => {
     event.preventDefault();
     const {
@@ -379,7 +116,7 @@ const CheckInSummaryReportPage = () => {
                 isDisabled={isEmpty(currentStudents)}
               />
               <DataGrid
-                columns={columns}
+                columns={CHECK_IN_SUMMARY_COLUMNS}
                 rows={currentStudents ?? []}
                 disableColumnMenu
                 loading={loading}

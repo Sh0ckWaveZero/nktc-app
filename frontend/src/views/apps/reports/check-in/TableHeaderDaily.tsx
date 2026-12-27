@@ -1,11 +1,12 @@
 // ** MUI Imports
 import { Button, Box, FormControl, InputLabel, MenuItem, OutlinedInput, Select } from '@mui/material';
 import { BsXCircle } from 'react-icons/bs';
-import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
+
+import ReportDatePicker from '../components/ReportDatePicker';
 
 interface TableHeaderProps {
   value: any;
-  defaultValue: any[];
+  defaultValue: string | undefined;
   handleChange: (event: any) => void;
   handleDateChange: (event: Date | null) => void;
   selectedDate: Date | null;
@@ -65,14 +66,10 @@ const TableHeaderDaily = (props: TableHeaderProps) => {
           </Select>
         </FormControl>
       )}
-      <ThaiDatePicker
+      <ReportDatePicker
         label='เลือกวันที่'
         value={selectedDate}
         onChange={handleDateChange}
-        format='dd-MM-yyyy'
-        minDate={new Date(new Date().getFullYear() - 1, 0, 1)}
-        maxDate={new Date()}
-        placeholder='วัน/เดือน/ปี (พ.ศ.)'
         sx={{
           mr: 4,
           mb: 2,
@@ -85,7 +82,7 @@ const TableHeaderDaily = (props: TableHeaderProps) => {
           labelId='daily-check-in-classroom-label'
           id='daily-check-in-classroom'
           displayEmpty
-          value={defaultValue ?? []}
+          value={defaultValue ?? ''}
           onChange={handleChange}
           input={<OutlinedInput label='ห้องเรียน' />}
           renderValue={(selected: any) => selected}

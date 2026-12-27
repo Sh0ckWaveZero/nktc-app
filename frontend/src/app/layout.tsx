@@ -24,6 +24,18 @@ const kanit = Kanit({
   variable: '--font-kanit',
 });
 
+const DEFAULT_APP_URL = 'http://localhost:3000';
+
+const parseAppUrl = (value: string | undefined): URL => {
+  try {
+    return new URL(value ?? DEFAULT_APP_URL);
+  } catch {
+    return new URL(DEFAULT_APP_URL);
+  }
+};
+
+const APP_URL = parseAppUrl(process.env.NEXT_PUBLIC_APP_URL);
+
 export const metadata: Metadata = {
   title: {
     template: `%s - ${themeConfig.templateName}`,
@@ -44,11 +56,11 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
+  metadataBase: APP_URL,
   openGraph: {
     type: 'website',
     locale: 'th_TH',
-    url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+    url: APP_URL,
     title: `${themeConfig.templateName} - ระบบดูแลช่วยเหลือนักเรียน`,
     description: `${themeConfig.templateName} - ระบบดูแลช่วยเหลือนักเรียน`,
     siteName: themeConfig.templateName,

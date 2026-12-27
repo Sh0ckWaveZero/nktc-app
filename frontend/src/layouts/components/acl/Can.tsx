@@ -1,7 +1,7 @@
-import { createContext } from 'react';
-import { AnyAbility } from '@casl/ability';
 import { createContextualCan } from '@casl/react';
 
-export const AbilityContext = createContext<AnyAbility>(undefined!);
+import AbilityContext from './AbilityContext';
 
-export default createContextualCan(AbilityContext.Consumer);
+const Can = createContextualCan(AbilityContext.Consumer);
+
+export default Can;

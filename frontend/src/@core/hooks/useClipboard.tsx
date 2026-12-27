@@ -21,41 +21,36 @@ const isInputLike = (node: any): node is HTMLInputElement | HTMLTextAreaElement 
   return node && (node.nodeName === 'TEXTAREA' || node.nodeName === 'INPUT');
 };
 
-const useClipboard = (options: UseClipboardOptions = {}): ClipboardAPI => {
+const useClipboard = ({
+  onSuccess,
+  onError,
+  selectOnCopy = false,
+  selectOnError = true,
+}: UseClipboardOptions = {}): ClipboardAPI => {
   const targetRef = useRef<HTMLTextAreaElement | HTMLInputElement>(null);
-
-  const handleSuccess = () => {
-    if (options.onSuccess) {
-      options.onSuccess();
-    }
-    if (options.selectOnCopy && isInputLike(targetRef.current)) {
-      targetRef.current.select();
-    }
-  };
-
-  const handleError = () => {
-    if (options.onError) {
-      options.onError();
-    }
-    const selectOnError = options.selectOnError !== false;
-    if (selectOnError && isInputLike(targetRef.current)) {
-      targetRef.current.select();
-    }
-  };
-
-  const clipboardCopy = (text: string) => {
-    copy(text).then(handleSuccess).catch(handleError);
-  };
 
   const copyHandler = useCallback(
     (text?: string | HTMLElement) => {
-      if (typeof text === 'string') {
-        clipboardCopy(text);
-      } else if (targetRef.current) {
-        clipboardCopy(targetRef.current.value);
-      }
+      const content = typeof text === 'string' ? text : targetRef.current?.value;
+      if (content === undefined) return;
+
+      const selectTarget = () => {
+        if (isInputLike(targetRef.current)) {
+          targetRef.current.select();
+        }
+      };
+
+      copy(content)
+        .then(() => {
+          onSuccess?.();
+          if (selectOnCopy) selectTarget();
+        })
+        .catch(() => {
+          onError?.();
+          if (selectOnError) selectTarget();
+        });
     },
-    [clipboardCopy],
+    [onSuccess, onError, selectOnCopy, selectOnError],
   );
 
   return {

@@ -1,23 +1,13 @@
 import { UserDataType } from '@/context/types';
-import { useEffect, useState } from 'react';
 
 type Props = {
   user: UserDataType;
 };
 
-const useGetFullNameWithTitle = (props: Props) => {
-  const [fullName, setFullName] = useState('');
+const useGetFullNameWithTitle = ({ user }: Props) => {
+  const { title, firstName, lastName } = user?.account || {};
 
-  useEffect(() => {
-    const { title, firstName, lastName } = props?.user?.account || {};
-    setFullName(`${title ?? ''}${firstName ?? ''} ${lastName ?? ''}`.trim());
-
-    return () => {
-      setFullName('');
-    };
-  }, [props.user]);
-
-  return { fullName };
+  return { fullName: `${title ?? ''}${firstName ?? ''} ${lastName ?? ''}`.trim() };
 };
 
 export default useGetFullNameWithTitle;

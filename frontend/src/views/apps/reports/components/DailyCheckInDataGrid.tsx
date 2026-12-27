@@ -1,0 +1,242 @@
+'use client';
+
+import type { ReactElement } from 'react';
+import { Button, Typography, alpha, styled } from '@mui/material';
+import { DataGrid, gridClasses, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid';
+import {
+  AccountCancelOutline,
+  AccountCheckOutline,
+  AccountEditOutline,
+  AccountLockOutline,
+  AlertOctagramOutline,
+} from 'mdi-material-ui';
+
+import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
+import CustomChip from '@/@core/components/mui/chip';
+import type { ThemeColor } from '@/@core/layouts/types';
+
+import type { DailyReportRow } from '../daily-report.types';
+
+const STATUS_ICONS: Record<string, ReactElement> = {
+  present: <AccountCheckOutline />,
+  absent: <AccountCancelOutline />,
+  late: <AlertOctagramOutline />,
+  leave: <AccountCancelOutline />,
+  notCheckIn: <AlertOctagramOutline />,
+  none: <AlertOctagramOutline />,
+  internship: <AccountLockOutline />,
+};
+
+const STATUS_COLORS: Record<string, ThemeColor> = {
+  present: 'success',
+  absent: 'error',
+  late: 'warning',
+  leave: 'info',
+  notCheckIn: 'error',
+  none: 'error',
+  internship: 'secondary',
+};
+
+const COMMON_STATUS_LABELS: Record<string, string> = {
+  late: 'มาสาย',
+  leave: 'ลา',
+  notCheckIn: 'ยังไม่เช็คชื่อ',
+  none: 'ยังไม่เช็คชื่อ',
+  internship: 'นักศึกษาฝึกงาน',
+};
+
+const NORMAL_OPACITY = 0.2;
+const DataGridCustom = styled(DataGrid)(({ theme }) => ({
+  [`& .${gridClasses.row}.internship`]: {
+    backgroundColor: theme.palette.grey[200],
+    ...theme.applyStyles('dark', {
+      backgroundColor: theme.palette.grey[700],
+    }),
+    '&:hover, &.Mui-hovered': {
+      backgroundColor: alpha(theme.palette.primary.main, NORMAL_OPACITY),
+      '@media (hover: none)': {
+        backgroundColor: 'transparent',
+      },
+    },
+    '&.Mui-selected': {
+      backgroundColor: alpha(theme.palette.primary.main, NORMAL_OPACITY + theme.palette.action.selectedOpacity),
+      '&:hover, &.Mui-hovered': {
+        backgroundColor: alpha(
+          theme.palette.primary.main,
+          NORMAL_OPACITY + theme.palette.action.selectedOpacity + theme.palette.action.hoverOpacity,
+        ),
+        '@media (hover: none)': {
+          backgroundColor: alpha(theme.palette.primary.main, NORMAL_OPACITY + theme.palette.action.selectedOpacity),
+        },
+      },
+    },
+  },
+}));
+
+interface CellType {
+  row: DailyReportRow;
+}
+
+interface DailyCheckInDataGridProps {
+  rows: DailyReportRow[];
+  loading: boolean;
+  /** Labels for `present` and `absent`, which differ between the two kinds of check-in. */
+  attendanceLabels: { present: string; absent: string };
+  editButtonIdPrefix: string;
+  paginationModel: GridPaginationModel;
+  onPaginationModelChange: (model: GridPaginationModel) => void;
+  onEdit: (row: DailyReportRow) => void;
+}
+
+const DailyCheckInDataGrid = ({
+  rows,
+  loading,
+  attendanceLabels,
+  editButtonIdPrefix,
+  paginationModel,
+  onPaginationModelChange,
+  onEdit,
+}: DailyCheckInDataGridProps) => {
+  const statusLabels: Record<string, string> = { ...COMMON_STATUS_LABELS, ...attendanceLabels };
+
+  const columns: GridColDef[] = [
+    {
+      flex: 0.15,
+      minWidth: 160,
+      field: 'studentId',
+      headerName: 'รหัสนักเรียน',
+      editable: false,
+      sortable: false,
+      hideSortIcons: true,
+      renderCell: ({ row }: CellType) => {
+        const { student } = row;
+        return (
+          <Typography
+            noWrap
+            variant='subtitle2'
+            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+          >
+            {student.studentId}
+          </Typography>
+        );
+      },
+    },
+    {
+      flex: 0.25,
+      minWidth: 220,
+      field: 'fullName',
+      headerName: 'ชื่อ-นามสกุล',
+      editable: false,
+      sortable: false,
+      hideSortIcons: true,
+      renderCell: ({ row }: CellType) => {
+        const { account } = row;
+        return (
+          <Typography
+            noWrap
+            variant='subtitle2'
+            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+          >
+            {account.title + '' + account.firstName + ' ' + account.lastName}
+          </Typography>
+        );
+      },
+    },
+    {
+      flex: 0.15,
+      minWidth: 160,
+      field: 'status',
+      headerName: 'สถานะ',
+      editable: false,
+      sortable: false,
+      hideSortIcons: true,
+      renderCell: ({ row }: CellType) => {
+        const { checkInStatus } = row;
+        return (
+          <CustomChip
+            icon={STATUS_ICONS[checkInStatus]}
+            skin='light'
+            size='small'
+            label={statusLabels[checkInStatus]}
+            color={STATUS_COLORS[checkInStatus]}
+            sx={{ textTransform: 'capitalize' }}
+          />
+        );
+      },
+    },
+    {
+      flex: 0.15,
+      minWidth: 160,
+      field: 'teacher',
+      headerName: 'เช็คชื่อโดย',
+      editable: false,
+      sortable: false,
+      hideSortIcons: true,
+      renderCell: ({ row }: CellType) => {
+        const {
+          teacher: { account },
+        } = row;
+        return (
+          <Typography
+            noWrap
+            variant='subtitle2'
+            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+          >
+            {(account.title ?? '') + account.firstName + ' ' + account.lastName}
+          </Typography>
+        );
+      },
+    },
+    {
+      flex: 0.15,
+      minWidth: 160,
+      field: 'action',
+      headerName: 'แก้ไขเช็คชื่อ',
+      editable: false,
+      sortable: false,
+      hideSortIcons: true,
+      renderCell: ({ row }: CellType) => {
+        const { status } = row.student;
+        return (
+          <Button
+            id={`${editButtonIdPrefix}-${row.id}`}
+            disabled={status === 'internship' || loading}
+            variant='text'
+            startIcon={<AccountEditOutline fontSize='small' />}
+            onClick={() => onEdit(row)}
+          >
+            แก้ไข
+          </Button>
+        );
+      },
+    },
+  ];
+
+  return (
+    <DataGridCustom
+      columns={columns}
+      rows={rows}
+      disableColumnMenu
+      loading={loading}
+      getRowHeight={() => 'auto'}
+      getEstimatedRowHeight={() => 52}
+      paginationModel={paginationModel}
+      onPaginationModelChange={onPaginationModelChange}
+      pageSizeOptions={[10, 20, 50, { value: -1, label: 'ทั้งหมด' }]}
+      slots={{
+        noRowsOverlay: CustomNoRowsOverlay,
+      }}
+      getRowClassName={(params) => {
+        const { status } = params.row.student;
+        return status === 'internship' ? 'internship' : 'normal';
+      }}
+      sx={{
+        '& .MuiDataGrid-cell': { py: 1, alignItems: 'center', display: 'flex', overflow: 'visible' },
+        '& .MuiDataGrid-row': { overflow: 'visible' },
+        overflow: 'visible',
+      }}
+    />
+  );
+};
+
+export default DailyCheckInDataGrid;

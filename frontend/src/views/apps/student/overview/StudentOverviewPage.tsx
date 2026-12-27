@@ -2,7 +2,7 @@
 
 import { useContext, useEffect, useState } from 'react';
 
-import { AbilityContext } from '@/layouts/components/acl/Can';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import CardAward from '@/views/apps/student/view/CardAward';
 import CardMenu from '@/@core/components/card-statistics/card-menu';
 import { CardMenuProps } from '@/@core/components/card-statistics/types';
@@ -39,25 +39,34 @@ const StudentOverviewPage = () => {
 
   const { isLoading, image } = useImageQuery(user?.account?.avatar as string);
 
-  const getTrophyOverviewData = async () => {
-    const data = await getTrophyOverview(user?.student?.id);
-    setTrophyOverview(data);
-  };
-
-  const getTeacherClassroomData = async () => {
-    const data = await getTeacherClassroom(user?.student?.classroom?.id);
-    setTeacherClassroom(data);
-  };
+  const studentId = user?.student?.id;
+  const classroomId = user?.student?.classroom?.id;
 
   useEffect(() => {
-    getTrophyOverviewData();
-    getTeacherClassroomData();
+    if (!studentId) return;
+    let ignore = false;
+
+    getTrophyOverview(studentId).then((data: unknown) => {
+      if (!ignore) setTrophyOverview(data);
+    });
 
     return () => {
-      setTrophyOverview(null);
-      setTeacherClassroom([]);
+      ignore = true;
     };
-  }, []);
+  }, [getTrophyOverview, studentId]);
+
+  useEffect(() => {
+    if (!classroomId) return;
+    let ignore = false;
+
+    getTeacherClassroom(classroomId).then((data: unknown) => {
+      if (!ignore) setTeacherClassroom(data);
+    });
+
+    return () => {
+      ignore = true;
+    };
+  }, [getTeacherClassroom, classroomId]);
 
   const menuList: CardMenuProps[] = [
     {
@@ -164,7 +173,7 @@ const StudentOverviewPage = () => {
             .filter((menu: CardMenuProps) => filterAbility(menu))
             .map((item, index) => (
               <Grid
-                key={`grid-item-${index}`}
+                key={item.navLink?.path}
                 sx={{ order: index }}
                 size={{
                   xs: 12,
@@ -172,13 +181,7 @@ const StudentOverviewPage = () => {
                   md: 4,
                 }}
               >
-                <CardMenu
-                  key={`card-menu-${index}`}
-                  title={item.title}
-                  subtitle={item.subtitle}
-                  icon={item.icon}
-                  navLink={item.navLink}
-                />
+                <CardMenu title={item.title} subtitle={item.subtitle} icon={item.icon} navLink={item.navLink} />
               </Grid>
             ))}
         </Grid>
