@@ -106,7 +106,7 @@ const TimelineGoodness = ({ info, user, onDeleted }: Props) => {
                         justifyContent: 'space-between',
                       }}
                     >
-                      <Typography variant='body2' sx={{ mr: 2, fontWeight: 600, color: 'text.primary' }}>
+                      <Typography variant='body2' sx={{ mr: 2, fontWeight: 500, color: 'text.primary' }}>
                         {record?.goodnessDetail}
                       </Typography>
                       <Typography variant='caption' suppressHydrationWarning>
@@ -114,13 +114,9 @@ const TimelineGoodness = ({ info, user, onDeleted }: Props) => {
                       </Typography>
                     </Box>
                     <Typography variant='body2' suppressHydrationWarning>
-                      {`ความดี ${record?.goodnessScore} คะแนน `}
-                      {record?.goodDate
-                        ? `ณ ${new Date(record?.goodDate).toLocaleTimeString('th-TH', {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}น.`
-                        : ''}
+                      {`ความดี ${record?.goodnessScore} คะแนน`}
+                      {record?.goodDate &&
+                        ` เวลา ${new Date(record?.goodDate).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.`}
                     </Typography>
                     <Box
                       sx={{

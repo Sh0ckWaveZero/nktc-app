@@ -96,7 +96,6 @@ const DialogEditUserInfo = ({ show, data, onClose, onSubmitForm }: DialogEditUse
             <Typography id='dialog-edit-user-info-title' variant='h5' sx={{ mb: 3 }}>
               แก้ไขข้อมูลของครู/อาจารย์
             </Typography>
-            <Typography variant='body2'>การแก้ไข้ข้อมูลนี้จะมีผลทันที</Typography>
           </Box>
 
           <Grid container spacing={6}>

@@ -2,17 +2,11 @@
 import React from 'react';
 
 // ** MUI Imports
-import { Box, Card, CardContent, Divider, Typography } from '@mui/material';
+import { Box, Card, CardContent, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid';
 
-// ** Icon Imports
-import Icon from '@/@core/components/icon';
-
 // ** Custom Components
-import CustomChip from '@/@core/components/mui/chip';
 import CustomAvatar from '@/@core/components/mui/avatar';
-
-// ** Types
 
 // ** Utils Import
 import { getInitials } from '@/@core/utils/get-initials';
@@ -66,64 +60,30 @@ const UserViewLeft = ({
                     {getInitials(user?.account?.firstName + ' ' + user?.account?.lastName)}
                   </CustomAvatar>
                 )}
-                <Typography variant='h6' sx={{ mb: 4 }}>
-                  {fullName}
-                </Typography>
-                <CustomChip
-                  skin='light'
-                  size='small'
-                  label={user.role}
-                  color={'info'}
-                  sx={{ textTransform: 'capitalize' }}
-                />
+                <Typography variant='h6'>{fullName}</Typography>
               </CardContent>
               <CardContent>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', flexDirection: 'column', mb: 4 }}>
-                    <CustomAvatar
-                      skin='light'
-                      variant='rounded'
-                      sx={{
-                        width: 80,
-                        height: 80,
-                        mb: 2,
-                      }}
-                    >
-                      <Icon icon='fluent-emoji:trophy' style={{ width: '60px', height: '60px' }} />
-                    </CustomAvatar>
-                    <Typography variant='h3'>{trophyOverview?.totalTrophy || 0}</Typography>
+                <Box sx={{ display: 'flex', justifyContent: 'center', gap: 8, textAlign: 'center' }}>
+                  <Box>
+                    <Typography variant='h5'>{trophyOverview?.totalTrophy || 0}</Typography>
                     <Typography variant='body2'>โล่</Typography>
                   </Box>
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Box sx={{ mr: 8, display: 'flex', alignItems: 'center' }}>
-                    <CustomAvatar skin='light' variant='rounded' sx={{ mr: 4, width: 44, height: 44 }}>
-                      <Icon icon='mdi:star-outline' />
-                    </CustomAvatar>
-                    <div>
-                      <Typography variant='h5'>
-                        {trophyOverview?.goodScore > 0 ? `+${trophyOverview?.goodScore}` : 0}
-                      </Typography>
-                      <Typography variant='body2'>ความดี</Typography>
-                    </div>
+                  <Box>
+                    <Typography variant='h5'>
+                      {trophyOverview?.goodScore > 0 ? `+${trophyOverview?.goodScore}` : 0}
+                    </Typography>
+                    <Typography variant='body2'>ความดี</Typography>
                   </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <CustomAvatar skin='light' variant='rounded' sx={{ mr: 4, width: 44, height: 44 }}>
-                      <Icon icon='mingcute:thumb-down-line' />
-                    </CustomAvatar>
-                    <div>
-                      <Typography variant='h5'>
-                        {trophyOverview?.badScore > 0 ? `-${trophyOverview?.badScore}` : 0}
-                      </Typography>
-                      <Typography variant='body2'>พฤติกรรม</Typography>
-                    </div>
+                  <Box>
+                    <Typography variant='h5'>
+                      {trophyOverview?.badScore > 0 ? `-${trophyOverview?.badScore}` : 0}
+                    </Typography>
+                    <Typography variant='body2'>ความประพฤติ</Typography>
                   </Box>
                 </Box>
               </CardContent>
 
               <CardContent>
-                <Typography variant='h6'>รายละเอียด</Typography>
-                <Divider sx={{ my: (theme) => `${theme.spacing(4)} !important` }} />
                 <Box sx={{ pb: 1 }}>
                   <Box sx={{ display: 'flex', mb: 2 }}>
                     <Typography sx={{ mr: 2, fontWeight: 500, fontSize: '0.875rem' }}>ชื่อผู้ใช้งาน:</Typography>

@@ -33,7 +33,7 @@ const ImageDisplay = ({ image }: ImageDisplayProps) => {
         window.open(badnessImage, '_blank');
       }}
     >
-      <Avatar alt='บันทึกความดี' src={badnessImage as any} sx={{ width: '5.5rem', height: '5.5rem' }} />
+      <Avatar alt='บันทึกความประพฤติ' src={badnessImage as any} sx={{ width: '5.5rem', height: '5.5rem' }} />
     </div>
   ) : (
     <Typography variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
@@ -65,7 +65,7 @@ const TimelineBadness = ({ info, user, onDeleted }: Props) => {
     <Grid container spacing={6}>
       <Grid size={12}>
         <Card>
-          <CardHeader title='รายละเอียคความประพฤติ' />
+          <CardHeader title='บันทึกความประพฤติ' slotProps={{ title: { variant: 'h6' } }} />
           <CardContent>
             <Timeline
               sx={{
@@ -99,7 +99,7 @@ const TimelineBadness = ({ info, user, onDeleted }: Props) => {
                         justifyContent: 'space-between',
                       }}
                     >
-                      <Typography variant='body2' sx={{ mr: 2, fontWeight: 600, color: 'text.primary' }}>
+                      <Typography variant='body2' sx={{ mr: 2, fontWeight: 500, color: 'text.primary' }}>
                         {item?.badnessDetail}
                       </Typography>
                       <Typography variant='caption'>
@@ -107,13 +107,9 @@ const TimelineBadness = ({ info, user, onDeleted }: Props) => {
                       </Typography>
                     </Box>
                     <Typography variant='body2'>
-                      {`ความประพฤติ ${item?.badnessScore} คะแนน `}
-                      {item?.badDate
-                        ? `ณ ${new Date(item?.badDate).toLocaleTimeString('th-TH', {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}น.`
-                        : ''}
+                      {`ความประพฤติ ${item?.badnessScore} คะแนน`}
+                      {item?.badDate &&
+                        ` เวลา ${new Date(item?.badDate).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.`}
                     </Typography>
                     <Box
                       sx={{

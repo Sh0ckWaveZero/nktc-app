@@ -14,9 +14,7 @@ import {
   MenuItem,
   Select,
   TextField,
-  Typography,
 } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import { Controller, useForm } from 'react-hook-form';
 import { useEffect } from 'react';
 import { z } from 'zod';
@@ -36,8 +34,6 @@ interface ClassroomFormDialogProps {
   onSubmit: (payload: ClassroomPayload) => void;
 }
 
-const CONTROL_RADIUS = 10;
-
 const STATUS_OPTIONS = [
   { value: 'active', label: 'เปิดใช้งาน' },
   { value: 'inactive', label: 'ปิดใช้งาน' },
@@ -54,35 +50,6 @@ const schema = z.object({
 });
 
 type ClassroomFormValues = z.infer<typeof schema>;
-
-const FORM_ITEM_SX = {
-  '& .MuiOutlinedInput-root': {
-    borderRadius: `${CONTROL_RADIUS}px`,
-    backgroundColor: (theme: any) => alpha(theme.palette.background.paper, theme.palette.mode === 'dark' ? 0.92 : 0.86),
-    color: 'text.primary',
-    transition: 'border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease',
-    '& fieldset': {
-      borderColor: (theme: any) => alpha(theme.palette.text.primary, theme.palette.mode === 'dark' ? 0.16 : 0.12),
-    },
-    '&:hover fieldset': {
-      borderColor: (theme: any) => alpha(theme.palette.primary.main, 0.28),
-    },
-    '&.Mui-focused fieldset': {
-      borderColor: 'primary.main',
-    },
-  },
-  '& .MuiInputBase-input': {
-    letterSpacing: '-0.01em',
-  },
-  '& .MuiInputLabel-root': {
-    fontSize: '0.92rem',
-    fontWeight: 600,
-    letterSpacing: '-0.01em',
-  },
-  '& .MuiInputLabel-shrink': {
-    fontSize: '0.86rem',
-  },
-} as const;
 
 const ClassroomFormDialog = ({
   open,
@@ -147,39 +114,24 @@ const ClassroomFormDialog = ({
 
   return (
     <Dialog open={open} fullWidth maxWidth='sm' onClose={isSubmitting ? undefined : onClose}>
-      <DialogTitle>{mode === 'create' ? 'เพิ่มห้องเรียนใหม่' : 'แก้ไขข้อมูลห้องเรียน'}</DialogTitle>
+      <DialogTitle>{mode === 'create' ? 'เพิ่มห้องเรียน' : 'แก้ไขข้อมูลห้องเรียน'}</DialogTitle>
       <DialogContent>
-        <Typography
-          variant='body2'
-          sx={{
-            color: 'text.secondary',
-            mb: 4,
-          }}
-        >
-          {mode === 'create'
-            ? 'กำหนดรหัส ชื่อ ห้องเรียน และความสัมพันธ์กับแผนก สาขา และระดับชั้นให้พร้อมใช้งาน'
-            : 'อัปเดตรายละเอียดของห้องเรียนโดยยังคงรหัสห้องเรียนเดิมไว้เป็นคีย์อ้างอิง'}
-        </Typography>
-
-        <Box sx={{ display: 'grid', gap: 3 }}>
+        <Box sx={{ display: 'grid', gap: 4, pt: 1 }}>
           <Controller
             name='classroomId'
             control={control}
             render={({ field }) => (
               <TextField
                 {...field}
+                id='classroom-form-code'
                 fullWidth
                 label='รหัสห้องเรียน'
                 placeholder='เช่น CR001'
                 disabled={mode === 'edit'}
                 error={Boolean(errors.classroomId)}
                 helperText={
-                  errors.classroomId?.message ||
-                  (mode === 'edit'
-                    ? 'รหัสห้องเรียนจะไม่สามารถแก้ไขได้หลังสร้างแล้ว'
-                    : 'ใช้เป็นรหัสอ้างอิงสำหรับ import และเชื่อมข้อมูล')
+                  errors.classroomId?.message || (mode === 'create' ? 'รหัสห้องเรียนแก้ไขไม่ได้หลังสร้างแล้ว' : undefined)
                 }
-                sx={FORM_ITEM_SX}
               />
             )}
           />
@@ -190,12 +142,12 @@ const ClassroomFormDialog = ({
             render={({ field }) => (
               <TextField
                 {...field}
+                id='classroom-form-name'
                 fullWidth
                 label='ชื่อห้องเรียน'
                 placeholder='เช่น ปวช.1/1-เทคโนโลยีสารสนเทศ'
                 error={Boolean(errors.name)}
                 helperText={errors.name?.message}
-                sx={FORM_ITEM_SX}
               />
             )}
           />
@@ -206,6 +158,7 @@ const ClassroomFormDialog = ({
             render={({ field }) => (
               <TextField
                 {...field}
+                id='classroom-form-description'
                 fullWidth
                 multiline
                 minRows={3}
@@ -213,7 +166,6 @@ const ClassroomFormDialog = ({
                 placeholder='อธิบายรายละเอียดของห้องเรียน'
                 error={Boolean(errors.description)}
                 helperText={errors.description?.message}
-                sx={FORM_ITEM_SX}
               />
             )}
           />
@@ -222,9 +174,9 @@ const ClassroomFormDialog = ({
             name='departmentId'
             control={control}
             render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.departmentId)} sx={FORM_ITEM_SX}>
+              <FormControl fullWidth error={Boolean(errors.departmentId)}>
                 <InputLabel id='classroom-department-label'>แผนก</InputLabel>
-                <Select {...field} labelId='classroom-department-label' label='แผนก'>
+                <Select {...field} id='classroom-form-department-id' labelId='classroom-department-label' label='แผนก'>
                   <MenuItem value=''>ไม่ระบุแผนก</MenuItem>
                   {departments.map((department) => (
                     <MenuItem key={department.id} value={department.id}>
@@ -241,9 +193,9 @@ const ClassroomFormDialog = ({
             name='programId'
             control={control}
             render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.programId)} sx={FORM_ITEM_SX}>
+              <FormControl fullWidth error={Boolean(errors.programId)}>
                 <InputLabel id='classroom-program-label'>สาขาวิชา</InputLabel>
-                <Select {...field} labelId='classroom-program-label' label='สาขาวิชา'>
+                <Select {...field} id='classroom-form-program-id' labelId='classroom-program-label' label='สาขาวิชา'>
                   <MenuItem value=''>ไม่ระบุสาขา</MenuItem>
                   {filteredPrograms.map((program) => (
                     <MenuItem key={program.id} value={program.id}>
@@ -260,9 +212,9 @@ const ClassroomFormDialog = ({
             name='levelId'
             control={control}
             render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.levelId)} sx={FORM_ITEM_SX}>
+              <FormControl fullWidth error={Boolean(errors.levelId)}>
                 <InputLabel id='classroom-level-label'>ระดับชั้น</InputLabel>
-                <Select {...field} labelId='classroom-level-label' label='ระดับชั้น'>
+                <Select {...field} id='classroom-form-level-id' labelId='classroom-level-label' label='ระดับชั้น'>
                   <MenuItem value=''>ไม่ระบุระดับชั้น</MenuItem>
                   {levels.map((level) => (
                     <MenuItem key={level.id} value={level.id}>
@@ -279,9 +231,9 @@ const ClassroomFormDialog = ({
             name='status'
             control={control}
             render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.status)} sx={FORM_ITEM_SX}>
+              <FormControl fullWidth error={Boolean(errors.status)}>
                 <InputLabel id='classroom-status-label'>สถานะ</InputLabel>
-                <Select {...field} labelId='classroom-status-label' label='สถานะ'>
+                <Select {...field} id='classroom-form-status' labelId='classroom-status-label' label='สถานะ'>
                   {STATUS_OPTIONS.map((option) => (
                     <MenuItem key={option.value} value={option.value}>
                       {option.label}
@@ -295,11 +247,22 @@ const ClassroomFormDialog = ({
         </Box>
       </DialogContent>
       <DialogActions sx={{ px: 6, pb: 5, pt: 1 }}>
-        <Button color='secondary' variant='outlined' onClick={onClose} disabled={isSubmitting}>
+        <Button
+          color='secondary'
+          variant='outlined'
+          id='cancel-classroom-form-button'
+          onClick={onClose}
+          disabled={isSubmitting}
+        >
           ยกเลิก
         </Button>
-        <Button variant='contained' onClick={handleSubmit(handleFormSubmit)} disabled={isSubmitting}>
-          {mode === 'create' ? 'บันทึกห้องเรียน' : 'อัปเดตข้อมูล'}
+        <Button
+          id='submit-classroom-form-button'
+          variant='contained'
+          onClick={handleSubmit(handleFormSubmit)}
+          disabled={isSubmitting}
+        >
+          {mode === 'create' ? 'เพิ่มห้องเรียน' : 'บันทึกการแก้ไข'}
         </Button>
       </DialogActions>
     </Dialog>

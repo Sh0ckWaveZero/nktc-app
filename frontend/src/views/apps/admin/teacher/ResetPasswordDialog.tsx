@@ -116,9 +116,7 @@ const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUs
             <Typography id='dialog-reset-password-title' variant='h5' sx={{ mb: 3 }}>
               เปลี่ยนรหัสผ่านของครู/อาจารย์
             </Typography>
-            <Typography variant='body2'>
-              การเปลี่ยนรหัสผ่านนี้จะมีผลทันที และจำทำให้เจ้าของบัญชีจะไม่สามารถใช้งานได้ จนกว่าจะทำการลงชื่อเข้าใจงานด้วย รหัสใหม่อีกครั้ง
-            </Typography>
+            <Typography variant='body2'>มีผลทันที เจ้าของบัญชีต้องเข้าสู่ระบบใหม่ด้วยรหัสผ่านใหม่</Typography>
           </Box>
 
           <Grid container spacing={6}>
@@ -168,8 +166,8 @@ const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUs
             pb: (theme) => [`${theme.spacing(8)} !important`, `${theme.spacing(12.5)} !important`],
           }}
         >
-          <Button variant='contained' sx={{ mr: 1 }} type='submit'>
-            บันทึกการเปลี่ยนแปลง
+          <Button id='reset-password-submit-button' variant='contained' sx={{ mr: 1 }} type='submit'>
+            เปลี่ยนรหัสผ่าน
           </Button>
           <Button variant='outlined' color='secondary' onClick={onClose}>
             ยกเลิก

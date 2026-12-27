@@ -66,8 +66,9 @@ export const useTeacherStore = createWithEqualityFn<TeacherState>()((set) => ({
       const { data } = await httpClient.put(`${authConfig.teacherEndpoint}/${id}/profile`, body);
       set({ teacherLoading: false, hasErrors: false });
       return await data;
-    } catch {
+    } catch (err) {
       set({ teacherLoading: false, hasErrors: true });
+      return err;
     }
   },
   update: async (body: any) => {

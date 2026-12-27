@@ -1,5 +1,5 @@
 import { Dialog, DialogContent, DialogTitle } from '@mui/material';
-import React, { Fragment, useState } from 'react';
+import React, { useState } from 'react';
 
 import Button from '@mui/material/Button';
 // ** MUI Imports
@@ -12,31 +12,11 @@ import Typography from '@mui/material/Typography';
 import { apiConfig } from '@/configs/api';
 import generateCertificatePdf from '@/utils/generateCertificatePdf';
 import { styled } from '@mui/material/styles';
-import { useAuth } from '../../../../hooks/useAuth';
 import useGetPDF from '@/hooks/useGetPDF';
-// ** Hook
-import { useSettings } from '@/@core/hooks/useSettings';
-
-// Styled component for the triangle shaped background image
-const TriangleImg = styled('img')(({ theme }) => ({
-  right: 0,
-  bottom: 0,
-  width: '10.375rem',
-  position: 'absolute',
-  ...(theme.direction === 'rtl' ? { transform: 'scaleX(-1)' } : {}),
-}));
-
-// Styled component for the trophy image
-const TrophyImg = styled('img')({
-  right: 35,
-  bottom: 20,
-  width: '5.188rem',
-  position: 'absolute',
-});
 
 type PropsTypes = {
-  fullName: string;
   trophyOverview: any;
+  account: { title: string; firstName: string; lastName: string };
 };
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
@@ -78,10 +58,8 @@ export interface DialogTitleProps {
   onClose: () => void;
 }
 
-const CardAward = ({ trophyOverview, fullName }: PropsTypes) => {
+const CardAward = ({ trophyOverview, account }: PropsTypes) => {
   // ** Hook
-  const { settings } = useSettings();
-  const { user }: any = useAuth();
   const [open, setOpen] = useState(false);
   const [pdfData, setPdfData] = useState<any | null>(null);
   const certsUrl = apiConfig.staticsEndpoint(`/goodness-individual/certs/${apiConfig.educationYears}`);
@@ -90,16 +68,14 @@ const CardAward = ({ trophyOverview, fullName }: PropsTypes) => {
   const handleClose = () => {
     setOpen(false);
   };
-  // ** Var
-  const imageSrc = settings.mode === 'light' ? 'triangle-light.png' : 'triangle-dark.png';
 
   const handleDownload = async () => {
-    const modifiedPdf = await generateCertificatePdf(PDF, user);
+    const modifiedPdf = await generateCertificatePdf(PDF, { account });
     const pdfBlob = new Blob([modifiedPdf as any], { type: 'application/pdf' });
     const pdfUrl = URL.createObjectURL(pdfBlob);
 
     if (window.innerWidth < 768) {
-      downloadPdf(pdfUrl, user);
+      downloadPdf(pdfUrl);
     } else {
       // Display PDF on desktop devices
       setOpen(true);
@@ -107,8 +83,8 @@ const CardAward = ({ trophyOverview, fullName }: PropsTypes) => {
     }
   };
 
-  const downloadPdf = (pdfUrl: any, user: any) => {
-    const fullName = `${user?.account?.firstName}_${user?.account?.lastName}`;
+  const downloadPdf = (pdfUrl: string) => {
+    const fullName = `${account.firstName}_${account.lastName}`;
     const fileName = `เกียรติบัตรความประพฤติดี_${fullName}.pdf`;
 
     const linkElement = document.createElement('a');
@@ -122,32 +98,21 @@ const CardAward = ({ trophyOverview, fullName }: PropsTypes) => {
 
   return (
     <React.Fragment>
-      <Card
-        sx={{
-          position: 'relative',
-        }}
-      >
+      <Card>
         <CardContent>
-          <Typography variant='h6'>{`ขอแสดงความยินดีกับ ${fullName} ได้รับเกียรติบัตรความประพฤติดี! 🥳`}</Typography>
-          <Typography variant='body2'>{`นี่เป็นความสำเร็จที่มีค่าและเป็นเครื่องหมายของความพยายามและความมุ่งมั่นของนักเรียน ในปีการศึกษา ${apiConfig.educationYears}`}</Typography>
-          <Typography variant='h5' sx={{ mt: 3.5, color: 'primary.main' }}>
-            {trophyOverview?.goodScore - trophyOverview.badScore} คะแนน
-          </Typography>
-          <Typography variant='body2' sx={{ mb: 4.25 }}>
-            {`คะแนนความประพฤติดี`}
+          <Typography variant='h6'>เกียรติบัตรความประพฤติดี ปีการศึกษา {apiConfig.educationYears}</Typography>
+          <Typography variant='body2' sx={{ mt: 1, mb: 4 }}>
+            คะแนนความประพฤติดี {trophyOverview?.goodScore - trophyOverview?.badScore} คะแนน
           </Typography>
           <Button
-            color='success'
-            size='medium'
+            id='download-certificate-button'
             variant='contained'
-            startIcon={<Icon icon={'line-md:cloud-download-outline-loop'} />}
+            startIcon={<Icon icon={'tabler:file-download'} />}
             disabled={isLoading}
             onClick={handleDownload}
           >
             ดาวน์โหลดเกียรติบัตร
           </Button>
-          <TriangleImg alt='triangle background' src={`/images/misc/${imageSrc}`} />
-          <TrophyImg alt='trophy' src='/images/misc/trophy.png' />
         </CardContent>
       </Card>
 

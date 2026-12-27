@@ -7,7 +7,6 @@ import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Chip from '@mui/material/Chip';
-import Divider from '@mui/material/Divider';
 import Grid from '@mui/material/Grid';
 import Skeleton from '@mui/material/Skeleton';
 import Tab from '@mui/material/Tab';
@@ -37,7 +36,7 @@ const MuiTabList = styled(TabList)(({ theme }) => ({
   '& .MuiTabs-indicator': { display: 'none' },
   '& .Mui-selected': {
     backgroundColor: theme.palette.primary.main,
-    color: `${theme.palette.common.white} !important`,
+    color: `${theme.palette.primary.contrastText} !important`,
   },
   '& .MuiTab-root': {
     minWidth: 65,
@@ -57,26 +56,15 @@ const statusMap: Record<string, { label: string; color: 'success' | 'error' | 'i
   graduated: { label: 'สำเร็จการศึกษา', color: 'info' },
 };
 
-const EmptyState = ({ icon, label }: { icon: string; label: string }) => (
-  <Box
-    sx={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      py: 14,
-      gap: 2,
-      color: 'text.disabled',
-    }}
-  >
-    <Icon icon={icon} fontSize={48} />
-    <Typography variant='body2'>{label}</Typography>
-  </Box>
+const EmptyState = ({ label }: { label: string }) => (
+  <Typography variant='body2' sx={{ py: 14, textAlign: 'center', color: 'text.secondary' }}>
+    {label}
+  </Typography>
 );
 
 const DetailRow = ({ label, value }: { label: string; value: React.ReactNode }) => (
   <Box sx={{ display: 'flex', mb: 3, gap: 2, alignItems: 'center' }}>
-    <Box sx={{ fontWeight: 600, minWidth: 148, color: 'text.secondary', flexShrink: 0, fontSize: '0.875rem' }}>
+    <Box sx={{ fontWeight: 500, minWidth: 148, color: 'text.secondary', flexShrink: 0, fontSize: '0.875rem' }}>
       {label}
     </Box>
     <Box sx={{ color: 'text.primary', fontSize: '0.875rem', display: 'flex', alignItems: 'center' }}>
@@ -100,7 +88,7 @@ const StudentDetailCard = ({ student }: { student: StudentData | undefined }) =>
     );
   }
 
-  const { user, classroom, program, department, level, studentId, status } = student;
+  const { user, program, department, level, studentId, status } = student;
   const account = user.account;
 
   const address = [account.addressLine1, account.subdistrict, account.district, account.province, account.postcode]
@@ -124,23 +112,29 @@ const StudentDetailCard = ({ student }: { student: StudentData | undefined }) =>
         <Typography variant='h6' sx={{ mb: 4 }}>
           ข้อมูลส่วนตัว
         </Typography>
-        <Divider sx={{ mb: 4 }} />
 
         <DetailRow label='รหัสนักเรียน' value={studentId} />
-        <DetailRow label='สถานะ' value={<Chip size='small' label={statusInfo.label} color={statusInfo.color} />} />
+        <DetailRow
+          label='สถานะ'
+          value={
+            status === 'active' ? (
+              statusInfo.label
+            ) : (
+              <Chip size='small' label={statusInfo.label} color={statusInfo.color} />
+            )
+          }
+        />
         <DetailRow label='วันเกิด' value={formatDate(account.birthDate)} />
         <DetailRow label='เลขบัตรประชาชน' value={account.idCard} />
         <DetailRow label='เบอร์โทรศัพท์' value={account.phone} />
         <DetailRow label='ที่อยู่' value={address || null} />
 
-        {(program || department || level || classroom) && (
+        {(program || department || level) && (
           <>
-            <Divider sx={{ my: 4 }} />
-            <Typography variant='h6' sx={{ mb: 4 }}>
+            <Typography variant='h6' sx={{ mt: 8, mb: 4 }}>
               ข้อมูลการศึกษา
             </Typography>
             {level && <DetailRow label='ระดับชั้น' value={level.levelFullName} />}
-            {classroom && <DetailRow label='ห้องเรียน' value={classroom.name} />}
             {program && <DetailRow label='สาขาวิชา' value={program.name} />}
             {department && <DetailRow label='แผนก' value={department.name} />}
           </>
@@ -221,50 +215,18 @@ const StudentViewPage = ({ id }: StudentViewPageProps) => {
             variant='scrollable'
             scrollButtons='auto'
             onChange={(_, v: string) => setActiveTab(v)}
-            aria-label='student profile tabs'
+            aria-label='ข้อมูลนักเรียน'
           >
+            <Tab id='student-overview-tab' value='overview' label='ภาพรวม' />
             <Tab
-              value='overview'
-              label={
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Icon fontSize={18} icon='mdi:account-outline' />
-                  ภาพรวม
-                </Box>
-              }
-            />
-            <Tab
+              id='student-goodness-tab'
               value='goodness'
-              label={
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Icon fontSize={18} icon='mdi:star-outline' />
-                  ความดี
-                  {goodnessRecords.length > 0 && (
-                    <Chip
-                      size='small'
-                      label={goodnessRecords.length}
-                      color='success'
-                      sx={{ height: 18, fontSize: '0.65rem', ml: 0.5 }}
-                    />
-                  )}
-                </Box>
-              }
+              label={goodnessRecords.length > 0 ? `ความดี (${goodnessRecords.length})` : 'ความดี'}
             />
             <Tab
+              id='student-badness-tab'
               value='badness'
-              label={
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Icon fontSize={18} icon='mdi:alert-outline' />
-                  ความประพฤติ
-                  {badnessRecords.length > 0 && (
-                    <Chip
-                      size='small'
-                      label={badnessRecords.length}
-                      color='error'
-                      sx={{ height: 18, fontSize: '0.65rem', ml: 0.5 }}
-                    />
-                  )}
-                </Box>
-              }
+              label={badnessRecords.length > 0 ? `ความประพฤติ (${badnessRecords.length})` : 'ความประพฤติ'}
             />
           </MuiTabList>
 
@@ -273,7 +235,7 @@ const StudentViewPage = ({ id }: StudentViewPageProps) => {
               <Grid container spacing={4}>
                 {isEligibleForAward && (
                   <Grid size={12}>
-                    <CardAward trophyOverview={trophyOverview} fullName={fullName} />
+                    {student ? <CardAward trophyOverview={trophyOverview} account={student.user.account} /> : null}
                   </Grid>
                 )}
                 <Grid size={12}>
@@ -284,7 +246,7 @@ const StudentViewPage = ({ id }: StudentViewPageProps) => {
 
             <TabPanel sx={{ p: 0 }} value='goodness'>
               {goodnessRecords.length === 0 ? (
-                <EmptyState icon='mdi:star-outline' label='ยังไม่มีบันทึกความดี' />
+                <EmptyState label='ยังไม่มีบันทึกความดี' />
               ) : (
                 <TimelineGoodness info={goodnessRecords} user={authUser} onDeleted={deleteGoodness} />
               )}
@@ -292,7 +254,7 @@ const StudentViewPage = ({ id }: StudentViewPageProps) => {
 
             <TabPanel sx={{ p: 0 }} value='badness'>
               {badnessRecords.length === 0 ? (
-                <EmptyState icon='mdi:alert-outline' label='ยังไม่มีบันทึกความประพฤติ' />
+                <EmptyState label='ยังไม่มีบันทึกความประพฤติ' />
               ) : (
                 <TimelineBadness info={badnessRecords} user={authUser} onDeleted={deleteBadness} />
               )}
