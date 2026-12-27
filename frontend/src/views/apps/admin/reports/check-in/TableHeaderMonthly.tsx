@@ -8,7 +8,6 @@ import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import { FaFileExcel } from 'react-icons/fa';
 
 interface TableHeaderProps {
-  value?: any;
   selectedDate: Date | null;
   handleSelectedDate: (newDate: Date | null) => any;
   activityType?: string;
@@ -27,24 +26,19 @@ const TableHeaderMonthly = (props: TableHeaderProps) => {
 
   return (
     <Box sx={{ p: 5, pb: 3, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-      <Button
-        sx={{
-          mr: 4,
-          mb: 2,
-          height: 55,
-          borderColor: 'success.main',
-          color: 'secondary.main',
-          '&:hover': { borderColor: 'success.dark', color: 'secondary.dark' },
-        }}
-        color='secondary'
-        variant='outlined'
-        id='admin-checkin-monthly-download-button'
-        startIcon={<FaFileExcel fontSize='small' color={theme.palette.success.dark} />}
-        onClick={() => void onExport?.()}
-        disabled={onExport ? isExportDisabled : false}
-      >
-        ดาวน์โหลด
-      </Button>
+      {onExport ? (
+        <Button
+          sx={{ mr: 4, mb: 2 }}
+          color='success'
+          variant='outlined'
+          id='admin-checkin-monthly-download-button'
+          startIcon={<FaFileExcel fontSize='small' color={theme.palette.success.dark} />}
+          onClick={() => void onExport()}
+          disabled={isExportDisabled}
+        >
+          ดาวน์โหลด Excel
+        </Button>
+      ) : null}
       <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}>
         {activityTypes && handleActivityTypeChange && (
           <FormControl sx={{ mr: 4, mb: 2, width: 300 }}>

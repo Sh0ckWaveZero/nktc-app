@@ -1,12 +1,11 @@
 'use client';
 
 // ** Types Imports
-import { Avatar, Card, CardHeader } from '@mui/material';
+import { Card, CardHeader, Typography } from '@mui/material';
 import { startOfMonth, endOfMonth } from 'date-fns';
 // ** React Imports
 import { useEffect, useState } from 'react';
 
-import { BsCalendar2Date } from 'react-icons/bs';
 import Grid from '@mui/material/Grid';
 import { ReportCheckIn } from '@/types/apps/reportCheckIn';
 import Spinner from '@/@core/components/spinner';
@@ -52,23 +51,34 @@ const AdminCheckInMonthlyReportPage = () => {
       <Grid size={12}>
         <Card>
           <CardHeader
-            avatar={
-              <Avatar sx={{ color: 'primary.main' }} aria-label='recipe'>
-                <BsCalendar2Date />
-              </Avatar>
-            }
-            sx={{ color: 'text.primary' }}
-            title={`รายงานสถิติการมาเรียนของนักเรียน ทั้งหมด ${value?.students ?? 0} คน`}
+            title='รายงานสถิติการมาเรียนของนักเรียน'
             subheader={
               selectedDate ? `ประจำเดือน ${getThaiMonthName(selectedDate)} ${getBuddhistYear(selectedDate)}` : ''
+            }
+            action={
+              value?.students === undefined ? null : (
+                <Typography variant='body2'>นักเรียนทั้งหมด {value.students.toLocaleString()} คน</Typography>
+              )
             }
           />
         </Card>
       </Grid>
       <Grid size={12}>
         <Card>
-          <TableHeaderMonthly value={value} selectedDate={selectedDate} handleSelectedDate={handleSelectedDate} />
-          {isEmpty(value.checkIn) ? <Spinner /> : <TableCollapsible values={value.checkIn ?? []} />}
+          <TableHeaderMonthly selectedDate={selectedDate} handleSelectedDate={handleSelectedDate} />
+          {value instanceof Error ? (
+            <Typography color='text.secondary' sx={{ p: 6, textAlign: 'center' }}>
+              โหลดข้อมูลการเช็คชื่อไม่สำเร็จ กรุณาเลือกวันที่อีกครั้ง
+            </Typography>
+          ) : !value.checkIn ? (
+            <Spinner />
+          ) : isEmpty(value.checkIn) ? (
+            <Typography color='text.secondary' sx={{ p: 6, textAlign: 'center' }}>
+              ไม่มีข้อมูลการเช็คชื่อในช่วงที่เลือก
+            </Typography>
+          ) : (
+            <TableCollapsible totalLabel='รวม (วันเรียน)' values={value.checkIn} />
+          )}
         </Card>
       </Grid>
     </Grid>

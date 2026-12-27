@@ -79,7 +79,6 @@ const header: Header[] = [
   { name: 'เข้าร่วม(%)', key: 'เข้าร่วม(%)', align: 'right' },
   { name: 'ไม่เข้าร่วม', key: 'ไม่เข้าร่วม', align: 'right' },
   { name: 'ไม่เข้าร่วม(%)', key: 'ไม่เข้าร่วม(%)', align: 'right' },
-  { name: 'รวมทั้งหมด', key: 'รวมทั้งหมด', align: 'right' },
 ];
 
 const subtotal = (items: readonly Row[], level: string) => {
@@ -100,6 +99,7 @@ const subAbsent = (items: readonly Row[], level: string) => sumByProperty(items,
 
 interface TableHeaderProps {
   values: any[];
+  totalLabel?: string;
 }
 
 const RowDaily = (prop: any) => {
@@ -113,7 +113,7 @@ const RowDaily = (prop: any) => {
   const [open, setOpen] = useState<boolean>(false);
 
   const tableSubTotal = (level: string) => subtotal(values, level);
-  const tableSubPercent = (value: number, level: string) => (value / (tableSubTotal(level) * values.length)) * 100;
+  const tableSubPercent = (value: number, level: string) => (value / tableSubTotal(level)) * 100;
   const presentPercentSubTotal = (level: string) =>
     ccyFormat(tableSubPercent(sumByProperty(values, level, 'present'), level));
   const absentPercentSubTotal = (level: string) =>
@@ -123,7 +123,13 @@ const RowDaily = (prop: any) => {
     <React.Fragment key={levelRow}>
       <TableRow sx={{ '& > *': { borderBottom: 'unset' } }}>
         <TableCell>
-          <IconButton aria-label='expand row' size='small' onClick={() => setOpen(!open)}>
+          <IconButton
+            id={`admin-activity-checkin-expand-${id}`}
+            aria-label={open ? `ซ่อนรายห้องเรียน ${levelRow}` : `แสดงรายห้องเรียน ${levelRow}`}
+            aria-expanded={open}
+            size='small'
+            onClick={() => setOpen(!open)}
+          >
             <Icon icon={open ? 'mdi:chevron-up' : 'mdi:chevron-down'} />
           </IconButton>
         </TableCell>
@@ -140,10 +146,7 @@ const RowDaily = (prop: any) => {
         <TableCell colSpan={13} sx={{ py: '0 !important' }}>
           <Collapse id={levelRow} in={open} timeout='auto' unmountOnExit>
             <Box sx={{ m: 2 }}>
-              <Typography variant='h6' gutterBottom component='div'>
-                {levelRow}
-              </Typography>
-              <Table size='medium' aria-label='purchases'>
+              <Table size='medium' aria-label={`รายห้องเรียน ${levelRow}`}>
                 <TableHead>
                   <TableRow key={id}>
                     {header.map((item) => (
@@ -160,29 +163,20 @@ const RowDaily = (prop: any) => {
                       <StyledTableRow hover key={row.id}>
                         <StyledTableCell>
                           <TableCellText>{row.name}</TableCellText>
-                          <Box sx={{ mt: 0.75, display: 'flex', flexDirection: 'column', gap: 0.5, maxWidth: 360 }}>
-                            <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 600 }}>
-                              หมายเหตุรายวัน
-                            </Typography>
-                            {row.noteEntries?.length ? (
-                              row.noteEntries.map((entry: any, index: number) => (
+                          {row.noteEntries?.length ? (
+                            <Box sx={{ mt: 0.75, display: 'flex', flexDirection: 'column', gap: 0.5, maxWidth: 360 }}>
+                              <Typography variant='caption'>หมายเหตุรายวัน</Typography>
+                              {row.noteEntries.map((entry: any, index: number) => (
                                 <Typography
                                   key={`${row.id}-note-${entry.date ?? index}`}
                                   variant='caption'
-                                  sx={{ color: 'text.secondary', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
+                                  sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
                                 >
                                   {`${entry.date ? formatLongDateThai(entry.date) : '-'}: ${entry.note?.trim() || '-'}`}
                                 </Typography>
-                              ))
-                            ) : (
-                              <Typography
-                                variant='caption'
-                                sx={{ color: 'text.secondary', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
-                              >
-                                ไม่มีบันทึกหมายเหตุ
-                              </Typography>
-                            )}
-                          </Box>
+                              ))}
+                            </Box>
+                          ) : null}
                         </StyledTableCell>
                         <StyledTableCell align='right'>
                           <TableCellText sx={{ color: theme.palette.success.dark }}>{row.present}</TableCellText>
@@ -200,19 +194,8 @@ const RowDaily = (prop: any) => {
                             {ccyFormat(row.absentPercent)}
                           </TableCellText>
                         </StyledTableCell>
-                        <StyledTableCell
-                          align='right'
-                          sx={{
-                            bgcolor: row.total > 0 ? theme.palette.success.main : theme.palette.background.default,
-                          }}
-                        >
-                          <TableCellText
-                            sx={{
-                              color: row.total > 0 ? theme.palette.common.white : theme.palette.info.dark,
-                            }}
-                          >
-                            {row.total}
-                          </TableCellText>
+                        <StyledTableCell align='right'>
+                          <TableCellText>{row.total}</TableCellText>
                         </StyledTableCell>
                       </StyledTableRow>
                     ))}
@@ -227,7 +210,7 @@ const RowDaily = (prop: any) => {
 };
 
 const TableCollapsible = (prop: TableHeaderProps) => {
-  const { values } = prop;
+  const { values, totalLabel = 'รวมทั้งหมด' } = prop;
   const levelRows = ['ปวช.', 'ปวส.'];
 
   return (
@@ -241,6 +224,7 @@ const TableCollapsible = (prop: TableHeaderProps) => {
                 {item.name}
               </TableCell>
             ))}
+            <TableCell align='right'>{totalLabel}</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>

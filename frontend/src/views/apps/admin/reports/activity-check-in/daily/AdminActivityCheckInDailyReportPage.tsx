@@ -1,9 +1,8 @@
 'use client';
 
-import { Avatar, Card, CardHeader } from '@mui/material';
+import { Card, CardHeader, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 
-import { BsCalendar2Date } from 'react-icons/bs';
 import Grid from '@mui/material/Grid';
 import { ReportCheckIn } from '@/types/apps/reportCheckIn';
 import Spinner from '@/@core/components/spinner';
@@ -77,21 +76,19 @@ const AdminActivityCheckInDailyReportPage = () => {
       <Grid size={12}>
         <Card>
           <CardHeader
-            avatar={
-              <Avatar sx={{ color: 'primary.main' }} aria-label='recipe'>
-                <BsCalendar2Date />
-              </Avatar>
-            }
-            sx={{ color: 'text.primary' }}
-            title={`รายงานสถิติการเข้าร่วม${activityTypeLabel} ของนักเรียน ทั้งหมด ${value?.students ?? 0} คน`}
+            title={`รายงานสถิติการเข้าร่วม${activityTypeLabel}ของนักเรียน`}
             subheader={selectedDate ? `ประจำ${formatFullDateThai(selectedDate)}` : ''}
+            action={
+              value?.students === undefined ? null : (
+                <Typography variant='body2'>นักเรียนทั้งหมด {value.students.toLocaleString()} คน</Typography>
+              )
+            }
           />
         </Card>
       </Grid>
       <Grid size={12}>
         <Card>
           <TableHeader
-            value={value}
             selectedDate={selectedDate}
             handleSelectedDate={handleSelectedDate}
             activityType={activityType}

@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState, type ChangeEvent } from 'react';
-import { alpha } from '@mui/material/styles';
 import {
   Card,
   CardContent,
@@ -87,43 +86,13 @@ const TeacherActivityTable = ({ teachers }: TeacherActivityTableProps) => {
   };
 
   return (
-    <Card
-      sx={{
-        borderRadius: 3,
-        border: (theme) =>
-          `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.18 : 0.08)}`,
-      }}
-    >
-      <CardHeader
-        title='กิจกรรมการใช้งานของครู'
-        subheader={`พบ ${filteredTeachers.length.toLocaleString()} จาก ${teachers.length.toLocaleString()} คน`}
-        slotProps={{
-          title: {
-            sx: {
-              fontWeight: 800,
-              letterSpacing: '-0.03em',
-            },
-          },
-          subheader: {
-            sx: {
-              mt: 0.75,
-            },
-          },
-        }}
-      />
+    <Card>
+      <CardHeader title='กิจกรรมการใช้งานของครู' />
       <CardContent sx={{ pt: 0 }}>
-        <Grid
-          container
-          spacing={2}
-          sx={{
-            mb: 2.5,
-            p: 1.4,
-            borderRadius: 2.5,
-            backgroundColor: (theme) => alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.08 : 0.04),
-          }}
-        >
+        <Grid container spacing={2} sx={{ mb: 2.5 }}>
           <Grid size={{ xs: 12, md: 4 }}>
             <TextField
+              id='teacher-activity-search-input'
               fullWidth
               label='ค้นหาครู'
               placeholder='รหัสหรือชื่อครู'
@@ -134,8 +103,14 @@ const TeacherActivityTable = ({ teachers }: TeacherActivityTableProps) => {
           </Grid>
           <Grid size={{ xs: 12, sm: 4, md: 2.66 }}>
             <FormControl fullWidth size='small'>
-              <InputLabel>แผนก</InputLabel>
-              <Select value={department} label='แผนก' onChange={(event) => setDepartment(event.target.value)}>
+              <InputLabel id='teacher-activity-department-label'>แผนก</InputLabel>
+              <Select
+                id='teacher-activity-department-select'
+                labelId='teacher-activity-department-label'
+                value={department}
+                label='แผนก'
+                onChange={(event) => setDepartment(event.target.value)}
+              >
                 <MenuItem value='all'>ทุกแผนก</MenuItem>
                 {departments.map((item) => (
                   <MenuItem key={item} value={item}>
@@ -147,8 +122,14 @@ const TeacherActivityTable = ({ teachers }: TeacherActivityTableProps) => {
           </Grid>
           <Grid size={{ xs: 12, sm: 4, md: 2.66 }}>
             <FormControl fullWidth size='small'>
-              <InputLabel>สาขา</InputLabel>
-              <Select value={program} label='สาขา' onChange={(event) => setProgram(event.target.value)}>
+              <InputLabel id='teacher-activity-program-label'>สาขา</InputLabel>
+              <Select
+                id='teacher-activity-program-select'
+                labelId='teacher-activity-program-label'
+                value={program}
+                label='สาขา'
+                onChange={(event) => setProgram(event.target.value)}
+              >
                 <MenuItem value='all'>ทุกสาขา</MenuItem>
                 {programs.map((item) => (
                   <MenuItem key={item} value={item}>
@@ -160,8 +141,14 @@ const TeacherActivityTable = ({ teachers }: TeacherActivityTableProps) => {
           </Grid>
           <Grid size={{ xs: 12, sm: 4, md: 2.66 }}>
             <FormControl fullWidth size='small'>
-              <InputLabel>สถานะ</InputLabel>
-              <Select value={status} label='สถานะ' onChange={(event) => setStatus(event.target.value)}>
+              <InputLabel id='teacher-activity-status-label'>สถานะ</InputLabel>
+              <Select
+                id='teacher-activity-status-select'
+                labelId='teacher-activity-status-label'
+                value={status}
+                label='สถานะ'
+                onChange={(event) => setStatus(event.target.value)}
+              >
                 <MenuItem value='all'>ทั้งหมด</MenuItem>
                 <MenuItem value='active'>มีการใช้งาน</MenuItem>
                 <MenuItem value='inactive'>ยังไม่ใช้งาน</MenuItem>
@@ -170,30 +157,12 @@ const TeacherActivityTable = ({ teachers }: TeacherActivityTableProps) => {
           </Grid>
         </Grid>
 
-        <TableContainer
-          sx={{
-            borderRadius: 2.5,
-            border: (theme) =>
-              `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.16 : 0.08)}`,
-            overflowX: 'auto',
-          }}
-        >
+        <TableContainer>
           <Table sx={{ minWidth: 980 }}>
             <TableHead>
-              <TableRow
-                sx={{
-                  '& th': {
-                    py: 1.8,
-                    fontWeight: 800,
-                    color: 'text.primary',
-                    borderBottom: (theme) => `1px solid ${alpha(theme.palette.primary.main, 0.08)}`,
-                    backgroundColor: (theme) =>
-                      alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.12 : 0.05),
-                  },
-                }}
-              >
+              <TableRow>
                 <TableCell>ครู</TableCell>
-                <TableCell>แผนก / สาขา</TableCell>
+                <TableCell>แผนกและสาขา</TableCell>
                 <TableCell align='center'>จำนวนครั้ง</TableCell>
                 <TableCell align='center'>เช็คชื่อล่าสุด</TableCell>
                 <TableCell align='center'>สถานะ</TableCell>
@@ -214,17 +183,9 @@ const TeacherActivityTable = ({ teachers }: TeacherActivityTableProps) => {
                 </TableRow>
               ) : (
                 currentRows.map((teacher) => (
-                  <TableRow
-                    key={teacher.teacherDbId}
-                    hover
-                    sx={{
-                      '&:hover': {
-                        backgroundColor: (theme) => alpha(theme.palette.primary.main, 0.035),
-                      },
-                    }}
-                  >
+                  <TableRow key={teacher.teacherDbId} hover>
                     <TableCell>
-                      <Typography sx={{ fontWeight: 700 }}>{teacher.teacherName}</Typography>
+                      <Typography sx={{ fontWeight: 500 }}>{teacher.teacherName}</Typography>
                       <Typography variant='caption' sx={{ color: 'text.secondary' }}>
                         {teacher.teacherId}
                       </Typography>
@@ -236,21 +197,17 @@ const TeacherActivityTable = ({ teachers }: TeacherActivityTableProps) => {
                       </Typography>
                     </TableCell>
                     <TableCell align='center'>
-                      <Typography sx={{ fontWeight: 800 }}>{teacher.checkInCount.toLocaleString()}</Typography>
+                      <Typography>{teacher.checkInCount.toLocaleString()}</Typography>
                     </TableCell>
                     <TableCell align='center'>
                       <Typography>{formatThaiDateTime(teacher.lastCheckInDate)}</Typography>
                     </TableCell>
                     <TableCell align='center'>
-                      <Chip
-                        label={teacher.isActive ? 'มีการใช้งาน' : 'ยังไม่ใช้งาน'}
-                        color={teacher.isActive ? 'success' : 'default'}
-                        size='small'
-                        sx={{
-                          borderRadius: 2,
-                          fontWeight: 700,
-                        }}
-                      />
+                      {teacher.isActive ? (
+                        <Typography>มีการใช้งาน</Typography>
+                      ) : (
+                        <Chip label='ยังไม่ใช้งาน' color='warning' size='small' sx={{ color: 'common.black' }} />
+                      )}
                     </TableCell>
                   </TableRow>
                 ))

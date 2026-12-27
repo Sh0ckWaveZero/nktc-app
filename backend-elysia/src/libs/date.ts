@@ -1,7 +1,7 @@
 const BANGKOK_OFFSET_MS = 7 * 60 * 60 * 1000;
 const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-const getBangkokDatePart = (value: Date | string) => {
+export const getBangkokDatePart = (value: Date | string) => {
 	if (typeof value === "string" && DATE_ONLY_PATTERN.test(value)) {
 		return value;
 	}

@@ -4,7 +4,6 @@ import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import { FaFileExcel } from 'react-icons/fa';
 
 interface TableHeaderProps {
-  value?: any;
   selectedDate: Date | null;
   handleSelectedDate: (newDate: Date | null) => any;
   activityType?: string;
@@ -38,16 +37,18 @@ const TableHeader = ({
         borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
       }}
     >
-      <Button
-        variant='outlined'
-        color='success'
-        id='admin-checkin-download-button'
-        startIcon={<FaFileExcel fontSize='small' color={theme.palette.success.dark} />}
-        onClick={() => void onExport?.()}
-        disabled={onExport ? isExportDisabled : false}
-      >
-        ดาวน์โหลด
-      </Button>
+      {onExport ? (
+        <Button
+          variant='outlined'
+          color='success'
+          id='admin-checkin-download-button'
+          startIcon={<FaFileExcel fontSize='small' color={theme.palette.success.dark} />}
+          onClick={() => void onExport()}
+          disabled={isExportDisabled}
+        >
+          ดาวน์โหลด Excel
+        </Button>
+      ) : null}
 
       {activityTypes && handleActivityTypeChange && (
         <FormControl sx={{ width: 250 }}>

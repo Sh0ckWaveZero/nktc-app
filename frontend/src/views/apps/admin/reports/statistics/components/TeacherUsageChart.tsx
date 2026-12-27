@@ -1,7 +1,7 @@
 'use client';
 
-import { alpha } from '@mui/material/styles';
-import { Box, Chip, Stack, Typography } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+import { Box, Paper, Tooltip as MuiTooltip, Typography } from '@mui/material';
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 
 interface TeacherUsageChartProps {
@@ -9,55 +9,27 @@ interface TeacherUsageChartProps {
   inactiveTeachers: number;
 }
 
-const COLORS = ['#00B894', '#8E8EA0'];
-
 const TeacherUsageChart = ({ activeTeachers, inactiveTeachers }: TeacherUsageChartProps) => {
+  const theme = useTheme();
   const data = [
-    { name: 'มีการใช้งาน', value: activeTeachers },
-    { name: 'ยังไม่ใช้งาน', value: inactiveTeachers },
+    { name: 'มีการใช้งาน', value: activeTeachers, color: theme.palette.primary.main },
+    { name: 'ยังไม่ใช้งาน', value: inactiveTeachers, color: theme.palette.secondary.main },
   ];
-  const totalTeachers = activeTeachers + inactiveTeachers;
-  const activeRate = totalTeachers > 0 ? (activeTeachers / totalTeachers) * 100 : 0;
 
   return (
-    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, mb: 2 }}>
-        <Box>
-          <Typography variant='h6' sx={{ fontWeight: 800, letterSpacing: '-0.03em' }}>
-            การใช้งานของครู
-          </Typography>
-          <Typography variant='body2' sx={{ mt: 0.75, color: 'text.secondary', maxWidth: 300 }}>
-            นับจากครูที่มีรายการเช็คชื่อหน้าธงอย่างน้อย 1 ครั้งภายในช่วงวันที่เลือก
-          </Typography>
-        </Box>
+    <Box>
+      <MuiTooltip title='มีการใช้งาน คือเช็คชื่อหน้าเสาธงอย่างน้อย 1 ครั้งในช่วงวันที่เลือก'>
+        <Typography id='teacher-usage-chart-title' tabIndex={0} variant='h6' sx={{ mb: 2, width: 'fit-content' }}>
+          การใช้งานของครู
+        </Typography>
+      </MuiTooltip>
 
-        <Chip
-          label={`ใช้งาน ${activeRate.toFixed(2)}%`}
-          size='small'
-          sx={{
-            mt: 0.25,
-            borderRadius: 1.75,
-            bgcolor: (theme) => alpha(theme.palette.success.main, theme.palette.mode === 'dark' ? 0.18 : 0.08),
-            color: 'success.main',
-            fontWeight: 700,
-          }}
-        />
-      </Box>
-
-      <Box sx={{ flex: 1, minHeight: 280, width: '100%', minWidth: 0 }}>
+      <Box sx={{ width: '100%', minWidth: 0 }}>
         <ResponsiveContainer width='100%' height={280} minWidth={0}>
           <PieChart>
-            <Pie
-              data={data}
-              dataKey='value'
-              nameKey='name'
-              innerRadius='58%'
-              outerRadius='82%'
-              paddingAngle={3}
-              stroke='none'
-            >
-              {data.map((entry, index) => (
-                <Cell key={entry.name} fill={COLORS[index]} />
+            <Pie data={data} dataKey='value' nameKey='name' innerRadius='58%' outerRadius='82%' stroke='none'>
+              {data.map((entry) => (
+                <Cell key={entry.name} fill={entry.color} />
               ))}
             </Pie>
             <Tooltip
@@ -73,51 +45,25 @@ const TeacherUsageChart = ({ activeTeachers, inactiveTeachers }: TeacherUsageCha
                 }
 
                 return (
-                  <Box
-                    sx={{
-                      borderRadius: 2.5,
-                      border: (theme) => `1px solid ${alpha(theme.palette.success.main, 0.12)}`,
-                      bgcolor: 'background.paper',
-                      px: 1.5,
-                      py: 1.25,
-                      boxShadow: (theme) => `0 18px 32px ${alpha(theme.palette.common.black, 0.12)}`,
-                    }}
-                  >
-                    <Typography sx={{ fontWeight: 700 }}>{row.name}</Typography>
-                    <Typography variant='body2' sx={{ mt: 0.5, color: 'text.secondary' }}>
-                      {row.value.toLocaleString()} คน
-                    </Typography>
-                  </Box>
+                  <Paper elevation={6} sx={{ px: 3, py: 2 }}>
+                    <Typography sx={{ fontWeight: 500 }}>{row.name}</Typography>
+                    <Typography variant='body2'>{row.value.toLocaleString()} คน</Typography>
+                  </Paper>
                 );
               }}
             />
-            <Legend verticalAlign='bottom' iconType='circle' />
+            <Legend
+              verticalAlign='bottom'
+              iconType='square'
+              formatter={(name: string) => (
+                <Box component='span' sx={{ color: 'text.primary' }}>
+                  {name} {data.find((item) => item.name === name)?.value.toLocaleString()} คน
+                </Box>
+              )}
+            />
           </PieChart>
         </ResponsiveContainer>
       </Box>
-
-      <Stack direction='row' spacing={1.25} sx={{ mt: 1, flexWrap: 'wrap' }}>
-        {data.map((item, index) => (
-          <Box
-            key={item.name}
-            sx={{
-              minWidth: 0,
-              flex: { xs: '1 1 100%', sm: '1 1 0' },
-              borderRadius: 2.5,
-              p: 1.5,
-              border: (theme) => `1px solid ${alpha(theme.palette.divider, 0.7)}`,
-              bgcolor: (theme) => alpha(theme.palette.common.white, theme.palette.mode === 'dark' ? 0.02 : 0.6),
-            }}
-          >
-            <Typography variant='body2' sx={{ color: 'text.secondary' }}>
-              {item.name}
-            </Typography>
-            <Typography sx={{ mt: 0.5, fontWeight: 800, fontSize: '1.1rem', color: COLORS[index] }}>
-              {item.value.toLocaleString()}
-            </Typography>
-          </Box>
-        ))}
-      </Stack>
     </Box>
   );
 };

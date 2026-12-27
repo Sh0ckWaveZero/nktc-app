@@ -1,6 +1,30 @@
 import { prisma } from "@/libs/prisma";
 import { ConflictError } from "@/libs/errors";
-import { getBangkokDayRange, toStoredCheckInDate } from "@/libs/date";
+import { getBangkokDatePart, getBangkokDayRange, toStoredCheckInDate } from "@/libs/date";
+
+const ATTENDANCE_STATUSES = ["present", "absent", "late", "leave", "internship"] as const;
+type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
+type AttendanceRecord = { checkInDate: Date | null } & Record<AttendanceStatus, string[]>;
+
+// Two teachers can each check the same classroom on one day, so a student counts
+// once per day. Records must be sorted newest first: the newest status wins.
+const countStudentDays = (records: AttendanceRecord[]) => {
+	const counts = { present: 0, absent: 0, late: 0, leave: 0, internship: 0 };
+	const counted = new Set<string>();
+	for (const record of records) {
+		if (!record.checkInDate) continue;
+		const day = getBangkokDatePart(record.checkInDate);
+		for (const status of ATTENDANCE_STATUSES) {
+			for (const studentId of record[status]) {
+				const studentDay = `${day}:${studentId}`;
+				if (counted.has(studentDay)) continue;
+				counted.add(studentDay);
+				counts[status] += 1;
+			}
+		}
+	}
+	return counts;
+};
 
 export abstract class ReportCheckInService {
 	static async create(data: any) {
@@ -169,7 +193,7 @@ export abstract class ReportCheckInService {
 						classroomId: classroom.id,
 						checkInDate: { gte: start, lte: end },
 					},
-					orderBy: { checkInDate: "desc" },
+					orderBy: [{ checkInDate: "desc" }, { updatedAt: "desc" }],
 				});
 
 				const latest = records[0] ?? null;
@@ -193,34 +217,22 @@ export abstract class ReportCheckInService {
 						})
 					: null;
 
-				// Aggregate unique student IDs across all records in the range
-				const presentIds = new Set(records.flatMap((r) => r.present ?? []));
-				const absentIds = new Set(records.flatMap((r) => r.absent ?? []));
-				const lateIds = new Set(records.flatMap((r) => r.late ?? []));
-				const leaveIds = new Set(records.flatMap((r) => r.leave ?? []));
-				const internshipIds = new Set(records.flatMap((r) => r.internship ?? []));
-
-				const presentCount = presentIds.size;
-				const absentCount = absentIds.size;
-				const lateCount = lateIds.size;
-				const leaveCount = leaveIds.size;
-				const internshipCount = internshipIds.size;
-				const total = presentCount + absentCount + lateCount + leaveCount + internshipCount;
-
+				const counts = countStudentDays(records);
+				const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
 				const pct = (n: number) => (total > 0 ? Math.round((n / total) * 10000) / 100 : 0);
 
 				return {
 					...classroom,
-					present: presentCount,
-					presentPercent: pct(presentCount),
-					absent: absentCount,
-					absentPercent: pct(absentCount),
-					late: lateCount,
-					latePercent: pct(lateCount),
-					leave: leaveCount,
-					leavePercent: pct(leaveCount),
-					internship: internshipCount,
-					internshipPercent: pct(internshipCount),
+					present: counts.present,
+					presentPercent: pct(counts.present),
+					absent: counts.absent,
+					absentPercent: pct(counts.absent),
+					late: counts.late,
+					latePercent: pct(counts.late),
+					leave: counts.leave,
+					leavePercent: pct(counts.leave),
+					internship: counts.internship,
+					internshipPercent: pct(counts.internship),
 					total,
 					checkInDate: latest?.checkInDate ?? null,
 					...(checkInBy ? { checkInBy } : {}),

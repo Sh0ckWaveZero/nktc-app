@@ -21,7 +21,7 @@ import {
 } from '@mui/material';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import Grid from '@mui/material/Grid';
-import { alpha, useTheme } from '@mui/material/styles';
+import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import * as XLSX from 'xlsx';
 import { useClassrooms, useDepartments, useTeachers } from '@/hooks/queries';
@@ -63,17 +63,8 @@ const sanitizeFileSegment = (value: string) => {
 };
 
 const MobileVisitSummaryCard = ({ row }: { row: AdminVisitSummaryRow }) => {
-  const theme = useTheme();
-
   return (
-    <Card
-      id={`admin-visit-report-mobile-card-${row.id}`}
-      variant='outlined'
-      sx={{
-        borderRadius: 3,
-        borderColor: alpha(theme.palette.primary.main, 0.14),
-      }}
-    >
+    <Card id={`admin-visit-report-mobile-card-${row.id}`} variant='outlined'>
       <CardContent id={`admin-visit-report-mobile-card-content-${row.id}`} sx={{ p: 4 }}>
         <Stack id={`admin-visit-report-mobile-card-stack-${row.id}`} spacing={2}>
           <Box
@@ -87,7 +78,7 @@ const MobileVisitSummaryCard = ({ row }: { row: AdminVisitSummaryRow }) => {
             }}
           >
             <Box id={`admin-visit-report-mobile-card-teacher-section-${row.id}`}>
-              <Typography id={`admin-visit-report-mobile-card-teacher-${row.id}`} variant='h6' sx={{ fontWeight: 700 }}>
+              <Typography id={`admin-visit-report-mobile-card-teacher-${row.id}`} variant='h6'>
                 {row.teacherName}
               </Typography>
               <Typography
@@ -98,23 +89,13 @@ const MobileVisitSummaryCard = ({ row }: { row: AdminVisitSummaryRow }) => {
                 {row.departmentName}
               </Typography>
             </Box>
-            <Box
-              id={`admin-visit-report-mobile-card-count-badge-${row.id}`}
-              sx={{
-                px: 2,
-                py: 1,
-                borderRadius: 999,
-                backgroundColor: alpha(theme.palette.primary.main, 0.1),
-              }}
+            <Typography
+              id={`admin-visit-report-mobile-card-count-${row.id}`}
+              variant='body1'
+              sx={{ flexShrink: 0, fontWeight: 500 }}
             >
-              <Typography
-                id={`admin-visit-report-mobile-card-count-${row.id}`}
-                variant='body2'
-                sx={{ fontWeight: 700 }}
-              >
-                {formatStudentProgress(row.recordedStudentCount, row.studentCount)}
-              </Typography>
-            </Box>
+              {formatStudentProgress(row.recordedStudentCount, row.studentCount)}
+            </Typography>
           </Box>
           <Box id={`admin-visit-report-mobile-card-date-section-${row.id}`}>
             <Typography
@@ -175,31 +156,7 @@ const AdminVisitReportPage = () => {
     return departments.find((department) => department.id === departmentFilter)?.name || 'ไม่ระบุแผนก';
   }, [departmentFilter, departments]);
 
-  const metrics = useMemo(() => {
-    const totalStudents = getAdvisorScopeStudentTotal(teachers, classrooms);
-    const uniqueTeachers = new Set(data.map((row) => row.teacherName).filter(Boolean)).size;
-
-    return [
-      {
-        id: 'admin-visit-report-total-groups',
-        label: 'รายการรายงาน',
-        value: numberFormatter.format(data.length),
-        helper: 'สรุปตามครูที่ปรึกษาและแผนกใน scope ปัจจุบัน',
-      },
-      {
-        id: 'admin-visit-report-total-students',
-        label: 'จำนวนนักเรียนรวม',
-        value: numberFormatter.format(totalStudents),
-        helper: 'อ้างอิงจากครูประจำชั้นในหน้า teacher list',
-      },
-      {
-        id: 'admin-visit-report-total-teachers',
-        label: 'ครูที่มีการบันทึก',
-        value: numberFormatter.format(uniqueTeachers),
-        helper: 'จำนวนครูที่มีข้อมูลในรายงาน',
-      },
-    ];
-  }, [classrooms, data, teachers]);
+  const totalStudents = useMemo(() => getAdvisorScopeStudentTotal(teachers, classrooms), [classrooms, teachers]);
 
   const errorMessage = error instanceof Error ? error.message : 'ไม่สามารถโหลดรายงานการเยี่ยมบ้านได้';
 
@@ -240,29 +197,12 @@ const AdminVisitReportPage = () => {
 
   return (
     <Box id='admin-visit-report-page' sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <Box
-        id='admin-visit-report-header'
-        sx={{
-          p: { xs: 4, md: 5 },
-          borderRadius: 4,
-          background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.14)} 0%, ${alpha(theme.palette.background.paper, 0.96)} 100%)`,
-          border: `1px solid ${alpha(theme.palette.primary.main, 0.12)}`,
-        }}
-      >
-        <Stack id='admin-visit-report-header-stack' spacing={1.5}>
-          <Typography id='admin-visit-report-title' variant='h4' sx={{ fontWeight: 800 }}>
+      <Card id='admin-visit-report-filters-card'>
+        <CardContent id='admin-visit-report-filters-card-content'>
+          <Typography id='admin-visit-report-title' variant='h5' sx={{ mb: 4 }}>
             รายงานการเยี่ยมบ้าน
           </Typography>
-          <Typography id='admin-visit-report-description' variant='body1' color='text.secondary'>
-            สรุปข้อมูลการบันทึกเยี่ยมบ้านของครูที่ปรึกษา โดยแสดงชื่อครู วันที่บันทึกล่าสุด แผนกวิชา
-            ห้องเรียนใน scope ปัจจุบัน และจำนวนนักเรียนที่บันทึกแล้วเทียบกับทั้งหมด
-          </Typography>
-        </Stack>
-      </Box>
-
-      <Card id='admin-visit-report-filters-card' variant='outlined' sx={{ borderRadius: 4 }}>
-        <CardContent id='admin-visit-report-filters-card-content' sx={{ p: 4 }}>
-          <Grid id='admin-visit-report-filters-grid' container spacing={3} sx={{ alignItems: 'flex-end' }}>
+          <Grid id='admin-visit-report-filters-grid' container spacing={3} sx={{ alignItems: 'center' }}>
             <Grid id='admin-visit-report-department-filter-grid' size={{ xs: 12, md: 6, lg: 4 }}>
               <TextField
                 id='admin-visit-report-department-filter'
@@ -296,44 +236,21 @@ const AdminVisitReportPage = () => {
                 onClick={handleExportExcel}
                 disabled={isLoading || isFetching || data.length === 0}
               >
-                Export Excel
+                ดาวน์โหลด Excel
               </Button>
             </Grid>
+            {totalStudents > 0 ? (
+              <Grid id='admin-visit-report-total-students-grid' size={{ xs: 12, md: 'auto' }}>
+                <Typography id='admin-visit-report-total-students' variant='body2'>
+                  นักเรียนทั้งหมด {numberFormatter.format(totalStudents)} คน
+                </Typography>
+              </Grid>
+            ) : null}
           </Grid>
         </CardContent>
       </Card>
 
-      <Grid id='admin-visit-report-metrics-grid' container spacing={3}>
-        {metrics.map((metric) => (
-          <Grid id={`${metric.id}-grid-item`} key={metric.id} size={{ xs: 12, md: 4 }}>
-            <Card
-              id={metric.id}
-              variant='outlined'
-              sx={{
-                height: '100%',
-                borderRadius: 3,
-                borderColor: alpha(theme.palette.primary.main, 0.12),
-              }}
-            >
-              <CardContent id={`${metric.id}-content`} sx={{ p: 4 }}>
-                <Stack id={`${metric.id}-stack`} spacing={1}>
-                  <Typography id={`${metric.id}-label`} variant='body2' color='text.secondary'>
-                    {metric.label}
-                  </Typography>
-                  <Typography id={`${metric.id}-value`} variant='h4' sx={{ fontWeight: 800 }}>
-                    {metric.value}
-                  </Typography>
-                  <Typography id={`${metric.id}-helper`} variant='caption' color='text.secondary'>
-                    {metric.helper}
-                  </Typography>
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
-
-      <Card id='admin-visit-report-table-card' variant='outlined' sx={{ borderRadius: 4 }}>
+      <Card id='admin-visit-report-table-card'>
         <CardContent id='admin-visit-report-table-card-content' sx={{ p: { xs: 0, md: 0 } }}>
           {isLoading ? (
             <Box
@@ -371,19 +288,19 @@ const AdminVisitReportPage = () => {
               <Table id='admin-visit-report-table'>
                 <TableHead id='admin-visit-report-table-head'>
                   <TableRow id='admin-visit-report-table-head-row'>
-                    <TableCell id='admin-visit-report-table-head-teacher' sx={{ fontWeight: 700 }}>
+                    <TableCell id='admin-visit-report-table-head-teacher' sx={{ fontWeight: 600 }}>
                       ชื่อครู
                     </TableCell>
-                    <TableCell id='admin-visit-report-table-head-date' sx={{ fontWeight: 700 }}>
+                    <TableCell id='admin-visit-report-table-head-date' sx={{ fontWeight: 600 }}>
                       วันที่บันทึกล่าสุด
                     </TableCell>
-                    <TableCell id='admin-visit-report-table-head-department' sx={{ fontWeight: 700 }}>
+                    <TableCell id='admin-visit-report-table-head-department' sx={{ fontWeight: 600 }}>
                       แผนกวิชา
                     </TableCell>
-                    <TableCell id='admin-visit-report-table-head-classroom' sx={{ fontWeight: 700 }}>
+                    <TableCell id='admin-visit-report-table-head-classroom' sx={{ fontWeight: 600 }}>
                       ห้องเรียน
                     </TableCell>
-                    <TableCell id='admin-visit-report-table-head-count' align='right' sx={{ fontWeight: 700 }}>
+                    <TableCell id='admin-visit-report-table-head-count' align='right' sx={{ fontWeight: 600 }}>
                       จำนวนนักเรียนที่บันทึกแล้ว/ทั้งหมด
                     </TableCell>
                   </TableRow>
