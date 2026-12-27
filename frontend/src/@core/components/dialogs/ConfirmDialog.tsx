@@ -3,7 +3,7 @@
 import { ReactNode } from 'react';
 import { alpha, Box } from '@mui/material';
 import { Alert, Button, Dialog, DialogActions, DialogContent, Typography } from '@mui/material';
-import { RiDeleteBinLine, RiAlertLine, RiInformationLine, RiCheckLine } from 'react-icons/ri';
+import { RiDeleteBinLine, RiAlertLine, RiInformationLine, RiCheckLine } from '@/@core/components/icon/lucide';
 
 export interface ConfirmDialogOptions {
   title: string;
@@ -101,7 +101,7 @@ const ConfirmDialog = ({ open, options, onClose, onConfirm, isConfirming = false
           {message}
         </Typography>
         {showWarning && warningMessage && (
-          <Alert severity={severity} sx={{ borderRadius: 2, mt: 2 }}>
+          <Alert severity={severity} sx={{ borderRadius: 'var(--shape-control, 6px)', mt: 2 }}>
             {warningMessage}
           </Alert>
         )}

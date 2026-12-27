@@ -3,9 +3,6 @@
 import { useContext } from 'react';
 
 import Grid from '@mui/material/Grid';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-
 import { apiConfig } from '@/configs/api';
 import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
@@ -15,6 +12,8 @@ import AdvisorClassroomSection from './components/AdvisorClassroomSection';
 import ShortcutsCard from './components/ShortcutsCard';
 import { useTeacherHomeOverview } from './hooks/useTeacherHomeOverview';
 import { getReadableShortcutGroups } from './teacher-home-shortcuts';
+import PageHeader from '@/@core/components/page-header';
+import { ViewDashboardOutline } from '@/@core/components/icon/lucide';
 
 const TeacherHomePage = () => {
   const auth = useAuth();
@@ -30,15 +29,16 @@ const TeacherHomePage = () => {
   const fullName = `${account?.firstName ?? ''} ${account?.lastName ?? ''}`.trim();
 
   return (
-    <Grid container spacing={6} id='teacher-home-page'>
+    <Grid container spacing={{ xs: 4, md: 6 }} id='teacher-home-page'>
       <Grid size={12}>
-        <Typography component='h1' variant='h5'>
-          สวัสดี {isTeacher ? `ครู${fullName}` : fullName}
-        </Typography>
-        <Stack direction='row' useFlexGap sx={{ flexWrap: 'wrap', columnGap: 4, rowGap: 1, mt: 1 }}>
-          {classroomNames && <Typography variant='body2'>ครูที่ปรึกษา {classroomNames}</Typography>}
-          {apiConfig.educationYears && <Typography variant='body2'>ปีการศึกษา {apiConfig.educationYears}</Typography>}
-        </Stack>
+        <PageHeader
+          title={`สวัสดี ${isTeacher ? `ครู${fullName}` : fullName}`}
+          icon={<ViewDashboardOutline />}
+          facts={[
+            classroomNames && `ครูที่ปรึกษา ${classroomNames}`,
+            apiConfig.educationYears && `ปีการศึกษา ${apiConfig.educationYears}`,
+          ]}
+        />
       </Grid>
 
       {isTeacher && <AdvisorClassroomSection overview={overview} />}

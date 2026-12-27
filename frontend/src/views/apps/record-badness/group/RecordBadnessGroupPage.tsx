@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Card, CardHeader, Grid, Tooltip, Typography } from '@mui/material';
+import PageHeader from '@/@core/components/page-header';
+import { Card, CardHeader, Grid, Tooltip, Typography } from '@mui/material';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import React, { useCallback, useContext, useDeferredValue, useRef, useState } from 'react';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
@@ -12,8 +13,11 @@ import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
 import { useClassrooms, useStudentsSearch } from '@/hooks/queries';
 import DialogAddGroup from '@/views/apps/record-badness/DialogAddGroup';
+import RemoveStudentRowAction from '@/views/apps/record-badness/components/RemoveStudentRowAction';
 import { getStudentName } from '@/utils/student';
 import { toast } from 'react-toastify';
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
+import { AlertCircle } from '@/@core/components/icon/lucide';
 
 const NoStudentsOverlay = () => <TableEmptyState text='ยังไม่ได้เพิ่มนักเรียน' />;
 
@@ -218,27 +222,20 @@ const RecordBadnessGroupPage = () => {
       },
     },
     {
-      flex: 0.12,
-      minWidth: 100,
+      width: 160,
       field: 'action',
       headerName: 'ดำเนินการ',
       editable: false,
       sortable: false,
       hideSortIcons: true,
-      align: 'center',
-      renderCell: ({ row }: CellType) => {
-        return (
-          <Button
-            id={`record-badness-group-remove-button-${row.id}`}
-            variant='text'
-            color='error'
-            size='small'
-            onClick={() => handleDeleteStudent(row.id)}
-          >
-            นำรายชื่อออก
-          </Button>
-        );
-      },
+      align: 'right',
+      headerAlign: 'right',
+      renderCell: ({ row }: CellType) => (
+        <RemoveStudentRowAction
+          id={`record-badness-group-remove-button-${row.id}`}
+          onRemove={() => handleDeleteStudent(row.id)}
+        />
+      ),
     },
   ];
 
@@ -246,17 +243,24 @@ const RecordBadnessGroupPage = () => {
     ability?.can('read', 'report-badness-group-page') &&
     !isAdmin && (
       <React.Fragment>
-        <Grid container spacing={6}>
+        <Grid container spacing={{ xs: 4, md: 6 }}>
+          <Grid size={12}>
+            <PageHeader
+              icon={<AlertCircle />}
+              color='error'
+              title='บันทึกพฤติกรรมที่ไม่เหมาะสมแบบกลุ่ม'
+              facts={[students.length > 0 && `เลือกแล้ว ${students.length} คน`]}
+            />
+          </Grid>
           <Grid size={12}>
             <Card>
-              <CardHeader sx={{ color: 'text.primary' }} title='บันทึกพฤติกรรมที่ไม่เหมาะสมแบบกลุ่ม' />
               <TableHeaderGroup
                 onOpenClassroom={onOpenSelectClassroom}
                 onOpenGoodnessDetail={onOpenGoodnessDetail}
                 onOpenSelectStudents={onOpenSelectStudents}
                 students={students}
               />
-              <DataGrid
+              <AppDataGrid
                 columns={columns}
                 rows={students}
                 disableColumnMenu

@@ -73,7 +73,6 @@ vi.mock('next/link', () => ({
 }));
 
 // Iconify ดาวน์โหลดไอคอนจาก network ตอน render ในเทสต์ จึงแทนด้วย element เปล่า ๆ
-vi.mock('@iconify/react', () => ({ Icon: ({ icon }: { icon: string }) => <span data-icon={icon} /> }));
 
 vi.mock('../AddUserDrawer', () => ({
   default: () => {
@@ -129,12 +128,16 @@ const noop = () => {};
 const settings: Settings = {
   themeColor: 'primary',
   mode: 'light',
+  modePreference: 'light',
+  colorPreset: 'blue',
+  cornerRadius: 'medium',
   direction: 'ltr',
   appBarBlur: false,
   navCollapsed: false,
   contentWidth: 'boxed',
   verticalNavToggleType: 'accordion',
   fontScale: DEFAULT_FONT_SCALE,
+  fontFamily: 'system',
   skin: 'default',
 };
 
@@ -142,6 +145,13 @@ const renderPage = () =>
   render(<TeacherListPage />, {
     wrapper: ({ children }: { children: ReactNode }) => <ThemeComponent settings={settings}>{children}</ThemeComponent>,
   });
+
+// เครื่องมือทั้งหมดอยู่ในเมนู "จัดการข้อมูล" ซึ่ง mount ตัวเลือกเฉพาะตอนเปิด ทุกเทสต์ที่แตะเครื่องมือจึงต้องเปิดเมนูก่อน
+const openToolsMenu = async () => {
+  fireEvent.click(screen.getByRole('button', { name: 'จัดการข้อมูล' }));
+
+  return screen.findByRole('menu');
+};
 
 const buildHookResult = (overrides: Record<string, unknown> = {}) => ({
   searchValue: '',
@@ -210,7 +220,10 @@ describe('TeacherListPage', () => {
     expect(await within(grid).findByText('@user1')).toBeInTheDocument();
     expect(within(grid).getByText('ชื่อ2 นามสกุล2')).toBeInTheDocument();
 
-    const links = within(grid).getAllByRole('link');
+    // แถวละ 1 ลิงก์ชื่อที่ไม่ prefetch — นับเฉพาะลิงก์ชื่อ เพราะปุ่ม ดู ในคอลัมน์ปุ่มแถวเป็นลิงก์ของตัวเอง
+    const links = within(grid)
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('data-prefetch') === 'false');
 
     expect(links).toHaveLength(teachers.length);
     expect(links[0]).toHaveAttribute('href', '/apps/user/view/t-1');
@@ -245,6 +258,20 @@ describe('TeacherListPage', () => {
     await waitFor(() => expect(screen.getByTestId('add-teacher-drawer')).toBeInTheDocument());
   });
 
+  it('should keep the add button in the page header and outside the list card', () => {
+    renderPage();
+
+    const header = within(document.getElementById('teacher-list-header') as HTMLElement);
+    const addButton = header.getByRole('button', { name: 'เพิ่มครู / บุคลากร' });
+
+    expect(addButton).toHaveAttribute('id', 'add-teacher-button');
+    expect(document.getElementById('teacher-list-card')).not.toContainElement(addButton);
+
+    fireEvent.click(addButton);
+
+    expect(hoisted.toggleAddUserDrawer).toHaveBeenCalledTimes(1);
+  });
+
   it('should defer rendering only for mobile cards after the first page', async () => {
     hoisted.isMobile = true;
     hoisted.hookResult = buildHookResult({
@@ -274,15 +301,30 @@ describe('TeacherListPage', () => {
     expect(isDeferred(cards[11])).toBe(true);
   });
 
-  it('should give every icon-only control an accessible name', () => {
+  it('should give every icon-only control an accessible name', async () => {
     renderPage();
 
-    expect(screen.getByRole('button', { name: 'ดาวน์โหลดแบบฟอร์ม' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'รีเซตวันเข้าใช้งานของครูทั้งหมด' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'นำเข้าข้อมูล (.xlsx)' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'ส่งออกข้อมูล (.xlsx)' })).toBeInTheDocument();
     expect(screen.getByLabelText('เลือกไฟล์ Excel สำหรับนำเข้าข้อมูลครู')).toHaveAttribute('type', 'file');
     expect(screen.getByRole('textbox', { name: 'ค้นหาครู / บุคลากร' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'เพิ่มครู / บุคลากร' })).toBeInTheDocument();
+
+    const menu = await openToolsMenu();
+
+    expect(within(menu).getByRole('menuitem', { name: 'ดาวน์โหลดแบบฟอร์ม' })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'นำเข้าข้อมูลครู (.xlsx)' })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'ส่งออกข้อมูลครู (.xlsx)' })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'รีเซ็ตวันเข้าใช้งาน' })).toBeInTheDocument();
+  });
+
+  it('should expose the tools menu as a single named button', () => {
+    renderPage();
+
+    const toolsButton = screen.getByRole('button', { name: 'จัดการข้อมูล' });
+
+    expect(toolsButton).toHaveAttribute('id', 'teacher-tools-menu-button');
+    expect(toolsButton).toHaveAttribute('aria-haspopup', 'menu');
+    expect(toolsButton).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('menu')).toBeNull();
   });
 
   it('should announce to screen readers which tool is busy', () => {
@@ -330,7 +372,11 @@ describe('TeacherListPage', () => {
     const menu = await screen.findByRole('menu');
 
     expect(menu.children.length).toBeGreaterThan(0);
-    expect([...menu.children].every((item) => item.getAttribute('role') === 'menuitem')).toBe(true);
+    // ลูกของ ul[role="menu"] ได้แก่ตัวเลือกและเส้นคั่น li ที่ไม่มีบทบาทเท่านั้น ห้ามมี hr หรือ div
+    expect(
+      [...menu.children].every((item) => ['menuitem', 'presentation'].includes(item.getAttribute('role') ?? '')),
+    ).toBe(true);
+    expect(menu.querySelectorAll('hr')).toHaveLength(0);
   });
 
   it('should tell screen readers why a security reset is disabled', async () => {
@@ -447,11 +493,11 @@ describe('TeacherListPage', () => {
 
     renderPage();
 
-    const header = within(document.getElementById('teacher-list-card-header') as HTMLElement);
+    const header = within(document.getElementById('teacher-list-header') as HTMLElement);
 
-    expect(header.getByText('ทั้งหมด 134 คน')).toBeInTheDocument();
-    expect(header.getByText('เปิดใช้งาน 7')).toBeInTheDocument();
-    expect(header.getByText('มีห้องที่ปรึกษา 80')).toBeInTheDocument();
+    expect(header.getByText('ทั้งหมด').nextElementSibling).toHaveTextContent('134');
+    expect(header.getByText('เปิดใช้งาน').nextElementSibling).toHaveTextContent('7');
+    expect(header.getByText('มีห้องที่ปรึกษา').nextElementSibling).toHaveTextContent('80');
   });
 
   it('should count every teacher in the reset dialog, not only the page shown', async () => {
@@ -464,28 +510,37 @@ describe('TeacherListPage', () => {
     expect(dialog).toHaveTextContent('ทั้งหมด 134 คน');
   });
 
-  it('should keep the reset available while the count is still loading', () => {
+  it('should keep the reset available while the count is still loading', async () => {
     hoisted.hookResult = buildHookResult({ allTeacherCount: undefined });
 
     renderPage();
 
-    expect(screen.getByRole('button', { name: 'รีเซตวันเข้าใช้งานของครูทั้งหมด' })).toBeEnabled();
+    const menu = await openToolsMenu();
+
+    expect(within(menu).getByRole('menuitem', { name: 'รีเซ็ตวันเข้าใช้งาน' })).not.toHaveAttribute('aria-disabled');
   });
 
-  it('should withhold the reset when there is no teacher', () => {
+  it('should withhold the reset when there is no teacher', async () => {
     hoisted.hookResult = buildHookResult({ allTeacherCount: 0 });
 
     renderPage();
 
-    expect(screen.getByRole('button', { name: 'ไม่มีข้อมูลครูสำหรับรีเซต' })).toBeDisabled();
+    const menu = await openToolsMenu();
+
+    expect(within(menu).getByRole('menuitem', { name: /^รีเซ็ตวันเข้าใช้งาน/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 
-  it('should withhold export when the search has no result', () => {
+  it('should withhold export when the search has no result', async () => {
     hoisted.hookResult = buildHookResult({ totalCount: 0 });
 
     renderPage();
 
-    expect(screen.getByRole('button', { name: 'ไม่มีข้อมูลสำหรับส่งออก' })).toBeDisabled();
+    const menu = await openToolsMenu();
+
+    expect(within(menu).getByRole('menuitem', { name: /^ส่งออกข้อมูลครู/ })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('should export every teacher that matches the search, not only the page shown', async () => {
@@ -494,7 +549,9 @@ describe('TeacherListPage', () => {
 
     renderPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'ส่งออกข้อมูล (.xlsx)' }));
+    const menu = await openToolsMenu();
+
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'ส่งออกข้อมูลครู (.xlsx)' }));
 
     await waitFor(() => expect(hoisted.fetchAllTeachers).toHaveBeenCalledWith('สม'));
     await waitFor(() => expect(xlsx.writeFile).toHaveBeenCalledTimes(1));

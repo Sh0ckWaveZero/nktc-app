@@ -1,12 +1,8 @@
 import { z } from 'zod';
-
 import { Box, Button, Drawer, FormControl, IconButton, TextField, Typography } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import React, { useState } from 'react';
-
 import { BoxProps } from '@mui/material/Box';
-import Close from 'mdi-material-ui/Close';
-import { FcCalendar } from 'react-icons/fc';
 import PasswordStrengthBar from 'react-password-strength-bar';
 import { PatternFormat } from 'react-number-format';
 import { styled } from '@mui/material/styles';
@@ -14,6 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import JobTitleSelect from './components/JobTitleSelect';
 import PasswordVisibilityAdornment from '@/@core/components/form/PasswordVisibilityAdornment';
+import { Close, FcCalendar } from '@/@core/components/icon/lucide';
 
 interface SidebarAddTeacherType {
   open: boolean;
@@ -51,7 +48,7 @@ const CustomTextField = styled(TextField)(({ theme }) => ({
 const Header = styled(Box)<BoxProps>(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
-  padding: theme.spacing(3, 4),
+  padding: theme.spacing(2, 3),
   justifyContent: 'space-between',
   backgroundColor: theme.palette.background.default,
 }));
@@ -134,7 +131,7 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
       onClose={handleClose}
       ModalProps={{ keepMounted: true }}
       slotProps={{ paper: { 'aria-labelledby': 'add-teacher-drawer-title' } }}
-      sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
+      sx={{ '& .MuiDrawer-paper': { width: { xs: 'min(100vw, 400px)', sm: 400 } } }}
     >
       <Header>
         <Typography id='add-teacher-drawer-title' variant='h6'>
@@ -144,9 +141,9 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
           <Close fontSize='small' />
         </IconButton>
       </Header>
-      <Box sx={{ p: 5 }}>
+      <Box sx={{ p: { xs: 3, sm: 4 } }}>
         <form noValidate onSubmit={handleSubmit(onSubmit)}>
-          <FormControl fullWidth sx={{ mb: 6 }}>
+          <FormControl fullWidth sx={{ mb: 3 }}>
             <Controller
               name='fullName'
               control={control}
@@ -165,7 +162,7 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
               )}
             />
           </FormControl>
-          <FormControl fullWidth sx={{ mb: 6 }}>
+          <FormControl fullWidth sx={{ mb: 3 }}>
             <Controller
               name='username'
               control={control}
@@ -184,7 +181,7 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
               )}
             />
           </FormControl>
-          <FormControl fullWidth sx={{ mb: 6 }}>
+          <FormControl fullWidth sx={{ mb: 3 }}>
             <Controller
               name='password'
               control={control}
@@ -217,7 +214,7 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
               )}
             />
           </FormControl>
-          <FormControl fullWidth sx={{ mb: 6 }}>
+          <FormControl fullWidth sx={{ mb: 3 }}>
             <Controller
               name='idCard'
               control={control}
@@ -240,7 +237,7 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
               )}
             />
           </FormControl>
-          <FormControl fullWidth sx={{ mb: 6 }}>
+          <FormControl fullWidth sx={{ mb: 3 }}>
             <Controller
               name='birthDate'
               control={control}
@@ -267,7 +264,7 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
               )}
             />
           </FormControl>
-          <FormControl fullWidth sx={{ mb: 6 }}>
+          <FormControl fullWidth sx={{ mb: 3 }}>
             <Controller
               name='jobTitle'
               control={control}

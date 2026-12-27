@@ -1,6 +1,6 @@
 import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
-import VerifiedTwoToneIcon from '@mui/icons-material/VerifiedTwoTone';
+import { VerifiedTwoTone as VerifiedTwoToneIcon } from '@/@core/components/icon/lucide';
 
 const StyledGridOverlay = styled('div')(({ theme }) => ({
   display: 'flex',

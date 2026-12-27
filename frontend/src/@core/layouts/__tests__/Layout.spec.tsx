@@ -11,6 +11,9 @@ vi.mock('../HorizontalLayout', () => ({ default: () => <div>horizontal</div> }))
 const settings: Settings = {
   skin: 'default',
   mode: 'light',
+  modePreference: 'light',
+  colorPreset: 'blue',
+  cornerRadius: 'medium',
   appBarBlur: true,
   direction: 'ltr',
   navCollapsed: true,
@@ -20,6 +23,7 @@ const settings: Settings = {
   lastLayout: 'horizontal',
   verticalNavToggleType: 'accordion',
   fontScale: 1,
+  fontFamily: 'system',
 };
 const saveSettings = vi.fn();
 const createLayout = (hidden: boolean) => (

@@ -44,14 +44,13 @@ export const getColumns = (params: GetColumnsParams): GridColDef[] => [
       ),
   },
   {
-    flex: 0.24,
-    minWidth: 220,
+    width: 236,
     field: 'actions',
     headerName: 'การดำเนินการ',
     sortable: false,
     filterable: false,
-    align: 'center',
-    headerAlign: 'center',
+    align: 'right',
+    headerAlign: 'right',
     renderCell: ({ row }) => <StudentRowActions row={row} {...params} />,
   },
 ];

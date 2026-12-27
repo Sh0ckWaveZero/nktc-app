@@ -1,12 +1,7 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Teacher } from '../../utils/teacherUtils';
 import RowOptions from '../RowOptions';
-
-vi.mock('next/link', () => ({ default: ({ children }: { children: ReactNode }) => <a href='/'>{children}</a> }));
-
-const noop = () => {};
 
 const buildTeacher = ({ twoFactorEnabled, passkeys }: { twoFactorEnabled: boolean; passkeys: number }): Teacher => ({
   id: 't-1',
@@ -20,24 +15,32 @@ const buildTeacher = ({ twoFactorEnabled, passkeys }: { twoFactorEnabled: boolea
   },
 });
 
+const renderRowOptions = (teacher: Teacher) => {
+  const handlers = {
+    handleChangePassword: vi.fn(),
+    handleDelete: vi.fn(),
+    handleEdit: vi.fn(),
+    handleResetMfa: vi.fn(),
+    handleResetPasskey: vi.fn(),
+  };
+
+  render(<RowOptions row={teacher} isAdmin {...handlers} />);
+  const button = screen.getByRole('button', { name: 'ตัวเลือกอื่น ๆ ของสมชาย ใจดี' });
+
+  return { ...handlers, button };
+};
+
 const openRowMenu = async (teacher: Teacher) => {
-  const handleResetMfa = vi.fn();
-  const handleResetPasskey = vi.fn();
+  const rendered = renderRowOptions(teacher);
+  fireEvent.click(rendered.button);
 
-  render(
-    <RowOptions
-      row={teacher}
-      handleDelete={noop}
-      handleEdit={noop}
-      handleChangePassword={noop}
-      handleResetMfa={handleResetMfa}
-      handleResetPasskey={handleResetPasskey}
-      isAdmin
-    />,
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'ตัวเลือกอื่น ๆ ของสมชาย ใจดี' }));
+  return { ...rendered, menu: await screen.findByRole('menu') };
+};
 
-  return { handleResetMfa, handleResetPasskey, menu: await screen.findByRole('menu') };
+// เมนูต้องหายจาก DOM จริง ไม่ใช่แค่เลิก expand จึงรอให้ transition ปิดของ MUI จบด้วย
+const expectMenuClosed = async (button: HTMLElement) => {
+  expect(button).toHaveAttribute('aria-expanded', 'false');
+  await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
 };
 
 describe('RowOptions', () => {
@@ -60,5 +63,27 @@ describe('RowOptions', () => {
 
     expect(handleResetMfa).toHaveBeenCalledTimes(1);
     expect(handleResetMfa).toHaveBeenCalledWith(expect.objectContaining({ id: 't-1' }));
+  });
+
+  it.each([
+    ['เปลี่ยนรหัสผ่าน', 'handleChangePassword'],
+    ['รีเซ็ต MFA', 'handleResetMfa'],
+    ['รีเซ็ต Passkey', 'handleResetPasskey'],
+    ['ลบ', 'handleDelete'],
+  ] as const)('should close the menu after choosing "%s" through %s', async (label, handlerName) => {
+    const { button, menu, ...handlers } = await openRowMenu(buildTeacher({ twoFactorEnabled: true, passkeys: 1 }));
+
+    fireEvent.click(within(menu).getByRole('menuitem', { name: label }));
+
+    expect(handlers[handlerName]).toHaveBeenCalledTimes(1);
+    expect(handlers[handlerName]).toHaveBeenCalledWith(expect.objectContaining({ id: 't-1' }));
+    await expectMenuClosed(button);
+  });
+
+  it('should not repeat the desktop row buttons in the menu', async () => {
+    const { menu } = await openRowMenu(buildTeacher({ twoFactorEnabled: false, passkeys: 0 }));
+
+    expect(within(menu).queryByRole('menuitem', { name: 'ดู' })).toBeNull();
+    expect(within(menu).queryByRole('menuitem', { name: 'แก้ไข' })).toBeNull();
   });
 });

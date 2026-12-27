@@ -5,7 +5,7 @@ const LoginGlobalStyles = () => (
     styles={(theme) => ({
       '.layout-wrapper': {
         height: '100dvh',
-        overflow: 'hidden',
+        overflowY: 'auto',
       },
       '.layout-wrapper .content-center': {
         padding: '0 !important',

@@ -1,6 +1,9 @@
 // ** MUI Imports
 import { Theme } from '@mui/material/styles';
 
+// ** Theme Token Imports
+import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+
 const Avatar = (theme: Theme) => {
   return {
     MuiAvatar: {
@@ -13,7 +16,7 @@ const Avatar = (theme: Theme) => {
           }),
         },
         rounded: {
-          borderRadius: 5,
+          borderRadius: SHAPE_TOKENS.control,
         },
       },
     },

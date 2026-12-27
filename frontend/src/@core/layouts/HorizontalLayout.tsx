@@ -2,41 +2,34 @@
 import Box from '@mui/material/Box';
 import Fab from '@mui/material/Fab';
 import { styled } from '@mui/material/styles';
-
-// ** Icons Imports
-import ArrowUp from 'mdi-material-ui/ArrowUp';
-
-// ** Theme Config Import
 import themeConfig from '@/configs/themeConfig';
-
-// ** Type Import
 import { LayoutProps } from '@/@core/layouts/types';
-
-// ** Components
 import Customizer from '@/@core/components/customizer';
 import Footer from './components/shared-components/footer';
 import ScrollToTop from '@/@core/components/scroll-to-top';
 import HorizontalAppBar from './components/horizontal/app-bar';
-
-// ** Styled Component
 import DatePickerWrapper from '@/@core/styles/libs/react-datepicker';
+import { ArrowUp } from '@/@core/components/icon/lucide';
+import { CONTENT_MAX_WIDTH } from '@/@core/theme/tokens';
 
 const HorizontalLayoutWrapper = styled('div')({
   display: 'flex',
   minHeight: '100vh',
   flexDirection: 'column',
+  padding: '12px',
+  gap: '12px',
   ...(themeConfig.horizontalMenuAnimation && { overflow: 'clip' }),
 });
 
 const ContentWrapper = styled('main')(({ theme }) => ({
   flexGrow: 1,
   width: '100%',
-  padding: theme.spacing(6),
+  maxWidth: 'none',
+  padding: theme.spacing(4),
+  backgroundColor: theme.palette.background.paper,
   transition: 'padding .25s ease-in-out',
-  [theme.breakpoints.down('sm')]: {
-    paddingLeft: theme.spacing(4),
-    paddingRight: theme.spacing(4),
-  },
+  [theme.breakpoints.down('md')]: { padding: theme.spacing(4) },
+  [theme.breakpoints.down('sm')]: { padding: theme.spacing(3) },
 }));
 
 const HorizontalLayout = (props: LayoutProps) => {
@@ -54,11 +47,8 @@ const HorizontalLayout = (props: LayoutProps) => {
       <ContentWrapper
         className='layout-page-content'
         sx={{
-          ...(contentWidth === 'boxed' && {
-            mx: 'auto',
-            '@media (min-width:1440px)': { maxWidth: 1440 },
-            '@media (min-width:1200px)': { maxWidth: '100%' },
-          }),
+          width: '100%',
+          ...(contentWidth === 'boxed' && { mx: 'auto', maxWidth: CONTENT_MAX_WIDTH }),
         }}
       >
         {children as any}

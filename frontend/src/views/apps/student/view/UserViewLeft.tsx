@@ -10,8 +10,8 @@ import CustomAvatar from '@/@core/components/mui/avatar';
 
 // ** Utils Import
 import { getInitials } from '@/@core/utils/get-initials';
+import { formatAdvisorNames } from './utils/studentViewFormat';
 import { CircularProgress } from '@mui/material';
-import { isEmpty } from '@/@core/utils/utils';
 
 type PropsTypes = {
   user: any;
@@ -32,6 +32,8 @@ const UserViewLeft = ({
   trophyOverview,
   user,
 }: PropsTypes) => {
+  const advisorNames = formatAdvisorNames(teacherClassroom);
+
   if (user) {
     return (
       <React.Fragment>
@@ -60,22 +62,26 @@ const UserViewLeft = ({
                     {getInitials(user?.account?.firstName + ' ' + user?.account?.lastName)}
                   </CustomAvatar>
                 )}
-                <Typography variant='h6'>{fullName}</Typography>
+                <Typography component='h1' variant='h6'>
+                  {fullName}
+                </Typography>
               </CardContent>
               <CardContent>
                 <Box sx={{ display: 'flex', justifyContent: 'center', gap: 8, textAlign: 'center' }}>
                   <Box>
-                    <Typography variant='h5'>{trophyOverview?.totalTrophy || 0}</Typography>
+                    <Typography variant='h5' component='p'>
+                      {trophyOverview?.totalTrophy || 0}
+                    </Typography>
                     <Typography variant='body2'>โล่</Typography>
                   </Box>
                   <Box>
-                    <Typography variant='h5'>
+                    <Typography variant='h5' component='p'>
                       {trophyOverview?.goodScore > 0 ? `+${trophyOverview?.goodScore}` : 0}
                     </Typography>
                     <Typography variant='body2'>ความดี</Typography>
                   </Box>
                   <Box>
-                    <Typography variant='h5'>
+                    <Typography variant='h5' component='p'>
                       {trophyOverview?.badScore > 0 ? `-${trophyOverview?.badScore}` : 0}
                     </Typography>
                     <Typography variant='body2'>ความประพฤติ</Typography>
@@ -96,13 +102,7 @@ const UserViewLeft = ({
                   <Box sx={{ display: 'flex', mb: 2 }}>
                     <Typography sx={{ mr: 2, fontWeight: 500, fontSize: '0.875rem' }}>อาจารย์ที่ปรึกษา:</Typography>
                     <Typography variant='body2'>
-                      {isEmpty(teacherClassroom)
-                        ? '-'
-                        : teacherClassroom.map((item: any, index: number) =>
-                            index === teacherClassroom.length - 1
-                              ? item.account.title + item.account.firstName + ' ' + item.account.lastName
-                              : item.account.title + item.account.firstName + ' ' + item.account.lastName + ', ',
-                          )}
+                      {advisorNames}
                     </Typography>
                   </Box>
                 </Box>

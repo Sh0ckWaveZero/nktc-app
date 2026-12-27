@@ -24,6 +24,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useSearchParams } from 'next/navigation';
 
 // ** Hooks & Utils
+import CollegeLogo from '@/@core/components/college-logo';
 import httpClient from '@/@core/utils/http';
 import { useSettings } from '@/@core/hooks/useSettings';
 import ModeToggler from '@/@core/layouts/components/shared-components/ModeToggler';
@@ -35,6 +36,7 @@ import { toast } from 'react-toastify';
 
 // ** Components
 import CredentialsForm from './components/CredentialsForm';
+import LoginArtwork from './components/login-artwork';
 import LoginGlobalStyles from './components/LoginGlobalStyles';
 import { VALIDATION_SCHEMA, type LoginFormData } from './utils/loginSchema';
 
@@ -43,12 +45,6 @@ const DEFAULT_VALUES: LoginFormData = {
   username: '',
   password: '',
 };
-
-const LOGO_CONFIG = {
-  src: '/images/pages/nktc-student-light.png',
-  alt: 'NKTC Logo',
-  size: { xs: 100, sm: 120, md: 140, lg: 160 },
-} as const;
 
 const TOAST_MESSAGES = {
   loading: 'กำลังเข้าสู่ระบบ\u2026',
@@ -117,19 +113,7 @@ const Logo = () => (
       width: '100%',
     }}
   >
-    <Box
-      id='login-logo'
-      component='img'
-      src={LOGO_CONFIG.src}
-      alt={LOGO_CONFIG.alt}
-      sx={{
-        width: LOGO_CONFIG.size,
-        height: LOGO_CONFIG.size,
-        objectFit: 'contain',
-        maxWidth: '100%',
-        display: 'block',
-      }}
-    />
+    <CollegeLogo variant='login' />
   </Box>
 );
 
@@ -425,6 +409,7 @@ const LoginPage = () => {
   return (
     <>
       <LoginGlobalStyles />
+      <LoginArtwork />
       <Box
         id='login-page-container'
         className='content-center'
@@ -453,19 +438,19 @@ const LoginPage = () => {
         >
           <ModeToggler settings={settings} saveSettings={saveSettings} />
         </Box>
-        <Card id='login-card' sx={{ zIndex: { xs: 0, sm: 1 } }}>
+        <Card id='login-card' sx={{ zIndex: 1, bgcolor: { xs: 'transparent', sm: 'background.paper' } }}>
           <CardContent
             id='login-card-content'
             sx={{
               padding: {
-                xs: `env(safe-area-inset-top, 16px) max(env(safe-area-inset-right, 0px), 20px) max(env(safe-area-inset-bottom, 0px), 24px) max(env(safe-area-inset-left, 0px), 20px) !important`,
+                xs: `max(env(safe-area-inset-top, 0px), 24px) max(env(safe-area-inset-right, 0px), 20px) max(env(safe-area-inset-bottom, 0px), 24px) max(env(safe-area-inset-left, 0px), 20px) !important`,
                 sm: (theme) => `${theme.spacing(5, 4, 5)} !important`,
                 md: (theme) => `${theme.spacing(6, 5, 6)} !important`,
                 lg: (theme) => `${theme.spacing(7, 6, 7)} !important`,
               },
               display: 'flex',
               flexDirection: 'column',
-              justifyContent: 'center',
+              justifyContent: 'safe center',
               alignItems: 'center',
               flex: 1,
               height: { xs: '100dvh', sm: 'auto' },

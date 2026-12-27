@@ -2,9 +2,7 @@ import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import DialogActions from '@mui/material/DialogActions';
 import Stack from '@mui/material/Stack';
-import Close from 'mdi-material-ui/Close';
-import ContentSaveEditOutline from 'mdi-material-ui/ContentSaveEditOutline';
-import ContentSaveOutline from 'mdi-material-ui/ContentSaveOutline';
+import { Close, ContentSaveEditOutline, ContentSaveOutline } from '@/@core/components/icon/lucide';
 
 interface VisitFormActionsProps {
   isEditing: boolean;

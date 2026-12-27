@@ -100,8 +100,8 @@ const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUs
           sx={{
             position: 'relative',
             pb: (theme) => `${theme.spacing(8)} !important`,
-            px: (theme) => [`${theme.spacing(5)} !important`, `${theme.spacing(15)} !important`],
-            pt: (theme) => [`${theme.spacing(8)} !important`, `${theme.spacing(12.5)} !important`],
+            px: { xs: 2.5, sm: 5 },
+            pt: { xs: 5, sm: 7 },
           }}
         >
           <IconButton
@@ -119,7 +119,7 @@ const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUs
             <Typography variant='body2'>มีผลทันที เจ้าของบัญชีต้องเข้าสู่ระบบใหม่ด้วยรหัสผ่านใหม่</Typography>
           </Box>
 
-          <Grid container spacing={6}>
+          <Grid container spacing={{ xs: 2.5, sm: 3 }}>
             <Grid size={12}>
               <FormControl fullWidth>
                 <Controller
@@ -162,8 +162,8 @@ const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUs
         <DialogActions
           sx={{
             justifyContent: 'center',
-            px: (theme) => [`${theme.spacing(5)} !important`, `${theme.spacing(15)} !important`],
-            pb: (theme) => [`${theme.spacing(8)} !important`, `${theme.spacing(12.5)} !important`],
+            px: { xs: 2.5, sm: 5 },
+            pb: { xs: 3, sm: 5 },
           }}
         >
           <Button id='reset-password-submit-button' variant='contained' sx={{ mr: 1 }} type='submit'>

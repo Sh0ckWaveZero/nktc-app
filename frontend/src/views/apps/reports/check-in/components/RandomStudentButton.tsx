@@ -1,7 +1,6 @@
-import CasinoOutlined from '@mui/icons-material/CasinoOutlined';
 import { Button } from '@mui/material';
-
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import { CasinoOutlined } from '@/@core/components/icon/lucide';
 
 interface RandomStudentButtonProps {
   hasRandomStudent: boolean;

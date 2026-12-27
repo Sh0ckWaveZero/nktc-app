@@ -15,6 +15,9 @@ vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }));
 const settings: Settings = {
   skin: 'default',
   mode: 'light',
+  modePreference: 'light',
+  colorPreset: 'blue',
+  cornerRadius: 'medium',
   appBarBlur: true,
   direction: 'ltr',
   navCollapsed: false,
@@ -22,6 +25,7 @@ const settings: Settings = {
   contentWidth: 'boxed',
   verticalNavToggleType: 'accordion',
   fontScale: 1,
+  fontFamily: 'system',
 };
 const ability = createMongoAbility([{ action: 'manage', subject: 'all' }]);
 const permission = { action: 'read', subject: 'page' };

@@ -1,19 +1,21 @@
 'use client';
 
+import type { ComponentProps } from 'react';
 import NextLink from 'next/link';
-
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-
 import { formatThaiDate } from '@/@core/components/mui/date-picker-thai/utils';
 import type { AggregatedCheckInReport } from '@/hooks/queries/useCheckIn';
-
 import { getAttendanceRate } from '../teacher-home.utils';
 import { cardColumnSx } from './card-column-sx';
+import StatItem from '@/@core/components/stat-item';
+import { Check, ClockOutline, Close, EmailOutline, Briefcase } from '@/@core/components/icon/lucide';
+
+type AttendanceFact = ComponentProps<typeof StatItem>;
 
 interface CheckedAttendanceProps {
   checkIn: AggregatedCheckInReport;
@@ -23,33 +25,43 @@ interface CheckedAttendanceProps {
 const CheckedAttendance = ({ checkIn, studentCount }: CheckedAttendanceProps) => {
   const attendanceRate = getAttendanceRate(checkIn);
   const uncheckedCount = studentCount - checkIn.totalChecked;
-  const attendanceFacts = [
-    { label: 'มา', count: checkIn.present.length, color: 'success.main' },
-    { label: 'สาย', count: checkIn.late.length, color: 'warning.main' },
-    { label: 'ลา', count: checkIn.leave.length, color: 'info.main' },
-    { label: 'ขาด', count: checkIn.absent.length, color: 'error.main' },
-    ...(checkIn.internship.length > 0
-      ? [{ label: 'ฝึกงาน', count: checkIn.internship.length, color: 'text.disabled' }]
-      : []),
+  const attendanceFacts: AttendanceFact[] = [
+    { label: 'มา', value: checkIn.present.length, icon: <Check />, color: 'success' },
+    { label: 'สาย', value: checkIn.late.length, icon: <ClockOutline />, color: 'warning' },
+    { label: 'ลา', value: checkIn.leave.length, icon: <EmailOutline />, color: 'info' },
+    { label: 'ขาด', value: checkIn.absent.length, icon: <Close />, color: 'error' },
   ];
+  if (checkIn.internship.length > 0) {
+    attendanceFacts.push({
+      label: 'ฝึกงาน',
+      value: checkIn.internship.length,
+      icon: <Briefcase />,
+      color: 'secondary',
+    });
+  }
 
   return (
     <>
       {attendanceRate !== null && (
-        <Typography variant='h4' component='p'>
-          มาเรียน {attendanceRate}%
+        <Typography variant='h5' component='p'>
+          มาเรียน{' '}
+          <Typography component='span' variant='h3' sx={{ color: 'primary.main', fontWeight: 600 }}>
+            {attendanceRate}%
+          </Typography>
         </Typography>
       )}
-      <Stack direction='row' useFlexGap sx={{ flexWrap: 'wrap', columnGap: 4, rowGap: 1 }}>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'repeat(2, auto)', sm: 'repeat(3, auto)' },
+          columnGap: 7,
+          rowGap: 4,
+        }}
+      >
         {attendanceFacts.map((fact) => (
-          <Stack key={fact.label} direction='row' sx={{ alignItems: 'center', gap: 1.5 }}>
-            <Box aria-hidden sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: fact.color }} />
-            <Typography variant='body2'>
-              {fact.label} {fact.count}
-            </Typography>
-          </Stack>
+          <StatItem key={fact.label} {...fact} />
         ))}
-      </Stack>
+      </Box>
       {uncheckedCount > 0 && <Typography variant='body2'>ยังไม่ได้เช็คชื่ออีก {uncheckedCount} คน</Typography>}
     </>
   );
@@ -69,11 +81,7 @@ const TodayCheckInCard = ({ today, checkIn, studentCount, isError }: TodayCheckI
   return (
     <Card id='teacher-home-check-in-card' sx={{ height: '100%' }}>
       <CardContent sx={cardColumnSx}>
-        <Stack
-          direction='row'
-          useFlexGap
-          sx={{ width: '100%', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 4 }}
-        >
+        <Stack>
           <Typography component='h2' variant='subtitle1' sx={{ fontWeight: 500 }}>
             เช็คชื่อหน้าเสาธงวันนี้
           </Typography>

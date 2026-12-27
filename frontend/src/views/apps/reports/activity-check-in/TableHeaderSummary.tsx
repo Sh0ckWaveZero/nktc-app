@@ -1,9 +1,9 @@
 // ** MUI Imports
 import { Button, Box, FormControl, InputLabel, MenuItem, OutlinedInput, Select, Container } from '@mui/material';
 import { useRef, type RefObject } from 'react';
-import { BsPrinter } from 'react-icons/bs';
 import { useReactToPrint } from 'react-to-print';
 import PrintSummaryReport from './PrintSummaryReport';
+import { BsPrinter } from '@/@core/components/icon/lucide';
 
 interface TableHeaderProps {
   classrooms: any;
@@ -48,10 +48,19 @@ const TableHeaderSummary = (props: TableHeaderProps) => {
   });
 
   return (
-    <Box sx={{ p: 5, pb: 3, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end' }}>
+    <Box
+      sx={{
+        p: { xs: 4, sm: 5 },
+        gap: 3,
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+      }}
+    >
       {/* กิจกรรม (ถ้ามี) */}
       {activityTypes && onActivityTypeChange && (
-        <FormControl sx={{ mr: 4, mb: 2, width: 300 }}>
+        <FormControl sx={{ width: { xs: '100%', sm: 300 } }}>
           <InputLabel id='select-activity-type-label'>ประเภทกิจกรรม</InputLabel>
           <Select
             labelId='select-activity-type-label'
@@ -70,7 +79,7 @@ const TableHeaderSummary = (props: TableHeaderProps) => {
         </FormControl>
       )}
 
-      <FormControl sx={{ mr: 4, mb: 2, width: 300 }}>
+      <FormControl sx={{ width: { xs: '100%', sm: 300 } }}>
         <InputLabel id='activity-summary-classroom-label'>ห้องเรียน</InputLabel>
         <Select
           labelId='activity-summary-classroom-label'
@@ -98,7 +107,7 @@ const TableHeaderSummary = (props: TableHeaderProps) => {
         disabled={isDisabled}
         color={'primary'}
         startIcon={<BsPrinter />}
-        sx={{ mr: 4, mb: 2, height: 56 }}
+        sx={{ minHeight: { xs: 44, sm: 40 }, width: { xs: '100%', sm: 'auto' } }}
         variant='contained'
         onClick={handlePrint}
       >

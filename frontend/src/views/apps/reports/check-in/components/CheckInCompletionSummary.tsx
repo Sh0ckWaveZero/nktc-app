@@ -1,8 +1,7 @@
-import CheckCircleOutlineOutlined from '@mui/icons-material/CheckCircleOutlineOutlined';
 import { Box, Stack, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import { CheckCircleOutlineOutlined } from '@/@core/components/icon/lucide';
 
 interface CheckInCompletionSummaryProps {
   totalStudents: number;

@@ -5,9 +5,9 @@ import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
-import Close from 'mdi-material-ui/Close';
 import type { TeacherVisitStudentRow } from '@/hooks/queries/useVisits';
 import { formatVisitDate, getNameInitials } from '@/views/apps/visit/list/visit-format';
+import { Close } from '@/@core/components/icon/lucide';
 
 interface VisitDetailHeaderProps {
   row: TeacherVisitStudentRow | null;
@@ -75,7 +75,6 @@ const VisitDetailHeader = ({
                 size='small'
                 color='warning'
                 label='รอบันทึก'
-                sx={{ color: 'common.black' }}
               />
             )}
           </Stack>

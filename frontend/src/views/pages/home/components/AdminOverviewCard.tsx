@@ -1,31 +1,15 @@
 'use client';
 
+import StatItem from '@/@core/components/stat-item';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-
 import type { DailyBreakdownDatum, TermStatisticsResponse } from '@/hooks/queries/useStatistics';
-
 import { formatCount, formatDisplayDate, getDailyHighlights } from '../admin-home.utils';
-
-interface StatProps {
-  label: string;
-  value: string;
-  detail?: string;
-}
-
-const Stat = ({ label, value, detail }: StatProps) => (
-  <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-    <Typography variant='body2'>{label}</Typography>
-    <Typography variant='h5' component='p' sx={{ my: 1 }}>
-      {value}
-    </Typography>
-    {detail && <Typography variant='body2'>{detail}</Typography>}
-  </Grid>
-);
+import { AccountGroup, BriefcaseOutline, CalendarRemoveOutline, CheckCircleOutline, ClockOutline, CloseCircleOutline, HomeHeart, HumanMaleBoard, AccountClock } from '@/@core/components/icon/lucide';
 
 const DailyHighlights = ({ dailyBreakdown }: { dailyBreakdown: DailyBreakdownDatum[] }) => {
   const { bestDay, worstDay } = getDailyHighlights(dailyBreakdown);
@@ -58,48 +42,94 @@ const AdminOverviewCard = ({ statistics, visitTeacherCount }: AdminOverviewCardP
   const checkInStats = statistics?.studentCheckInStats;
   const teacherStats = statistics?.teacherUsageStats;
   const attendanceTotals = [
-    { label: 'มา', value: checkInStats?.totals.present, color: 'success.main' },
-    { label: 'สาย', value: checkInStats?.totals.late, color: 'warning.main' },
-    { label: 'ลา', value: checkInStats?.totals.leave, color: 'info.main' },
-    { label: 'ขาด', value: checkInStats?.totals.absent, color: 'error.main' },
-    { label: 'ฝึกงาน', value: checkInStats?.totals.internship, color: 'text.disabled' },
-  ];
+    { label: 'มา', value: checkInStats?.totals.present, color: 'success', icon: <CheckCircleOutline /> },
+    { label: 'สาย', value: checkInStats?.totals.late, color: 'warning', icon: <ClockOutline /> },
+    { label: 'ลา', value: checkInStats?.totals.leave, color: 'info', icon: <CalendarRemoveOutline /> },
+    { label: 'ขาด', value: checkInStats?.totals.absent, color: 'error', icon: <CloseCircleOutline /> },
+    { label: 'ฝึกงาน', value: checkInStats?.totals.internship, color: 'secondary', icon: <BriefcaseOutline /> },
+  ] as const;
 
   return (
-    <Card id='admin-home-overview-card'>
-      <CardContent>
-        <Grid container spacing={6}>
-          <Stat
-            label='เข้าแถวเฉลี่ย'
-            value={checkInStats ? `${checkInStats.averageAttendanceRate.toFixed(2)}%` : '-'}
-            detail={checkInStats && `จาก ${formatCount(checkInStats.totalCheckInDays)} วันที่มีการเช็คชื่อ`}
+    <Grid container spacing={{ xs: 4, md: 6 }} id='admin-home-overview'>
+      <Grid size={{ xs: 12, lg: 5 }}>
+        <Card id='admin-home-attendance-card' sx={{ position: 'relative', height: '100%' }}>
+          <CardContent sx={{ pr: { xs: 36, sm: 48 } }}>
+            <Typography component='h2' variant='h6'>
+              เข้าแถวเฉลี่ย
+            </Typography>
+            <Typography component='p' variant='h3' sx={{ my: 2, color: 'primary.main', fontWeight: 600 }}>
+              {checkInStats ? `${checkInStats.averageAttendanceRate.toFixed(2)}%` : '-'}
+            </Typography>
+            {checkInStats && (
+              <Typography variant='body2'>จาก {formatCount(checkInStats.totalCheckInDays)} วันที่มีการเช็คชื่อ</Typography>
+            )}
+          </CardContent>
+          <Box
+            component='img'
+            src='/images/pages/pose-m-1.png'
+            alt=''
+            sx={{ position: 'absolute', right: { xs: 12, sm: 28 }, bottom: 0, height: { xs: 124, sm: 148 } }}
           />
-          <Stat label='นักเรียนทั้งหมด' value={`${formatCount(statistics?.summary.scope.totalStudents)} คน`} />
-          <Stat
-            label='ครูที่เช็คชื่อ'
-            value={`${formatCount(teacherStats?.activeTeachers)} จาก ${formatCount(teacherStats?.totalTeachers)} คน`}
-            detail={teacherStats && `ยังไม่เช็คชื่อ ${formatCount(teacherStats.inactiveTeachers)} คน`}
-          />
-          <Stat
-            label='ครูที่บันทึกเยี่ยมบ้าน'
-            value={visitTeacherCount === null ? '-' : `${formatCount(visitTeacherCount)} คน`}
-          />
-          <Grid size={12}>
-            <Stack direction='row' useFlexGap sx={{ flexWrap: 'wrap', columnGap: 5, rowGap: 1 }}>
-              {attendanceTotals.map((item) => (
-                <Stack key={item.label} direction='row' sx={{ alignItems: 'center', gap: 1.5 }}>
-                  <Box aria-hidden sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: item.color }} />
-                  <Typography variant='body2'>
-                    {item.label} {formatCount(item.value)}
-                  </Typography>
-                </Stack>
+        </Card>
+      </Grid>
+      <Grid size={{ xs: 12, lg: 7 }}>
+        <Card id='admin-home-overview-card' sx={{ height: '100%' }}>
+          <CardContent
+            sx={{
+              display: 'grid',
+              alignContent: 'center',
+              height: '100%',
+              gap: 5,
+              gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
+            }}
+          >
+            <StatItem
+              label='นักเรียนทั้งหมด'
+              value={`${formatCount(statistics?.summary.scope.totalStudents)} คน`}
+              icon={<AccountGroup />}
+              color='primary'
+            />
+            <StatItem
+              label='ครูที่เช็คชื่อ'
+              value={`${formatCount(teacherStats?.activeTeachers)} จาก ${formatCount(teacherStats?.totalTeachers)} คน`}
+              icon={<HumanMaleBoard />}
+              color='success'
+            />
+            <StatItem
+              label='ครูที่ยังไม่เช็คชื่อ'
+              value={`${formatCount(teacherStats?.inactiveTeachers)} คน`}
+              icon={<AccountClock />}
+              color='warning'
+            />
+            <StatItem
+              label='ครูที่บันทึกเยี่ยมบ้าน'
+              value={visitTeacherCount === null ? '-' : `${formatCount(visitTeacherCount)} คน`}
+              icon={<HomeHeart />}
+              color='info'
+            />
+          </CardContent>
+        </Card>
+      </Grid>
+      <Grid size={12}>
+        <Card id='admin-home-attendance-totals-card'>
+          <CardContent>
+            <Grid container spacing={5}>
+              <Grid size={12}>
+                <Typography component='h2' variant='h6'>
+                  ยอดเช็คชื่อหน้าเสาธง
+                </Typography>
+              </Grid>
+              {attendanceTotals.map(({ value, ...item }) => (
+                <Grid key={item.label} size={{ xs: 6, sm: 4, md: 'grow' }}>
+                  <StatItem {...item} value={formatCount(value)} />
+                </Grid>
               ))}
-            </Stack>
-          </Grid>
-          <DailyHighlights dailyBreakdown={statistics?.dailyBreakdown ?? []} />
-        </Grid>
-      </CardContent>
-    </Card>
+              <DailyHighlights dailyBreakdown={statistics?.dailyBreakdown ?? []} />
+            </Grid>
+          </CardContent>
+        </Card>
+      </Grid>
+    </Grid>
   );
 };
 

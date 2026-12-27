@@ -1,6 +1,5 @@
 import { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
 import { Fragment } from 'react';
-import { BriefcasePlusOutline } from 'mdi-material-ui';
 import { Box, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import Link from 'next/link';
 import { styled } from '@mui/material/styles';
@@ -15,7 +14,8 @@ import {
   getFullName,
   getTeacherDisplayData,
 } from './teacherUtils';
-import RowOptions from '../components/RowOptions';
+import TeacherRowActions from '../components/TeacherRowActions';
+import { BriefcasePlusOutline } from '@/@core/components/icon/lucide';
 
 const StyledLink = styled(Link)(({ theme }) => ({
   display: 'flex',
@@ -221,16 +221,18 @@ export const getColumns = ({
     },
   },
   {
-    flex: 0.12,
-    minWidth: 120,
+    // คอลัมน์ปุ่มแถวตายตัวกว้าง 236px ชิดขวา ไม่แบ่ง flex เพื่อให้คอลัมน์ชื่อคงพื้นที่เหมือนหน้านักเรียน
+    width: 236,
     sortable: false,
+    filterable: false,
     field: 'actions',
-    headerName: 'การดำเนินการอื่น ๆ',
+    headerName: 'การดำเนินการ',
     editable: false,
     hideSortIcons: true,
     align: 'right',
+    headerAlign: 'right',
     renderCell: (params: GridRenderCellParams<Teacher>) => (
-      <RowOptions
+      <TeacherRowActions
         row={params.row}
         handleEdit={handleEdit}
         handleDelete={handleDelete}

@@ -25,22 +25,23 @@ const ClassroomFilters = ({ filters, departments, programs, levels, onChange }: 
 
   return (
     <>
-      <Grid size={{ xs: 12, md: 4 }}>
+      <Grid size={{ xs: 12, md: 4, lg: 2.8 }}>
         <AppFilterTextField
           id='classroom-search'
           fullWidth
           label='ค้นหาห้องเรียน'
-          placeholder='พิมพ์ชื่อห้องเรียน รหัส หรือคำอธิบาย'
+          placeholder='พิมพ์ชื่อห้องเรียนหรือรหัส'
           value={filters.searchText}
           onChange={(event) => onChange({ searchText: event.target.value })}
         />
       </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 2, lg: 1.7 }}>
         <AppFilterTextField
           id='classroom-department-filter'
           select
           fullWidth
           label='แผนก'
+          placeholder='แผนก'
           value={filters.departmentId}
           onChange={(event) => onChange({ departmentId: event.target.value, programId: 'all' })}
         >
@@ -52,12 +53,13 @@ const ClassroomFilters = ({ filters, departments, programs, levels, onChange }: 
           ))}
         </AppFilterTextField>
       </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 2, lg: 1.7 }}>
         <AppFilterTextField
           id='classroom-program-filter'
           select
           fullWidth
           label='สาขา'
+          placeholder='สาขา'
           value={filters.programId}
           onChange={(event) => onChange({ programId: event.target.value })}
         >
@@ -69,12 +71,13 @@ const ClassroomFilters = ({ filters, departments, programs, levels, onChange }: 
           ))}
         </AppFilterTextField>
       </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 2, lg: 1.7 }}>
         <AppFilterTextField
           id='classroom-level-filter'
           select
           fullWidth
           label='ระดับชั้น'
+          placeholder='ระดับชั้น'
           value={filters.levelId}
           onChange={(event) => onChange({ levelId: event.target.value })}
         >
@@ -86,7 +89,7 @@ const ClassroomFilters = ({ filters, departments, programs, levels, onChange }: 
           ))}
         </AppFilterTextField>
       </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 2, lg: 1.7 }}>
         <StatusFilterField
           id='classroom-status-filter'
           value={filters.status}

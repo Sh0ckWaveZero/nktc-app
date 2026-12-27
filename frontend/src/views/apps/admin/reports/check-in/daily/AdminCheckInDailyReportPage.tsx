@@ -1,18 +1,17 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
 import { Card, CardHeader, Typography } from '@mui/material';
-// ** React Imports
 import { useMemo, useState } from 'react';
-
 import Grid from '@mui/material/Grid';
 import Spinner from '@/@core/components/spinner';
 import { useDailyReportAdmin } from '@/views/apps/admin/reports/hooks/useDailyReportAdmin';
 import TableCollapsible from '@/views/apps/admin/reports/check-in/TableCollapsible';
-// ** Types Imports
 import TableHeader from '@/views/apps/admin/reports/check-in/TableHeader';
 import { isEmpty } from '@/@core/utils/utils';
 import { useReportCheckInStore } from '@/store/index';
 import { formatFullDateThai } from '@/utils/datetime';
+import { ChartBar } from '@/@core/components/icon/lucide';
 
 const AdminCheckInDailyReportPage = () => {
   // ** Store Vars
@@ -32,19 +31,17 @@ const AdminCheckInDailyReportPage = () => {
   };
 
   return (
-    <Grid container spacing={6}>
+    <Grid container spacing={{ xs: 4, md: 6 }}>
       <Grid size={12}>
-        <Card>
-          <CardHeader
-            title='รายงานสถิติการมาเรียนของนักเรียน'
-            subheader={selectedDate ? `ประจำ${formatFullDateThai(selectedDate)}` : ''}
-            action={
-              value?.students === undefined ? null : (
-                <Typography variant='body2'>นักเรียนทั้งหมด {value.students.toLocaleString()} คน</Typography>
-              )
-            }
-          />
-        </Card>
+        <PageHeader
+          icon={<ChartBar />}
+          color='info'
+          title='รายงานสถิติการมาเรียนของนักเรียน'
+          facts={[
+            selectedDate ? `ประจำ${formatFullDateThai(selectedDate)}` : '',
+            value?.students !== undefined && `นักเรียนทั้งหมด ${value.students.toLocaleString('th-TH')} คน`,
+          ]}
+        />
       </Grid>
       <Grid size={12}>
         <Card>

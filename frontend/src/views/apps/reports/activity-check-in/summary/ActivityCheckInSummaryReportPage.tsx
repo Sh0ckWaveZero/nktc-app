@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
 import React, { Fragment, useContext, useState } from 'react';
 import { Typography, CardHeader, Card, Grid } from '@mui/material';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
@@ -16,6 +17,8 @@ import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
 import ReportLoadError from '@/views/apps/reports/components/ReportLoadError';
 import { sortStudentRecordsByStudentId } from '@/utils/student-sort';
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
+import { ChartBar } from '@/@core/components/icon/lucide';
 
 interface CellType {
   row: any;
@@ -129,6 +132,7 @@ const ActivityCheckInSummaryReportPage = () => {
           <Typography
             noWrap
             variant='subtitle2'
+            component='span'
             sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
           >
             {student.studentId}
@@ -151,6 +155,7 @@ const ActivityCheckInSummaryReportPage = () => {
           <Typography
             noWrap
             variant='subtitle2'
+            component='span'
             sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
           >
             {fullName}
@@ -173,7 +178,8 @@ const ActivityCheckInSummaryReportPage = () => {
           <Typography
             noWrap
             variant='subtitle2'
-            sx={{ fontWeight: 400, color: 'success.dark', textDecoration: 'none' }}
+            component='span'
+            sx={{ fontWeight: 400, color: 'success.text', textDecoration: 'none' }}
           >
             {present}
           </Typography>
@@ -195,7 +201,8 @@ const ActivityCheckInSummaryReportPage = () => {
           <Typography
             noWrap
             variant='subtitle2'
-            sx={{ fontWeight: 400, color: 'success.dark', textDecoration: 'none' }}
+            component='span'
+            sx={{ fontWeight: 400, color: 'success.text', textDecoration: 'none' }}
           >
             {ccyFormat(presentPercent)}
           </Typography>
@@ -214,7 +221,12 @@ const ActivityCheckInSummaryReportPage = () => {
       renderCell: ({ row }: CellType) => {
         const { absent } = row;
         return (
-          <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'error.dark', textDecoration: 'none' }}>
+          <Typography
+            noWrap
+            variant='subtitle2'
+            component='span'
+            sx={{ fontWeight: 400, color: 'error.text', textDecoration: 'none' }}
+          >
             {absent}
           </Typography>
         );
@@ -232,7 +244,12 @@ const ActivityCheckInSummaryReportPage = () => {
       renderCell: ({ row }: CellType) => {
         const { absentPercent } = row;
         return (
-          <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'error.dark', textDecoration: 'none' }}>
+          <Typography
+            noWrap
+            variant='subtitle2'
+            component='span'
+            sx={{ fontWeight: 400, color: 'error.text', textDecoration: 'none' }}
+          >
             {ccyFormat(absentPercent)}
           </Typography>
         );
@@ -250,7 +267,12 @@ const ActivityCheckInSummaryReportPage = () => {
       renderCell: ({ row }: CellType) => {
         const { checkInTotal } = row;
         return (
-          <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'info.dark', textDecoration: 'none' }}>
+          <Typography
+            noWrap
+            variant='subtitle2'
+            component='span'
+            sx={{ fontWeight: 400, color: 'info.text', textDecoration: 'none' }}
+          >
             {checkInTotal}
           </Typography>
         );
@@ -281,13 +303,17 @@ const ActivityCheckInSummaryReportPage = () => {
     ability?.can('read', 'summary-check-in-report-activity-page') &&
     !isAdmin && (
       <React.Fragment>
-        <Grid container spacing={6}>
+        <Grid container spacing={{ xs: 4, md: 6 }}>
+          <Grid size={12}>
+            <PageHeader
+              icon={<ChartBar />}
+              color='info'
+              title='รายงานสรุปการเช็คชื่อกิจกรรม'
+              facts={[classroomName?.name && `ชั้น ${classroomName.name}`]}
+            />
+          </Grid>
           <Grid size={12}>
             <Card>
-              <CardHeader
-                sx={{ color: 'text.primary' }}
-                title={`รายงานสรุปการเช็คชื่อกิจกรรม ${classroomName?.name ? `ชั้น ${classroomName.name}` : ''}`}
-              />
               <TableHeaderSummary
                 students={currentStudents}
                 classrooms={classrooms}
@@ -303,7 +329,7 @@ const ActivityCheckInSummaryReportPage = () => {
                   onRetry={() => (classroomName?.id ? fetchDailyReport(classroomName.id) : loadClassrooms())}
                 />
               ) : (
-                <DataGrid
+                <AppDataGrid
                   columns={columns}
                   rows={currentStudents ?? []}
                   disableColumnMenu

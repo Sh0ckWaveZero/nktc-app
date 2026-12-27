@@ -1,66 +1,191 @@
 'use client';
 
+import { useContext } from 'react';
 import Link from 'next/link';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
 import Grid from '@mui/material/Grid';
+import Skeleton from '@mui/material/Skeleton';
+import Typography from '@mui/material/Typography';
 
-import Icon from '@/@core/components/icon';
-import { useStudent, useStudentTrophyOverview, useStudentClassroomTeachers } from '@/hooks/queries/useStudents';
+import { DetailLayout } from '@/@core/components/detail-page';
+import { AccountOutline, AlertOutline, HeartHandshake, IdCard, School, Trophy } from '@/@core/components/icon/lucide';
+import PageHeader from '@/@core/components/page-header';
+import { useStudentBadnessRecords, useDeleteBadnessRecord } from '@/hooks/queries/useBadness';
+import { useStudentGoodnessRecords, useDeleteGoodnessRecord } from '@/hooks/queries/useGoodness';
+import { useStudent, useStudentClassroomTeachers, useStudentTrophyOverview } from '@/hooks/queries/useStudents';
 import useImageQuery from '@/hooks/useImageQuery';
-import StudentRecordTabs from './components/StudentRecordTabs';
-import UserViewLeft from './UserViewLeft';
+import { useAuth } from '@/hooks/useAuth';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
+import type { DetailNavGroup } from '@/@core/components/detail-page';
+import type { StudentBadnessRecord, StudentGoodnessRecord } from '@/types/apps/studentTypes';
+import StudentBadnessSection from './components/StudentBadnessSection';
+import StudentCertificateSection from './components/StudentCertificateSection';
+import StudentEducationSection from './components/StudentEducationSection';
+import StudentGoodnessSection from './components/StudentGoodnessSection';
+import StudentPersonalSection from './components/StudentPersonalSection';
+import StudentViewHeader from './components/StudentViewHeader';
+import { countLabel, toRecordList } from './utils/studentViewFormat';
 
 interface StudentViewPageProps {
   id: string;
 }
 
+/** หน้าโหลดข้อมูลนักเรียน โครงเหมือนหน้าจริง มี h1 เดียวเสมอ */
+const StudentViewSkeleton = () => (
+  <Grid container spacing={{ xs: 4, md: 6 }} role='status' aria-busy='true'>
+    <Grid size={12}>
+      <Card>
+        <CardContent sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 3, rowGap: 2 }}>
+          <Skeleton variant='rounded' sx={{ width: { xs: 56, sm: 72 }, height: { xs: 56, sm: 72 } }} />
+          <Box sx={{ flex: '1 1 0', minWidth: 0 }}>
+            <Typography
+              component='h1'
+              variant='h6'
+              aria-label='กำลังโหลดข้อมูลนักเรียน'
+              sx={{ lineHeight: 1.35 }}
+            >
+              <Skeleton variant='text' width='40%' sx={{ mb: 1 }} />
+            </Typography>
+            <Skeleton variant='text' width='60%' />
+          </Box>
+        </CardContent>
+        <CardContent>
+          <Skeleton variant='rounded' height={88} />
+        </CardContent>
+      </Card>
+    </Grid>
+    <Grid size={12}>
+      <Card>
+        <CardContent>
+          {Array.from({ length: 6 }).map((_, index) => (
+            <Skeleton key={index} variant='text' height={28} sx={{ mb: 1.5 }} />
+          ))}
+        </CardContent>
+      </Card>
+    </Grid>
+  </Grid>
+);
+
+/** หน้าเมื่อโหลดข้อมูลนักเรียนไม่สำเร็จ */
+const StudentViewError = () => (
+  <Grid container spacing={{ xs: 4, md: 6 }}>
+    <Grid size={12}>
+      <PageHeader
+        id='student-view-error-header'
+        icon={<AccountOutline />}
+        title='ข้อมูลนักเรียน'
+        breadcrumb={[{ label: 'รายชื่อนักเรียน', href: '/apps/student/list' }, { label: 'ไม่พบข้อมูล' }]}
+      />
+    </Grid>
+    <Grid size={12}>
+      <Card>
+        <CardContent>
+          <Typography variant='body1' sx={{ mb: 3 }}>
+            ไม่พบข้อมูลนักเรียน
+          </Typography>
+          <Button id='student-view-back-button' component={Link} href='/apps/student/list' variant='outlined'>
+            กลับไปรายชื่อนักเรียน
+          </Button>
+        </CardContent>
+      </Card>
+    </Grid>
+  </Grid>
+);
+
+/** หน้าดูข้อมูลนักเรียนรายคน ประกอบส่วนหัว การ์ดรายส่วน และเมนูนำทางส่วน */
 const StudentViewPage = ({ id }: StudentViewPageProps) => {
-  const { data: student } = useStudent(id);
+  const ability = useContext(AbilityContext);
+  const { user: authUser } = useAuth();
+  const { data: student, isLoading: isStudentLoading, isError: isStudentError } = useStudent(id);
   const { data: trophyOverview } = useStudentTrophyOverview(id);
-  const { data: teacherClassroom = [] } = useStudentClassroomTeachers(student?.classroom?.classroomId ?? '');
-
+  const { data: advisorsData = [] } = useStudentClassroomTeachers(student?.classroom?.classroomId ?? '');
   const avatarUrl = student?.user?.account?.avatar ?? '';
-  const { image, isLoading: imageLoading } = useImageQuery(avatarUrl);
+  const { image, isLoading: isImageLoading } = useImageQuery(avatarUrl);
+  const { data: goodnessData, isLoading: isGoodnessLoading, isError: isGoodnessError } = useStudentGoodnessRecords(
+    id,
+    0,
+    30,
+  );
+  const { data: badnessData, isLoading: isBadnessLoading, isError: isBadnessError } = useStudentBadnessRecords(id, 0, 30);
+  const { mutate: deleteGoodness } = useDeleteGoodnessRecord();
+  const { mutate: deleteBadness } = useDeleteBadnessRecord();
 
-  const fullName = student
-    ? `${student.user.account.title}${student.user.account.firstName} ${student.user.account.lastName}`
-    : '';
+  if (isStudentError) {
+    return <StudentViewError />;
+  }
+  if (isStudentLoading || !student) {
+    return <StudentViewSkeleton />;
+  }
 
-  const classroomName = student?.classroom
-    ? `${student.classroom.level?.levelName ?? ''} ${student.classroom.name ?? ''}`.trim()
-    : '-';
+  const goodnessRecords = toRecordList<StudentGoodnessRecord>(goodnessData);
+  const badnessRecords = toRecordList<StudentBadnessRecord>(badnessData);
+  const isEligibleForCertificate =
+    trophyOverview !== undefined && trophyOverview.totalTrophy > 0 && trophyOverview.goodScore > trophyOverview.badScore;
+  const canEdit = ability.can('update', 'student-edit-page');
+  const navGroups: DetailNavGroup[] = [
+    {
+      label: 'ข้อมูลนักเรียน',
+      items: [
+        { id: 'student-personal-section', label: 'ข้อมูลส่วนตัว', icon: <IdCard /> },
+        { id: 'student-education-section', label: 'ข้อมูลการศึกษา', icon: <School /> },
+      ],
+    },
+    {
+      label: 'ความประพฤติ',
+      items: [
+        {
+          id: 'student-goodness-section',
+          label: countLabel('บันทึกความดี', goodnessRecords.length),
+          icon: <HeartHandshake />,
+        },
+        {
+          id: 'student-badness-section',
+          label: countLabel('บันทึกความประพฤติ', badnessRecords.length),
+          icon: <AlertOutline />,
+        },
+      ],
+    },
+    ...(isEligibleForCertificate
+      ? [{ label: 'เอกสาร', items: [{ id: 'student-certificate-section', label: 'เกียรติบัตร', icon: <Trophy /> }] }]
+      : []),
+  ];
 
   return (
-    <Grid container spacing={6}>
-      {/* Back button */}
+    <Grid id='student-view-container' container spacing={{ xs: 4, md: 6 }}>
       <Grid size={12}>
-        <Button
-          component={Link}
-          href='/apps/student/list'
-          variant='text'
-          startIcon={<Icon icon='mdi:arrow-left' fontSize={18} />}
-          sx={{ color: 'text.secondary', fontWeight: 500 }}
-        >
-          ย้อนกลับ
-        </Button>
-      </Grid>
-
-      {/* Sidebar */}
-      <Grid size={{ xs: 12, md: 4 }}>
-        <UserViewLeft
-          user={student?.user}
+        <StudentViewHeader
+          student={student}
           trophyOverview={trophyOverview}
-          teacherClassroom={teacherClassroom}
-          isLoading={imageLoading}
-          image={image}
-          fullName={fullName}
-          classroomName={classroomName}
+          image={avatarUrl ? image : null}
+          isImageLoading={isImageLoading}
+          canEdit={canEdit}
         />
       </Grid>
-
-      {/* Main content */}
-      <Grid size={{ xs: 12, md: 8 }}>
-        <StudentRecordTabs studentId={id} student={student} trophyOverview={trophyOverview} />
+      <Grid size={12}>
+        <DetailLayout id='student-view-sections' ariaLabel='ส่วนของหน้าข้อมูลนักเรียน' groups={navGroups}>
+          <StudentPersonalSection student={student} />
+          <StudentEducationSection student={student} advisors={advisorsData} />
+          <StudentGoodnessSection
+            records={goodnessRecords}
+            isLoading={isGoodnessLoading}
+            isError={isGoodnessError}
+            user={authUser}
+            onDeleted={deleteGoodness}
+          />
+          <StudentBadnessSection
+            records={badnessRecords}
+            isLoading={isBadnessLoading}
+            isError={isBadnessError}
+            user={authUser}
+            onDeleted={deleteBadness}
+          />
+          {isEligibleForCertificate ? (
+            <StudentCertificateSection account={student.user.account} trophyOverview={trophyOverview} />
+          ) : null}
+        </DetailLayout>
       </Grid>
     </Grid>
   );

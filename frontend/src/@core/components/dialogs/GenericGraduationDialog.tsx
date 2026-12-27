@@ -2,11 +2,9 @@
 
 import { memo, useState } from 'react';
 import { alpha, Box } from '@mui/material';
-import { RiGraduationCapLine } from 'react-icons/ri';
-
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
-
 import { Button, Dialog, DialogActions, DialogContent, Typography } from '@mui/material';
+import { RiGraduationCapLine } from '@/@core/components/icon/lucide';
 
 interface GenericGraduationDialogProps {
   open: boolean;

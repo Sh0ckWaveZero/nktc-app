@@ -34,7 +34,7 @@ const TableHeaderGroup = (props: TableHeaderProps) => {
             container
             spacing={2}
             sx={{
-              p: 5,
+              p: { xs: 2.5, sm: 3 },
               alignItems: 'center',
               justifyContent: 'flex-start',
             }}
@@ -51,7 +51,7 @@ const TableHeaderGroup = (props: TableHeaderProps) => {
                   size='large'
                   id='record-group-add-students-button'
                   variant='outlined'
-                  sx={{ fontSize: 16, fontWeight: 500, height: 56 }}
+                  sx={{ fontSize: 16, fontWeight: 500, minHeight: { xs: 44, sm: 40 }, height: 'auto' }}
                   onClick={onOpenSelectStudents}
                 >
                   เพิ่มชื่อ
@@ -70,7 +70,7 @@ const TableHeaderGroup = (props: TableHeaderProps) => {
                   size='large'
                   id='record-group-add-classroom-button'
                   variant='outlined'
-                  sx={{ fontSize: 16, fontWeight: 500, height: 56 }}
+                  sx={{ fontSize: 16, fontWeight: 500, minHeight: { xs: 44, sm: 40 }, height: 'auto' }}
                   onClick={onOpenClassroom}
                 >
                   เพิ่มชั้นเรียน
@@ -88,7 +88,7 @@ const TableHeaderGroup = (props: TableHeaderProps) => {
           <Grid
             container
             sx={{
-              p: 5,
+              p: { xs: 2.5, sm: 3 },
               alignItems: 'center',
               justifyContent: 'flex-end',
             }}
@@ -105,7 +105,7 @@ const TableHeaderGroup = (props: TableHeaderProps) => {
                   size='large'
                   id='record-group-add-detail-button'
                   variant='contained'
-                  sx={{ fontSize: 16, fontWeight: 500, height: 56 }}
+                  sx={{ fontSize: 16, fontWeight: 500, minHeight: { xs: 44, sm: 40 }, height: 'auto' }}
                   disabled={isEmpty(students)}
                   onClick={onOpenGoodnessDetail}
                 >

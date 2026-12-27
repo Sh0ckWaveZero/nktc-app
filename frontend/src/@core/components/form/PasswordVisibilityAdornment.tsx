@@ -1,7 +1,7 @@
-import { EyeOffOutline, EyeOutline } from 'mdi-material-ui';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import Tooltip from '@mui/material/Tooltip';
+import { EyeOffOutline, EyeOutline } from '@/@core/components/icon/lucide';
 
 interface PasswordVisibilityAdornmentProps {
   showPassword: boolean;

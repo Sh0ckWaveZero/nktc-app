@@ -65,7 +65,6 @@ const StyledBoxForShadow = styled(Box)<BoxProps>(({ theme }) => ({
 const Navigation = (props: Props) => {
   // ** Props
   const {
-    hidden,
     navHover,
     settings,
     verticalNavItems,
@@ -113,8 +112,8 @@ const Navigation = (props: Props) => {
       {(beforeVerticalNavMenuContentPosition === 'static' || !beforeVerticalNavMenuContent) && (
         <StyledBoxForShadow ref={shadowRef} sx={getScrollShadowStyles(theme, skin)} />
       )}
-      <Box sx={{ position: 'relative', overflow: 'hidden' }}>
-        <NavScrollArea hidden={hidden} onScroll={scrollMenu}>
+      <Box sx={{ position: 'relative', overflow: 'hidden', flex: 1, minHeight: 0, '& > .ps': { height: '100%' } }}>
+        <NavScrollArea onScroll={scrollMenu}>
           {beforeVerticalNavMenuContent && beforeVerticalNavMenuContentPosition === 'static'
             ? beforeVerticalNavMenuContent(props)
             : null}
@@ -127,7 +126,7 @@ const Navigation = (props: Props) => {
                 pt: 0,
                 transition: 'padding .25s ease',
                 '& > :first-of-type': { mt: '0' },
-                pr: !navCollapsed || navHover ? 4.5 : 1.25,
+                pr: navCollapsed ? 1.25 : 4.5,
               }}
             >
               <VerticalNavItems

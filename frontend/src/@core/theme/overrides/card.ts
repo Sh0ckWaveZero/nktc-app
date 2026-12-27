@@ -24,17 +24,18 @@ const Card = (theme: Theme, skin: Skin) => {
       styleOverrides: {
         root: {
           padding: theme.spacing(5),
+          [theme.breakpoints.down('sm')]: { padding: theme.spacing(4) },
           '& + .MuiCardContent-root, & + .MuiCollapse-root .MuiCardContent-root': {
             paddingTop: 0,
           },
           '& .MuiCardHeader-subheader': {
-            fontSize: '0.875rem',
+            fontSize: '0.8125rem',
           },
         },
         title: {
           lineHeight: 1,
           fontWeight: 500,
-          fontSize: '1.25rem',
+          fontSize: '1.125rem',
           letterSpacing: '0.0125em',
         },
         action: {
@@ -47,11 +48,13 @@ const Card = (theme: Theme, skin: Skin) => {
       styleOverrides: {
         root: {
           padding: theme.spacing(5),
+          [theme.breakpoints.down('sm')]: { padding: theme.spacing(4) },
           '& + .MuiCardContent-root': {
             paddingTop: 0,
           },
           '&:last-of-type': {
             paddingBottom: theme.spacing(5),
+            [theme.breakpoints.down('sm')]: { paddingBottom: theme.spacing(4) },
           },
           '& + .MuiCardActions-root': {
             paddingTop: 0,
@@ -63,6 +66,7 @@ const Card = (theme: Theme, skin: Skin) => {
       styleOverrides: {
         root: {
           padding: theme.spacing(5),
+          [theme.breakpoints.down('sm')]: { padding: theme.spacing(3, 4) },
           '&.card-action-dense': {
             padding: theme.spacing(0, 2.5, 2.5),
             '.MuiCard-root .MuiCardMedia-root + &': {

@@ -1,7 +1,6 @@
-import RestartAltOutlined from '@mui/icons-material/RestartAltOutlined';
 import { Button } from '@mui/material';
-
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import { RestartAltOutlined } from '@/@core/components/icon/lucide';
 
 interface ResetCheckInButtonProps {
   isResetting: boolean;

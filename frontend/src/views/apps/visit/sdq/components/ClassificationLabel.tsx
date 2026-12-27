@@ -10,7 +10,7 @@ const ClassificationLabel = ({ classification, label }: { classification: SdqCla
   return classification === 'normal' ? (
     <Typography variant='body2'>{text}</Typography>
   ) : (
-    <Chip size='small' color={CLASSIFICATION_CHIP_COLOR[classification]} label={text} sx={{ color: 'common.black' }} />
+    <Chip size='small' color={CLASSIFICATION_CHIP_COLOR[classification]} label={text} />
   );
 };
 

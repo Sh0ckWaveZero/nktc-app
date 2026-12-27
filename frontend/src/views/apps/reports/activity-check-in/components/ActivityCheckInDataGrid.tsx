@@ -1,5 +1,6 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import { Box, Paper, Typography } from '@mui/material';
 
 import { CheckboxStyled } from '@/@core/components/mui/table/CheckboxStyled';
@@ -76,7 +77,12 @@ const ActivityCheckInDataGrid = ({
         flexDirection: 'column',
       }}
     >
-      <TableContainerCustom id='activity-checkin-students-table-container' component={Paper}>
+      <TableContainerCustom
+        id='activity-checkin-students-table-container'
+        component={Paper}
+        data-status-columns={STATUS_COLUMNS.length}
+        style={{ '--status-columns': STATUS_COLUMNS.length } as CSSProperties}
+      >
         <TableCustom id='activity-checkin-students-table' stickyHeader size='small'>
           <TableHeadCustom id='activity-checkin-students-table-head'>
             <TableHeaderRowCustom id='activity-checkin-students-table-header-row'>
@@ -103,6 +109,7 @@ const ActivityCheckInDataGrid = ({
                       checked={isAllChecked}
                       indeterminate={selectedCount > 0 && !isAllChecked}
                       disabled={isSelectAllDisabled}
+                      slotProps={{ input: { 'aria-label': `เลือก${label}ทั้งหมด` } }}
                     />
                   </SelectAllHeaderCell>
                 );
@@ -133,6 +140,7 @@ const ActivityCheckInDataGrid = ({
                 const isLastRow = index === paginatedStudents.length - 1;
                 const isLocked = hasSavedCheckIn || row.status === 'internship';
                 const account = row.user?.account ?? row;
+                const fullName = `${account.title}${account.firstName} ${account.lastName}`;
 
                 return (
                   <TableRowCustom key={row.id} id={`activity-checkin-students-table-row-${row.id}`}>
@@ -140,10 +148,10 @@ const ActivityCheckInDataGrid = ({
                       id={`activity-checkin-students-table-cell-fullname-${row.id}`}
                       isLastRow={isLastRow}
                       avatarRow={{ ...row, ...account }}
-                      fullName={`${account.title}${account.firstName} ${account.lastName}`}
+                      fullName={fullName}
                       studentId={row.studentId}
                     />
-                    {STATUS_COLUMNS.map(({ field, color }) => (
+                    {STATUS_COLUMNS.map(({ field, color, label }) => (
                       <StatusCheckboxCell
                         key={field}
                         id={`activity-checkin-students-table-cell-${field}-${row.id}`}
@@ -157,6 +165,7 @@ const ActivityCheckInDataGrid = ({
                           checked={checkedIds[field].has(row.id)}
                           disabled={isLocked}
                           sx={{ padding: '4px' }}
+                          slotProps={{ input: { 'aria-label': `${label}: ${fullName}` } }}
                         />
                       </StatusCheckboxCell>
                     ))}

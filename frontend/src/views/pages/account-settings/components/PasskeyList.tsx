@@ -6,9 +6,8 @@ import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded';
-
 import type { PasskeyRecord } from '../hooks/useAuthenticationMethods';
+import { DeleteOutlineRounded } from '@/@core/components/icon/lucide';
 
 const passkeyDateFormatter = new Intl.DateTimeFormat('th-TH', {
   day: 'numeric',

@@ -2,11 +2,7 @@
 
 // ** React Imports
 import React, { type Ref } from 'react';
-
-// ** Next Import
 import { usePathname } from 'next/navigation';
-
-// ** MUI Imports
 import Box from '@mui/material/Box';
 import Fade from '@mui/material/Fade';
 import List from '@mui/material/List';
@@ -14,32 +10,18 @@ import Paper from '@mui/material/Paper';
 import { styled, useTheme, type Theme } from '@mui/material/styles';
 import ClickAwayListener from '@mui/material/ClickAwayListener';
 import MuiListItem, { ListItemProps } from '@mui/material/ListItem';
-
-// ** Third Party Imports
 import clsx from 'clsx';
-
-// ** Icons Imports
-import ChevronDown from 'mdi-material-ui/ChevronDown';
-import ChevronLeft from 'mdi-material-ui/ChevronLeft';
-import ChevronRight from 'mdi-material-ui/ChevronRight';
-
-// ** Theme Config Import
 import themeConfig from '@/configs/themeConfig';
-
-// ** Types
 import { NavGroup } from '@/@core/layouts/types';
 import { Settings } from '@/@core/context/settingsContext';
-
-// ** Custom Components Imports
 import HorizontalNavItems from './HorizontalNavItems';
 import { useNavGroupMenu } from './useNavGroupMenu';
 import HorizontalNavItemLabel from './HorizontalNavItemLabel';
 import NavItemBadge from '@/@core/layouts/components/shared-components/NavItemBadge';
 import CanViewNavGroup from '@/layouts/components/acl/CanViewNavGroup';
-
-// ** Utils
 import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
 import { hasActiveChild } from '@/@core/layouts/utils';
+import { ChevronDown, ChevronLeft, ChevronRight } from '@/@core/components/icon/lucide';
 
 interface Props {
   item: NavGroup;
@@ -112,7 +94,7 @@ const getGroupRowStyles = (theme: Theme, menuOpen: boolean, hasParent?: boolean)
   ...(!hasParent
     ? {
         px: 5.5,
-        borderRadius: 3.5,
+        borderRadius: 'var(--shape-control, 6px)',
         '&.Mui-selected': {
           boxShadow: 3,
           backgroundImage: `linear-gradient(98deg, ${theme.palette.customColors.primaryGradient}, ${theme.palette.primary.main} 94%)`,

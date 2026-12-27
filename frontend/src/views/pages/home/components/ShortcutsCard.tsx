@@ -1,7 +1,6 @@
 'use client';
 
 import NextLink from 'next/link';
-
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Grid from '@mui/material/Grid';
@@ -10,9 +9,8 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import Typography from '@mui/material/Typography';
-import ChevronRight from 'mdi-material-ui/ChevronRight';
-
 import type { ShortcutGroup } from '../teacher-home-shortcuts';
+import { ChevronRight } from '@/@core/components/icon/lucide';
 
 interface ShortcutsCardProps {
   groups: ShortcutGroup[];

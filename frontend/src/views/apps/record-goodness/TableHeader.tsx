@@ -40,8 +40,7 @@ const TableHeader = ({ fullName, id, onChangeFullName, onChangeId, onSearch, onC
     <Box
       id='record-goodness-individual-filter-container-grid'
       sx={{
-        px: { xs: 4, sm: 5 },
-        py: { xs: 3, sm: 3.5 },
+        p: { xs: 4, sm: 5 },
         borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
       }}
     >

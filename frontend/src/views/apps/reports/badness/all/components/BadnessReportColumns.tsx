@@ -22,6 +22,7 @@ export const useBadnessReportColumns = ({ isMobile, onDetailClick }: UseBadnessR
           <Typography
             noWrap
             variant='subtitle2'
+            component='span'
             sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
           >
             {studentId}
@@ -45,6 +46,7 @@ export const useBadnessReportColumns = ({ isMobile, onDetailClick }: UseBadnessR
               <Typography
                 noWrap
                 variant='subtitle2'
+                component='span'
                 sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
               >
                 {fullName}
@@ -67,7 +69,11 @@ export const useBadnessReportColumns = ({ isMobile, onDetailClick }: UseBadnessR
         return (
           <Tooltip title={name} arrow>
             <span>
-              <Typography variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
+              <Typography
+                variant='subtitle2'
+                component='span'
+                sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+              >
                 {name}
               </Typography>
             </span>
@@ -108,7 +114,11 @@ export const useBadnessReportColumns = ({ isMobile, onDetailClick }: UseBadnessR
       renderCell: ({ row }: any) => {
         const { badnessScore } = row;
         return (
-          <Typography variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
+          <Typography
+            variant='subtitle2'
+            component='span'
+            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+          >
             {badnessScore}
           </Typography>
         );

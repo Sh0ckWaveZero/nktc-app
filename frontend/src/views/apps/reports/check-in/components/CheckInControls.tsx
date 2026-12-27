@@ -59,7 +59,7 @@ const CheckInControls = ({
   noteValue = '',
   onNoteChange,
 }: CheckInControlsProps) => {
-  const controlHeight = isMobile ? '3rem' : '2.75rem';
+  const controlHeight = isMobile ? '2.75rem' : '2.5rem';
   const selectLayout = { isMobile, size: formSize, fontSize: inputFontSize, height: controlHeight };
   const isLocked = loading || !defaultClassroom?.id || hasSavedCheckIn;
 

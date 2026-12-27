@@ -1,7 +1,8 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import { DataGrid, type GridColDef, type GridRenderCellParams, type GridRowSelectionModel } from '@mui/x-data-grid';
+import type { GridColDef, GridRenderCellParams, GridRowSelectionModel } from '@mui/x-data-grid';
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import { getStudentName } from '@/utils/student';
 
@@ -125,7 +126,7 @@ const ClassroomStudentSelection = ({
         </Button>
       </Box>
     </Box>
-    <DataGrid
+    <AppDataGrid
       autoHeight
       checkboxSelection
       columns={columns}
@@ -147,28 +148,7 @@ const ClassroomStudentSelection = ({
           labelRowsPerPage: 'แสดง:',
         },
       }}
-      sx={{
-        minHeight: 300,
-        my: 2,
-        '& .MuiDataGrid-row': {
-          '&:hover': {
-            backgroundColor: 'action.hover',
-          },
-          maxHeight: 'none !important',
-        },
-        '& .MuiDataGrid-cell': {
-          display: 'flex',
-          alignItems: 'center',
-          lineHeight: 'unset !important',
-          maxHeight: 'none !important',
-          overflow: 'visible',
-          whiteSpace: 'normal',
-          wordWrap: 'break-word',
-        },
-        '& .MuiDataGrid-renderingZone': {
-          maxHeight: 'none !important',
-        },
-      }}
+      sx={{ minHeight: 300, my: 2 }}
     />
   </Box>
 );

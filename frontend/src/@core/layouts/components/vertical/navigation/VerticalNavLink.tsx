@@ -3,6 +3,7 @@ import { ElementType } from 'react';
 
 // ** Navigation Components
 import NavMenuText from './NavMenuText';
+import Translations from '@/layouts/components/Translations';
 
 // ** Next Imports
 import Link from 'next/link';
@@ -14,6 +15,7 @@ import { styled } from '@mui/material/styles';
 import Box, { BoxProps } from '@mui/material/Box';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemButton, { ListItemButtonProps } from '@mui/material/ListItemButton';
+import Tooltip from '@mui/material/Tooltip';
 import Icon from '@/@core/components/icon';
 
 // ** Configs Import
@@ -51,27 +53,24 @@ const MenuNavLink = styled(ListItemButton)<
   }
 >(({ theme }) => ({
   width: '100%',
-  borderTopRightRadius: 100,
-  borderBottomRightRadius: 100,
+  borderRadius: 'var(--shape-control, 6px)',
   color: theme.palette.text.primary,
   transition: 'padding-left .25s ease-in-out',
   '&.active': {
     '&, &:hover': {
-      boxShadow: theme.shadows[3],
-      backgroundImage: `linear-gradient(98deg, ${theme.palette.customColors.primaryGradient}, ${theme.palette.primary.main} 94%)`,
+      boxShadow: 'none',
+      backgroundColor: theme.palette.action.selected,
     },
     '& .nav-text-inner, & .MuiListItemIcon-root': {
-      color: `${theme.palette.primary.contrastText} !important`,
+      color: `${theme.palette.primary.main} !important`,
     },
+    '& .nav-text-inner': { fontWeight: 600 },
   },
   '& .nav-text-inner': {
-    display: 'inline-block',
-    whiteSpace: 'nowrap',
-    transform: 'translateX(0)',
-    transition: 'transform 1.5s ease-in-out',
-  },
-  '&:hover .nav-text-inner': {
-    transform: 'translateX(var(--nav-scroll-dist, 0px))',
+    display: 'block',
+    whiteSpace: 'normal',
+    overflowWrap: 'anywhere',
+    lineHeight: 1.35,
   },
 }));
 
@@ -96,10 +95,12 @@ const VerticalNavLinkIcon = ({ icon, isRail, hasParent }: VerticalNavLinkIconPro
     sx={{
       color: 'text.primary',
       transition: 'margin .25s ease-in-out',
+      minWidth: 0,
+      justifyContent: 'center',
       ...(isRail ? { mr: 0 } : { mr: 2.5 }),
       ...(hasParent ? { ml: 1.25, mr: 3.75 } : {}), // This line should be after the isRail condition for proper styling
       '& svg': {
-        fontSize: hasParent ? '0.875rem' : '1.5rem',
+        fontSize: hasParent ? '1rem' : '1.25rem',
       },
     }}
   >
@@ -110,7 +111,6 @@ const VerticalNavLinkIcon = ({ icon, isRail, hasParent }: VerticalNavLinkIconPro
 const VerticalNavLink = ({
   item,
   parent,
-  navHover,
   settings,
   navVisible,
   isSubToSub,
@@ -126,7 +126,7 @@ const VerticalNavLink = ({
 
   const icon = parent && !item.icon ? themeConfig.navSubItemIcon : item.icon;
 
-  const isRail = Boolean(navCollapsed && !navHover);
+  const isRail = Boolean(navCollapsed && !navVisible);
 
   return (
     <CanViewNavLink navLink={item}>
@@ -134,45 +134,55 @@ const VerticalNavLink = ({
         disablePadding
         className='nav-link'
         sx={{
-          mt: 1.5,
-          px: '0 !important',
+          mt: 0.5,
+          px: '1 !important',
           pointerEvents: item.disabled ? 'none' : 'auto',
           opacity: item.disabled ? 0.5 : 1,
         }}
       >
-        <MenuNavLink
-          component={Link}
-          href={item.path === undefined ? '/' : item.path}
-          {...(item.openInNewTab ? { target: '_blank' } : {})}
-          {...(item.disabled && { tabIndex: -1 })}
-          className={isNavLinkActive(item.path, pathname) ? 'active' : ''}
-          onClick={(e) => {
-            if (item.path === undefined) {
-              e.preventDefault();
-              e.stopPropagation();
-            }
-            if (navVisible) {
-              toggleNavVisibility();
-            }
-          }}
-          sx={{
-            py: 2.25,
-            ...(item.disabled ? { pointerEvents: 'none' } : { cursor: 'pointer' }),
-            ...getNavRowPadding(isRail, collapsedNavWidth, navigationBorderWidth),
+        <Tooltip
+          title={isRail ? <Translations text={item.title} /> : undefined}
+          placement='right'
+          enterDelay={250}
+          arrow
+          disableInteractive={false}
+          slotProps={{
+            tooltip: { sx: { color: 'common.white', bgcolor: 'grey.900' } },
+            arrow: { sx: { color: 'grey.900' } },
           }}
         >
-          {isSubToSub ? null : <VerticalNavLinkIcon icon={icon} isRail={isRail} hasParent={!!parent} />}
-
-          <MenuItemTextMetaWrapper
+          <MenuNavLink
+            component={Link}
+            href={item.path === undefined ? '/' : item.path}
+            {...(item.openInNewTab ? { target: '_blank' } : {})}
+            aria-label={item.title}
+            {...(item.disabled && { tabIndex: -1 })}
+            className={isNavLinkActive(item.path, pathname) ? 'active' : ''}
+            onClick={(e) => {
+              if (item.path === undefined) {
+                e.preventDefault();
+                e.stopPropagation();
+              }
+              if (navVisible) toggleNavVisibility();
+            }}
             sx={{
-              ...(isSubToSub ? { ml: 9 } : {}),
-              opacity: isRail ? 0 : 1,
+              ...(isRail
+                ? { p: 0, width: '40px !important', minWidth: 40, maxWidth: 40, height: 40, minHeight: 40, mx: 'auto', justifyContent: 'center' }
+                : { py: 1.1, minHeight: 38 }),
+              ...(item.disabled ? { pointerEvents: 'none' } : { cursor: 'pointer' }),
+              ...getNavRowPadding(isRail, collapsedNavWidth, navigationBorderWidth),
             }}
           >
-            <NavMenuText text={item.title} collapsed={isRail} />
-            <NavItemBadge item={item} />
-          </MenuItemTextMetaWrapper>
-        </MenuNavLink>
+            {isSubToSub ? null : <VerticalNavLinkIcon icon={icon} isRail={isRail} hasParent={!!parent} />}
+
+            {!isRail && (
+              <MenuItemTextMetaWrapper sx={{ ...(isSubToSub ? { ml: 9 } : {}) }}>
+                <NavMenuText text={item.title} collapsed={false} />
+                <NavItemBadge item={item} />
+              </MenuItemTextMetaWrapper>
+            )}
+          </MenuNavLink>
+        </Tooltip>
       </ListItem>
     </CanViewNavLink>
   );

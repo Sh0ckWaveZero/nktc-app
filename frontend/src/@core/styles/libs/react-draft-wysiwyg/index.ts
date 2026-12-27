@@ -75,7 +75,7 @@ export const EditorWrapper = styled('div')(({ theme }) => ({
       '& .rdw-link-modal-btn, & .rdw-embedded-modal-btn, & .rdw-image-modal-btn': {
         border: 0,
         lineHeight: 1.71,
-        borderRadius: '5px',
+        borderRadius: theme.shape.borderRadius,
         letterSpacing: '0.3px',
         textTransform: 'uppercase',
         fontWeight: theme.typography.fontWeightMedium,

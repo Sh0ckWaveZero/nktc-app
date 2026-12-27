@@ -41,17 +41,18 @@ const Transition = forwardRef(function Transition(
 const ImgStyled = styled('img')(({ theme }) => ({
   width: 120,
   height: 120,
-  marginRight: theme.spacing(6.25),
+  marginRight: theme.spacing(2),
+  [theme.breakpoints.down('sm')]: { marginRight: 0 },
   borderRadius: theme.shape.borderRadius,
 }));
 
 const ResetButtonStyled = styled(Button)<ButtonProps>(({ theme }) => ({
-  marginLeft: theme.spacing(4.5),
+  marginLeft: theme.spacing(2),
   [theme.breakpoints.down('sm')]: {
     width: '100%',
     marginLeft: 0,
     textAlign: 'center',
-    marginTop: theme.spacing(4),
+    marginTop: theme.spacing(2),
   },
 }));
 
@@ -155,7 +156,7 @@ const DialogAddCard = (props: DialogAddCardProps) => {
 
   return (
     <Dialog fullWidth open={show} maxWidth='sm' scroll='body' onClose={handleClose} slots={{ transition: Transition }}>
-      <DialogContent sx={{ pb: 8, px: { xs: 8, sm: 15 }, pt: { xs: 8, sm: 12.5 }, position: 'relative' }}>
+      <DialogContent sx={{ pb: { xs: 3, sm: 5 }, px: { xs: 2.5, sm: 5 }, pt: { xs: 5, sm: 7 }, position: 'relative' }}>
         <IconButton
           id='record-goodness-close-button'
           aria-label='ปิด'
@@ -170,7 +171,7 @@ const DialogAddCard = (props: DialogAddCardProps) => {
             บันทึกความดี
           </Typography>
         </Box>
-        <Grid container spacing={6}>
+        <Grid container spacing={{ xs: 2.5, sm: 3 }}>
           <Grid
             sx={{
               display: 'flex',
@@ -190,7 +191,7 @@ const DialogAddCard = (props: DialogAddCardProps) => {
             )}
           </Grid>
           <Grid size={12}>
-            <Grid container spacing={6}>
+            <Grid container spacing={{ xs: 2.5, sm: 3 }}>
               <Grid
                 size={{
                   xs: 12,
@@ -323,7 +324,7 @@ const DialogAddCard = (props: DialogAddCardProps) => {
           </Grid>
         </Grid>
       </DialogContent>
-      <DialogActions sx={{ pb: { xs: 8, sm: 12.5 }, justifyContent: 'center' }}>
+      <DialogActions sx={{ px: { xs: 2.5, sm: 5 }, pb: { xs: 3, sm: 5 }, justifyContent: 'center', flexWrap: 'wrap', gap: 1 }}>
         <Button id='record-goodness-save-button' variant='contained' sx={{ mr: 1 }} onClick={handleSubmit}>
           บันทึกความดี
         </Button>

@@ -18,6 +18,7 @@ import Icon from '@/@core/components/icon';
 // ** Custom Components Imports
 import { Controller } from 'react-hook-form';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
+import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
 interface TableHeaderProps {
   control: any;
@@ -154,7 +155,7 @@ const StudentAutocomplete = React.memo(({ value, onChange, students, loadingStud
                     {startAdornment}
                   </>
                 ),
-                sx: { height: { xs: 44, sm: 48 }, borderRadius: 2, bgcolor: 'background.paper' },
+                sx: { height: { xs: 44, sm: 48 }, borderRadius: SHAPE_TOKENS.control, bgcolor: 'background.paper' },
               },
               inputLabel: {
                 ...(params.slotProps?.inputLabel ?? {}),
@@ -189,7 +190,7 @@ const TableHeader = (props: TableHeaderProps) => {
 
   return (
     <Box id='goodness-report-header-container'>
-      <Grid container spacing={6} sx={{ alignItems: 'flex-start' }}>
+      <Grid container spacing={{ xs: 2.5, sm: 3 }} sx={{ alignItems: 'flex-start' }}>
         <Grid size={{ xs: 12, md: showDatePicker ? 3.5 : 5 }}>
           <FormControl fullWidth>
             <Controller
@@ -250,7 +251,7 @@ const TableHeader = (props: TableHeaderProps) => {
                                 {startAdornment}
                               </>
                             ),
-                            sx: { height: { xs: 44, sm: 48 }, borderRadius: 2, bgcolor: 'background.paper' },
+                            sx: { height: { xs: 44, sm: 48 }, borderRadius: SHAPE_TOKENS.control, bgcolor: 'background.paper' },
                           },
                           inputLabel: {
                             ...(params.slotProps?.inputLabel ?? {}),
@@ -276,6 +277,7 @@ const TableHeader = (props: TableHeaderProps) => {
                 control={control}
                 render={({ field: { value, onChange } }) => (
                   <ThaiDatePicker
+                    density='compact'
                     label={datePickLabel}
                     value={value}
                     onChange={onChange}
@@ -284,14 +286,8 @@ const TableHeader = (props: TableHeaderProps) => {
                         fullWidth: true,
                         placeholder: 'ระบุวันที่',
                         sx: {
-                          '& .MuiOutlinedInput-root': {
-                            height: { xs: 44, sm: 48 },
-                            borderRadius: 2,
-                            bgcolor: 'background.paper',
-                          },
-                          '& .MuiInputLabel-root': {
-                            transform: 'translate(14px, -9px) scale(0.75)',
-                          },
+                          '& .MuiPickersOutlinedInput-root': { bgcolor: 'background.paper' },
+                          '& .MuiInputLabel-root': { transform: 'translate(14px, -9px) scale(0.75)' },
                         },
                         slotProps: {
                           input: {

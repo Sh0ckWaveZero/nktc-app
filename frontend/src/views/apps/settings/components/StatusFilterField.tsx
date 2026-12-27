@@ -18,6 +18,7 @@ const StatusFilterField = ({ id, value, onChange }: StatusFilterFieldProps) => (
     select
     fullWidth
     label='สถานะ'
+    placeholder='สถานะ'
     value={value}
     onChange={(event) => onChange(event.target.value as StatusFilter)}
   >

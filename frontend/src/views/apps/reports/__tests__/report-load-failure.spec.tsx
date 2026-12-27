@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { ThemeProvider, createTheme } from '@mui/material';
+import { ThemeProvider } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,6 +11,7 @@ import FlagpoleDailyReportPage from '../activity-check-in/daily/ActivityCheckInD
 import ActivitySummaryReportPage from '../activity-check-in/summary/ActivityCheckInSummaryReportPage';
 import ActivityDailyReportPage from '../check-in/daily/CheckInDailyReportPage';
 import FlagpoleSummaryReportPage from '../check-in/summary/CheckInSummaryReportPage';
+import { appTheme } from '@/@core/theme/__tests__/fixtures';
 
 const http = vi.hoisted(() => ({ get: vi.fn() }));
 const auth = vi.hoisted(() => ({
@@ -42,7 +43,7 @@ let failing: RegExp | null;
 const renderPage = (Page: ComponentType, subject: string) =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } })}>
-      <ThemeProvider theme={createTheme()}>
+      <ThemeProvider theme={appTheme}>
         <AbilityContext.Provider value={buildAbilityFor('Teacher', subject)}>
           <Page />
         </AbilityContext.Provider>

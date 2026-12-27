@@ -3,11 +3,11 @@
 import Alert from '@mui/material/Alert';
 import Grid from '@mui/material/Grid';
 import Skeleton from '@mui/material/Skeleton';
-
 import type { TeacherHomeOverview } from '../hooks/useTeacherHomeOverview';
 import ProgressCard from './ProgressCard';
 import StudentListCard from './StudentListCard';
 import TodayCheckInCard from './TodayCheckInCard';
+import { ClipboardCheck, HomeHeart, Trophy, AlertCircle } from '@/@core/components/icon/lucide';
 
 const AdvisorClassroomSkeleton = () => (
   <>
@@ -67,6 +67,8 @@ const AdvisorClassroomSection = ({ overview }: AdvisorClassroomSectionProps) => 
         <ProgressCard
           id='sdq'
           title='ประเมิน SDQ'
+          icon={<ClipboardCheck />}
+          color='warning'
           done={visitProgress.screened}
           total={visitProgress.total}
           isError={isVisitsError}
@@ -78,6 +80,8 @@ const AdvisorClassroomSection = ({ overview }: AdvisorClassroomSectionProps) => 
         <ProgressCard
           id='visit'
           title='เยี่ยมบ้าน'
+          icon={<HomeHeart />}
+          color='success'
           done={visitProgress.visited}
           total={visitProgress.total}
           isError={isVisitsError}
@@ -90,6 +94,8 @@ const AdvisorClassroomSection = ({ overview }: AdvisorClassroomSectionProps) => 
         <StudentListCard
           id='follow-up'
           title='พฤติกรรมไม่เหมาะสมตั้งแต่ 2 ครั้ง'
+          icon={<AlertCircle />}
+          color='error'
           emptyText='ไม่มีนักเรียนที่ถูกบันทึกตั้งแต่ 2 ครั้ง'
           rows={studentsToFollowUp}
         />
@@ -98,6 +104,8 @@ const AdvisorClassroomSection = ({ overview }: AdvisorClassroomSectionProps) => 
         <StudentListCard
           id='goodness'
           title='ทำความดีมากที่สุด'
+          icon={<Trophy />}
+          color='success'
           emptyText='ยังไม่มีบันทึกความดีของนักเรียนในห้อง'
           rows={topGoodnessStudents}
         />

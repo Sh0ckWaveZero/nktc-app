@@ -14,14 +14,13 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { memo } from 'react';
 import { Controller } from 'react-hook-form';
-
 import { useEditTeacherForm } from '@/hooks/features/teacher/useEditTeacherForm';
 import IconifyIcon from '@/@core/components/icon';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import { Teacher } from '@/views/apps/teacher/list/utils/teacherUtils';
 import { JOB_TITLES, STATUS_OPTIONS } from '@/views/apps/teacher/list/constants';
-import { FcCalendar } from 'react-icons/fc';
 import { PatternFormat } from 'react-number-format';
+import { FcCalendar } from '@/@core/components/icon/lucide';
 
 interface DialogEditUserInfoProps {
   show: boolean;
@@ -78,9 +77,9 @@ const DialogEditUserInfo = ({ show, data, onClose, onSubmitForm }: DialogEditUse
         <DialogContent
           sx={{
             position: 'relative',
-            pb: 8,
-            px: [5, 15],
-            pt: [8, 12.5],
+            pb: { xs: 3, sm: 5 },
+            px: { xs: 2.5, sm: 5 },
+            pt: { xs: 5, sm: 7 },
           }}
         >
           <IconButton
@@ -92,13 +91,13 @@ const DialogEditUserInfo = ({ show, data, onClose, onSubmitForm }: DialogEditUse
             <IconifyIcon icon='mdi:close' />
           </IconButton>
 
-          <Box sx={{ mb: 8, textAlign: 'center' }}>
+          <Box sx={{ mb: { xs: 4, sm: 5 }, textAlign: 'center' }}>
             <Typography id='dialog-edit-user-info-title' variant='h5' sx={{ mb: 3 }}>
               แก้ไขข้อมูลของครู/อาจารย์
             </Typography>
           </Box>
 
-          <Grid container spacing={6}>
+          <Grid container spacing={{ xs: 2.5, sm: 3 }}>
             <Grid size={{ sm: 6, xs: 12 }}>
               <FormControl fullWidth error={Boolean(errors.firstName)}>
                 <Controller
@@ -274,8 +273,8 @@ const DialogEditUserInfo = ({ show, data, onClose, onSubmitForm }: DialogEditUse
         <DialogActions
           sx={{
             justifyContent: 'center',
-            px: [5, 15],
-            pb: [8, 12.5],
+            px: { xs: 2.5, sm: 5 },
+            pb: { xs: 3, sm: 5 },
           }}
         >
           <Button variant='contained' sx={{ mr: 1 }} type='submit'>

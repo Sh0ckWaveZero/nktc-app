@@ -2,9 +2,7 @@
 
 import { Box, Dialog, Grid, IconButton, styled, useMediaQuery, useTheme } from '@mui/material';
 import React, { useContext, useMemo } from 'react';
-
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
-import CloseIcon from '@mui/icons-material/Close';
 import TableHeader from '@/views/apps/reports/goodness/TableHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
@@ -14,6 +12,8 @@ import { useBadnessReportColumns } from './components/BadnessReportColumns';
 import { BadnessReportHeader } from './components/BadnessReportHeader';
 import { BadnessReportDataGrid } from './components/BadnessReportDataGrid';
 import { BadnessReportMobileView } from './components/BadnessReportMobileView';
+import Card from '@mui/material/Card';
+import { Close as CloseIcon } from '@/@core/components/icon/lucide';
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
   '& .MuiDialogContent-root': {
@@ -107,26 +107,24 @@ const BadnessAllReportPage = () => {
     ability?.can('read', 'report-badness-page') &&
     !isAdmin && (
       <React.Fragment>
-        <Box id='badness-report-page' sx={{ borderRadius: '8px', overflow: 'hidden' }}>
+        <Box id='badness-report-page'>
           <Grid id='badness-report-grid-container' container spacing={responsiveConfig.containerSpacing}>
+            <Grid size={12}>
+              <BadnessReportHeader
+                selectedClassroomName={selectedClassroomName}
+                selectedDate={selectedDate}
+                totalItems={currentStudents?.length ?? 0}
+              />
+            </Grid>
             <Grid id='badness-report-grid-item' size={12}>
-              <Box
+              <Card
                 id='badness-report-main-container'
                 sx={{
                   display: 'flex',
                   flexDirection: 'column',
                   height: '100%',
-                  backgroundColor: 'background.paper',
-                  borderRadius: '8px',
                 }}
               >
-                {/* Header Section */}
-                <BadnessReportHeader
-                  selectedClassroomName={selectedClassroomName}
-                  selectedDate={selectedDate}
-                  totalItems={currentStudents?.length ?? 0}
-                />
-
                 {/* Content Section */}
                 <Box
                   id='badness-report-content'
@@ -147,7 +145,7 @@ const BadnessAllReportPage = () => {
                       px: { xs: 4, sm: 6 },
                       py: { xs: 4, sm: 6 },
                       borderBottom: 0,
-                      borderRadius: 4,
+                      borderRadius: 'var(--shape-surface, 8px)',
                     }}
                   >
                     <TableHeader
@@ -191,7 +189,7 @@ const BadnessAllReportPage = () => {
                     </Box>
                   )}
                 </Box>
-              </Box>
+              </Card>
             </Grid>
           </Grid>
         </Box>

@@ -97,7 +97,7 @@ const DailyBreakdownTable = ({ dailyData }: DailyBreakdownTableProps) => {
                       <Stack direction='row' spacing={2} sx={{ alignItems: 'center', justifyContent: 'center' }}>
                         <span>{row.attendanceRate.toFixed(2)}%</span>
                         {row.attendanceRate < FOLLOW_UP_BELOW_RATE ? (
-                          <Chip label='ต้องติดตาม' color='error' size='small' sx={{ color: 'common.black' }} />
+                          <Chip label='ต้องติดตาม' color='error' size='small' />
                         ) : null}
                       </Stack>
                     </TableCell>

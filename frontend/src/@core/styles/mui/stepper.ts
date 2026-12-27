@@ -4,6 +4,7 @@ import Box, { BoxProps } from '@mui/material/Box';
 
 // ** Util Imports
 import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
+import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
 const StepperWrapper = styled(Box)<BoxProps>(({ theme }) => ({
   [theme.breakpoints.down('md')]: {
@@ -47,7 +48,7 @@ const StepperWrapper = styled(Box)<BoxProps>(({ theme }) => ({
   '& .MuiStepConnector-root': {
     '& .MuiStepConnector-line': {
       borderWidth: 3,
-      borderRadius: 3,
+      borderRadius: SHAPE_TOKENS.control,
     },
     '&.Mui-active, &.Mui-completed': {
       '& .MuiStepConnector-line': {

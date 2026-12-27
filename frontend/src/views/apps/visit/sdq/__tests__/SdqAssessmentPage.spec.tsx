@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import SdqAssessmentPage from '../SdqAssessmentPage';
 import { SDQ_SUBSCALE_ORDER } from '../sdq-constants';
 import { getSubscaleQuestions } from '../sdq-scoring';
+import { appTheme } from '@/@core/theme/__tests__/fixtures';
+import { ThemeProvider } from '@mui/material/styles';
 
 const hoisted = vi.hoisted(() => ({
   save: vi.fn(),
@@ -58,7 +60,11 @@ const completeAssessment = () => {
 describe('SdqAssessmentPage', () => {
   it('saves a result once and allows saving again only after a new assessment', async () => {
     hoisted.save.mockResolvedValue({});
-    render(<SdqAssessmentPage />);
+    render(
+      <ThemeProvider theme={appTheme}>
+        <SdqAssessmentPage />
+      </ThemeProvider>,
+    );
     click('sdq-assess-row-button-row-1');
     completeAssessment();
 

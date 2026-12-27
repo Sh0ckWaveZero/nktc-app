@@ -10,6 +10,7 @@ import MuiLink from '@mui/material/Link';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
+import CollegeLogo from '@/@core/components/college-logo';
 import themeConfig from '@/configs/themeConfig';
 import { useSystemSettings } from '@/hooks/queries';
 
@@ -24,7 +25,20 @@ const ForgotPasswordPage = () => {
     <Box className='content-center'>
       <Card sx={{ width: { sm: '28rem' } }}>
         <CardContent sx={{ padding: (theme) => `${theme.spacing(12, 9, 7)} !important` }}>
-          <Typography variant='h6' component='p' sx={{ mb: 8, textAlign: 'center', fontWeight: 600 }}>
+          <Typography
+            variant='h6'
+            component='p'
+            sx={{
+              mb: 8,
+              display: 'flex',
+              gap: 2,
+              alignItems: 'center',
+              justifyContent: 'center',
+              textAlign: 'center',
+              fontWeight: 600,
+            }}
+          >
+            <CollegeLogo />
             {settings?.collegeAcronym || themeConfig.templateName}
           </Typography>
           <Typography variant='h5' component='h1' sx={{ mb: 6 }}>

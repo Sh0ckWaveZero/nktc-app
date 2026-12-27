@@ -1,30 +1,18 @@
 // ** React Imports
 import { useState } from 'react';
-
-// ** Third Party Components
 import PerfectScrollbar from 'react-perfect-scrollbar';
-
-// ** MUI Imports
 import Divider from '@mui/material/Divider';
 import { styled } from '@mui/material/styles';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import Box, { BoxProps } from '@mui/material/Box';
 import MuiDrawer, { DrawerProps } from '@mui/material/Drawer';
-
-// ** Icons Imports
-import Close from 'mdi-material-ui/Close';
-import CogOutline from 'mdi-material-ui/CogOutline';
-
-// ** Type Import
 import type { Settings } from '@/@core/context/settingsContext';
-
-// ** Hook Import
 import { useSettings } from '@/@core/hooks/useSettings';
-
 import LayoutSection from './LayoutSection';
 import MenuSection from './MenuSection';
 import ThemingSection from './ThemingSection';
+import { Close, CogOutline } from '@/@core/components/icon/lucide';
 
 const Toggler = styled(Box)<BoxProps>(({ theme }) => ({
   right: 0,

@@ -8,12 +8,11 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import ChevronLeft from 'mdi-material-ui/ChevronLeft';
-import ChevronRight from 'mdi-material-ui/ChevronRight';
 import SdqQuestionCard from '@/views/apps/visit/sdq/components/SdqQuestionCard';
 import { SdqStepChips, SdqVerticalSteps } from '@/views/apps/visit/sdq/components/SdqStepNavigation';
 import { SDQ_QUESTIONS, SDQ_SUBSCALE_ORDER, SDQ_SUBSCALES } from '@/views/apps/visit/sdq/sdq-constants';
 import { countAnswered, getSubscaleQuestions, type SdqAnswers } from '@/views/apps/visit/sdq/sdq-scoring';
+import { ChevronLeft, ChevronRight } from '@/@core/components/icon/lucide';
 
 interface SdqQuestionnaireProps {
   answers: SdqAnswers;

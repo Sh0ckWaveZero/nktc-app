@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
 import Autocomplete from '@mui/material/Autocomplete';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
@@ -29,7 +30,6 @@ import { useClassrooms } from '@/hooks/queries/useClassrooms';
 import type { FieldError } from 'react-hook-form';
 import httpClient from '@/@core/utils/http';
 import { authConfig } from '@/configs/auth';
-import { FcCalendar } from 'react-icons/fc';
 import Icon from '@/@core/components/icon';
 import Link from 'next/link';
 import { handleKeyDown } from '@/utils/event';
@@ -41,6 +41,8 @@ import useImageCompression from '@/hooks/useImageCompression';
 import { useRouter } from 'next/navigation';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import { useStudentAddForm, STUDENT_STATUS_OPTIONS, type StudentAddFormData } from '@/hooks/features/student';
+import { FcCalendar, AccountPlus } from '@/@core/components/icon/lucide';
+import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
 interface ClassroomOption {
   id: string;
@@ -368,7 +370,7 @@ const StudentAddressSection = ({ control, errors, currentAddress, onAddressChang
     display: 'block',
     background: 'none',
     boxSizing: 'border-box',
-    borderRadius: 6,
+    borderRadius: SHAPE_TOKENS.control,
     lineHeight: '1.4375em',
     color: theme.palette.text.primary,
     border: `1px solid ${alpha(theme.palette.text.primary, theme.palette.mode === 'dark' ? 0.45 : 0.6)}`,
@@ -447,7 +449,7 @@ const StudentAddressSection = ({ control, errors, currentAddress, onAddressChang
             font-weight: 400;
           }
         `}</style>
-        <ThailandAddressTypeahead.Suggestion optionItemProps={{ style: { cursor: 'pointer', borderRadius: 4 } }} />
+        <ThailandAddressTypeahead.Suggestion optionItemProps={{ style: { cursor: 'pointer', borderRadius: 'var(--shape-control, 6px)' } }} />
       </ThailandAddressTypeahead>
     </>
   );
@@ -589,7 +591,7 @@ const StudentAddPage = () => {
   };
 
   return (
-    <Grid id='student-add-container' container spacing={4}>
+    <Grid id='student-add-container' container spacing={{ xs: 4, md: 6 }}>
       <Grid size={12}>
         <Button
           id='student-add-back-btn'
@@ -601,10 +603,10 @@ const StudentAddPage = () => {
         >
           ย้อนกลับ
         </Button>
+        <PageHeader title='เพิ่มนักเรียน' icon={<AccountPlus />} />
       </Grid>
       <Grid size={12}>
         <Card id='student-add-card'>
-          <CardHeader title='เพิ่มนักเรียน' slotProps={{ title: { component: 'h1', variant: 'h5' } }} />
           <CardContent>
             <form id='student-add-form' onSubmit={handleSubmit(onSubmit)} noValidate>
               <Grid container spacing={{ xs: 3, sm: 4 }}>

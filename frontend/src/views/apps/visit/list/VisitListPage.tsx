@@ -1,32 +1,29 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
+import type { PageStat } from '@/@core/components/page-header';
 import { memo, useCallback, useMemo, useState } from 'react';
 import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
 import Chip from '@mui/material/Chip';
-import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
-import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import Grid from '@mui/material/Grid';
-import HomeOutline from 'mdi-material-ui/HomeOutline';
-import PencilOutline from 'mdi-material-ui/PencilOutline';
-import EyeOutline from 'mdi-material-ui/EyeOutline';
 import { THAI_GRID_PAGINATION } from '@/@core/theme/overrides/dataGrid';
 import AppListDataGrid from '@/@core/components/data-grid/AppListDataGrid';
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
-import { AppListCard, AppListCardHeader, type ListSummaryItem } from '@/@core/components/list-page';
 import TableHeader from '@/views/apps/visit/list/TableHeader';
 import VisitDetailDialog from '@/views/apps/visit/list/VisitDetailDialog';
 import VisitFormDialog from '@/views/apps/visit/list/VisitFormDialog';
+import VisitRowActions from '@/views/apps/visit/list/components/VisitRowActions';
 import { useAuth } from '@/hooks/useAuth';
 import { type TeacherVisitStudentRow, useTeacherVisitStudents } from '@/hooks/queries/useVisits';
 import { sortStudentsByStudentId } from '@/utils/student-sort';
-
-// ── Utilities ─────────────────────────────────────────────────────────────────
+import AppListCard from '@/@core/components/list-page/AppListCard';
+import { CheckCircleOutline, ClockOutline, HomeHeart, AccountGroup } from '@/@core/components/icon/lucide';
 
 const getAdvisorClassroomId = (value: unknown) => {
   if (typeof value === 'string') return value;
@@ -54,7 +51,6 @@ const VisitStatusChip = memo(({ row }: { row: TeacherVisitStudentRow }) =>
       size='small'
       color='warning'
       label='รอบันทึก'
-      sx={{ color: 'common.black' }}
     />
   ),
 );
@@ -79,7 +75,7 @@ const VisitImagePreviewCell = memo(({ row }: { row: TeacherVisitStudentRow }) =>
             sx={{
               width: 48,
               height: 36,
-              borderRadius: 1.5,
+              borderRadius: 'var(--shape-surface, 8px)',
               objectFit: 'cover',
             }}
           />
@@ -181,12 +177,13 @@ const VisitListPage = () => {
     });
   }, [advisorStudents, searchValue, selectedClassroomId, visitStatusFilter]);
 
-  const summaryItems = useMemo<ListSummaryItem[]>(() => {
+  const summaryItems = useMemo<PageStat[]>(() => {
     const recordedCount = filteredRows.filter((row) => row.visitStatus === 'recorded').length;
     const pendingCount = filteredRows.length - recordedCount;
     return [
-      { label: 'บันทึกแล้ว', value: recordedCount },
-      { label: 'รอบันทึก', value: pendingCount },
+      { label: 'นักเรียนทั้งหมด', value: filteredRows.length, icon: <AccountGroup />, color: 'primary' },
+      { label: 'บันทึกแล้ว', value: recordedCount, icon: <CheckCircleOutline />, color: 'success' },
+      { label: 'รอบันทึก', value: pendingCount, icon: <ClockOutline />, color: 'warning' },
     ];
   }, [filteredRows]);
 
@@ -245,41 +242,14 @@ const VisitListPage = () => {
         renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => <VisitImagePreviewCell row={row} />,
       },
       {
-        flex: 0.14,
-        minWidth: 130,
+        width: 236,
         field: 'actions',
         headerName: 'การดำเนินการ',
         sortable: false,
-        align: 'center',
-        headerAlign: 'center',
+        align: 'right',
+        headerAlign: 'right',
         renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => (
-          <Stack
-            id={`visit-actions-${row.id}`}
-            direction='row'
-            sx={{ alignItems: 'center', justifyContent: 'center', gap: 0.75, width: '100%' }}
-          >
-            <Tooltip title='ดูข้อมูล'>
-              <IconButton
-                id={`visit-view-button-${row.id}`}
-                size='small'
-                aria-label={`ดูข้อมูล ${row.fullName}`}
-                onClick={() => handleOpenDetail(row)}
-              >
-                <EyeOutline fontSize='small' />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title={row.visitId ? 'แก้ไขบันทึก' : 'บันทึกเยี่ยมบ้าน'}>
-              <IconButton
-                id={`visit-action-button-${row.id}`}
-                size='small'
-                color='primary'
-                aria-label={`${row.visitId ? 'แก้ไขบันทึก' : 'บันทึกเยี่ยมบ้าน'} ${row.fullName}`}
-                onClick={() => handleOpenRecord(row)}
-              >
-                {row.visitId ? <PencilOutline fontSize='small' /> : <HomeOutline fontSize='small' />}
-              </IconButton>
-            </Tooltip>
-          </Stack>
+          <VisitRowActions row={row} onOpenDetail={handleOpenDetail} onOpenRecord={handleOpenRecord} />
         ),
       },
     ],
@@ -287,25 +257,25 @@ const VisitListPage = () => {
   );
 
   return (
-    <Grid container spacing={{ xs: 3, md: 5 }} id='visit-list-page-container'>
+    <Grid container spacing={{ xs: 4, md: 6 }} id='visit-list-page-container'>
+      <Grid size={12}>
+        <PageHeader
+          id='visit-list-header'
+          title='เยี่ยมบ้านนักเรียน'
+          icon={<HomeHeart />}
+          stats={isTeacher && hasAdvisorClassrooms ? summaryItems : []}
+        />
+      </Grid>
       <Grid size={12}>
         <AppListCard id='visit-list-card'>
-          <AppListCardHeader
-            id='visit-list-header'
-            title='เยี่ยมบ้านนักเรียน'
-            count={filteredRows.length}
-            countUnit='คน'
-            summaryItems={summaryItems}
-          />
-
           {!isTeacher ? (
-            <Box sx={{ px: { xs: 3, sm: 4, lg: 5 }, pb: { xs: 3, sm: 4 } }}>
+            <Box sx={{ p: { xs: 3, sm: 4, lg: 5 } }}>
               <Alert severity='info' id='visit-list-role-alert'>
                 หน้านี้สำหรับครูที่ปรึกษาเท่านั้น
               </Alert>
             </Box>
           ) : !hasAdvisorClassrooms ? (
-            <Box sx={{ px: { xs: 3, sm: 4, lg: 5 }, pb: { xs: 3, sm: 4 } }}>
+            <Box sx={{ p: { xs: 3, sm: 4, lg: 5 } }}>
               <Alert severity='warning' id='visit-list-classroom-alert'>
                 ยังไม่พบห้องที่คุณเป็นครูที่ปรึกษาในหน้าตั้งค่าบัญชี กรุณาตรวจสอบหัวข้อครูที่ปรึกษาระดับชั้นก่อนใช้งานหน้านี้
               </Alert>

@@ -26,6 +26,14 @@ One accent (primary blue) ≤10% of surface. Neutrals tinted toward cool purple-
 
 The light-mode primary is dark enough to work as text on `background.paper`, `background.default` and the bordered skin, and under white text (≥ 4.5:1 on each). Dark mode keeps the bright blue because it is used as text on dark surfaces; anything drawn on a primary fill (contained buttons, the active menu item) uses `primary.contrastText`, never hard-coded white.
 
+### User-chosen accent
+
+Under ตั้งค่าบัญชี → รูปลักษณ์ each user can replace the accent with one of the seven presets in `src/@core/theme/appearance.ts` (`COLOR_PRESETS`); blue is the default and the one documented above. Every preset meets the same contrast rule (`__tests__/palette.spec.ts`), so components only ever use `primary.*` and never a hard-coded blue.
+
+### Status colours used as text
+
+`main` of success, error, warning, info, secondary and `other` is too pale for text in light mode, and `dark` too dim in dark mode. Anything that is text or a small icon in a status colour (figures in reports, chips and avatars with `skin='light'`) uses the `text` shade instead: `success.text` in `sx`, or `textShade(theme.palette, 'success')` in code. `primary.text` is `primary.main`, except for the blue preset in light mode. `palette.spec.ts` checks every `text` shade on `background.paper`, `background.default` and on a 12% tint of its own `main`; the report sent to the printer uses `PRINT_TEXT_SHADES`.
+
 ### Surfaces
 
 | Token | Light | Dark |
@@ -64,6 +72,8 @@ Kanit, 'Noto Sans Thai', Sarabun, sans-serif, -apple-system, BlinkMacSystemFont,
 ```
 
 Kanit is primary. Thai glyph coverage via Noto Sans Thai fallback. `responsiveFontSizes: true`.
+
+Users may switch the Thai family under Appearance → แบบอักษรภาษาไทย. Sarabun, Prompt, Noto Sans Thai, IBM Plex Sans Thai and Anuphan load from Google Fonts at runtime; OpenEkkamai ships with the app (`src/app/fonts/`, SIL OFL 1.1, Regular only).
 
 ### Scale
 
@@ -111,6 +121,21 @@ Base unit: `0.25rem` (4px). All spacing uses MUI's `theme.spacing(n)` = `n × 0.
 
 Vary spacing between sections for visual rhythm. Never uniform padding top-to-bottom.
 
+### Fixed values
+
+Phones (`xs`) use one step less than larger screens, so a page keeps its proportions at every width.
+
+| Element | Phone | `sm` and up |
+|---|---|---|
+| Page container | `spacing={{ xs: 4, md: 6 }}`: 16px between the header and its blocks | 24px from `md` (992px) |
+| `PageHeader` | 16px between the title row and its stats | 20px |
+| Stats card, card list rows and filter rows inside a card: `p: { xs: 4, sm: 5 }` | 16px | 20px |
+| `CardContent` | 16px | 20px |
+| `CardActions` | 12px 16px | 16px 20px |
+| Toolbar directly above a grid (list pages) | `px: 12px`, `pt: 16px`, `pb: 12px` | `px: 16px` (20px from `lg`), `pt: 20px`, `pb: 16px` |
+
+A page container never uses a fixed `spacing={6}`: on a phone that leaves 24px gutters where every other page has 16px.
+
 ---
 
 ## Shape
@@ -120,7 +145,7 @@ Source of truth: `src/@core/theme/tokens/shape.ts`.
 | Token     |  Value | Usage                                          |
 | --------- | -----: | ---------------------------------------------- |
 | `compact` |    4px | Nested controls and dense menu items           |
-| `control` |    6px | Button, Input, Select and pagination controls  |
+| `control` |    6px | Button, Input, Select and pagination controls (list filters take `surface`)  |
 | `surface` |    8px | Card, Dialog, Alert, summary and data surfaces |
 | `inset`   |    4px | Standard inset used by segmented controls      |
 | `full`    | 9999px | Status chips and pill controls                 |
@@ -128,7 +153,9 @@ Source of truth: `src/@core/theme/tokens/shape.ts`.
 
 For concentric nested rectangles, calculate the inner radius from `R_inner = R_outer - inset`. Do not assign an unrelated radius to the inner element.
 
-`theme.shape.borderRadius` resolves to `surface` (8px). Feature migrations should use the semantic tokens directly; legacy component overrides remain unchanged until their owning screens are visually verified.
+`control` and `surface` are not fixed: they follow the corner radius the user picks under ตั้งค่าบัญชี → รูปลักษณ์ (`CORNER_RADII`: small 4/3px, medium 8/6px, large 14/10px). `ThemeComponent` writes the choice to `--shape-control` and `--shape-surface`, and the tokens read those variables with the medium values as fallback, so the tokens keep working in a bare MUI theme.
+
+`theme.shape.borderRadius` resolves to `surface`. Feature migrations should use the semantic tokens directly; legacy component overrides remain unchanged until their owning screens are visually verified.
 
 ---
 
@@ -180,7 +207,7 @@ Secondary text actions (map, preview): `variant='text'` `size='small'` `color='s
 ### Card
 
 - `boxShadow: shadows[6]`
-- Padding: `spacing(5)` on CardHeader, CardContent, CardActions
+- Padding: `spacing(5)` on CardHeader and CardContent (`spacing(4)` on a phone), `spacing(3, 4)` on CardActions on a phone and `spacing(4, 5)` from `sm` up
 - Border only when `skin === 'bordered'`
 
 ### Dialog
@@ -207,6 +234,16 @@ Secondary text actions (map, preview): `variant='text'` `size='small'` `color='s
 
 Uses `src/@core/theme/overrides/dataGrid.ts`. Table header: `tableHeaderBg`.
 
+Every grid goes through `AppDataGrid` (`src/@core/components/data-grid/AppDataGrid.tsx`). Below the `md` breakpoint it renders the same columns as a list of cards (`DataGridCards`): the name column titles the card, every other column becomes a labelled value, the `action`/`actions` column holds the row buttons, and ticked rows get a checkbox per card. No column is ever hidden off screen on a phone, so a grid must not be wrapped in its own horizontal scroll.
+
+**Row actions.** A list row keeps its frequent actions as labelled buttons — the primary one `variant='outlined' size='small'`, the next `variant='text' size='small'` — and puts everything else in the shared `⋮` menu (`src/@core/components/data-grid/row-actions`: `RowActionsMenu` + `RowActionMenuItem`). Rare, admin-only and destructive actions live in the menu: groups are separated by a `Divider`, the destructive option comes last with `destructive`, and a disabled option always passes `disabledReason`, which shows as a tooltip and is read by screen readers. Icon-only row buttons without a visible label are not used. The `actions` column is a fixed width aligned right (236px on the student list), never a `flex` share, so the name columns keep the room. On a phone the same cell renders in the card with 44px targets.
+
+**List toolbar.** A list page's primary action is the page's CTA and sits in the `PageHeader` `actions` slot as a `ListAddButton` (contained, `size='small'`; 36px tall from `sm`, 44px and full width on a phone): top right on the title row, never inside the list card and never repeated below it. The list card opens directly with the search and filter row (`ListToolbar`, `src/@core/components/toolbar/`), which ends, on pages that have bulk tools, in one `ListToolsMenu` (outlined, labelled "จัดการข้อมูล") whose menu lists every tool with an icon and its name (`RowActionMenuItem`s): spreadsheet tools first, a `Divider`, then destructive tools last with `destructive`. A page with neither filters nor tools renders no toolbar row (the visit list has only the filter row — a visit is recorded from a student's row). Tools are never a row of separate buttons and never icon-only buttons. A disabled tool keeps its id and passes `disabledReason`. The filter row — its fields and the `ListToolsMenu` button — is 44px at every width.
+
+**Filter fields.** The filters above a list grid use the shared components in `src/@core/components/form/filter-fields.tsx` (`AppFilterTextField`, `AppFilterSelect`, `AppFilterFormControl`, `AppFilterAutocomplete`). A filter is 44px tall at every breakpoint with 16px text, and it is the one field that takes the `surface` corner radius instead of `control` (the corner-radius contract spec encodes that exception). It has no floating label: the prompt sits inside the box in the secondary grey (a real `text.secondary` colour, never opacity) and the label is visually hidden but stays the field's accessible name. The border is the regular input border (at least 3:1 on paper) — a thin line that darkens on hover and turns primary on focus — and the outline notch is closed so the top border is never broken. A Select or Autocomplete shows a solid chevron and no ×: reset it by choosing its "ทุก…" option (give a picker that has no "all" option a synthetic one); Escape also clears an Autocomplete. A text filter keeps its clear button. A Select with an empty value shows its `placeholder` in the secondary grey. The prompt is always visible while the field is empty — the hidden label is kept shrunk, because MUI blanks the placeholder while a label is unshrunk — and it names the field ("รหัสนักเรียน", "ห้องเรียน/แผนก/ภาค"), short enough to fit the narrowest layout of that row.
+
+Plain `Table` report tables that cannot use `AppDataGrid` stack their rows with the container rules in `src/@core/components/mui/table/` (`stackedReportTable`, `TableContainerCustom`).
+
 ---
 
 ## Layout
@@ -216,8 +253,33 @@ Uses `src/@core/theme/overrides/dataGrid.ts`. Table header: `tableHeaderBg`.
 - **Mode default**: `dark`
 - **ContentWidth**: `boxed`
 - **Nav width**: 260px (collapsed: 68px)
-- **AppBar**: fixed, blur enabled
+- **AppBar**: fixed, blur enabled; it shows the current page's Thai title (`getAppBarTitle` in `src/layouts/components/vertical/`) — the route's own title, or its menu title prefixed with the group title for a page nested in a menu group ("บันทึกความดี · รายบุคคล"); a record page shows the entity title, and a raw id or path segment is never shown
 - **Footer**: static
+
+### Page header pattern
+
+Every page opens with `PageHeader` (`src/@core/components/page-header`): the page icon in a coloured rounded avatar, one `h1`, optional `facts` under the title and optional `actions` (top right on wide screens, full width on phones). A page that shows totals passes them as `stats`, rendered with `StatItem` (`src/@core/components/stat-item`): coloured rounded icon, label, tabular number. A page has exactly one `h1`.
+
+Three optional props serve a record page. `breadcrumb` draws the path above the title row; the parent item links back to the list, so a record page has no separate back button. `avatar` replaces the icon tile with the record's photo (72px, 56px on a phone) and falls back to neutral initials when there is none. `chip` puts the record's status next to the title.
+
+### Detail page pattern
+
+A page that shows one record (`/apps/student/view/[id]`) does not use tabs. It passes its sections to `DetailLayout` (`src/@core/components/detail-page`): a section navigation on the left and the record's sections stacked on the right.
+
+```
+PageHeader (breadcrumb · avatar · h1 · chip · facts · actions · stats)
+DetailLayout groups=[…]
+  ├─ DetailNav        sticky; anchor per section, aria-current follows the section in view
+  └─ DetailSection id='…-section' (one per nav item)
+       ├─ header      40px light-tint icon tile · h2 · body2 description
+       ├─ body        DetailFields (dl, stacked label over value, two columns from sm)
+       └─ footer      only when the section has its own action, right-aligned
+```
+
+- The navigation is a sticky 200px column with group labels from `lg`; below `lg` it is a sticky horizontal row under the app bar, 44px tall items, that keeps the app bar's height as its own top padding so nothing scrolls between the two.
+- The active item is a paper tile with a `divider` border and a `primary` icon; the others are `text.secondary` and take `action.hover` with `text.primary` on hover and focus.
+- A page-level action (แก้ไขข้อมูล) belongs in the `PageHeader` actions and is not repeated in a section footer. A section footer holds only what that section owns, such as the certificate download.
+- A missing value is `-`. A list that is loading shows `Skeleton` lines inside its section with `aria-busy`; a list that failed to load says so in one line in the `error.text` shade; an empty list says so in one centred line.
 
 ### Dialog layout pattern
 
@@ -249,6 +311,9 @@ WCAG 2.1 AA:
 - Body text contrast ≥ 4.5:1
 - UI components / large text ≥ 3:1
 - Text on primary fills uses `primary.contrastText` (white text on `#16B1FF` is only 2.4:1)
+- Text in a status colour uses its `text` shade, never `main` or `dark` (see Color)
+- An icon button that shows a caption (the tool buttons of the teacher list on a phone) keeps the caption as a whole word of its `aria-label`: axe compares words, and Thai has no spaces inside a phrase
+- Every `Typography variant='subtitle2'` in a table cell or list item has `component='span'`; the variant alone renders an `h6` and breaks the heading order. Section titles are `variant='h6' component='h2'`, numbers `component='p'`
 - Keyboard navigation on all interactive elements
 - Dark mode supported (primary mode)
 - Every interactive element **must** have an `id` prop (kebab-case)
@@ -260,7 +325,7 @@ WCAG 2.1 AA:
 - Styling: MUI `sx` prop only. No custom CSS files.
 - No styled-components. No raw `<div style={…}>`.
 - Grid: MUI v9 `<Grid size={n}>` (not `xs/sm/md`).
-- Icons: `mdi-material-ui` package for action icons; `@mui/icons-material` for standard MUI icons.
+- Icons: use named `lucide-react` imports; keep one consistent outline icon style.
 - Toast: `react-hot-toast`, position `top-right`.
 - Date display: Thai Buddhist calendar via `Intl.DateTimeFormat('th-TH-u-ca-buddhist')`.
 - No comments explaining what code does. Comment only non-obvious WHY.

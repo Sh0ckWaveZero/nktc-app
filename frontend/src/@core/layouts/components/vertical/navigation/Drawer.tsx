@@ -28,14 +28,11 @@ const Drawer = (props: Props) => {
   const {
     hidden,
     children,
-    navHover,
     navWidth,
     settings,
     navVisible,
-    setNavHover,
     setNavVisible,
     collapsedNavWidth,
-    navigationBorderWidth,
   } = props;
 
   // ** Hook
@@ -54,22 +51,14 @@ const Drawer = (props: Props) => {
     },
   };
 
-  // Drawer Props for Desktop screens
+  // The desktop rail stays at its collapsed width. Item labels and groups
+  // provide their own tooltips and flyouts instead of expanding this drawer.
   const DesktopDrawerProps = {
     open: true,
     onOpen: () => null,
     onClose: () => null,
-    onMouseEnter: () => {
-      // Only expand on hover when collapsed
-      if (navCollapsed) {
-        setNavHover(true);
-      }
-    },
-    onMouseLeave: () => {
-      if (navCollapsed) {
-        setNavHover(false);
-      }
-    },
+    onMouseEnter: () => undefined,
+    onMouseLeave: () => undefined,
   };
 
   return (
@@ -80,7 +69,7 @@ const Drawer = (props: Props) => {
       sx={{
         overflowX: 'hidden',
         transition: 'width .25s ease-in-out',
-        width: navCollapsed && !navHover ? collapsedNavWidth : navWidth,
+        width: !hidden && navCollapsed ? collapsedNavWidth : navWidth,
         flexShrink: 0,
         '& ul': {
           listStyle: 'none',
@@ -94,13 +83,20 @@ const Drawer = (props: Props) => {
           right: 'unset',
           overflowX: 'hidden',
           transition: 'width .25s ease-in-out, box-shadow .25s ease-in-out',
-          width: navCollapsed && !navHover ? collapsedNavWidth : navWidth,
+          width: !hidden && navCollapsed ? collapsedNavWidth : navWidth,
           '& .MuiListItemIcon-root': {
             fontSize: '1.3rem',
           },
           backgroundColor: theme.palette.background.paper,
-          ...(!hidden && navCollapsed && navHover ? { boxShadow: 9 } : {}),
-          borderRight: navigationBorderWidth === 0 ? 0 : `${navigationBorderWidth}px solid ${theme.palette.divider}`,
+          display: 'flex',
+          flexDirection: 'column',
+          top: 0,
+          bottom: 0,
+          height: '100%',
+          borderRadius: 0,
+          ...(!hidden && navCollapsed ? { boxShadow: 1 } : {}),
+          border: 0,
+          borderRight: 0,
         },
       }}
     >

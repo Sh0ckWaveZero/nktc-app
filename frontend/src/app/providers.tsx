@@ -19,6 +19,7 @@ import WindowWrapper from '@/@core/components/window-wrapper';
 import { AuthProvider, AuthContext } from '@/context/AuthContext';
 import { SettingsProvider } from '@/@core/context/SettingsProvider';
 import { useSettings } from '@/@core/hooks/useSettings';
+import { useSystemSettings } from '@/hooks/queries/useSystemSettings';
 
 // ** ACL Imports
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
@@ -73,9 +74,10 @@ const ACLProvider = ({ children }: { children: ReactNode }) => {
 // ** Settings Inner Provider Component
 const SettingsInnerProvider = ({ children }: { children: ReactNode }) => {
   const { settings } = useSettings();
+  const { settings: systemSettings } = useSystemSettings();
 
   return (
-    <ThemeComponent settings={settings}>
+    <ThemeComponent settings={settings} systemFontFamily={systemSettings.branding.fontFamily} systemLogoLight={systemSettings.branding.logoLight}>
       <ToastContainerWrapper>
         <WindowWrapper>{children}</WindowWrapper>
       </ToastContainerWrapper>

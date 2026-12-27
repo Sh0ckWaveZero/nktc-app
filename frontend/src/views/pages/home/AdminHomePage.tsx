@@ -1,64 +1,84 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useContext, useMemo } from 'react';
 import NextLink from 'next/link';
-
 import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
 import Grid from '@mui/material/Grid';
 import Skeleton from '@mui/material/Skeleton';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-
 import { formatDateForAPI, formatThaiDate, getStartOfMonth } from '@/@core/components/mui/date-picker-thai/utils';
 import { apiConfig } from '@/configs/api';
+import { useAuth } from '@/hooks/useAuth';
 import { useTermStatistics } from '@/hooks/queries/useStatistics';
 import { useAdminVisitSummaryReport } from '@/hooks/queries/useVisits';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
-
 import { getErrorMessage, getRecentVisitRows, getTeacherHighlights } from './admin-home.utils';
 import AdminOverviewCard from './components/AdminOverviewCard';
 import RecentVisitsCard from './components/RecentVisitsCard';
 import TeacherHighlightsCard from './components/TeacherHighlightsCard';
+import PageHeader from '@/@core/components/page-header';
+import CustomAvatar from '@/@core/components/mui/avatar';
+import Card from '@mui/material/Card';
+import CardActionArea from '@mui/material/CardActionArea';
+import Box from '@mui/material/Box';
+import { FlagOutline, ClipboardCheckOutline, GoogleClassroom, AccountSchool, HumanMaleBoard, ViewDashboardOutline, ChartBar } from '@/@core/components/icon/lucide';
 
 interface AdminQuickAction {
   id: string;
   path: string;
   subject: string;
   title: string;
+  icon: ReactNode;
 }
 
 const QUICK_ACTIONS: AdminQuickAction[] = [
   {
     id: 'system-statistics',
+    icon: <ChartBar />,
     title: 'สถิติการใช้งานระบบ',
     path: '/apps/admin/reports/statistics',
     subject: 'admin-statistics-page',
   },
   {
     id: 'check-in-daily',
+    icon: <FlagOutline />,
     title: 'รายงานเสาธงรายวัน',
     path: '/apps/admin/reports/check-in/daily',
     subject: 'admin-report-check-in-page',
   },
   {
     id: 'activity-daily',
+    icon: <ClipboardCheckOutline />,
     title: 'รายงานกิจกรรมรายวัน',
     path: '/apps/admin/reports/activity-check-in/daily',
     subject: 'admin-activity-check-in-page',
   },
   {
     id: 'classroom-settings',
+    icon: <GoogleClassroom />,
     title: 'จัดการห้องเรียน',
     path: '/apps/settings/classroom',
     subject: 'setting-system-page',
   },
-  { id: 'student-list', title: 'ข้อมูลนักเรียน', path: '/apps/student/list', subject: 'student-page' },
-  { id: 'teacher-list', title: 'ข้อมูลครูและบุคลากร', path: '/apps/teacher/list', subject: 'teacher-page' },
+  {
+    id: 'student-list',
+    icon: <AccountSchool />,
+    title: 'ข้อมูลนักเรียน',
+    path: '/apps/student/list',
+    subject: 'student-page',
+  },
+  {
+    id: 'teacher-list',
+    icon: <HumanMaleBoard />,
+    title: 'ข้อมูลครูและบุคลากร',
+    path: '/apps/teacher/list',
+    subject: 'teacher-page',
+  },
 ];
 
 const AdminHomeSkeleton = () => (
-  <Grid container spacing={6}>
+  <Grid container spacing={{ xs: 4, md: 6 }}>
     <Grid size={12}>
       <Skeleton variant='rounded' height={64} />
     </Grid>
@@ -76,6 +96,7 @@ const AdminHomeSkeleton = () => (
 
 const AdminHomePage = () => {
   const ability = useContext(AbilityContext);
+  const { user } = useAuth();
 
   const startDate = useMemo(() => getStartOfMonth(), []);
   const endDate = useMemo(() => new Date(), []);
@@ -121,17 +142,17 @@ const AdminHomePage = () => {
   }
 
   return (
-    <Grid container spacing={6} id='admin-home-page'>
+    <Grid container spacing={{ xs: 4, md: 6 }} id='admin-home-page'>
       <Grid size={12}>
-        <Typography component='h1' variant='h5'>
-          ภาพรวมวิทยาลัย
-        </Typography>
-        <Stack direction='row' useFlexGap sx={{ flexWrap: 'wrap', columnGap: 4, rowGap: 1, mt: 1 }}>
-          <Typography variant='body2'>
-            {formatThaiDate(startDate)} ถึง {formatThaiDate(endDate)}
-          </Typography>
-          {apiConfig.educationYears && <Typography variant='body2'>ปีการศึกษา {apiConfig.educationYears}</Typography>}
-        </Stack>
+        <PageHeader
+          title={`สวัสดี${user?.account?.firstName ? ` ${user.account.firstName}` : ''}`}
+          icon={<ViewDashboardOutline />}
+          facts={[
+            'ภาพรวมวิทยาลัย',
+            `${formatThaiDate(startDate)} ถึง ${formatThaiDate(endDate)}`,
+            apiConfig.educationYears && `ปีการศึกษา ${apiConfig.educationYears}`,
+          ]}
+        />
       </Grid>
 
       {statisticsErrorMessage && (
@@ -155,19 +176,48 @@ const AdminHomePage = () => {
 
       {quickActions.length > 0 && (
         <Grid size={12}>
-          <Stack direction='row' useFlexGap sx={{ flexWrap: 'wrap', gap: 2 }}>
+          <Box
+            component='nav'
+            aria-label='เมนูลัด'
+            sx={{
+              display: 'grid',
+              gap: { xs: 3, md: 4 },
+              gridTemplateColumns: {
+                xs: 'repeat(2, minmax(0, 1fr))',
+                sm: 'repeat(3, minmax(0, 1fr))',
+                xl: 'repeat(3, minmax(0, 1fr))',
+              },
+            }}
+          >
             {quickActions.map((item) => (
-              <Button
-                key={item.id}
-                id={`admin-home-quick-action-${item.id}`}
-                component={NextLink}
-                href={item.path}
-                variant='outlined'
-              >
-                {item.title}
-              </Button>
+              <Card key={item.id}>
+                <CardActionArea
+                  id={`admin-home-quick-action-${item.id}`}
+                  component={NextLink}
+                  href={item.path}
+                  sx={{
+                    height: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'flex-start',
+                    gap: 3,
+                    p: 4,
+                  }}
+                >
+                  <CustomAvatar
+                    aria-hidden
+                    skin='light'
+                    variant='rounded'
+                    color='primary'
+                    sx={{ width: 40, height: 40 }}
+                  >
+                    {item.icon}
+                  </CustomAvatar>
+                  <Typography sx={{ fontWeight: 500, lineHeight: 1.4 }}>{item.title}</Typography>
+                </CardActionArea>
+              </Card>
             ))}
-          </Stack>
+          </Box>
         </Grid>
       )}
 

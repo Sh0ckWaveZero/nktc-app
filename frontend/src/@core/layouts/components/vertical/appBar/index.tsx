@@ -14,6 +14,7 @@ import { Settings } from '@/@core/context/settingsContext';
 
 // ** Util Import
 import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
+import { APP_BAR_HEIGHT, CONTENT_MAX_WIDTH } from '@/@core/theme/tokens';
 
 interface Props {
   hidden: boolean;
@@ -30,10 +31,11 @@ const AppBar = styled(MuiAppBar)<AppBarProps>(({ theme }) => ({
   padding: theme.spacing(0, 2),
   backgroundColor: 'transparent',
   color: theme.palette.text.primary,
-  minHeight: theme.mixins.toolbar.minHeight,
+  minHeight: APP_BAR_HEIGHT.desktop,
   [theme.breakpoints.down('sm')]: {
     paddingLeft: theme.spacing(2),
     paddingRight: theme.spacing(2),
+    minHeight: APP_BAR_HEIGHT.mobile,
   },
 }));
 
@@ -42,7 +44,8 @@ const Toolbar = styled(MuiToolbar)<ToolbarProps>(({ theme }) => ({
   borderBottomLeftRadius: 10,
   borderBottomRightRadius: 10,
   padding: `${theme.spacing(0)} !important`,
-  minHeight: `${theme.mixins.toolbar.minHeight}px !important`,
+  minHeight: `${APP_BAR_HEIGHT.desktop}px !important`,
+  [theme.breakpoints.down('sm')]: { minHeight: `${APP_BAR_HEIGHT.mobile}px !important` },
   transition: 'padding .25s ease-in-out, box-shadow .25s ease-in-out, backdrop-filter .25s ease-in-out',
 }));
 
@@ -84,8 +87,8 @@ const LayoutAppBar = (props: Props) => {
         sx={{
           ...(appBar === 'fixed' && scrollTrigger && { ...appBarFixedStyles() }),
           ...(contentWidth === 'boxed' && {
-            '@media (min-width:1440px)': {
-              maxWidth: `calc(1440px - ${theme.spacing(6)} * 2)`,
+            [`@media (min-width:${CONTENT_MAX_WIDTH}px)`]: {
+              maxWidth: `calc(${CONTENT_MAX_WIDTH}px - ${theme.spacing(6)} * 2)`,
             },
           }),
         }}

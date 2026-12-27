@@ -1,5 +1,6 @@
 import type { Metadata } from 'next/types';
 import { Kanit } from 'next/font/google';
+import localFont from 'next/font/local';
 
 // ** MUI Imports
 import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
@@ -22,6 +23,15 @@ const kanit = Kanit({
   weight: ['400', '500', '600', '700'],
   display: 'swap',
   variable: '--font-kanit',
+});
+
+// ** Fonts bundled with the app
+// OpenEkkamai 1.001, SIL OFL 1.1 (licence in ./fonts/OFL.txt) — https://github.com/worachetdee/OpenEkkamai. Regular is its only weight.
+const openEkkamai = localFont({
+  src: [{ path: './fonts/OpenEkkamai-Regular.woff2', weight: '400', style: 'normal' }],
+  display: 'swap',
+  variable: '--font-open-ekkamai',
+  preload: false,
 });
 
 const DEFAULT_APP_URL = 'http://localhost:3000';
@@ -49,7 +59,6 @@ export const metadata: Metadata = {
   icons: {
     icon: [{ url: '/favicon.ico' }, { url: '/icon.ico', type: 'image/x-icon' }],
     shortcut: '/favicon.ico',
-    apple: '/favicon.ico',
   },
   formatDetection: {
     email: false,
@@ -86,8 +95,8 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang='th' suppressHydrationWarning>
-      <body className={`${kanit.variable} ${kanit.className}`} suppressHydrationWarning>
+    <html lang='th' className={`${kanit.variable} ${openEkkamai.variable}`} suppressHydrationWarning>
+      <body suppressHydrationWarning>
         {/* ใส่ class ของ color scheme ก่อน paint แรก ไม่ให้หน้ากะพริบเป็นธีมที่ยังไม่มีสี */}
         <InitColorSchemeScript attribute='class' defaultMode={themeConfig.mode} />
         <Providers>{children}</Providers>

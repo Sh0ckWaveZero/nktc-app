@@ -1,8 +1,7 @@
-import type { SvgIconComponent } from '@mui/icons-material';
 import { Button } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import type { SvgIconComponent } from '@/@core/components/icon/lucide';
 
 export type CheckInStatus = 'present' | 'absent' | 'late' | 'leave' | 'internship';
 

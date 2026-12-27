@@ -76,22 +76,23 @@ const ProgramSettingsPage = () => {
         entity={PROGRAM_ENTITY}
         filters={
           <>
-            <Grid size={{ xs: 12, md: 5 }}>
+            <Grid size={{ xs: 12, md: 5, lg: 3.6 }}>
               <AppFilterTextField
                 id='program-search'
                 fullWidth
                 label='ค้นหาสาขา'
-                placeholder='พิมพ์ชื่อสาขา รหัสสาขา หรือคำอธิบาย'
+                placeholder='พิมพ์ชื่อสาขาหรือรหัส'
                 value={searchText}
                 onChange={(event) => setSearchText(event.target.value)}
               />
             </Grid>
-            <Grid size={{ xs: 12, md: 3.5 }}>
+            <Grid size={{ xs: 12, md: 3.5, lg: 3 }}>
               <AppFilterTextField
                 id='program-department-filter'
                 select
                 fullWidth
                 label='แผนก'
+                placeholder='แผนก'
                 value={departmentFilter}
                 onChange={(event) => setDepartmentFilter(event.target.value)}
               >
@@ -103,7 +104,7 @@ const ProgramSettingsPage = () => {
                 ))}
               </AppFilterTextField>
             </Grid>
-            <Grid size={{ xs: 12, md: 3.5 }}>
+            <Grid size={{ xs: 12, md: 3.5, lg: 3 }}>
               <StatusFilterField id='program-status-filter' value={statusFilter} onChange={setStatusFilter} />
             </Grid>
           </>

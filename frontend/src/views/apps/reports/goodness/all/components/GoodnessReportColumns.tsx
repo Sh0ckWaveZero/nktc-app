@@ -30,6 +30,7 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
           return (
             <Typography
               variant='subtitle2'
+              component='span'
               sx={{
                 fontWeight: 500,
                 color: 'text.primary',
@@ -58,6 +59,7 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
           return (
             <Typography
               variant='subtitle2'
+              component='span'
               sx={{
                 fontWeight: 500,
                 color: 'text.primary',
@@ -86,6 +88,7 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
           return (
             <Typography
               variant='subtitle2'
+              component='span'
               sx={{
                 fontWeight: 500,
                 color: 'text.primary',
@@ -141,6 +144,7 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
           return (
             <Typography
               variant='subtitle2'
+              component='span'
               sx={{
                 fontWeight: 600,
                 color: 'text.primary',

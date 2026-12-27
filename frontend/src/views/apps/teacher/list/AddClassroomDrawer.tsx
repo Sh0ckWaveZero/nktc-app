@@ -1,7 +1,5 @@
 // ** React Imports
 import { useState, useMemo, useCallback, memo } from 'react';
-
-// ** MUI Imports
 import {
   Drawer,
   Typography,
@@ -16,17 +14,10 @@ import {
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { BoxProps } from '@mui/material/Box';
-
-// ** Icons Imports
-import Close from 'mdi-material-ui/Close';
-import { MdCheckBox, MdCheckBoxOutlineBlank } from 'react-icons/md';
-
-// ** Utils
 import { isEmpty } from '@/@core/utils/utils';
 import { Classroom } from '@/types/apps/teacherTypes';
-
-// ** React Query
 import { useClassrooms } from '@/hooks/queries/useClassrooms';
+import { Close, MdCheckBox, MdCheckBoxOutlineBlank } from '@/@core/components/icon/lucide';
 
 interface SidebarAddClassroomType {
   open: boolean;
@@ -39,7 +30,7 @@ interface SidebarAddClassroomType {
 const Header = styled(Box)<BoxProps>(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
-  padding: theme.spacing(3, 4),
+  padding: theme.spacing(2, 3),
   justifyContent: 'space-between',
   backgroundColor: theme.palette.background.default,
 }));
@@ -53,7 +44,7 @@ const LoadingFallback = memo(() => (
   <Box
     id='classroom-loading-fallback'
     role='status'
-    sx={{ p: 5, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 200 }}
+    sx={{ p: { xs: 3, sm: 4 }, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 160 }}
   >
     <CircularProgress id='classroom-loading-spinner' aria-label='กำลังโหลดข้อมูล' />
     <Typography id='classroom-loading-text' sx={{ ml: 2 }}>
@@ -188,7 +179,7 @@ const AddClassroomForm = memo(
 
     return (
       <form id='add-classroom-form' onSubmit={handleSubmit}>
-        <FormControl id='classroom-form-control' fullWidth sx={{ mb: 6 }}>
+        <FormControl id='classroom-form-control' fullWidth sx={{ mb: 3 }}>
           <Autocomplete
             id='checkboxes-tags-classroom'
             multiple
@@ -245,7 +236,7 @@ const SidebarAddClassroom = memo((props: SidebarAddClassroomType) => {
       onClose={handleClose}
       ModalProps={{ keepMounted: true }}
       slotProps={{ paper: { 'aria-labelledby': 'add-classroom-drawer-title' } }}
-      sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
+      sx={{ '& .MuiDrawer-paper': { width: { xs: 'min(100vw, 400px)', sm: 400 } } }}
     >
       <Header id='add-classroom-drawer-header'>
         <Typography id='add-classroom-drawer-title' variant='h6'>
@@ -255,7 +246,7 @@ const SidebarAddClassroom = memo((props: SidebarAddClassroomType) => {
           <Close fontSize='small' />
         </IconButton>
       </Header>
-      <Box id='add-classroom-drawer-content' sx={{ p: 5 }}>
+      <Box id='add-classroom-drawer-content' sx={{ p: { xs: 3, sm: 4 } }}>
         <AddClassroomForm
           key={JSON.stringify(defaultValues)}
           onSubmitted={onSubmitted}

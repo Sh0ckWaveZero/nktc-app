@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
 import { useMemo, useState } from 'react';
 import {
   Alert,
@@ -19,15 +20,14 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import Grid from '@mui/material/Grid';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import * as XLSX from 'xlsx';
 import { useClassrooms, useDepartments, useTeachers } from '@/hooks/queries';
 import { useAdminVisitSummaryReport, type AdminVisitSummaryRow } from '@/hooks/queries/useVisits';
-
 import { getAdvisorScopeStudentTotal } from './advisor-scope.utils';
+import { FileDownloadOutlined as FileDownloadOutlinedIcon, HomeHeart } from '@/@core/components/icon/lucide';
 
 const ALL_DEPARTMENTS_VALUE = 'all';
 
@@ -199,12 +199,26 @@ const AdminVisitReportPage = () => {
   };
 
   return (
-    <Box id='admin-visit-report-page' sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+    <Box id='admin-visit-report-page' sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 4, md: 6 } }}>
+      <PageHeader
+        id='admin-visit-report-header'
+        title='รายงานการเยี่ยมบ้าน'
+        icon={<HomeHeart />}
+        facts={[totalStudents > 0 && `นักเรียนทั้งหมด ${numberFormatter.format(totalStudents)} คน`]}
+        actions={
+          <Button
+            id='admin-visit-report-export-button'
+            variant='contained'
+            startIcon={<FileDownloadOutlinedIcon />}
+            onClick={handleExportExcel}
+            disabled={isLoading || isFetching || data.length === 0}
+          >
+            ดาวน์โหลด Excel
+          </Button>
+        }
+      />
       <Card id='admin-visit-report-filters-card'>
         <CardContent id='admin-visit-report-filters-card-content'>
-          <Typography id='admin-visit-report-title' variant='h5' sx={{ mb: 4 }}>
-            รายงานการเยี่ยมบ้าน
-          </Typography>
           <Grid id='admin-visit-report-filters-grid' container spacing={3} sx={{ alignItems: 'center' }}>
             <Grid id='admin-visit-report-department-filter-grid' size={{ xs: 12, md: 6, lg: 4 }}>
               <TextField
@@ -231,24 +245,6 @@ const AdminVisitReportPage = () => {
                 ))}
               </TextField>
             </Grid>
-            <Grid id='admin-visit-report-export-button-grid' size={{ xs: 12, md: 'auto' }}>
-              <Button
-                id='admin-visit-report-export-button'
-                variant='contained'
-                startIcon={<FileDownloadOutlinedIcon />}
-                onClick={handleExportExcel}
-                disabled={isLoading || isFetching || data.length === 0}
-              >
-                ดาวน์โหลด Excel
-              </Button>
-            </Grid>
-            {totalStudents > 0 ? (
-              <Grid id='admin-visit-report-total-students-grid' size={{ xs: 12, md: 'auto' }}>
-                <Typography id='admin-visit-report-total-students' variant='body2'>
-                  นักเรียนทั้งหมด {numberFormatter.format(totalStudents)} คน
-                </Typography>
-              </Grid>
-            ) : null}
           </Grid>
         </CardContent>
       </Card>

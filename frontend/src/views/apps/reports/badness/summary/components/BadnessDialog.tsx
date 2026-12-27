@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import CloseIcon from '@mui/icons-material/Close';
 import { Dialog, IconButton, styled } from '@mui/material';
+import { Close as CloseIcon } from '@/@core/components/icon/lucide';
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
   '& .MuiDialogContent-root': {

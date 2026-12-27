@@ -1,54 +1,46 @@
 // ** React Imports
 import { useState } from 'react';
-
-// ** MUI Imports
 import Fab from '@mui/material/Fab';
 import { styled } from '@mui/material/styles';
 import Box, { BoxProps } from '@mui/material/Box';
-
-// ** Icons Imports
-import ArrowUp from 'mdi-material-ui/ArrowUp';
-
-// ** Theme Config Import
 import themeConfig from '@/configs/themeConfig';
-
-// ** Type Import
 import { LayoutProps } from '@/@core/layouts/types';
-
-// ** Components
 import AppBar from './components/vertical/appBar';
 import Customizer from '@/@core/components/customizer';
 import Navigation from './components/vertical/navigation';
 import Footer from './components/shared-components/footer';
 import ScrollToTop from '@/@core/components/scroll-to-top';
-
-// ** Styled Component
 import DatePickerWrapper from '@/@core/styles/libs/react-datepicker';
+import { ArrowUp } from '@/@core/components/icon/lucide';
+import { CONTENT_MAX_WIDTH } from '@/@core/theme/tokens';
 
 const VerticalLayoutWrapper = styled('div')(({ theme }) => ({
   height: '100%',
   minHeight: '100vh',
   display: 'flex',
   backgroundColor: theme.palette.background.default,
+  paddingRight: theme.spacing(2),
+  gap: theme.spacing(2),
+  [theme.breakpoints.down('md')]: { padding: 0, gap: 0 },
 }));
 
-const MainContentWrapper = styled(Box)<BoxProps>({
+const MainContentWrapper = styled(Box)<BoxProps>(({ theme }) => ({
   flexGrow: 1,
   minWidth: 0,
   display: 'flex',
   minHeight: '100vh',
   flexDirection: 'column',
-});
+  backgroundColor: theme.palette.background.paper,
+}));
 
 const ContentWrapper = styled('main')(({ theme }) => ({
   flexGrow: 1,
   width: '100%',
-  padding: theme.spacing(6),
+  maxWidth: 'none',
+  padding: theme.spacing(4),
   transition: 'padding .25s ease-in-out',
-  [theme.breakpoints.down('sm')]: {
-    paddingLeft: theme.spacing(4),
-    paddingRight: theme.spacing(4),
-  },
+  [theme.breakpoints.down('md')]: { padding: theme.spacing(4) },
+  [theme.breakpoints.down('sm')]: { padding: theme.spacing(3) },
 }));
 
 const VerticalLayout = (props: LayoutProps) => {
@@ -101,11 +93,8 @@ const VerticalLayout = (props: LayoutProps) => {
           <ContentWrapper
             className='layout-page-content'
             sx={{
-              ...(contentWidth === 'boxed' && {
-                mx: 'auto',
-                '@media (min-width:1440px)': { maxWidth: 1440 },
-                '@media (min-width:1200px)': { maxWidth: '100%' },
-              }),
+              width: '100%',
+              ...(contentWidth === 'boxed' && { mx: 'auto', maxWidth: CONTENT_MAX_WIDTH }),
             }}
           >
             {children as any}

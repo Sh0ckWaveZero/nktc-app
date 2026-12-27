@@ -114,6 +114,43 @@ export interface StudentData {
   level: StudentLevel | null;
 }
 
+export interface ClassroomTeacherAccount {
+  title?: string;
+  firstName?: string;
+  lastName?: string;
+  avatar?: string | null;
+}
+
+export interface ClassroomTeacher {
+  id: string;
+  user?: {
+    account?: ClassroomTeacherAccount | null;
+  } | null;
+}
+
+export interface StudentTrophyOverview {
+  goodScore: number;
+  badScore: number;
+  totalTrophy: number;
+  netScore: number;
+}
+
+export interface StudentGoodnessRecord {
+  id: string;
+  goodnessDetail?: string | null;
+  goodnessScore?: number | null;
+  goodDate?: string | null;
+  image?: string | null;
+}
+
+export interface StudentBadnessRecord {
+  id: string;
+  badnessDetail?: string | null;
+  badnessScore?: number | null;
+  badDate?: string | null;
+  image?: string | null;
+}
+
 /**
  * API Response Wrapper
  */

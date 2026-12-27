@@ -79,6 +79,7 @@ const IndividualRecordRow = ({
         </Box>
       </TableCellCustom>
       <TableCellCustom
+        data-label='ชั้นเรียน'
         id={`${idPrefix}-table-cell-classroom-${id}`}
         isLastRow={isLastRow}
         sx={{ minWidth: 300, ...lastRowSx }}
@@ -88,6 +89,7 @@ const IndividualRecordRow = ({
         </Typography>
       </TableCellCustom>
       <TableCellCustom
+        data-label='บันทึกล่าสุด'
         id={`${idPrefix}-table-cell-latest-${id}`}
         isLastRow={isLastRow}
         sx={{ minWidth: 200, ...lastRowSx }}

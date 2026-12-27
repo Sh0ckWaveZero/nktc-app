@@ -1,33 +1,39 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
 import type { ReactNode } from 'react';
-
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import CardHeader from '@mui/material/CardHeader';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import type { GridColDef, GridValidRowModel } from '@mui/x-data-grid';
-
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import { AppSettingsDataGrid } from '@/@core/components/data-grid/AppListDataGrid';
-import Icon from '@/@core/components/icon';
-
+import { ListAddButton } from '@/@core/components/toolbar';
 import type { SettingsEntity } from '../settings.utils';
+import { OfficeBuilding, BookOpenVariant, GoogleClassroom } from '@/@core/components/icon/lucide';
+
+const ENTITY_ICONS: Record<SettingsEntity['key'], ReactNode> = {
+  classroom: <GoogleClassroom />,
+  department: <OfficeBuilding />,
+  program: <BookOpenVariant />,
+};
 
 interface SettingsListCardProps {
   entity: SettingsEntity;
   /** Grid items holding the filter fields. */
   filters: ReactNode;
-  tools: ReactNode;
+  /** The page's tools unit (a ListToolsMenu with its hidden file input) placed in the last filter cell. */
+  tools?: ReactNode;
   rows: GridValidRowModel[];
   totalCount: number;
   columns: GridColDef[];
   loading: boolean;
   onAdd: () => void;
 }
+
+// แถวเครื่องมือบนจอกลางจะอยู่แถวของตัวเอง จึงประหยัดพื้นที่ และแถวเดียวกับช่องกรองตั้งแต่ lg (จอ 1200 ขึ้นไป)
+const TOOLS_CELL_SIZE = { xs: 12, md: 12, lg: 2.4 } as const;
 
 const SettingsListCard = ({
   entity,
@@ -39,46 +45,39 @@ const SettingsListCard = ({
   loading,
   onAdd,
 }: SettingsListCardProps) => (
-  <Grid container spacing={6}>
+  <Grid container spacing={{ xs: 4, md: 6 }}>
+    <Grid size={12}>
+      <PageHeader
+        id={`${entity.key}-list-header`}
+        title={`จัดการ${entity.fullLabel}`}
+        icon={ENTITY_ICONS[entity.key]}
+        facts={[`${totalCount} รายการ`]}
+        actions={
+          <ListAddButton id={`add-${entity.key}-button`} onClick={onAdd}>
+            เพิ่ม{entity.fullLabel}
+          </ListAddButton>
+        }
+      />
+    </Grid>
     <Grid size={12}>
       <Card>
-        <CardHeader
-          title={`จัดการ${entity.fullLabel}`}
-          slotProps={{ title: { component: 'h1', variant: 'h5' } }}
-          action={
-            <Button
-              id={`add-${entity.key}-button`}
-              variant='contained'
-              startIcon={<Icon icon='tabler:plus' />}
-              onClick={onAdd}
-            >
-              เพิ่ม{entity.fullLabel}
-            </Button>
-          }
-        />
-
         <CardContent>
           <Grid container spacing={3} sx={{ mb: 5 }}>
             {filters}
+            {tools && (
+              <Grid
+                id={`${entity.key}-tools-filter`}
+                size={TOOLS_CELL_SIZE}
+                sx={{ display: 'flex', alignItems: 'center', justifyContent: { xs: 'stretch', md: 'flex-end' } }}
+              >
+                {tools}
+              </Grid>
+            )}
           </Grid>
 
-          <Box
-            sx={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 2,
-              mb: 2,
-            }}
-          >
-            <Typography variant='body2'>
-              แสดง {rows.length} จาก {totalCount} รายการ
-            </Typography>
-            <Box id={`${entity.key}-list-tools-surface`} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-              {tools}
-            </Box>
-          </Box>
+          <Typography variant='body2' sx={{ mb: 2 }}>
+            แสดง {rows.length} จาก {totalCount} รายการ
+          </Typography>
           <AppSettingsDataGrid
             autoHeight
             rows={rows}

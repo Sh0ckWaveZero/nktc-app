@@ -62,7 +62,7 @@ const TeacherDesktopGrid = ({ list, onResetMfa, onResetPasskey }: TeacherDesktop
     >
       <ListStatus message={list.isLoadingTeachers ? 'กำลังโหลดรายชื่อครู' : ''} />
       <AppTeacherDataGrid
-        aria-labelledby='teacher-list-card-header-title'
+        aria-labelledby='teacher-list-header-title'
         disableColumnMenu
         paginationMode='server'
         rowCount={list.totalCount}

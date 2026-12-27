@@ -195,9 +195,9 @@ const TeacherActivityTable = ({ teachers }: TeacherActivityTableProps) => {
                     </TableCell>
                     <TableCell align='center'>
                       {teacher.isActive ? (
-                        <Typography>มีการใช้งาน</Typography>
+                        <Chip label='มีการใช้งาน' color='success' size='small' />
                       ) : (
-                        <Chip label='ยังไม่ใช้งาน' color='warning' size='small' sx={{ color: 'common.black' }} />
+                        <Chip label='ยังไม่ใช้งาน' color='warning' size='small' />
                       )}
                     </TableCell>
                   </TableRow>

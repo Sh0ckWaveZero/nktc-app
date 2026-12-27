@@ -2,9 +2,7 @@
 
 import { Box, Dialog, Grid, IconButton, styled, useMediaQuery, useTheme } from '@mui/material';
 import React, { useContext, useMemo } from 'react';
-
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
-import CloseIcon from '@mui/icons-material/Close';
 import TableHeader from '@/views/apps/reports/goodness/TableHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
@@ -14,6 +12,8 @@ import { useGoodnessReportColumns } from './components/GoodnessReportColumns';
 import { GoodnessReportHeader } from './components/GoodnessReportHeader';
 import { GoodnessReportDataGrid } from './components/GoodnessReportDataGrid';
 import { GoodnessReportMobileView } from './components/GoodnessReportMobileView';
+import Card from '@mui/material/Card';
+import { Close as CloseIcon } from '@/@core/components/icon/lucide';
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
   '& .MuiDialogContent-root': {
@@ -107,26 +107,24 @@ const GoodnessAllReportPage = () => {
     ability?.can('read', 'report-goodness-page') &&
     !isAdmin && (
       <React.Fragment>
-        <Box id='goodness-report-page' sx={{ borderRadius: '8px', overflow: 'hidden' }}>
+        <Box id='goodness-report-page'>
           <Grid id='goodness-report-grid-container' container spacing={responsiveConfig.containerSpacing}>
+            <Grid size={12}>
+              <GoodnessReportHeader
+                selectedClassroomName={selectedClassroomName}
+                selectedDate={selectedDate}
+                totalItems={currentStudents?.length ?? 0}
+              />
+            </Grid>
             <Grid id='goodness-report-grid-item' size={12}>
-              <Box
+              <Card
                 id='goodness-report-main-container'
                 sx={{
                   display: 'flex',
                   flexDirection: 'column',
                   height: '100%',
-                  backgroundColor: 'background.paper',
-                  borderRadius: '8px',
                 }}
               >
-                {/* Header Section */}
-                <GoodnessReportHeader
-                  selectedClassroomName={selectedClassroomName}
-                  selectedDate={selectedDate}
-                  totalItems={currentStudents?.length ?? 0}
-                />
-
                 {/* Content Section */}
                 <Box
                   id='goodness-report-content'
@@ -147,7 +145,7 @@ const GoodnessAllReportPage = () => {
                       px: { xs: 4, sm: 6 },
                       py: { xs: 4, sm: 6 },
                       borderBottom: 0,
-                      borderRadius: 4,
+                      borderRadius: 'var(--shape-surface, 8px)',
                     }}
                   >
                     <TableHeader
@@ -192,7 +190,7 @@ const GoodnessAllReportPage = () => {
                     </Box>
                   )}
                 </Box>
-              </Box>
+              </Card>
             </Grid>
           </Grid>
         </Box>

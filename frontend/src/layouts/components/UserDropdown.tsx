@@ -1,9 +1,7 @@
 'use client';
 
-import { AccountOutline, EmailOutline, LogoutVariant } from 'mdi-material-ui';
 import React, { SyntheticEvent, useState } from 'react';
-
-import { CircularProgress, IconButton } from '@mui/material';
+import { CircularProgress, IconButton, useMediaQuery } from '@mui/material';
 import Box from '@mui/material/Box';
 import CustomAvatar from '@/@core/components/mui/avatar';
 import Divider from '@mui/material/Divider';
@@ -16,14 +14,19 @@ import { userRoleType } from '@/@core/utils/types';
 import { useAuth } from '@/hooks/useAuth';
 import useImageQuery from '@/hooks/useImageQuery';
 import { useRouter } from 'next/navigation';
+import { useTheme } from '@mui/material/styles';
+import { AccountOutline, EmailOutline, LogoutVariant, PaletteOutline, ChevronsUpDown } from '@/@core/components/icon/lucide';
 
 interface Props {
   settings: Settings;
+  sidebar?: boolean;
+  collapsed?: boolean;
+  mobile?: boolean;
 }
 
 const UserDropdown = (props: Props) => {
   // ** Props
-  const { settings } = props;
+  const { settings, sidebar = false, collapsed = false, mobile = false } = props;
 
   // ** States
   const [anchorEl, setAnchorEl] = useState<Element | null>(null);
@@ -31,6 +34,8 @@ const UserDropdown = (props: Props) => {
   // ** Hooks
   const router = useRouter();
   const { user, logout } = useAuth();
+  const theme = useTheme();
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'));
 
   // ** Vars
   const { direction } = settings;
@@ -69,6 +74,7 @@ const UserDropdown = (props: Props) => {
 
   const account = user?.account;
   const fullName = [account?.firstName, account?.lastName].filter(Boolean).join(' ');
+  const emailOrRole = user?.email || userRoleType[user?.role ?? ''] || '-';
 
   const renderAvatar = () => {
     if (account?.avatar) {
@@ -94,25 +100,61 @@ const UserDropdown = (props: Props) => {
         aria-haspopup='menu'
         aria-expanded={Boolean(anchorEl)}
         onClick={handleDropdownOpen}
-        sx={{ ml: 2, mr: 3, p: 0 }}
+        sx={{
+          ml: sidebar ? 0 : 2,
+          mr: sidebar ? 0 : 3,
+          p: sidebar ? 1 : 0,
+          width: sidebar ? '100%' : 'auto',
+          justifyContent: sidebar && !collapsed ? 'flex-start' : 'center',
+          gap: 1.5,
+          borderRadius: 'var(--shape-control, 6px)',
+          color: 'text.primary',
+          backgroundColor: Boolean(anchorEl) && sidebar ? 'action.selected' : 'transparent',
+          '&:hover': { backgroundColor: 'action.hover' },
+        }}
       >
         {renderAvatar()}
+        {sidebar && !collapsed && (
+          <Box sx={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
+            <Typography variant='body2' noWrap sx={{ fontWeight: 600, lineHeight: 1.35 }}>
+              {fullName || user?.username || '-'}
+            </Typography>
+            <Typography variant='caption' noWrap color='text.secondary' sx={{ display: 'block' }}>
+              {emailOrRole}
+            </Typography>
+          </Box>
+        )}
+        {sidebar && !collapsed && <ChevronsUpDown fontSize='small' color='action' sx={{ flexShrink: 0 }} />}
       </IconButton>
       <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
         onClose={() => handleDropdownClose()}
-        sx={{ '& .MuiMenu-paper': { width: 230, mt: 4 } }}
-        anchorOrigin={{
+        sx={{
+          '& .MuiMenu-paper': {
+            width: sidebar ? (mobile || isSmallScreen ? 'min(320px, calc(100vw - 32px))' : 288) : 230,
+            maxWidth: 'calc(100vw - 24px)',
+            mt: sidebar && !mobile && !isSmallScreen ? 0 : 1,
+            border: '1px solid',
+            borderColor: 'divider',
+          },
+        }}
+        anchorOrigin={sidebar ? {
+          vertical: 'bottom',
+          horizontal: mobile || isSmallScreen ? 'left' : direction === 'ltr' ? 'right' : 'left',
+        } : {
           vertical: 'bottom',
           horizontal: direction === 'ltr' ? 'right' : 'left',
         }}
-        transformOrigin={{
+        transformOrigin={sidebar ? {
+          vertical: 'bottom',
+          horizontal: mobile || isSmallScreen ? 'left' : direction === 'ltr' ? 'left' : 'right',
+        } : {
           vertical: 'top',
           horizontal: direction === 'ltr' ? 'right' : 'left',
         }}
       >
-        <Box sx={{ pt: 2, pb: 3, px: 4 }}>
+        <Box sx={{ pt: 2, pb: 3, px: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {renderAvatar()}
             <Box
@@ -123,11 +165,11 @@ const UserDropdown = (props: Props) => {
                 flexDirection: 'column',
               }}
             >
-              <Typography variant={'button'} sx={{ fontWeight: 600 }}>
-                {fullName || '-'}
+              <Typography variant='body1' sx={{ fontWeight: 600 }}>
+                {fullName || user?.username || '-'}
               </Typography>
-              <Typography variant='body2' sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
-                {userRoleType[user?.role ?? ''] ?? '-'}
+              <Typography variant='body2' sx={{ fontSize: '0.8rem', color: 'text.secondary', overflowWrap: 'anywhere' }}>
+                {emailOrRole}
               </Typography>
             </Box>
           </Box>
@@ -141,6 +183,16 @@ const UserDropdown = (props: Props) => {
           <Box sx={styles}>
             <AccountOutline sx={{ mr: 2 }} />
             ข้อมูลส่วนตัว
+          </Box>
+        </MenuItem>
+        <MenuItem
+          id='user-menu-appearance'
+          sx={{ p: 0 }}
+          onClick={() => handleDropdownClose('/pages/account-settings?tab=appearance')}
+        >
+          <Box sx={styles}>
+            <PaletteOutline sx={{ mr: 2 }} />
+            รูปลักษณ์
           </Box>
         </MenuItem>
         <MenuItem id='user-menu-history' sx={{ p: 0 }} onClick={() => handleDropdownClose('/pages/history')}>

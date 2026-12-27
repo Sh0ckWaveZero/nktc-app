@@ -71,15 +71,12 @@ const nextConfig = {
     optimizePackageImports: [
       // Core UI Libraries
       '@mui/material',
-      '@mui/icons-material',
       '@mui/lab',
       '@mui/x-data-grid',
       '@mui/x-date-pickers',
 
       // Icon Libraries
-      '@iconify/react',
-      'mdi-material-ui',
-      'react-icons',
+      'lucide-react',
 
       // Form & State Management
       'react-hook-form',

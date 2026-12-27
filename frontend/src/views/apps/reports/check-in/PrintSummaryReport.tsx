@@ -12,6 +12,8 @@ import {
 } from '@mui/material';
 import { memo, type Ref, type RefObject } from 'react';
 
+import { PRINT_TEXT_SHADES } from '@/@core/theme/palette';
+
 interface Props {
   value: any;
   classroom: any;
@@ -93,7 +95,7 @@ const PrintSummaryReport = memo(({ value, classroom, ref }: Props) => {
                   align='left'
                   sx={{ fontSize: 8, fontWeight: 400 }}
                 >{`${row?.account.title}${row?.account?.firstName} ${row?.account?.lastName}`}</TableCell>
-                <TableCell align='center' sx={{ fontSize: 8, color: 'success.dark' }}>
+                <TableCell align='center' sx={{ fontSize: 8, color: PRINT_TEXT_SHADES.success }}>
                   {row.present}
                 </TableCell>
                 <TableCell align='center' sx={{ fontSize: 8, fontWeight: 400 }}>

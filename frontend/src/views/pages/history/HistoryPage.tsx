@@ -1,16 +1,16 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
 import React, { useCallback, useState } from 'react';
 import { Box, Card, CardHeader, Skeleton, Tooltip, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
-
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import { useAuth } from '@/hooks/useAuth';
 import { useAuditLogs } from '@/hooks/queries/useUser';
 import type { AuditLog } from '@/types/apps/userTypes';
-
-// ─── Types ────────────────────────────────────────────────────────────────────
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
+import { History, Login } from '@/@core/components/icon/lucide';
 
 interface CellType {
   row: AuditLog;
@@ -131,7 +131,7 @@ const buildColumns = (): GridColDef<AuditLog>[] => [
 const TableSkeleton = () => (
   <Box sx={{ px: 4, pb: 4 }}>
     {Array.from({ length: 8 }).map((_, i) => (
-      <Skeleton key={i} variant='rectangular' height={52} sx={{ mb: 0.5, borderRadius: 1 }} />
+      <Skeleton key={i} variant='rectangular' height={52} sx={{ mb: 0.5, borderRadius: 'var(--shape-surface, 8px)' }} />
     ))}
   </Box>
 );
@@ -160,15 +160,16 @@ const HistoryPage = () => {
   }, []);
 
   return (
-    <Grid container spacing={6}>
+    <Grid container spacing={{ xs: 4, md: 6 }}>
+      <Grid size={12}>
+        <PageHeader icon={<History />} color='secondary' title='ประวัติการใช้งาน' />
+      </Grid>
       <Grid size={12}>
         <Card>
-          <CardHeader title='ประวัติการใช้งาน' slotProps={{ title: { component: 'h1', variant: 'h5' } }} />
-
           {isLoading ? (
             <TableSkeleton />
           ) : (
-            <DataGrid
+            <AppDataGrid
               columns={columns}
               rows={auditLogs}
               getRowId={(row) => row.id}

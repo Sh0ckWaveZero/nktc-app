@@ -9,11 +9,11 @@ import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import Close from 'mdi-material-ui/Close';
 import type { VisitMapData } from '@/hooks/queries/useVisits';
 import VisitSectionTitle from '@/views/apps/visit/list/components/VisitSectionTitle';
 import type { VisitFormValues } from '@/views/apps/visit/list/visit-form';
 import { buildGoogleMapsEmbedUrl, buildVisitMapPayload, GOOGLE_MAPS_URL } from '@/views/apps/visit/list/visit-map';
+import { Close } from '@/@core/components/icon/lucide';
 
 type ParsedMap = NonNullable<ReturnType<typeof buildVisitMapPayload>>;
 
@@ -58,7 +58,7 @@ const VisitMapFields = ({ form, initialMapData, mapError, onMapErrorChange }: Vi
     <Box
       id='visit-record-map-section'
       sx={{
-        borderRadius: 1.5,
+        borderRadius: 'var(--shape-surface, 8px)',
         bgcolor: 'background.paper',
         p: { xs: 2.25, md: 3 },
       }}
@@ -190,7 +190,7 @@ const VisitMapFields = ({ form, initialMapData, mapError, onMapErrorChange }: Vi
             sx={{
               mt: 2.5,
               p: 1,
-              borderRadius: 2.5,
+              borderRadius: 'var(--shape-surface, 8px)',
               bgcolor: 'background.paper',
             }}
           >
@@ -205,7 +205,7 @@ const VisitMapFields = ({ form, initialMapData, mapError, onMapErrorChange }: Vi
                 width: '100%',
                 height: { xs: 260, md: 320 },
                 border: 0,
-                borderRadius: 2,
+                borderRadius: 'var(--shape-control, 6px)',
                 display: 'block',
               }}
             />

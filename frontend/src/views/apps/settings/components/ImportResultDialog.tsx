@@ -48,7 +48,7 @@ const ImportResultSummary = ({ result }: { result: SettingsImportResult }) => {
         }}
       >
         {counts.map((count) => (
-          <Box key={count.label} sx={{ p: 3, borderRadius: 1, bgcolor: 'action.hover' }}>
+          <Box key={count.label} sx={{ p: 3, borderRadius: 'var(--shape-surface, 8px)', bgcolor: 'action.hover' }}>
             <Typography variant='caption' sx={{ color: 'text.secondary' }}>
               {count.label}
             </Typography>
@@ -67,7 +67,7 @@ const ImportResultSummary = ({ result }: { result: SettingsImportResult }) => {
               maxHeight: 260,
               overflowY: 'auto',
               border: (theme) => `1px solid ${theme.palette.divider}`,
-              borderRadius: 1,
+              borderRadius: 'var(--shape-surface, 8px)',
             }}
           >
             <List disablePadding dense>

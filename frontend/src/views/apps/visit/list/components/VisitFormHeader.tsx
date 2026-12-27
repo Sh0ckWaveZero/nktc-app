@@ -2,9 +2,9 @@ import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import Close from 'mdi-material-ui/Close';
 import type { TeacherVisitStudentRow } from '@/hooks/queries/useVisits';
 import { formatThaiDate } from '@/views/apps/visit/list/visit-format';
+import { Close } from '@/@core/components/icon/lucide';
 
 interface VisitFormHeaderProps {
   row: TeacherVisitStudentRow | null;

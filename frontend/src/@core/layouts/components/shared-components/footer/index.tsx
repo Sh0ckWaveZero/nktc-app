@@ -12,6 +12,7 @@ import { Settings } from '@/@core/context/settingsContext';
 
 // ** Footer Content Component
 import FooterContent from './FooterContent';
+import { CONTENT_MAX_WIDTH } from '@/@core/theme/tokens';
 
 interface Props {
   settings: Settings;
@@ -55,14 +56,14 @@ const Footer = ({ settings, footerContent: userFooterContent }: Props) => {
           borderTopLeftRadius: 14,
           borderTopRightRadius: 14,
           ...(contentWidth === 'boxed' && {
-            '@media (min-width:1440px)': { maxWidth: 1440 },
+            [`@media (min-width:${CONTENT_MAX_WIDTH}px)`]: { maxWidth: CONTENT_MAX_WIDTH },
           }),
           ...(footer === 'fixed' && {
             backgroundColor: theme.palette.background.paper,
             boxShadow: theme.shadows[skin === 'bordered' ? 0 : 4],
             ...(contentWidth === 'boxed' && {
-              '@media (min-width:1440px)': {
-                maxWidth: `calc(1440px - ${theme.spacing(6)} * 2)`,
+              [`@media (min-width:${CONTENT_MAX_WIDTH}px)`]: {
+                maxWidth: `calc(${CONTENT_MAX_WIDTH}px - ${theme.spacing(6)} * 2)`,
               },
             }),
             ...(skin === 'bordered'

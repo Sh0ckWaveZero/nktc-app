@@ -1,4 +1,4 @@
-import { Icon } from '@iconify/react';
+import Icon from '@/@core/components/icon';
 import { Box, Typography } from '@mui/material';
 import React from 'react';
 

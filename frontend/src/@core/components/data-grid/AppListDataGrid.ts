@@ -1,5 +1,6 @@
 import { alpha, styled } from '@mui/material/styles';
 import AppDataGrid from './AppDataGrid';
+import { TYPE_SCALE } from '@/@core/theme/tokens';
 
 /**
  * Extends AppDataGrid for list pages (student, teacher).
@@ -49,7 +50,7 @@ export const AppSettingsDataGrid = styled(AppDataGrid)(({ theme }) => ({
     borderBottom: `2px solid ${alpha(theme.palette.primary.main, 0.18)}`,
   },
   '& .MuiDataGrid-columnHeaderTitle': {
-    fontSize: '0.8rem',
+    fontSize: TYPE_SCALE.tableHeader.size,
     letterSpacing: '0.02em',
   },
 }));
@@ -70,7 +71,7 @@ export const AppTeacherDataGrid = styled(AppListDataGrid)(({ theme }) => ({
     borderBottom: `2px solid ${alpha(theme.palette.primary.main, 0.22)}`,
   },
   '& .MuiDataGrid-columnHeaderTitle': {
-    fontSize: '0.8rem',
+    fontSize: TYPE_SCALE.tableHeader.size,
     letterSpacing: '0.02em',
   },
 }));

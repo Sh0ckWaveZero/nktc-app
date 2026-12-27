@@ -1,18 +1,19 @@
 'use client';
 
-// ** MUI Components
+import Stack from '@mui/material/Stack';
 import { Typography, Card, CardContent } from '@mui/material';
-const BadnessIndividualReportPage = () => {
-  return (
+import PageHeader from '@/@core/components/page-header';
+import { AlertCircleOutline } from '@/@core/components/icon/lucide';
+
+const BadnessIndividualReportPage = () => (
+  <Stack sx={{ gap: { xs: 4, md: 6 } }}>
+    <PageHeader title='รายงานพฤติกรรมที่ไม่เหมาะสมรายบุคคล' icon={<AlertCircleOutline />} color='error' />
     <Card>
       <CardContent>
-        <Typography variant='h5' component='h1' sx={{ mb: 2 }}>
-          รายงานพฤติกรรมที่ไม่เหมาะสมรายบุคคล
-        </Typography>
-        <Typography variant='body2'>หน้านี้ยังไม่เปิดใช้งาน</Typography>
+        <Typography>หน้านี้ยังไม่เปิดใช้งาน</Typography>
       </CardContent>
     </Card>
-  );
-};
+  </Stack>
+);
 
 export default BadnessIndividualReportPage;

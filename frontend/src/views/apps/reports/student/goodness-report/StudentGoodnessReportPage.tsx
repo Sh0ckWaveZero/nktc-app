@@ -1,18 +1,19 @@
 'use client';
 
-// ** MUI Components
+import Stack from '@mui/material/Stack';
 import { Typography, Card, CardContent } from '@mui/material';
-const StudentGoodnessReportPage = () => {
-  return (
+import PageHeader from '@/@core/components/page-header';
+import { StarOutline } from '@/@core/components/icon/lucide';
+
+const StudentGoodnessReportPage = () => (
+  <Stack sx={{ gap: { xs: 4, md: 6 } }}>
+    <PageHeader title='รายงานความดีของนักเรียน' icon={<StarOutline />} color='success' />
     <Card>
       <CardContent>
-        <Typography variant='h5' component='h1' sx={{ mb: 2 }}>
-          รายงานความดีของนักเรียน
-        </Typography>
-        <Typography variant='body2'>หน้านี้ยังไม่เปิดใช้งาน</Typography>
+        <Typography>หน้านี้ยังไม่เปิดใช้งาน</Typography>
       </CardContent>
     </Card>
-  );
-};
+  </Stack>
+);
 
 export default StudentGoodnessReportPage;

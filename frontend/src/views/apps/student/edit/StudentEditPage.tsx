@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
@@ -19,6 +20,8 @@ import StudentContactFields from './components/StudentContactFields';
 import StudentEducationFields from './components/StudentEducationFields';
 import StudentPersonalFields from './components/StudentPersonalFields';
 import { MASKED_ID_CARD_REGEX, studentEditSchema, type StudentEditFormData } from './utils/studentEditForm';
+import Stack from '@mui/material/Stack';
+import { AccountEdit } from '@/@core/components/icon/lucide';
 
 interface StudentEditPageProps {
   id: string;
@@ -150,48 +153,50 @@ const StudentEditPage = ({ id }: StudentEditPageProps) => {
   }
 
   return (
-    <Card id='student-edit-card'>
-      <CardHeader title='แก้ไขข้อมูลนักเรียน' slotProps={{ title: { component: 'h1', variant: 'h5' } }} />
-      <CardContent>
-        <form id='student-edit-form' onSubmit={handleSubmit(onSubmit)}>
-          <Grid container spacing={{ xs: 3, sm: 4 }}>
-            <Grid size={12}>
-              <StudentAvatarField
-                savedAvatar={studentData?.user?.account?.avatar}
-                newAvatar={newAvatar}
-                onFileChange={handleInputImageChange}
-              />
-            </Grid>
+    <Stack sx={{ gap: { xs: 4, md: 6 } }}>
+      <PageHeader title='แก้ไขข้อมูลนักเรียน' icon={<AccountEdit />} />
+      <Card id='student-edit-card'>
+        <CardContent>
+          <form id='student-edit-form' onSubmit={handleSubmit(onSubmit)}>
+            <Grid container spacing={{ xs: 3, sm: 4 }}>
+              <Grid size={12}>
+                <StudentAvatarField
+                  savedAvatar={studentData?.user?.account?.avatar}
+                  newAvatar={newAvatar}
+                  onFileChange={handleInputImageChange}
+                />
+              </Grid>
 
-            <StudentPersonalFields control={control} errors={errors} />
-            <StudentEducationFields control={control} errors={errors} />
-            <StudentContactFields control={control} errors={errors} />
+              <StudentPersonalFields control={control} errors={errors} />
+              <StudentEducationFields control={control} errors={errors} />
+              <StudentContactFields control={control} errors={errors} />
 
-            <Grid size={12} sx={{ pt: { xs: 1.5, sm: 2.5 } }}>
-              <Box sx={{ display: 'flex', flexDirection: { xs: 'column-reverse', sm: 'row' }, gap: 2 }}>
-                <Button
-                  id='student-edit-submit-btn'
-                  variant='contained'
-                  type='submit'
-                  disabled={isUpdating || isCompressing}
-                >
-                  {isUpdating ? <CircularProgress size={20} color='inherit' sx={{ mr: 2 }} /> : null}
-                  บันทึกข้อมูล
-                </Button>
-                <Button
-                  id='student-edit-cancel-btn'
-                  variant='outlined'
-                  color='secondary'
-                  onClick={() => router.push(backHref)}
-                >
-                  ยกเลิก
-                </Button>
-              </Box>
+              <Grid size={12} sx={{ pt: { xs: 1.5, sm: 2.5 } }}>
+                <Box sx={{ display: 'flex', flexDirection: { xs: 'column-reverse', sm: 'row' }, gap: 2 }}>
+                  <Button
+                    id='student-edit-submit-btn'
+                    variant='contained'
+                    type='submit'
+                    disabled={isUpdating || isCompressing}
+                  >
+                    {isUpdating ? <CircularProgress size={20} color='inherit' sx={{ mr: 2 }} /> : null}
+                    บันทึกข้อมูล
+                  </Button>
+                  <Button
+                    id='student-edit-cancel-btn'
+                    variant='outlined'
+                    color='secondary'
+                    onClick={() => router.push(backHref)}
+                  >
+                    ยกเลิก
+                  </Button>
+                </Box>
+              </Grid>
             </Grid>
-          </Grid>
-        </form>
-      </CardContent>
-    </Card>
+          </form>
+        </CardContent>
+      </Card>
+    </Stack>
   );
 };
 

@@ -1,12 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import CheckRounded from '@mui/icons-material/CheckRounded';
-import TextFieldsOutlined from '@mui/icons-material/TextFieldsOutlined';
 import { IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Tooltip } from '@mui/material';
-
 import { useSettings } from '@/@core/hooks/useSettings';
 import { FONT_SCALE_OPTIONS } from '@/@core/utils/font-scale';
+import { CheckRounded, Type } from '@/@core/components/icon/lucide';
 
 const FONT_SCALE_LABELS = ['ปกติ', 'ใหญ่', 'ใหญ่มาก'] as const;
 
@@ -47,7 +45,7 @@ const TextSizeControls = () => {
             '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
           }}
         >
-          <TextFieldsOutlined fontSize='small' />
+          <Type fontSize='small' />
         </IconButton>
       </Tooltip>
 

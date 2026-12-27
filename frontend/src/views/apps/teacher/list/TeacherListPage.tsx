@@ -1,14 +1,14 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
+import type { PageStat } from '@/@core/components/page-header';
 import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Grid from '@mui/material/Grid';
 import { Fragment, useMemo, useRef } from 'react';
-
 import { useResponsive } from '@/@core/hooks/useResponsive';
-import { AppListCard, AppListCardHeader, type ListSummaryItem } from '@/@core/components/list-page';
 import TableHeader from '@/views/apps/teacher/list/TableHeader';
 import TeacherDesktopGrid from '@/views/apps/teacher/list/components/TeacherDesktopGrid';
 import TeacherImportResultDialog from '@/views/apps/teacher/list/components/TeacherImportResultDialog';
@@ -21,6 +21,9 @@ import { preloadAddTeacherDrawer } from '@/views/apps/teacher/list/utils/lazyDia
 import { type Teacher, getFullName } from '@/views/apps/teacher/list/utils/teacherUtils';
 import SecurityResetDialogs from '@/views/apps/user/view/components/SecurityResetDialogs';
 import { useSecurityReset } from '@/views/apps/user/view/hooks/useSecurityReset';
+import AppListCard from '@/@core/components/list-page/AppListCard';
+import { ListAddButton } from '@/@core/components/toolbar';
+import { AccountCheck, AccountPlusOutline, GoogleClassroom, HumanMaleBoard, AccountGroup } from '@/@core/components/icon/lucide';
 
 const TeacherListLoadError = ({ onRetry }: { onRetry: () => void }) => (
   <Box sx={{ px: { xs: 3, sm: 4, lg: 5 }, py: 6, textAlign: 'center' }}>
@@ -49,32 +52,43 @@ const TeacherListPage = () => {
   const resetTeacherName = securityReset.resetTarget ? getFullName(securityReset.resetTarget.account) : '';
   const TeacherRows = isMobile ? TeacherMobileList : TeacherDesktopGrid;
 
-  const teacherSummaryItems = useMemo<ListSummaryItem[]>(
+  const teacherSummaryItems = useMemo<PageStat[]>(
     () => [
-      { label: 'เปิดใช้งาน', value: activeTeacherCount ?? '...' },
-      { label: 'มีห้องที่ปรึกษา', value: classroomAssignedCount ?? '...' },
+      { label: 'ทั้งหมด', value: totalCount, icon: <AccountGroup />, color: 'primary' },
+      { label: 'เปิดใช้งาน', value: activeTeacherCount ?? '...', icon: <AccountCheck />, color: 'success' },
+      { label: 'มีห้องที่ปรึกษา', value: classroomAssignedCount ?? '...', icon: <GoogleClassroom />, color: 'info' },
     ],
-    [activeTeacherCount, classroomAssignedCount],
+    [activeTeacherCount, classroomAssignedCount, totalCount],
   );
 
   return (
     <Fragment>
-      <Grid container spacing={{ xs: 3, md: 5 }} id='teacher-list-container'>
+      <Grid container spacing={{ xs: 4, md: 6 }} id='teacher-list-container'>
+        <Grid size={12}>
+          <PageHeader
+            id='teacher-list-header'
+            title='ครู / บุคลากร'
+            icon={<HumanMaleBoard />}
+            stats={list.isLoadError ? [] : teacherSummaryItems}
+            actions={
+              <ListAddButton
+                id='add-teacher-button'
+                onClick={list.toggleAddUserDrawer}
+                onMouseEnter={preloadAddTeacherDrawer}
+                onFocus={preloadAddTeacherDrawer}
+                onTouchStart={preloadAddTeacherDrawer}
+                startIcon={<AccountPlusOutline />}
+              >
+                เพิ่มครู / บุคลากร
+              </ListAddButton>
+            }
+          />
+        </Grid>
         <Grid size={12}>
           <AppListCard id='teacher-list-card'>
-            <AppListCardHeader
-              id='teacher-list-card-header'
-              titleComponent='h1'
-              title='ครู / บุคลากร'
-              count={totalCount}
-              countUnit='คน'
-              summaryItems={teacherSummaryItems}
-            />
             <TableHeader
               value={searchValue}
               handleFilter={list.handleFilter}
-              onAddIntent={preloadAddTeacherDrawer}
-              toggle={list.toggleAddUserDrawer}
               onDownloadTemplate={spreadsheet.handleDownloadTemplate}
               onResetLoginDays={list.handleOpenResetLoginDays}
               onExport={spreadsheet.handleExport}

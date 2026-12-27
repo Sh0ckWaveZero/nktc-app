@@ -10,6 +10,7 @@ import {
   DialogTitle,
   FormControl,
   FormHelperText,
+  Grid,
   InputLabel,
   MenuItem,
   Select,
@@ -102,117 +103,133 @@ const ProgramFormDialog = ({
   return (
     <Dialog open={open} fullWidth maxWidth='sm' onClose={isSubmitting ? undefined : onClose}>
       <DialogTitle>{mode === 'create' ? 'เพิ่มสาขาวิชา' : 'แก้ไขข้อมูลสาขาวิชา'}</DialogTitle>
-      <DialogContent>
-        <Box sx={{ display: 'grid', gap: 4, pt: 1 }}>
-          <Controller
-            name='programId'
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                id='program-form-code'
-                fullWidth
-                label='รหัสสาขา'
-                placeholder='เช่น P001'
-                disabled={mode === 'edit'}
-                error={Boolean(errors.programId)}
-                helperText={errors.programId?.message || (mode === 'create' ? 'รหัสสาขาแก้ไขไม่ได้หลังสร้างแล้ว' : undefined)}
-              />
-            )}
-          />
+      <DialogContent sx={{ pt: 2 }}>
+        <Box component='form' id='program-form' aria-label='แบบฟอร์มสาขาวิชา' onSubmit={handleSubmit(handleFormSubmit)}>
+          <Grid container spacing={{ xs: 2, sm: 3 }}>
+            <Controller
+              name='programId'
+              control={control}
+              render={({ field }) => (
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <TextField
+                    {...field}
+                    id='program-form-code'
+                    fullWidth
+                    label='รหัสสาขา'
+                    placeholder='เช่น P001'
+                    disabled={mode === 'edit'}
+                    error={Boolean(errors.programId)}
+                    helperText={
+                      errors.programId?.message || (mode === 'create' ? 'รหัสสาขาแก้ไขไม่ได้หลังสร้างแล้ว' : undefined)
+                    }
+                  />
+                </Grid>
+              )}
+            />
 
-          <Controller
-            name='name'
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                id='program-form-name'
-                fullWidth
-                label='ชื่อสาขา'
-                placeholder='เช่น เทคโนโลยีสารสนเทศ'
-                error={Boolean(errors.name)}
-                helperText={errors.name?.message}
-              />
-            )}
-          />
+            <Controller
+              name='name'
+              control={control}
+              render={({ field }) => (
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <TextField
+                    {...field}
+                    id='program-form-name'
+                    fullWidth
+                    label='ชื่อสาขา'
+                    placeholder='เช่น เทคโนโลยีสารสนเทศ'
+                    error={Boolean(errors.name)}
+                    helperText={errors.name?.message}
+                  />
+                </Grid>
+              )}
+            />
 
-          <Controller
-            name='description'
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                id='program-form-description'
-                fullWidth
-                multiline
-                minRows={3}
-                label='คำอธิบาย'
-                placeholder='อธิบายรายละเอียดของสาขาวิชา'
-                error={Boolean(errors.description)}
-                helperText={errors.description?.message}
-              />
-            )}
-          />
+            <Controller
+              name='description'
+              control={control}
+              render={({ field }) => (
+                <Grid size={12}>
+                  <TextField
+                    {...field}
+                    id='program-form-description'
+                    fullWidth
+                    multiline
+                    minRows={3}
+                    label='คำอธิบาย'
+                    placeholder='อธิบายรายละเอียดของสาขาวิชา'
+                    error={Boolean(errors.description)}
+                    helperText={errors.description?.message}
+                  />
+                </Grid>
+              )}
+            />
 
-          <Controller
-            name='departmentId'
-            control={control}
-            render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.departmentId)}>
-                <InputLabel id='program-department-label'>แผนก</InputLabel>
-                <Select {...field} id='program-form-department-id' labelId='program-department-label' label='แผนก'>
-                  <MenuItem value=''>ไม่ระบุแผนก</MenuItem>
-                  {departments.map((department) => (
-                    <MenuItem key={department.id} value={department.id}>
-                      {department.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-                {errors.departmentId && <FormHelperText>{errors.departmentId.message}</FormHelperText>}
-              </FormControl>
-            )}
-          />
+            <Controller
+              name='departmentId'
+              control={control}
+              render={({ field }) => (
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <FormControl fullWidth error={Boolean(errors.departmentId)}>
+                    <InputLabel id='program-department-label'>แผนก</InputLabel>
+                    <Select {...field} id='program-form-department-id' labelId='program-department-label' label='แผนก'>
+                      <MenuItem value=''>ไม่ระบุแผนก</MenuItem>
+                      {departments.map((department) => (
+                        <MenuItem key={department.id} value={department.id}>
+                          {department.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                    {errors.departmentId && <FormHelperText>{errors.departmentId.message}</FormHelperText>}
+                  </FormControl>
+                </Grid>
+              )}
+            />
 
-          <Controller
-            name='levelId'
-            control={control}
-            render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.levelId)}>
-                <InputLabel id='program-level-label'>ระดับชั้น</InputLabel>
-                <Select {...field} id='program-form-level-id' labelId='program-level-label' label='ระดับชั้น'>
-                  <MenuItem value=''>ไม่ระบุระดับชั้น</MenuItem>
-                  {levels.map((level) => (
-                    <MenuItem key={level.id} value={level.id}>
-                      {level.levelName}
-                    </MenuItem>
-                  ))}
-                </Select>
-                {errors.levelId && <FormHelperText>{errors.levelId.message}</FormHelperText>}
-              </FormControl>
-            )}
-          />
+            <Controller
+              name='levelId'
+              control={control}
+              render={({ field }) => (
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <FormControl fullWidth error={Boolean(errors.levelId)}>
+                    <InputLabel id='program-level-label'>ระดับชั้น</InputLabel>
+                    <Select {...field} id='program-form-level-id' labelId='program-level-label' label='ระดับชั้น'>
+                      <MenuItem value=''>ไม่ระบุระดับชั้น</MenuItem>
+                      {levels.map((level) => (
+                        <MenuItem key={level.id} value={level.id}>
+                          {level.levelName}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                    {errors.levelId && <FormHelperText>{errors.levelId.message}</FormHelperText>}
+                  </FormControl>
+                </Grid>
+              )}
+            />
 
-          <Controller
-            name='status'
-            control={control}
-            render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.status)}>
-                <InputLabel id='program-status-label'>สถานะ</InputLabel>
-                <Select {...field} id='program-form-status' labelId='program-status-label' label='สถานะ'>
-                  {STATUS_OPTIONS.map((option) => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-                {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
-              </FormControl>
-            )}
-          />
+            <Controller
+              name='status'
+              control={control}
+              render={({ field }) => (
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <FormControl fullWidth error={Boolean(errors.status)}>
+                    <InputLabel id='program-status-label'>สถานะ</InputLabel>
+                    <Select {...field} id='program-form-status' labelId='program-status-label' label='สถานะ'>
+                      {STATUS_OPTIONS.map((option) => (
+                        <MenuItem key={option.value} value={option.value}>
+                          {option.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                    {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
+                  </FormControl>
+                </Grid>
+              )}
+            />
+          </Grid>
         </Box>
       </DialogContent>
-      <DialogActions sx={{ px: 6, pb: 5, pt: 1 }}>
+      <DialogActions sx={{ px: { xs: 3, sm: 6 }, pb: { xs: 3, sm: 5 }, pt: 1, flexWrap: 'wrap', gap: 1 }}>
         <Button
           color='secondary'
           variant='outlined'
@@ -224,8 +241,9 @@ const ProgramFormDialog = ({
         </Button>
         <Button
           id='submit-program-form-button'
+          type='submit'
+          form='program-form'
           variant='contained'
-          onClick={handleSubmit(handleFormSubmit)}
           disabled={isSubmitting}
         >
           {mode === 'create' ? 'เพิ่มสาขาวิชา' : 'บันทึกการแก้ไข'}

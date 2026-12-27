@@ -20,7 +20,12 @@ export const getBadnessSummaryColumns = (onDetailClick: (info: BadnessDetail[]) 
     renderCell: ({ row }: CellType) => {
       const { runningNumber } = row;
       return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+        >
           {runningNumber}
         </Typography>
       );
@@ -37,7 +42,12 @@ export const getBadnessSummaryColumns = (onDetailClick: (info: BadnessDetail[]) 
     renderCell: ({ row }: CellType) => {
       const { studentId } = row;
       return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+        >
           {studentId}
         </Typography>
       );
@@ -59,6 +69,7 @@ export const getBadnessSummaryColumns = (onDetailClick: (info: BadnessDetail[]) 
             <Typography
               noWrap
               variant='subtitle2'
+              component='span'
               sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
             >
               {firstName}
@@ -81,7 +92,11 @@ export const getBadnessSummaryColumns = (onDetailClick: (info: BadnessDetail[]) 
       return (
         <Tooltip title={name} arrow>
           <span>
-            <Typography variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
+            <Typography
+              variant='subtitle2'
+              component='span'
+              sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+            >
               {name}
             </Typography>
           </span>
@@ -119,7 +134,11 @@ export const getBadnessSummaryColumns = (onDetailClick: (info: BadnessDetail[]) 
     renderCell: ({ row }: CellType) => {
       const { badnessScore } = row;
       return (
-        <Typography variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
+        <Typography
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+        >
           {badnessScore}
         </Typography>
       );

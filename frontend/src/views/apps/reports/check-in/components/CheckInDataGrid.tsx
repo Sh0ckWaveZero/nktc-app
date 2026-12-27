@@ -1,5 +1,6 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import { Box, Checkbox } from '@mui/material';
 
 import { TableEmptyState } from '@/@core/components/check-in/CustomNoRowsOverlay';
@@ -116,7 +117,12 @@ const CheckInDataGrid = ({
         overflow: 'hidden',
       }}
     >
-      <TableContainerCustom id='checkin-students-table-container' component='div'>
+      <TableContainerCustom
+        id='checkin-students-table-container'
+        component='div'
+        data-status-columns={STATUS_COLUMNS.length}
+        style={{ '--status-columns': STATUS_COLUMNS.length } as CSSProperties}
+      >
         <TableCustom id='checkin-students-table' stickyHeader size='small'>
           <TableHeadCustom id='checkin-students-table-head'>
             <TableHeaderRowCustom id='checkin-students-table-header-row'>
@@ -139,6 +145,7 @@ const CheckInDataGrid = ({
                     checked={allChecked[field]}
                     indeterminate={allChecked[field] && checkedIds[field].size !== students.length}
                     disabled={isSelectAllDisabled}
+                    slotProps={{ input: { 'aria-label': `เลือก${label}ทั้งหมด` } }}
                   />
                 </SelectAllHeaderCell>
               ))}
@@ -163,6 +170,7 @@ const CheckInDataGrid = ({
               paginatedStudents.map((row, index) => {
                 const isInternshipRow = checkedIds.internship.has(row.id);
                 const isLastRow = index === paginatedStudents.length - 1;
+                const fullName = `${row.title}${row.firstName} ${row.lastName}`;
 
                 return (
                   <TableRowCustom
@@ -175,10 +183,10 @@ const CheckInDataGrid = ({
                       id={`checkin-students-table-cell-fullname-${row.id}`}
                       isLastRow={isLastRow}
                       avatarRow={row}
-                      fullName={`${row.title}${row.firstName} ${row.lastName}`}
+                      fullName={fullName}
                       studentId={row.studentId}
                     />
-                    {STATUS_COLUMNS.map(({ field, color }) => (
+                    {STATUS_COLUMNS.map(({ field, color, label }) => (
                       <StatusCheckboxCell
                         key={field}
                         id={`checkin-students-table-cell-${field}-${row.id}`}
@@ -192,6 +200,7 @@ const CheckInDataGrid = ({
                           checked={checkedIds[field].has(row.id)}
                           disabled={hasSavedCheckIn}
                           sx={{ padding: '4px' }}
+                          slotProps={{ input: { 'aria-label': `${label}: ${fullName}` } }}
                         />
                       </StatusCheckboxCell>
                     ))}

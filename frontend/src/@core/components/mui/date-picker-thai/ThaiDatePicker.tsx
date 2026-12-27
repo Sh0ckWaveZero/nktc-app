@@ -18,6 +18,7 @@ const ThaiDatePicker = ({
   minDate,
   maxDate,
   placeholder = 'วัน/เดือน/ปี (พ.ศ.)',
+  density = 'regular',
   fullWidth = true,
   disabled = false,
   error = false,
@@ -79,6 +80,7 @@ const ThaiDatePicker = ({
           textField: {
             fullWidth,
             placeholder,
+            size: density === 'compact' ? 'small' : 'medium',
             error,
             helperText,
             ...callerTextField,

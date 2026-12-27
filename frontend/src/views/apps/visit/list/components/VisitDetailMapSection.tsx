@@ -1,11 +1,11 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
-import OpenInNew from 'mdi-material-ui/OpenInNew';
 import type { VisitMapData } from '@/hooks/queries/useVisits';
 import VisitInfoRow from '@/views/apps/visit/list/components/VisitInfoRow';
 import VisitSectionTitle from '@/views/apps/visit/list/components/VisitSectionTitle';
 import { buildGoogleMapsEmbedUrl, getVisitMapUrl } from '@/views/apps/visit/list/visit-map';
+import { OpenInNew } from '@/@core/components/icon/lucide';
 
 const VisitDetailMapSection = ({ mapData }: { mapData: VisitMapData }) => {
   const embedUrl = buildGoogleMapsEmbedUrl(mapData);
@@ -17,7 +17,7 @@ const VisitDetailMapSection = ({ mapData }: { mapData: VisitMapData }) => {
       sx={{
         height: '100%',
         p: { xs: 2, sm: 2.5 },
-        borderRadius: 1.5,
+        borderRadius: 'var(--shape-surface, 8px)',
         bgcolor: 'background.paper',
       }}
     >
@@ -45,7 +45,7 @@ const VisitDetailMapSection = ({ mapData }: { mapData: VisitMapData }) => {
           id='visit-detail-map-embed-wrapper'
           sx={{
             mb: 2,
-            borderRadius: 1.5,
+            borderRadius: 'var(--shape-control, 6px)',
             overflow: 'hidden',
           }}
         >

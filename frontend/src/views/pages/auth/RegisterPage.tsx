@@ -3,8 +3,6 @@
 // ** React Imports
 import { useState, ReactNode, MouseEvent } from 'react';
 import Link from 'next/link';
-
-// ** MUI Components
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
@@ -17,17 +15,11 @@ import OutlinedInput from '@mui/material/OutlinedInput';
 import { styled } from '@mui/material/styles';
 import MuiCard, { CardProps } from '@mui/material/Card';
 import InputAdornment from '@mui/material/InputAdornment';
-
-// ** Icons Imports
-import EyeOutline from 'mdi-material-ui/EyeOutline';
-import EyeOffOutline from 'mdi-material-ui/EyeOffOutline';
-
-// ** Configs & Hooks
 import themeConfig from '@/configs/themeConfig';
 import { useSystemSettings } from '@/hooks/queries';
-
-// ** Layout Import
 import BlankLayout from '@/@core/layouts/BlankLayout';
+import CollegeLogo from '@/@core/components/college-logo';
+import { EyeOutline, EyeOffOutline } from '@/@core/components/icon/lucide';
 
 interface State {
   password: string;
@@ -74,8 +66,9 @@ const RegisterPage = () => {
   return (
     <Box className='content-center'>
       <Card sx={{ zIndex: 1 }}>
-        <CardContent sx={{ padding: (theme) => `${theme.spacing(12, 9, 7)} !important` }}>
-          <Box sx={{ mb: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <CardContent sx={{ p: { xs: 3, sm: 5, md: 6 } }}>
+          <Box sx={{ mb: { xs: 4, sm: 5 }, display: 'flex', gap: 2, alignItems: 'center', justifyContent: 'center' }}>
+            <CollegeLogo />
             <Typography
               variant='h6'
               sx={{
@@ -87,7 +80,7 @@ const RegisterPage = () => {
               {settings?.collegeAcronym || themeConfig.templateName}
             </Typography>
           </Box>
-          <Typography variant='h5' component='h1' sx={{ mb: 6 }}>
+          <Typography variant='h5' component='h1' sx={{ mb: 3 }}>
             สมัครสมาชิก
           </Typography>
           <form noValidate autoComplete='off' onSubmit={(e) => e.preventDefault()}>
@@ -122,7 +115,7 @@ const RegisterPage = () => {
               size='large'
               type='submit'
               variant='contained'
-              sx={{ marginBottom: 7, marginTop: 4 }}
+              sx={{ minHeight: { xs: 44, sm: 40 }, mb: 3, mt: 3 }}
             >
               สมัครสมาชิก
             </Button>

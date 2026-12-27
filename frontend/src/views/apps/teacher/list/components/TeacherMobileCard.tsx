@@ -1,6 +1,5 @@
 'use client';
 
-import { BriefcasePlusOutline } from 'mdi-material-ui';
 import { Box, Card, IconButton, Typography } from '@mui/material';
 import React from 'react';
 import Link from 'next/link';
@@ -12,6 +11,7 @@ import { userRoleType, userStatusType } from '@/@core/utils/types';
 import { USER_STATUS_COLORS } from '../constants';
 import { Teacher, getClassroomListText, getFullName, getTeacherDisplayData } from '../utils/teacherUtils';
 import RowOptions from './RowOptions';
+import { BriefcasePlusOutline } from '@/@core/components/icon/lucide';
 
 const StyledLink = styled(Link)({
   display: 'flex',

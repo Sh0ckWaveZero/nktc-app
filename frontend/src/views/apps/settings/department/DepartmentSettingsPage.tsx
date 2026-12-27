@@ -67,17 +67,17 @@ const DepartmentSettingsPage = () => {
         entity={DEPARTMENT_ENTITY}
         filters={
           <>
-            <Grid size={{ xs: 12, md: 8 }}>
+            <Grid size={{ xs: 12, md: 8, lg: 6 }}>
               <AppFilterTextField
                 id='department-search'
                 fullWidth
                 label='ค้นหาแผนก'
-                placeholder='พิมพ์ชื่อแผนก รหัสแผนก หรือคำอธิบาย'
+                placeholder='พิมพ์ชื่อแผนกหรือรหัส'
                 value={searchText}
                 onChange={(event) => setSearchText(event.target.value)}
               />
             </Grid>
-            <Grid size={{ xs: 12, md: 4 }}>
+            <Grid size={{ xs: 12, md: 4, lg: 3.6 }}>
               <StatusFilterField id='department-status-filter' value={statusFilter} onChange={setStatusFilter} />
             </Grid>
           </>

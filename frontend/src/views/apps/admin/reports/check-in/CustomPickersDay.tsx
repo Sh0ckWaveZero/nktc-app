@@ -3,8 +3,16 @@ import { styled } from '@mui/material/styles';
 import { PickerDay as PickersDay, PickerDayProps as PickersDayProps } from '@mui/x-date-pickers/PickerDay';
 import { isSameDay, startOfWeek, addDays, isWithinInterval, format } from 'date-fns';
 import { th } from 'date-fns/locale';
+import type { DatePickerFieldProps } from '@mui/x-date-pickers/DatePicker';
+import { usePickerContext, useSplitFieldProps } from '@mui/x-date-pickers/hooks';
+import { useForkRef } from '@mui/material/utils';
+import IconButton from '@mui/material/IconButton';
+import InputAdornment from '@mui/material/InputAdornment';
+import TextField from '@mui/material/TextField';
 import { BUDDHIST_ERA_OFFSET } from '@/@core/utils/constants';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
+import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import { FcCalendar } from '@/@core/components/icon/lucide';
 
 const formatThaiShort = (date: Date): string => {
   const day = format(date, 'd', { locale: th });
@@ -28,11 +36,74 @@ interface CustomPickerDayProps extends PickersDayProps {
   isLastDay?: boolean;
 }
 
+interface WeekRangePickerFieldProps extends DatePickerFieldProps {
+  displayValue: string;
+}
+
+const WeekRangePickerField = React.forwardRef<HTMLDivElement, WeekRangePickerFieldProps>(function WeekRangePickerField(
+  { displayValue, ...props },
+  forwardedRef,
+) {
+  const picker = usePickerContext();
+  const { forwardedProps } = useSplitFieldProps(props, 'date');
+  const pickerRef = useForkRef(picker.rootRef, forwardedRef);
+  const fieldProps = forwardedProps as React.ComponentProps<typeof TextField>;
+  const openPicker = () => {
+    if (picker.triggerStatus === 'enabled') picker.setOpen(true);
+  };
+
+  return (
+    <TextField
+      {...fieldProps}
+      ref={pickerRef}
+      inputRef={picker.triggerRef}
+      label={picker.label as string}
+      placeholder='วัน เดือน ปี (พ.ศ.)'
+      value={displayValue}
+      disabled={picker.disabled || picker.triggerStatus === 'hidden'}
+      onClick={openPicker}
+      onKeyDown={(event) => {
+        fieldProps.onKeyDown?.(event);
+        if (event.defaultPrevented || (event.key !== 'Enter' && event.key !== ' ')) return;
+        event.preventDefault();
+        openPicker();
+      }}
+      slotProps={{
+        input: {
+          endAdornment: (
+            <InputAdornment position='end'>
+              <IconButton
+                aria-label='เปิดปฏิทินเลือกสัปดาห์'
+                aria-haspopup='dialog'
+                aria-expanded={picker.open}
+                edge='end'
+                disabled={picker.triggerStatus !== 'enabled'}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  openPicker();
+                }}
+              >
+                <FcCalendar fontSize='small' />
+              </IconButton>
+            </InputAdornment>
+          ),
+        },
+        htmlInput: {
+          readOnly: true,
+          'aria-label': `${String(picker.label)}: ${displayValue}`,
+          'aria-haspopup': 'dialog',
+          'aria-expanded': picker.open,
+        },
+      }}
+    />
+  );
+});
+
 const CustomPickersDay = styled(PickersDay, {
   shouldForwardProp: (prop) => prop !== 'dayIsBetween' && prop !== 'isFirstDay' && prop !== 'isLastDay',
 })<CustomPickerDayProps>(({ theme, dayIsBetween, isFirstDay, isLastDay }) => ({
   ...(dayIsBetween && {
-    borderRadius: 0,
+    borderRadius: SHAPE_TOKENS.control,
     backgroundColor: theme.palette.primary.main,
     color: theme.palette.common.white,
     '&:hover, &:focus': {
@@ -40,12 +111,12 @@ const CustomPickersDay = styled(PickersDay, {
     },
   }),
   ...(isFirstDay && {
-    borderTopLeftRadius: '50%',
-    borderBottomLeftRadius: '50%',
+    borderTopLeftRadius: SHAPE_TOKENS.control,
+    borderBottomLeftRadius: SHAPE_TOKENS.control,
   }),
   ...(isLastDay && {
-    borderTopRightRadius: '50%',
-    borderBottomRightRadius: '50%',
+    borderTopRightRadius: SHAPE_TOKENS.control,
+    borderBottomRightRadius: SHAPE_TOKENS.control,
   }),
 }));
 
@@ -99,15 +170,17 @@ export default function CustomDay(props: TableHeaderProps) {
       label='เลือกสัปดาห์'
       value={selectedDate}
       onChange={(newValue) => handleSelectedDate(newValue as Date | null)}
+      density='compact'
       slots={{
         day: renderWeekPickerDay as any,
+        field: WeekRangePickerField as any,
       }}
       slotProps={{
-        textField: {
+        field: {
           fullWidth: true,
-          placeholder: 'วัน เดือน ปี (พ.ศ.)',
+          size: 'small',
+          displayValue: weekRangeLabel,
         },
-        htmlInput: { value: weekRangeLabel },
       }}
       format='dd/MM/yyyy'
     />

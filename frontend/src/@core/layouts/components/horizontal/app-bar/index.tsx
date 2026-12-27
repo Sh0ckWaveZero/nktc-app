@@ -14,6 +14,7 @@ import AppBarContent from '../app-bar-content';
 
 // ** Util Import
 import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
+import { APP_BAR_HEIGHT, CONTENT_MAX_WIDTH, HORIZONTAL_NAV_HEIGHT } from '@/@core/theme/tokens';
 
 const Toolbar = styled(MuiToolbar)<ToolbarProps>(({ theme }) => ({
   width: '100%',
@@ -49,7 +50,7 @@ const getAppBarStyles = ({ skin, appBar, appBarBlur }: Settings): SxProps<Theme>
 const HorizontalAppBar = (props: LayoutProps) => {
   const { settings, horizontalNavMenuContent } = props;
   const { skin, appBar, navHidden, contentWidth } = settings;
-  const boxedStyles = contentWidth === 'boxed' ? { '@media (min-width:1440px)': { maxWidth: 1440 } } : {};
+  const boxedStyles = contentWidth === 'boxed' ? { [`@media (min-width:${CONTENT_MAX_WIDTH}px)`]: { maxWidth: CONTENT_MAX_WIDTH } } : {};
 
   return (
     <AppBar
@@ -76,7 +77,8 @@ const HorizontalAppBar = (props: LayoutProps) => {
           sx={{
             mx: 'auto',
             ...boxedStyles,
-            minHeight: (theme) => `${(theme.mixins.toolbar.minHeight as number) - 1}px !important`,
+            minHeight: `${APP_BAR_HEIGHT.desktop}px !important`,
+            '@media (max-width:599.95px)': { minHeight: `${APP_BAR_HEIGHT.mobile}px !important` },
           }}
         >
           <AppBarContent {...props} />
@@ -91,8 +93,8 @@ const HorizontalAppBar = (props: LayoutProps) => {
             sx={{
               mx: 'auto',
               ...boxedStyles,
-              minHeight: (theme) =>
-                `${(theme.mixins.toolbar.minHeight as number) - (skin === 'bordered' ? 1 : 0)}px !important`,
+              minHeight: `${HORIZONTAL_NAV_HEIGHT.desktop}px !important`,
+              '@media (max-width:599.95px)': { minHeight: `${HORIZONTAL_NAV_HEIGHT.mobile}px !important` },
             }}
           >
             {horizontalNavMenuContent?.(props) || <Navigation {...props} />}

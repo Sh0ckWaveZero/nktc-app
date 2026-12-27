@@ -4,11 +4,11 @@ import Dialog from '@mui/material/Dialog';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import Close from 'mdi-material-ui/Close';
 import VisitImageDropZone from '@/views/apps/visit/list/components/VisitImageDropZone';
 import VisitImageThumbnail from '@/views/apps/visit/list/components/VisitImageThumbnail';
 import VisitSectionTitle from '@/views/apps/visit/list/components/VisitSectionTitle';
 import { VISIT_IMAGE_SLOTS } from '@/views/apps/visit/list/visit-form';
+import { Close } from '@/@core/components/icon/lucide';
 
 interface VisitImageFieldsProps {
   images: string[];
@@ -33,7 +33,7 @@ const VisitImageFields = ({
   return (
     <Box
       id='visit-record-images-section'
-      sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 1.5, bgcolor: 'background.paper' }}
+      sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 'var(--shape-surface, 8px)', bgcolor: 'background.paper' }}
     >
       <VisitSectionTitle>รูปบ้าน</VisitSectionTitle>
 
@@ -82,7 +82,7 @@ const VisitImageFields = ({
               component='img'
               src={images[previewSlot]}
               alt={`รูปบ้านที่ ${previewSlot + 1}`}
-              sx={{ display: 'block', maxWidth: '90vw', maxHeight: '85vh', borderRadius: 2, objectFit: 'contain' }}
+              sx={{ display: 'block', maxWidth: '90vw', maxHeight: '85vh', borderRadius: 'var(--shape-surface, 8px)', objectFit: 'contain' }}
             />
             <IconButton
               id='visit-image-preview-close-button'

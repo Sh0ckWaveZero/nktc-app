@@ -1,16 +1,10 @@
 'use client';
 
-import AccessTimeOutlined from '@mui/icons-material/AccessTimeOutlined';
-import EventNoteOutlined from '@mui/icons-material/EventNoteOutlined';
-import HowToRegOutlined from '@mui/icons-material/HowToRegOutlined';
-import PersonOffOutlined from '@mui/icons-material/PersonOffOutlined';
-import WorkOutlineOutlined from '@mui/icons-material/WorkOutlineOutlined';
 import { Box, Card, CardContent, Stack, Typography } from '@mui/material';
-
 import RenderAvatar from '@/@core/components/avatar';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
-
 import StudentStatusButton, { type CheckInStatus, type StatusOption } from './StudentStatusButton';
+import { AccessTimeOutlined, EventNoteOutlined, HowToRegOutlined, PersonOffOutlined, WorkOutlineOutlined } from '@/@core/components/icon/lucide';
 
 const STATUS_OPTIONS: StatusOption[] = [
   { value: 'present', label: 'มาเรียน', color: 'success', icon: HowToRegOutlined },

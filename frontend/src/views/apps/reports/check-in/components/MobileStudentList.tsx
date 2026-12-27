@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Alert, Box, Stack, Typography } from '@mui/material';
+import { visuallyHidden } from '@mui/utils';
 import { AnimatePresence, LazyMotion, domMax, m, useReducedMotion } from 'motion/react';
 
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
@@ -130,7 +131,7 @@ const MobileStudentList = ({
           {randomStudent && (
             <m.div key={randomStudent.id} {...getSlidingCardMotion(shouldReduceMotion)}>
               <Stack role='region' aria-label='นักเรียนที่สุ่มได้' spacing={1} aria-live='polite' sx={{ mb: 2 }}>
-                <Typography variant='subtitle2' color='primary.main' sx={{ fontWeight: 600 }}>
+                <Typography variant='subtitle2' component='span' color='primary.main' sx={{ fontWeight: 600 }}>
                   นักเรียนที่สุ่มได้
                 </Typography>
                 {renderStudentCard(randomStudent)}
@@ -187,7 +188,7 @@ const MobileStudentList = ({
           />
         )}
 
-        <Box component='span' aria-live='polite' sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>
+        <Box component='span' aria-live='polite' sx={visuallyHidden}>
           {statusTransition ? `เลือกสถานะ ${STATUS_LABELS[statusTransition.status]} แล้ว` : ''}
         </Box>
       </>

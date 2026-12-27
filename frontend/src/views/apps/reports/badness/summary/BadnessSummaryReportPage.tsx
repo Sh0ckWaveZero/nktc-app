@@ -1,11 +1,11 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
 import React, { useContext, useMemo, useRef, useState } from 'react';
 import { Button, Card, CardHeader, Grid } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { toast } from 'react-toastify';
 import { shallow } from 'zustand/shallow';
-
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import ConfirmDialog, { type ConfirmDialogOptions } from '@/@core/components/dialogs/ConfirmDialog';
 import { useAuth } from '@/hooks/useAuth';
@@ -13,12 +13,13 @@ import { useRole } from '@/hooks/useRole';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { badnessIndividualStore } from '@/store/index';
 import TimelineBadness from '@/views/apps/student/view/TimelineBadness';
-
 import type { BadnessDetail } from './badness-summary.utils';
 import BadnessDialog from './components/BadnessDialog';
 import { getBadnessSummaryColumns } from './components/BadnessSummaryColumns';
 import DeleteBadnessDialog from './components/DeleteBadnessDialog';
 import { useBadnessSummary } from './hooks/useBadnessSummary';
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
+import { AlertCircle } from '@/@core/components/icon/lucide';
 
 const RESET_CONFIRM_OPTIONS: ConfirmDialogOptions = {
   title: 'ยืนยันการรีเซตข้อมูลความประพฤติทั้งหมด',
@@ -138,27 +139,30 @@ const BadnessSummaryReportPage = () => {
   return (
     ability?.can('read', 'student-badness-summary-report') && (
       <React.Fragment>
-        <Grid container spacing={6}>
+        <Grid container spacing={{ xs: 4, md: 6 }}>
+          <Grid size={12}>
+            <PageHeader
+              icon={<AlertCircle />}
+              color='error'
+              title='สรุปคะแนนความประพฤติ'
+              actions={
+                isAdmin && (
+                  <Button
+                    id='reset-all-badness-summary-button'
+                    variant='outlined'
+                    color='error'
+                    disabled={isResettingAll || total === 0}
+                    onClick={handleOpenResetConfirm}
+                  >
+                    รีเซตข้อมูลความประพฤติทั้งหมด
+                  </Button>
+                )
+              }
+            />
+          </Grid>
           <Grid size={12}>
             <Card>
-              <CardHeader
-                sx={{ color: 'text.primary', flexWrap: 'wrap', rowGap: 2 }}
-                title='สรุปคะแนนความประพฤติ'
-                action={
-                  isAdmin && (
-                    <Button
-                      id='reset-all-badness-summary-button'
-                      variant='outlined'
-                      color='error'
-                      disabled={isResettingAll || total === 0}
-                      onClick={handleOpenResetConfirm}
-                    >
-                      รีเซตข้อมูลความประพฤติทั้งหมด
-                    </Button>
-                  )
-                }
-              />
-              <DataGrid
+              <AppDataGrid
                 columns={columns}
                 rows={rows}
                 disableColumnMenu

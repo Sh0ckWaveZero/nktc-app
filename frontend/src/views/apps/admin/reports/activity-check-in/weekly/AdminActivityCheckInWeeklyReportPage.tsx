@@ -1,10 +1,9 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
 // ** Types Imports
 import { Card, CardHeader, Typography } from '@mui/material';
-// ** React Imports
 import { useMemo, useState } from 'react';
-
 import Grid from '@mui/material/Grid';
 import Spinner from '@/@core/components/spinner';
 import { useDailyReportAdmin } from '@/views/apps/admin/reports/hooks/useDailyReportAdmin';
@@ -18,6 +17,7 @@ import {
   exportAdminActivityCheckInReport,
   getActivityTypeLabel,
 } from '@/views/apps/admin/reports/activity-check-in/report-utils';
+import { ChartBar } from '@/@core/components/icon/lucide';
 
 const AdminActivityCheckInWeeklyReportPage = () => {
   // ** Store Vars
@@ -53,19 +53,17 @@ const AdminActivityCheckInWeeklyReportPage = () => {
   };
 
   return (
-    <Grid container spacing={6}>
+    <Grid container spacing={{ xs: 4, md: 6 }}>
       <Grid size={12}>
-        <Card>
-          <CardHeader
-            title={`รายงานสถิติการเข้าร่วม${activityTypeLabel}ของนักเรียน`}
-            subheader={`ประจำสัปดาห์ที่ ${formatLongDateThai(params.startDate)} ถึง ${formatLongDateThai(params.endDate)}`}
-            action={
-              value?.students === undefined ? null : (
-                <Typography variant='body2'>นักเรียนทั้งหมด {value.students.toLocaleString()} คน</Typography>
-              )
-            }
-          />
-        </Card>
+        <PageHeader
+          icon={<ChartBar />}
+          color='info'
+          title={`รายงานสถิติการเข้าร่วม${activityTypeLabel}ของนักเรียน`}
+          facts={[
+            `ประจำสัปดาห์ที่ ${formatLongDateThai(params.startDate)} ถึง ${formatLongDateThai(params.endDate)}`,
+            value?.students !== undefined && `นักเรียนทั้งหมด ${value.students.toLocaleString('th-TH')} คน`,
+          ]}
+        />
       </Grid>
       <Grid size={12}>
         <Card>

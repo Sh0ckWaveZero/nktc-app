@@ -48,7 +48,7 @@
     "version:set": "bun ./scripts/bump.ts set"
   },
   "devDependencies": {
-    "turbo": "^2.11.14"
+    "turbo": "^2.11.17"
   },
   "packageManager": "bun@1.4.5",
   "engines": {
@@ -90,6 +90,7 @@
     "toml": "^5.0.1",
     "minimatch@10": "^11.0.1",
     "effect@3": "^3.22.5",
-    "@scalar/themes": "^0.14.3"
+    "@scalar/themes": "^0.14.3",
+    "mysql2": "^3.25.0"
   }
 }

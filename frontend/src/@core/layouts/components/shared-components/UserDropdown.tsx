@@ -1,10 +1,6 @@
 // ** React Imports
 import { useState, SyntheticEvent } from 'react';
-
-// ** Next Import
 import { useRouter } from 'next/navigation';
-
-// ** MUI Imports
 import Box from '@mui/material/Box';
 import Menu from '@mui/material/Menu';
 import Badge from '@mui/material/Badge';
@@ -13,22 +9,10 @@ import Divider from '@mui/material/Divider';
 import MenuItem from '@mui/material/MenuItem';
 import { styled } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
-
-// ** Icons Imports
-import {
-  AccountOutline,
-  CogOutline,
-  CurrencyUsd,
-  EmailOutline,
-  HelpCircleOutline,
-  LogoutVariant,
-  MessageOutline,
-} from 'mdi-material-ui';
-
-// ** Type Imports
 import { Settings } from '@/@core/context/settingsContext';
 import { useAuth } from '@/hooks/useAuth';
 import React from 'react';
+import { AccountOutline, CogOutline, CurrencyUsd, EmailOutline, HelpCircleOutline, LogoutVariant, MessageOutline } from '@/@core/components/icon/lucide';
 
 interface Props {
   settings: Settings;

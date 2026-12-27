@@ -12,11 +12,10 @@ import Typography from '@mui/material/Typography';
 import { createFilterOptions } from '@mui/material';
 import React, { ChangeEvent, startTransition, useCallback, useMemo, useState } from 'react';
 import { ViewTransition } from 'react';
-
-import CloseIcon from '@mui/icons-material/Close';
 import { isEmpty } from '@/@core/utils/utils';
 import ClassroomStudentSelection from '@/views/apps/record-goodness/components/ClassroomStudentSelection';
 import { StyledClassroomDialog } from './DialogClassroomGroup.styles';
+import { Close as CloseIcon } from '@/@core/components/icon/lucide';
 
 interface Classroom {
   id: string;

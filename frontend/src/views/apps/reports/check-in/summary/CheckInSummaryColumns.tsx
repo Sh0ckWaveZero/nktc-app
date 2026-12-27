@@ -38,7 +38,12 @@ export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
     renderCell: ({ row }: CellType) => {
       const { student } = row;
       return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+        >
           {student.studentId}
         </Typography>
       );
@@ -56,7 +61,12 @@ export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
       const { account } = row;
       const fullName = `${account.title}${account?.firstName} ${account?.lastName}`;
       return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+        >
           {fullName}
         </Typography>
       );
@@ -73,7 +83,12 @@ export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
     renderCell: ({ row }: CellType) => {
       const { present } = row;
       return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'success.dark', textDecoration: 'none' }}>
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'success.text', textDecoration: 'none' }}
+        >
           {present}
         </Typography>
       );
@@ -90,7 +105,12 @@ export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
     renderCell: ({ row }: CellType) => {
       const { presentPercent } = row;
       return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'success.dark', textDecoration: 'none' }}>
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'success.text', textDecoration: 'none' }}
+        >
           {formatPercent(presentPercent)}
         </Typography>
       );
@@ -107,7 +127,12 @@ export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
     renderCell: ({ row }: CellType) => {
       const { absent } = row;
       return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'error.dark', textDecoration: 'none' }}>
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'error.text', textDecoration: 'none' }}
+        >
           {absent}
         </Typography>
       );
@@ -124,7 +149,12 @@ export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
     renderCell: ({ row }: CellType) => {
       const { absentPercent } = row;
       return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'error.dark', textDecoration: 'none' }}>
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'error.text', textDecoration: 'none' }}
+        >
           {formatPercent(absentPercent)}
         </Typography>
       );
@@ -144,7 +174,8 @@ export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
         <Typography
           noWrap
           variant='subtitle2'
-          sx={{ fontWeight: 400, color: 'secondary.dark', textDecoration: 'none' }}
+          component='span'
+          sx={{ fontWeight: 400, color: 'secondary.text', textDecoration: 'none' }}
         >
           {leave}
         </Typography>
@@ -165,7 +196,8 @@ export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
         <Typography
           noWrap
           variant='subtitle2'
-          sx={{ fontWeight: 400, color: 'secondary.dark', textDecoration: 'none' }}
+          component='span'
+          sx={{ fontWeight: 400, color: 'secondary.text', textDecoration: 'none' }}
         >
           {formatPercent(leavePercent)}
         </Typography>
@@ -183,7 +215,12 @@ export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
     renderCell: ({ row }: CellType) => {
       const { late } = row;
       return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'warning.dark', textDecoration: 'none' }}>
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'warning.text', textDecoration: 'none' }}
+        >
           {late}
         </Typography>
       );
@@ -200,7 +237,12 @@ export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
     renderCell: ({ row }: CellType) => {
       const { latePercent } = row;
       return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'warning.dark', textDecoration: 'none' }}>
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'warning.text', textDecoration: 'none' }}
+        >
           {formatPercent(latePercent)}
         </Typography>
       );
@@ -217,7 +259,7 @@ export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
     renderCell: ({ row }: CellType) => {
       const { internship } = row;
       return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, textDecoration: 'none' }}>
+        <Typography noWrap variant='subtitle2' component='span' sx={{ fontWeight: 400, textDecoration: 'none' }}>
           {internship}
         </Typography>
       );
@@ -234,7 +276,7 @@ export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
     renderCell: ({ row }: CellType) => {
       const { internshipPercent } = row;
       return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, textDecoration: 'none' }}>
+        <Typography noWrap variant='subtitle2' component='span' sx={{ fontWeight: 400, textDecoration: 'none' }}>
           {formatPercent(internshipPercent)}
         </Typography>
       );
@@ -251,7 +293,12 @@ export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
     renderCell: ({ row }: CellType) => {
       const { checkInTotal } = row;
       return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'info.dark', textDecoration: 'none' }}>
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'info.text', textDecoration: 'none' }}
+        >
           {checkInTotal}
         </Typography>
       );

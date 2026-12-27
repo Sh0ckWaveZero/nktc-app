@@ -3,20 +3,11 @@ import Button from '@mui/material/Button';
 import { styled } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import Box, { BoxProps } from '@mui/material/Box';
-
-// ** Icons Imports
-import CircleOutline from 'mdi-material-ui/CircleOutline';
-
-// ** Util Import
 import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
-
-// ** Custom Components Imports
 import CustomChip from '@/@core/components/mui/chip';
-
-// ** Types
 import { PricingPlanProps } from './types';
+import { CircleOutline } from '@/@core/components/icon/lucide';
 
-// ** Styled Component for the wrapper of whole component
 const BoxWrapper = styled(Box)<BoxProps>(({ theme }) => ({
   position: 'relative',
   padding: theme.spacing(5),

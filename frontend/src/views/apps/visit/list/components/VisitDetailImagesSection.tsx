@@ -15,7 +15,7 @@ const VisitDetailImagesSection = ({ rowId, images, onOpenImage }: VisitDetailIma
     id='visit-detail-images-section'
     sx={{
       p: { xs: 2, sm: 2.5 },
-      borderRadius: 1.5,
+      borderRadius: 'var(--shape-surface, 8px)',
       bgcolor: 'background.paper',
     }}
   >
@@ -36,7 +36,7 @@ const VisitDetailImagesSection = ({ rowId, images, onOpenImage }: VisitDetailIma
                 p: 0,
                 border: 0,
                 bgcolor: 'transparent',
-                borderRadius: 1.5,
+                borderRadius: 'var(--shape-control, 6px)',
                 overflow: 'hidden',
                 cursor: 'pointer',
               }}

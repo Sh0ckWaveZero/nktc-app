@@ -29,12 +29,12 @@ const StudentClassroomFilter = ({ value, classrooms, loading, onChange }: Studen
       getOptionLabel={(option) => option?.name ?? ''}
       isOptionEqualToValue={(option, selected) => option?.id === selected?.id}
       groupBy={(option) => option.department?.name ?? ''}
-      sx={{ '& .MuiAutocomplete-clearIndicator': { visibility: value ? 'visible' : 'hidden' } }}
       renderInput={(params) => (
         <AppFilterTextField
           {...params}
+          size='small'
           label='ห้องเรียน'
-          placeholder='เลือกห้องเรียน'
+          placeholder='ห้องเรียน/แผนก/ภาค'
           error={isMissingClassrooms}
           helperText={isMissingClassrooms ? 'ไม่พบข้อมูลห้องเรียน' : ''}
           slotProps={{ ...params.slotProps, inputLabel: { shrink: true } }}

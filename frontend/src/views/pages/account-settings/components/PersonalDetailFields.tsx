@@ -4,10 +4,9 @@ import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
 import { Controller, type Control } from 'react-hook-form';
-import { FcCalendar } from 'react-icons/fc';
-
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import type { ClassroomOption, ProfileFormData } from '../hooks/useProfileForm';
+import { FcCalendar } from '@/@core/components/icon/lucide';
 
 const MAX_BIRTH_DATE = new Date();
 

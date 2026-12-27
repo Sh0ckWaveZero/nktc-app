@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
 import { useState } from 'react';
 import Card from '@mui/material/Card';
 import CardHeader from '@mui/material/CardHeader';
@@ -9,6 +10,7 @@ import TableHeader from '@/views/apps/record-goodness/TableHeader';
 import IndividualRecordTable from '@/views/apps/record-goodness/components/IndividualRecordTable';
 import { useIndividualRecordSearch } from '@/views/apps/record-goodness/hooks/useIndividualRecordSearch';
 import type { IndividualRecordStudent } from '@/views/apps/record-goodness/types';
+import { AlertCircle } from '@/@core/components/icon/lucide';
 
 const toDialogStudent = (row: IndividualRecordStudent) => ({
   ...row,
@@ -27,10 +29,12 @@ const RecordBadnessIndividualPage = () => {
 
   return (
     <>
-      <Grid container spacing={6}>
+      <Grid container spacing={{ xs: 4, md: 6 }}>
+        <Grid size={12}>
+          <PageHeader icon={<AlertCircle />} color='error' title='บันทึกพฤติกรรมที่ไม่เหมาะสม' />
+        </Grid>
         <Grid size={12}>
           <Card>
-            <CardHeader sx={{ color: 'text.primary' }} title='บันทึกพฤติกรรมที่ไม่เหมาะสม' />
             <TableHeader
               fullName={search.fullName}
               id={search.studentId}

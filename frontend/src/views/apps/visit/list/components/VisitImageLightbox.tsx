@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box';
 import Dialog from '@mui/material/Dialog';
 import IconButton from '@mui/material/IconButton';
-import Close from 'mdi-material-ui/Close';
+import { Close } from '@/@core/components/icon/lucide';
 
 interface VisitImageLightboxProps {
   src: string | null;
@@ -49,7 +49,7 @@ const VisitImageLightbox = ({ src, onClose }: VisitImageLightboxProps) => (
         component='img'
         src={src}
         alt='รูปบ้านขนาดเต็ม'
-        sx={{ width: '100%', maxHeight: '80vh', objectFit: 'contain', borderRadius: 2, display: 'block' }}
+        sx={{ width: '100%', maxHeight: '80vh', objectFit: 'contain', borderRadius: 'var(--shape-surface, 8px)', display: 'block' }}
       />
     )}
   </Dialog>

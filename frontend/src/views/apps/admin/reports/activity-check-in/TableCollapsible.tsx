@@ -17,11 +17,14 @@ import {
   tableCellClasses,
   useTheme,
 } from '@mui/material';
+import { visuallyHidden } from '@mui/utils';
 import React, { Fragment, useId, useState } from 'react';
 
 import Icon from '@/@core/components/icon';
 import { isEmpty } from '@/@core/utils/utils';
 import { formatLongDateThai } from '@/utils/datetime';
+import { stackedReportTable } from '@/@core/components/mui/table/stackedReportTable';
+import { textShade } from '@/@core/theme/textShade';
 
 interface Row {
   absent: number;
@@ -145,7 +148,7 @@ const RowDaily = (prop: any) => {
       <TableRow>
         <TableCell colSpan={13} sx={{ py: '0 !important' }}>
           <Collapse id={levelRow} in={open} timeout='auto' unmountOnExit>
-            <Box sx={{ m: 2 }}>
+            <Box sx={{ m: { xs: 0, md: 2 } }}>
               <Table size='medium' aria-label={`รายห้องเรียน ${levelRow}`}>
                 <TableHead>
                   <TableRow key={id}>
@@ -179,18 +182,20 @@ const RowDaily = (prop: any) => {
                           ) : null}
                         </StyledTableCell>
                         <StyledTableCell align='right'>
-                          <TableCellText sx={{ color: theme.palette.success.dark }}>{row.present}</TableCellText>
+                          <TableCellText sx={{ color: textShade(theme.palette, 'success') }}>
+                            {row.present}
+                          </TableCellText>
                         </StyledTableCell>
                         <StyledTableCell align='right'>
-                          <TableCellText sx={{ color: theme.palette.success.dark }}>
+                          <TableCellText sx={{ color: textShade(theme.palette, 'success') }}>
                             {ccyFormat(row.presentPercent)}
                           </TableCellText>
                         </StyledTableCell>
                         <StyledTableCell align='right'>
-                          <TableCellText sx={{ color: theme.palette.error.dark }}>{row.absent}</TableCellText>
+                          <TableCellText sx={{ color: textShade(theme.palette, 'error') }}>{row.absent}</TableCellText>
                         </StyledTableCell>
                         <StyledTableCell align='right'>
-                          <TableCellText sx={{ color: theme.palette.error.dark }}>
+                          <TableCellText sx={{ color: textShade(theme.palette, 'error') }}>
                             {ccyFormat(row.absentPercent)}
                           </TableCellText>
                         </StyledTableCell>
@@ -214,11 +219,16 @@ const TableCollapsible = (prop: TableHeaderProps) => {
   const levelRows = ['ปวช.', 'ปวส.'];
 
   return (
-    <TableContainer component={Paper}>
+    <TableContainer component={Paper} sx={stackedReportTable([...header.map((item) => item.name), totalLabel])}>
       <Table sx={{ minWidth: 700 }} size='medium' aria-label='admin activity check-in daily report'>
         <TableHead>
           <TableRow>
-            <TableCell />
+            {/* The column of the expand buttons has no visible title, but the cells still need a header */}
+            <TableCell>
+              <Box component='span' sx={visuallyHidden}>
+                รายละเอียด
+              </Box>
+            </TableCell>
             {header.map((item) => (
               <TableCell key={item.key} align={item.align}>
                 {item.name}

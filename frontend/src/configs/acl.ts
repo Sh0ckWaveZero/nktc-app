@@ -45,6 +45,7 @@ const defineRulesFor = (role: string, subject: string) => {
     can(['manage'], 'settings-department-list-pages');
     can(['manage'], 'settings-classroom-list-pages');
     can(['manage'], 'settings-program-list-pages');
+    can(['manage'], 'settings-branding-page');
     can(['read'], 'calendar-page');
     can(['read'], 'admin-statistics-page');
     can(['read'], 'security-page');

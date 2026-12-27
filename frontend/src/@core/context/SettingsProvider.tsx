@@ -2,7 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import type { PaletteMode } from '@mui/material';
+
 import { initialSettings, SettingsContext, type Settings } from '@/@core/context/settingsContext';
+import { isColorPresetId, isCornerRadius, isModePreference, type ModePreference } from '@/@core/theme/appearance';
+import { DEFAULT_FONT_FAMILY, isFontFamilyPreference } from '@/@core/theme/tokens';
 import { DEFAULT_FONT_SCALE, isFontScale } from '@/@core/utils/font-scale';
 
 interface SettingsProviderProps {
@@ -21,6 +25,14 @@ const staticSettings = {
   toastPosition: initialSettings.toastPosition,
 };
 
+const DARK_SCHEME_QUERY = '(prefers-color-scheme: dark)';
+
+const resolveMode = (preference: ModePreference): PaletteMode => {
+  if (preference !== 'system') return preference;
+
+  return window.matchMedia(DARK_SCHEME_QUERY).matches ? 'dark' : 'light';
+};
+
 const restoreSettings = (storageKey: string): Settings | null => {
   let settings = null;
 
@@ -30,12 +42,26 @@ const restoreSettings = (storageKey: string): Settings | null => {
 
       if (storedData) {
         const storedSettings = JSON.parse(storedData) as Partial<Settings>;
+        // Settings stored before the preference existed only have the mode.
+        const storedMode = storedSettings.modePreference ?? storedSettings.mode;
+        const modePreference = isModePreference(storedMode) ? storedMode : initialSettings.modePreference;
 
         settings = {
           ...initialSettings,
           ...storedSettings,
           ...staticSettings,
+          modePreference,
+          mode: resolveMode(modePreference),
+          colorPreset: isColorPresetId(storedSettings.colorPreset)
+            ? storedSettings.colorPreset
+            : initialSettings.colorPreset,
+          cornerRadius: isCornerRadius(storedSettings.cornerRadius)
+            ? storedSettings.cornerRadius
+            : initialSettings.cornerRadius,
           fontScale: isFontScale(storedSettings.fontScale) ? storedSettings.fontScale : DEFAULT_FONT_SCALE,
+          fontFamily: isFontFamilyPreference(storedSettings.fontFamily)
+            ? storedSettings.fontFamily
+            : DEFAULT_FONT_FAMILY,
         };
       } else {
         settings = initialSettings;
@@ -88,9 +114,25 @@ export const SettingsProvider = ({ children, storageKey = DEFAULT_SETTINGS_STORA
     }
   }, [storageKey]);
 
+  const followsSystem = settings.modePreference === 'system';
+
+  useEffect(() => {
+    if (!followsSystem) return;
+
+    const query = window.matchMedia(DARK_SCHEME_QUERY);
+    const followSystem = () => setSettings((current) => ({ ...current, mode: resolveMode('system') }));
+
+    query.addEventListener('change', followSystem);
+
+    return () => query.removeEventListener('change', followSystem);
+  }, [followsSystem]);
+
   const saveSettings = useCallback(
     (updatedSettings: Settings) => {
-      const nextSettings = normalizeForLayout(updatedSettings);
+      const nextSettings = normalizeForLayout({
+        ...updatedSettings,
+        mode: resolveMode(updatedSettings.modePreference),
+      });
 
       storeSettings(nextSettings, storageKey);
       setSettings(nextSettings);

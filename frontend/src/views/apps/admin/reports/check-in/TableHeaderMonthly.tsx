@@ -3,10 +3,9 @@ import { FormControl, InputLabel, MenuItem, OutlinedInput, Select, useTheme } fr
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
-
-// ** Icons Imports
-import { FaFileExcel } from 'react-icons/fa';
 import { getReportDateBounds } from '@/views/apps/admin/reports/report-date.utils';
+import { textShade } from '@/@core/theme/textShade';
+import { FaFileExcel } from '@/@core/components/icon/lucide';
 
 interface TableHeaderProps {
   selectedDate: Date | null;
@@ -35,23 +34,32 @@ const TableHeaderMonthly = (props: TableHeaderProps) => {
   const { minDate, maxDate } = getReportDateBounds();
 
   return (
-    <Box sx={{ p: 5, pb: 3, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Box
+      sx={{
+        p: { xs: 4, sm: 5 },
+        gap: 3,
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+      }}
+    >
       {onExport ? (
         <Button
-          sx={{ mr: 4, mb: 2 }}
+          sx={{ width: { xs: '100%', sm: 'auto' } }}
           color='success'
           variant='outlined'
           id='admin-checkin-monthly-download-button'
-          startIcon={<FaFileExcel fontSize='small' color={theme.palette.success.dark} />}
+          startIcon={<FaFileExcel fontSize='small' color={textShade(theme.palette, 'success')} />}
           onClick={() => void onExport()}
           disabled={isExportDisabled}
         >
           ดาวน์โหลด Excel
         </Button>
       ) : null}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 3, width: { xs: '100%', sm: 'auto' } }}>
         {activityTypes && handleActivityTypeChange && (
-          <FormControl sx={{ mr: 4, mb: 2, width: 300 }}>
+          <FormControl sx={{ width: { xs: '100%', sm: 300 } }}>
             <InputLabel id='admin-checkin-monthly-activity-type-label'>ประเภทกิจกรรม</InputLabel>
             <Select
               labelId='admin-checkin-monthly-activity-type-label'
@@ -69,6 +77,7 @@ const TableHeaderMonthly = (props: TableHeaderProps) => {
           </FormControl>
         )}
         <ThaiDatePicker
+          density='compact'
           id='admin-checkin-monthly-date-picker'
           label='เลือกเดือน'
           value={selectedDate}
@@ -78,7 +87,7 @@ const TableHeaderMonthly = (props: TableHeaderProps) => {
           minDate={minDate}
           maxDate={maxDate}
           placeholder='เดือน ปี (พ.ศ.)'
-          sx={{ mr: 4, mb: 2, width: 250 }}
+          sx={{ width: { xs: '100%', sm: 250 } }}
         />
       </Box>
     </Box>

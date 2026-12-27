@@ -21,7 +21,7 @@ const VisitStudentInfoSection = ({ rows, isLoading, isNarrow }: VisitStudentInfo
     sx={{
       height: '100%',
       p: { xs: 2, sm: 2.5 },
-      borderRadius: 1.5,
+      borderRadius: 'var(--shape-surface, 8px)',
       bgcolor: 'background.paper',
     }}
   >

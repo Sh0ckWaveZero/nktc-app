@@ -1,10 +1,10 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
 import { useMemo, useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-
 import { getAdvisorClassroomIds } from '@/utils/advisor-classrooms';
 import { useAuth } from '@/hooks/useAuth';
 import { type TeacherVisitStudentRow, useTeacherVisitStudents } from '@/hooks/queries/useVisits';
@@ -16,6 +16,7 @@ import SdqStudentSummary from '@/views/apps/visit/sdq/components/SdqStudentSumma
 import { useSdqAssessment } from '@/views/apps/visit/sdq/hooks/useSdqAssessment';
 import { useSdqStudentFilters } from '@/views/apps/visit/sdq/hooks/useSdqStudentFilters';
 import { getSdqRecords } from '@/views/apps/visit/sdq/sdq-records';
+import { ClipboardTextOutline } from '@/@core/components/icon/lucide';
 
 const EMPTY_STUDENTS: TeacherVisitStudentRow[] = [];
 
@@ -54,9 +55,12 @@ const SdqAssessmentPage = () => {
 
   return (
     <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
-      <Box sx={{ mb: 4 }}>
-        <Typography variant='h5'>แบบประเมินคัดกรอง SDQ</Typography>
-        <Typography variant='body2'>ฉบับครูประเมินนักเรียน กรมสุขภาพจิต</Typography>
+      <Box sx={{ mb: { xs: 4, md: 6 } }}>
+        <PageHeader
+          title='แบบประเมินคัดกรอง SDQ'
+          icon={<ClipboardTextOutline />}
+          facts={['ฉบับครูประเมินนักเรียน กรมสุขภาพจิต']}
+        />
       </Box>
 
       {selectedStudent ? (

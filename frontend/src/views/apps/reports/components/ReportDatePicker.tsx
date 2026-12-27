@@ -13,6 +13,7 @@ const ReportDatePicker = (props: ThaiDatePickerProps) => {
   return (
     <ThaiDatePicker
       {...props}
+      density='compact'
       format='dd-MM-yyyy'
       placeholder='วัน/เดือน/ปี (พ.ศ.)'
       minDate={bounds.minDate}

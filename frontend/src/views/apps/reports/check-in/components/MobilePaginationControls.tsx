@@ -1,10 +1,8 @@
 'use client';
 
-import ChevronLeft from '@mui/icons-material/ChevronLeft';
-import ChevronRight from '@mui/icons-material/ChevronRight';
 import { Box, Button, FormControl, MenuItem, Select, Stack, Typography } from '@mui/material';
-
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import { ChevronLeft, ChevronRight } from '@/@core/components/icon/lucide';
 
 interface MobilePaginationControlsProps {
   currentPage: number;

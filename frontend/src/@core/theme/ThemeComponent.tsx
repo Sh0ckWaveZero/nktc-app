@@ -1,85 +1,65 @@
 'use client';
 
 // ** React Imports
-import { ReactNode } from 'react';
+import { ReactNode, useEffect } from 'react';
 
 // ** MUI Imports
-import { deepmerge } from '@mui/utils';
-import { Theme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import GlobalStyles from '@mui/material/GlobalStyles';
-import { ThemeProvider, createTheme, responsiveFontSizes } from '@mui/material/styles';
-import { thTH } from '@mui/material/locale';
+import { ThemeProvider } from '@mui/material/styles';
 
 // ** Type Imports
 import { Settings } from '@/@core/context/settingsContext';
 
-// ** Theme Config
-import themeConfig from '@/configs/themeConfig';
-
-// ** Theme Override Imports
-import overrides from './overrides';
-import typography from './typography';
-
 // ** Theme
-import themeOptions from './ThemeOptions';
+import createAppTheme from './createAppTheme';
+import { CORNER_RADII } from './appearance';
 import ColorSchemeSync from './ColorSchemeSync';
-import UserThemeOptions from '@/layouts/UserThemeOptions';
+import { FONT_FAMILIES, FONT_STACKS, FONT_WEIGHTS, isBundledFontFamily, isThaiFontFamily } from './tokens';
 
 // ** Global Styles
 import GlobalStyling from './globalStyles';
 
 interface Props {
   settings: Settings;
+  systemFontFamily?: string;
+  systemLogoLight?: string | null;
   children: ReactNode;
 }
 
 const ThemeComponent = (props: Props) => {
   // ** Props
-  const { settings, children } = props;
+  const { settings, children, systemFontFamily = FONT_FAMILIES.kanit, systemLogoLight = null } = props;
+  const radius = CORNER_RADII[settings.cornerRadius];
+  const defaultFontFamily = isThaiFontFamily(systemFontFamily) ? systemFontFamily : FONT_FAMILIES.kanit;
+  const fontFamily = settings.fontFamily === 'system' ? defaultFontFamily : settings.fontFamily;
 
-  // ** Merged ThemeOptions of Core and User
-  const coreThemeConfig = themeOptions(settings);
+  // ** Theme of the app, built the same way the tests build it
+  const theme = createAppTheme(settings);
 
-  // ** Pass ThemeOptions to CreateTheme Function to create partial theme without component overrides
-  let theme = createTheme({
-    cssVariables: {
-      colorSchemeSelector: 'class',
-    },
-    colorSchemes: {
-      light: themeOptions({ ...settings, mode: 'light' }),
-      dark: themeOptions({ ...settings, mode: 'dark' }),
-    },
-    defaultColorScheme: settings.mode,
-    ...coreThemeConfig,
-  });
+  useEffect(() => {
+    const fontId = 'nktc-brand-font';
+    document.getElementById(fontId)?.remove();
+    if (!isBundledFontFamily(fontFamily)) {
+      const link = document.createElement('link');
+      link.id = fontId;
+      link.rel = 'stylesheet';
+      link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fontFamily).replace(/%20/g, '+')}:wght@${FONT_WEIGHTS.regular};${FONT_WEIGHTS.medium};${FONT_WEIGHTS.semibold};${FONT_WEIGHTS.bold}&display=swap`;
+      document.head.appendChild(link);
+    }
+  }, [fontFamily]);
 
-  // ** Deep Merge Component overrides of core and user
-  const mergeComponentOverrides = (theme: Theme, settings: Settings) =>
-    deepmerge({ ...overrides(theme, settings) }, UserThemeOptions()?.components);
-
-  // ** Deep Merge Typography of core and user
-  const mergeTypography = (theme: Theme) => deepmerge(typography(theme), UserThemeOptions()?.typography);
-
-  // ** Continue theme creation and pass merged component overrides to CreateTheme function
-  theme = createTheme(
-    theme,
-    {
-      components: { ...mergeComponentOverrides(theme, settings) },
-      typography: { ...mergeTypography(theme) },
-    },
-    thTH,
-  );
-
-  // ** Set responsive font sizes to true
-  if (themeConfig.responsiveFontSizes) {
-    theme = responsiveFontSizes(theme);
-  }
+  useEffect(() => {
+    document.querySelectorAll('link[rel~="icon"]').forEach((link) => link.setAttribute('href', systemLogoLight || '/favicon.ico'));
+  }, [systemLogoLight]);
 
   return (
     <ThemeProvider theme={theme}>
       <ColorSchemeSync mode={settings.mode} />
       <CssBaseline />
+      <GlobalStyles
+        styles={{ ':root': { '--shape-surface': `${radius.surface}px`, '--shape-control': `${radius.control}px`, '--font-app': FONT_STACKS.for(fontFamily) } }}
+      />
       <GlobalStyles styles={() => GlobalStyling(theme, settings) as any} />
       {children}
     </ThemeProvider>

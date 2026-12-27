@@ -15,9 +15,12 @@ const CheckInReportPage = () => {
   const canCheckIn = !classroomLoading && !classroomError && classrooms.length > 0;
 
   return (
-    <Box id='checkin-page-fragment' sx={{ py: { xs: 0, md: 2 } }}>
+    <Box id='checkin-page-fragment'>
       <Grid id='checkin-main-container' container spacing={responsiveConfig.containerSpacing}>
-        <Grid size={{ xs: 12 }}>
+        <Grid size={12}>
+          <CheckInPageHeader studentCount={report.currentStudents.length} date={report.selectedDate} />
+        </Grid>
+        <Grid size={12}>
           <Card
             id='checkin-main-container-box'
             sx={{
@@ -28,7 +31,6 @@ const CheckInReportPage = () => {
               backgroundColor: 'background.paper',
             }}
           >
-            <CheckInPageHeader studentCount={report.currentStudents.length} date={report.selectedDate} />
             <Box
               id='checkin-content'
               sx={{

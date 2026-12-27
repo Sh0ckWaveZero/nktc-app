@@ -105,7 +105,9 @@ const UserViewLeft = ({ user, isLoading, image, fullName }: UserViewLeftProps) =
         <Card>
           <CardContent sx={{ pt: 15, display: 'flex', alignItems: 'center', flexDirection: 'column' }}>
             <UserPhoto image={user.account?.avatar ? image : undefined} isLoading={isLoading} fullName={fullName} />
-            <Typography variant='h6'>{fullName}</Typography>
+            <Typography component='h1' variant='h6'>
+              {fullName}
+            </Typography>
           </CardContent>
 
           <CardContent>

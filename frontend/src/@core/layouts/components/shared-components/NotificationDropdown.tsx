@@ -2,8 +2,6 @@
 
 // ** React Imports
 import { useState, SyntheticEvent } from 'react';
-
-// ** MUI Imports
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
@@ -12,21 +10,13 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import MuiMenu, { MenuProps } from '@mui/material/Menu';
 import MuiMenuItem, { MenuItemProps } from '@mui/material/MenuItem';
 import Typography, { TypographyProps } from '@mui/material/Typography';
-
-// ** Icons Imports
-import BellOutline from 'mdi-material-ui/BellOutline';
-
-// ** Third Party Components
 import PerfectScrollbarComponent from 'react-perfect-scrollbar';
-
-// ** Custom Components Imports
 import CustomChip from '@/@core/components/mui/chip';
 import CustomAvatar from '@/@core/components/mui/avatar';
-
-// ** Type Imports
 import { Settings } from '@/@core/context/settingsContext';
 import { CustomAvatarProps } from '@/@core/components/mui/avatar/types';
 import React from 'react';
+import { BellOutline } from '@/@core/components/icon/lucide';
 
 interface Props {
   settings: Settings;
@@ -151,7 +141,7 @@ const NotificationDropdown = (props: Props) => {
                 height: 20,
                 fontSize: '0.75rem',
                 fontWeight: 500,
-                borderRadius: '10px',
+                borderRadius: 'var(--shape-control, 6px)',
               }}
             />
           </Box>

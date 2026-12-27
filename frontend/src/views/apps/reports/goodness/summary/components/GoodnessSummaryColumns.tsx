@@ -29,7 +29,7 @@ export const useGoodnessSummaryColumns = ({
         hideSortIcons: true,
         align: 'right',
         renderCell: ({ row }: CellType) => (
-          <Typography noWrap variant='subtitle2' sx={CELL_TEXT_SX}>
+          <Typography noWrap variant='subtitle2' component='span' sx={CELL_TEXT_SX}>
             {row.runningNumber}
           </Typography>
         ),
@@ -43,7 +43,7 @@ export const useGoodnessSummaryColumns = ({
         sortable: false,
         hideSortIcons: true,
         renderCell: ({ row }: CellType) => (
-          <Typography noWrap variant='subtitle2' sx={CELL_TEXT_SX}>
+          <Typography noWrap variant='subtitle2' component='span' sx={CELL_TEXT_SX}>
             {row.studentCode}
           </Typography>
         ),
@@ -62,7 +62,7 @@ export const useGoodnessSummaryColumns = ({
           return (
             <Tooltip title={fullName} arrow>
               <span>
-                <Typography noWrap variant='subtitle2' sx={CELL_TEXT_SX}>
+                <Typography noWrap variant='subtitle2' component='span' sx={CELL_TEXT_SX}>
                   {fullName}
                 </Typography>
               </span>
@@ -81,7 +81,7 @@ export const useGoodnessSummaryColumns = ({
         renderCell: ({ row }: CellType) => (
           <Tooltip title={row.classroomName} arrow>
             <span>
-              <Typography variant='subtitle2' sx={CELL_TEXT_SX}>
+              <Typography variant='subtitle2' component='span' sx={CELL_TEXT_SX}>
                 {row.classroomName}
               </Typography>
             </span>
@@ -117,7 +117,7 @@ export const useGoodnessSummaryColumns = ({
         hideSortIcons: true,
         align: 'center',
         renderCell: ({ row }: CellType) => (
-          <Typography variant='subtitle2' sx={CELL_TEXT_SX}>
+          <Typography variant='subtitle2' component='span' sx={CELL_TEXT_SX}>
             {row.goodnessScore}
           </Typography>
         ),

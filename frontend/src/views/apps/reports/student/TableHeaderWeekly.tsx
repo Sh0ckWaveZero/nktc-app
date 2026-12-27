@@ -8,9 +8,9 @@ interface TableHeaderProps {
 }
 
 const StudentTableHeader = ({ selectedDate, handleSelectedDate }: TableHeaderProps) => (
-  <Box sx={{ p: 5, pb: 3, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end' }}>
+  <Box sx={{ p: { xs: 2.5, sm: 3 }, pb: 2, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end' }}>
     <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}>
-      <FormControl sx={{ mr: 4, mb: 2, width: 340 }} size='medium'>
+      <FormControl sx={{ width: { xs: '100%', sm: 340 } }} size='medium'>
         <CustomDay selectedDate={selectedDate} handleSelectedDate={handleSelectedDate} />
       </FormControl>
     </Box>

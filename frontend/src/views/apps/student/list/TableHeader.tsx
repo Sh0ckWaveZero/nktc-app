@@ -7,17 +7,20 @@ import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import OutlinedInput from '@mui/material/OutlinedInput';
 import Grid from '@mui/material/Grid';
-import { Close } from '@mui/icons-material';
 import { memo, type ComponentProps } from 'react';
-
 import StudentClassroomFilter from '@/views/apps/student/list/components/StudentClassroomFilter';
-import StudentListToolbar, {
+import StudentListToolsMenu, {
   type StudentListToolbarProps,
-} from '@/views/apps/student/list/components/StudentListToolbar';
+} from '@/views/apps/student/list/components/StudentListToolsMenu';
 import StudentNameFilter from '@/views/apps/student/list/components/StudentNameFilter';
+import { Close } from '@/@core/components/icon/lucide';
 
 type ClassroomFilterProps = ComponentProps<typeof StudentClassroomFilter>;
 type NameFilterProps = ComponentProps<typeof StudentNameFilter>;
+
+// เมื่อมีเครื่องมือให้วางท้ายแถวกรอง ช่องกรองทั้งสี่จึงแคบลงเหลือ 2.4 คอลัมน์จาก 12 ที่ lg เพื่อให้เครื่องมืออยู่แถวเดียวกัน
+const FILTER_SIZE_WITH_TOOLS = { xs: 12, md: 4, lg: 2.4 } as const;
+const FILTER_SIZE_WITHOUT_TOOLS = { xs: 12, md: 3 } as const;
 
 interface TableHeaderProps extends Omit<StudentListToolbarProps, 'hasStudents'> {
   classrooms: ClassroomFilterProps['classrooms'];
@@ -51,113 +54,111 @@ const TableHeader = memo(
     studentId,
     students,
     ...toolbarProps
-  }: TableHeaderProps) => (
-    <Grid
-      id='student-list-table-header'
-      container
-      spacing={3}
-      sx={{
-        px: { xs: 3, sm: 4, lg: 5 },
-        pb: { xs: 3, sm: 4 },
-      }}
-    >
-      <Grid size={12}>
-        <Box id='student-list-filter-surface'>
-          <StudentListToolbar {...toolbarProps} hasStudents={students.length > 0} />
+  }: TableHeaderProps) => {
+    const hasTools = Boolean(
+      toolbarProps.onBulkPromote || toolbarProps.onBulkGraduate || toolbarProps.canImportStudents || toolbarProps.onDeleteAll,
+    );
+    const filterSize = hasTools ? FILTER_SIZE_WITH_TOOLS : FILTER_SIZE_WITHOUT_TOOLS;
 
-          <Grid container spacing={{ xs: 1.5, sm: 2 }}>
-            <FilterGrid id='student-list-student-id-filter' size={{ xs: 12, md: 3 }}>
-              <AppFilterTextField
-                id='studentId'
-                fullWidth
-                label='รหัสนักเรียน'
-                placeholder='เช่น 654230001'
-                value={studentId}
-                onChange={(e) => onHandleStudentId(e.target.value)}
-                slotProps={{
-                  input: {
-                    endAdornment: studentId && (
-                      <InputAdornment position='end'>
-                        <IconButton
-                          id='clear-student-id-button'
-                          size='small'
-                          edge='end'
-                          onClick={() => onHandleStudentId('')}
-                          aria-label='ล้างรหัสนักเรียน'
-                        >
-                          <Close fontSize='small' />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-              />
-            </FilterGrid>
+    return (
+      <Grid
+        id='student-list-table-header'
+        container
+        spacing={3}
+        sx={{
+          px: { xs: 3, sm: 4, lg: 5 },
+          pt: { xs: 4, sm: 5 },
+          pb: { xs: 3, sm: 4 },
+        }}
+      >
+        <Grid size={12}>
+          <Box id='student-list-filter-surface'>
+            <Grid container spacing={{ xs: 1.5, sm: 2 }}>
+              <FilterGrid id='student-list-student-id-filter' size={filterSize}>
+                <AppFilterTextField
+                  id='studentId'
+                  fullWidth
+                  size='small'
+                  label='รหัสนักเรียน'
+                  placeholder='รหัสนักเรียน'
+                  value={studentId}
+                  onChange={(e) => onHandleStudentId(e.target.value)}
+                  slotProps={{
+                    input: {
+                      endAdornment: studentId && (
+                        <InputAdornment position='end'>
+                          <IconButton
+                            id='clear-student-id-button'
+                            size='small'
+                            edge='end'
+                            onClick={() => onHandleStudentId('')}
+                            aria-label='ล้างรหัสนักเรียน'
+                          >
+                            <Close fontSize='small' />
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    },
+                  }}
+                />
+              </FilterGrid>
 
-            <FilterGrid id='student-list-student-name-filter' size={{ xs: 12, md: 3 }}>
-              <StudentNameFilter
-                value={fullName}
-                students={students}
-                loading={loadingStudents}
-                onChange={onHandleChangeStudent}
-                onInputChange={onSearchChange}
-              />
-            </FilterGrid>
+              <FilterGrid id='student-list-student-name-filter' size={filterSize}>
+                <StudentNameFilter
+                  value={fullName}
+                  students={students}
+                  loading={loadingStudents}
+                  onChange={onHandleChangeStudent}
+                  onInputChange={onSearchChange}
+                />
+              </FilterGrid>
 
-            <FilterGrid id='student-list-classroom-filter' size={{ xs: 12, md: 3 }}>
-              <StudentClassroomFilter
-                value={defaultClassroom}
-                classrooms={classrooms}
-                loading={loading}
-                onChange={onHandleChange}
-              />
-            </FilterGrid>
+              <FilterGrid id='student-list-classroom-filter' size={filterSize}>
+                <StudentClassroomFilter
+                  value={defaultClassroom}
+                  classrooms={classrooms}
+                  loading={loading}
+                  onChange={onHandleChange}
+                />
+              </FilterGrid>
 
-            <FilterGrid id='student-list-status-filter' size={{ xs: 12, md: 3 }}>
-              <AppFilterFormControl fullWidth>
-                <InputLabel id='student-status-label' shrink>
-                  สถานะนักเรียน
-                </InputLabel>
-                <AppFilterSelect
-                  id='student-status-select'
-                  labelId='student-status-label'
-                  value={studentStatus}
-                  onChange={(e) => onStatusChange(e.target.value as string)}
-                  displayEmpty
-                  input={
-                    <OutlinedInput
-                      label='สถานะนักเรียน'
-                      notched
-                      endAdornment={
-                        studentStatus ? (
-                          <InputAdornment position='end' sx={{ mr: 1.5 }}>
-                            <IconButton
-                              id='clear-student-status-button'
-                              size='small'
-                              edge='end'
-                              onClick={() => onStatusChange('')}
-                              aria-label='ล้างสถานะนักเรียน'
-                            >
-                              <Close fontSize='small' />
-                            </IconButton>
-                          </InputAdornment>
-                        ) : undefined
-                      }
-                    />
-                  }
+              <FilterGrid id='student-list-status-filter' size={filterSize}>
+                <AppFilterFormControl fullWidth size='small'>
+                  <InputLabel id='student-status-label' shrink>
+                    สถานะนักเรียน
+                  </InputLabel>
+                  <AppFilterSelect
+                    id='student-status-select'
+                    labelId='student-status-label'
+                    placeholder='สถานะนักเรียน'
+                    value={studentStatus}
+                    onChange={(e) => onStatusChange(e.target.value as string)}
+                    displayEmpty
+                    input={<OutlinedInput size='small' label='สถานะนักเรียน' notched />}
+                  >
+                    <MenuItem value=''>ทุกสถานะ</MenuItem>
+                    <MenuItem value='กำลังศึกษา'>เรียนอยู่</MenuItem>
+                    <MenuItem value='จบการศึกษา'>จบการศึกษา</MenuItem>
+                    <MenuItem value='ออกก่อนกำหนด'>ไม่เรียนแล้ว</MenuItem>
+                  </AppFilterSelect>
+                </AppFilterFormControl>
+              </FilterGrid>
+
+              {hasTools && (
+                <FilterGrid
+                  id='student-list-tools-filter'
+                  size={FILTER_SIZE_WITH_TOOLS}
+                  sx={{ display: 'flex', alignItems: 'center', justifyContent: { xs: 'stretch', md: 'flex-end' } }}
                 >
-                  <MenuItem value=''>ทุกสถานะ</MenuItem>
-                  <MenuItem value='กำลังศึกษา'>เรียนอยู่</MenuItem>
-                  <MenuItem value='จบการศึกษา'>จบการศึกษา</MenuItem>
-                  <MenuItem value='ออกก่อนกำหนด'>ไม่เรียนแล้ว</MenuItem>
-                </AppFilterSelect>
-              </AppFilterFormControl>
-            </FilterGrid>
-          </Grid>
-        </Box>
+                  <StudentListToolsMenu {...toolbarProps} hasStudents={students.length > 0} />
+                </FilterGrid>
+              )}
+            </Grid>
+          </Box>
+        </Grid>
       </Grid>
-    </Grid>
-  ),
+    );
+  },
 );
 
 export default TableHeader;

@@ -30,7 +30,6 @@ vi.mock('@/hooks/useAuth', () => ({ useAuth: () => mocks.auth }));
 vi.mock('@/hooks/queries/useAuth', () => ({
   useCurrentUser: () => ({ refetch: vi.fn().mockResolvedValue({ data: mocks.auth.user }) }),
 }));
-vi.mock('@iconify/react', () => ({ Icon: () => null }));
 vi.mock('@/hooks/useImageQuery', () => ({ default: (src: string) => ({ isLoading: false, image: src }) }));
 vi.mock('@/store/index', () => ({
   useClassroomStore: (select: (state: unknown) => unknown) => select({ fetchClassroom: mocks.fetchClassroom }),

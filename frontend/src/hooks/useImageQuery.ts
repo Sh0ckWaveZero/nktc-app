@@ -208,12 +208,12 @@ const useImageQuery = (url: string): UseImageQueryReturn => {
     };
   }, [url, getImage, getError, cacheImage, cacheError]);
 
-  const isLoading = result?.url !== url;
+  const isLoading = !result || result.url !== url;
 
   return {
     isLoading,
     image: result?.image ?? DEFAULT_AVATAR,
-    error: isLoading ? null : result.error,
+    error: isLoading ? null : result?.error ?? null,
   };
 };
 

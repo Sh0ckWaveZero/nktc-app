@@ -5,6 +5,7 @@ import type { ClipboardEvent, KeyboardEvent, PointerEvent } from 'react';
 import Box from '@mui/material/Box';
 import OutlinedInput from '@mui/material/OutlinedInput';
 import { alpha, useTheme } from '@mui/material/styles';
+import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
 import OtpDigit from './otp-digit';
 import OtpSuccessRing from './otp-success-ring';
@@ -88,7 +89,7 @@ const OtpCell = ({
         sx={{
           width: { xs: 42, sm: 48 },
           height: { xs: 48, sm: 56 },
-          borderRadius: 1.5,
+          borderRadius: SHAPE_TOKENS.control,
           backgroundColor: alpha(theme.palette.background.paper, 0.72),
           '& .MuiOutlinedInput-input': {
             p: 0,

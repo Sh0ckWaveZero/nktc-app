@@ -43,9 +43,9 @@ describe('CheckInControls development reset', () => {
     const resetButton = screen.getByRole('button', { name: 'Reset การเช็คชื่อ' });
     const classroomSelectRoot = screen.getByRole('combobox', { name: 'เลือกห้องเรียน' }).closest('.MuiInputBase-root');
 
-    expect(resetButton).toHaveStyle({ width: '176px', height: '44px', borderRadius: '6px' });
+    expect(resetButton).toHaveStyle({ width: '176px', height: '40px', borderRadius: '6px' });
     expect(resetButton).toHaveClass('MuiButton-contained', 'MuiButton-colorWarning');
-    expect(classroomSelectRoot).toHaveStyle({ height: '44px', borderRadius: '6px' });
+    expect(classroomSelectRoot).toHaveStyle({ height: '40px', borderRadius: '6px' });
 
     fireEvent.click(resetButton);
 
@@ -83,7 +83,7 @@ describe('CheckInControls development reset', () => {
 
     expect(screen.getByRole('button', { name: 'Reset การเช็คชื่อ' })).toHaveStyle({
       width: '100%',
-      height: '48px',
+      height: '44px',
     });
   });
 });

@@ -10,11 +10,9 @@ import InputAdornment from '@mui/material/InputAdornment';
 import InputLabel from '@mui/material/InputLabel';
 import OutlinedInput from '@mui/material/OutlinedInput';
 import TextField from '@mui/material/TextField';
-import EyeOffOutline from 'mdi-material-ui/EyeOffOutline';
-import EyeOutline from 'mdi-material-ui/EyeOutline';
 import { Controller, type Control, type FieldErrors } from 'react-hook-form';
-
 import type { LoginFormData } from '../utils/loginSchema';
+import { EyeOffOutline, EyeOutline } from '@/@core/components/icon/lucide';
 
 interface UsernameFieldProps {
   control: Control<LoginFormData>;
@@ -40,12 +38,6 @@ const UsernameField = ({ control, errors, inputRef, shouldAutoFocus }: UsernameF
         spellCheck={false}
         sx={{
           mb: { xs: 1.5, sm: 2.5, md: 3, lg: 3.5 },
-          '& .MuiInputBase-root': {
-            fontSize: { xs: '0.875rem', sm: '0.9375rem', md: '1rem' },
-          },
-          '& .MuiInputLabel-root': {
-            fontSize: { xs: '0.875rem', sm: '0.9375rem', md: '1rem' },
-          },
         }}
         error={Boolean(errors.username)}
         helperText={errors.username?.message}
@@ -57,9 +49,6 @@ const UsernameField = ({ control, errors, inputRef, shouldAutoFocus }: UsernameF
           formHelperText: {
             id: 'login-username-error',
             role: 'alert',
-            sx: {
-              fontSize: { xs: '0.75rem', sm: '0.8125rem' },
-            },
           },
         }}
       />
@@ -91,12 +80,6 @@ const PasswordField = ({
         fullWidth
         sx={{
           mb: { xs: 1.5, sm: 2.5, md: 3, lg: 3.5 },
-          '& .MuiInputBase-root': {
-            fontSize: { xs: '0.875rem', sm: '0.9375rem', md: '1rem' },
-          },
-          '& .MuiInputLabel-root': {
-            fontSize: { xs: '0.875rem', sm: '0.9375rem', md: '1rem' },
-          },
         }}
         error={Boolean(errors.password)}
       >
@@ -126,11 +109,7 @@ const PasswordField = ({
                 onMouseDown={onMouseDownPassword}
                 aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
                 size='small'
-                sx={{
-                  '& svg': {
-                    fontSize: { xs: '1.125rem', sm: '1.25rem' },
-                  },
-                }}
+                sx={{ '& svg': { fontSize: 20 } }}
               >
                 {showPassword ? <EyeOutline aria-hidden='true' /> : <EyeOffOutline aria-hidden='true' />}
               </IconButton>
@@ -141,9 +120,7 @@ const PasswordField = ({
           <FormHelperText
             id='login-password-error'
             role='alert'
-            sx={{
-              fontSize: { xs: '0.75rem', sm: '0.8125rem' },
-            }}
+            sx={{ mt: 0.5 }}
           >
             {errors.password.message}
           </FormHelperText>
@@ -168,9 +145,7 @@ const SubmitButton = ({ isLoading }: SubmitButtonProps) => (
     aria-busy={isLoading}
     sx={{
       marginTop: { xs: 0.5, sm: 0 },
-      height: { xs: '44px', sm: '48px', md: '52px' },
-      fontSize: { xs: '0.9375rem', sm: '1rem', md: '1.0625rem' },
-      fontWeight: 600,
+      minHeight: { xs: 44, sm: 40 },
       textTransform: 'none',
       flexShrink: 0,
       touchAction: 'manipulation',

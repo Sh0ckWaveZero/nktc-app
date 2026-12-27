@@ -1,12 +1,9 @@
 'use client';
 
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
-import { alpha } from '@mui/material/styles';
-
-import Icon from '@/@core/components/icon';
-
+import { DeleteOutline, PencilOutline } from '@/@core/components/icon/lucide';
 import type { SettingsEntity } from '../settings.utils';
 
 interface SettingsRowActionsProps {
@@ -18,50 +15,59 @@ interface SettingsRowActionsProps {
   onDelete: () => void;
 }
 
-const SettingsRowActions = ({ entity, id, isLinked, onEdit, onDelete }: SettingsRowActionsProps) => (
-  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-    <Tooltip title={`แก้ไข${entity.label}`}>
+const LINKED_DELETE_REASON = 'ลบไม่ได้ เพราะยังมีข้อมูลใช้งานอยู่';
+
+// ปุ่มของแถวสูง 44px บนมือถือ 36px บนจอใหญ่ตามแนวผู้ใช้สูงวัย — ขนาดจัดด้วย CSS จึงใช้ size='small' เดียว
+const rowButtonSx = { height: { xs: 44, sm: 36 }, minWidth: { xs: 64, sm: 56 } } as const;
+
+// รายการที่ยังถูกใช้อยู่: ปุ่มลบต้องไม่ดูเป็นปุ่มทำลาย จึงคงสีตัวหนังสือปกติและไม่มีพื้นเมื่อชี้
+const linkedDeleteSx = { color: 'text.secondary', opacity: 1, '&:hover': { backgroundColor: 'transparent', color: 'text.secondary' } };
+
+/** ปุ่มแก้ไขและลบของแถวในหน้าตั้งค่า (ห้องเรียน แผนก สาขา) มีชื่อที่มองเห็นเสมอ ส่วนชื่อ accessible บอกเพิ่มว่าเป็นรายการอะไร */
+const SettingsRowActions = ({ entity, id, isLinked, onEdit, onDelete }: SettingsRowActionsProps) => {
+  const deleteButton = (
+    <Button
+      id={`delete-${entity.key}-${id}`}
+      aria-label={`ลบ ${entity.fullLabel}`}
+      aria-disabled={isLinked}
+      size='small'
+      variant='text'
+      color={isLinked ? 'inherit' : 'error'}
+      startIcon={<DeleteOutline />}
+      onClick={() => {
+        if (isLinked) return;
+        onDelete();
+      }}
+      sx={[rowButtonSx, ...(isLinked ? [linkedDeleteSx] : [])]}
+    >
+      ลบ
+    </Button>
+  );
+
+  return (
+    <Stack direction='row' spacing={1} sx={{ alignItems: 'center', justifyContent: 'flex-end', width: '100%' }}>
       <Button
         id={`edit-${entity.key}-${id}`}
-        aria-label={`แก้ไข${entity.fullLabel}`}
+        aria-label={`แก้ไข ${entity.fullLabel}`}
         size='small'
         variant='text'
         color='primary'
-        sx={{ minWidth: 0, p: 1 }}
+        startIcon={<PencilOutline />}
         onClick={onEdit}
+        sx={rowButtonSx}
       >
-        <Icon icon='tabler:pencil' fontSize='1.1rem' />
+        แก้ไข
       </Button>
-    </Tooltip>
-
-    <Tooltip title={isLinked ? 'ลบไม่ได้ เพราะยังมีข้อมูลใช้งานอยู่' : `ลบ${entity.label}`}>
-      <span>
-        <Button
-          id={`delete-${entity.key}-${id}`}
-          aria-label={`ลบ${entity.fullLabel}`}
-          size='small'
-          variant='text'
-          color='inherit'
-          sx={{
-            minWidth: 0,
-            p: 1,
-            color: 'text.secondary',
-            opacity: 1,
-            '&:hover': isLinked
-              ? { backgroundColor: 'transparent', color: 'text.secondary' }
-              : { color: 'error.main', backgroundColor: (theme) => alpha(theme.palette.error.main, 0.08) },
-          }}
-          aria-disabled={isLinked}
-          onClick={() => {
-            if (isLinked) return;
-            onDelete();
-          }}
-        >
-          <Icon icon='tabler:trash' fontSize='1.1rem' />
-        </Button>
-      </span>
-    </Tooltip>
-  </Box>
-);
+      {/* describeChild ให้ tooltip บรรยายปุ่ม (เหตุผลที่ลบไม่ได้) ไม่ใช่ตั้งชื่อให้มัน */}
+      {isLinked ? (
+        <Tooltip title={LINKED_DELETE_REASON} describeChild>
+          {deleteButton}
+        </Tooltip>
+      ) : (
+        deleteButton
+      )}
+    </Stack>
+  );
+};
 
 export default SettingsRowActions;

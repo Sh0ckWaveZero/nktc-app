@@ -1,19 +1,15 @@
 'use client';
 
+import MenuItem from '@mui/material/MenuItem';
+import { RowActionMenuItem, RowActionsMenu } from '@/@core/components/data-grid/row-actions';
 import {
   DeleteOutline,
-  DotsVertical,
-  EyeOutline,
   Fingerprint,
   FormTextboxPassword,
-  PencilOutline,
   TwoFactorAuthentication,
-} from 'mdi-material-ui';
-import { Box, IconButton, Menu, MenuItem, Tooltip, styled } from '@mui/material';
-import { visuallyHidden } from '@mui/utils';
-import React, { MouseEvent, ReactNode, useState } from 'react';
-import Link from 'next/link';
-import { Teacher, getFullName } from '../utils/teacherUtils';
+} from '@/@core/components/icon/lucide';
+import type { Teacher } from '../utils/teacherUtils';
+import { getFullName } from '../utils/teacherUtils';
 
 interface RowOptionsProps {
   row: Teacher;
@@ -26,195 +22,86 @@ interface RowOptionsProps {
   onMenuOpen?: () => void;
 }
 
-interface SecurityMenuItemProps {
-  id: string;
-  tooltipId: string;
-  enabled: boolean;
-  enabledTitle: string;
-  disabledReason: string;
-  icon: ReactNode;
-  label: string;
-  onSelect: () => void;
-}
-
-// ตัวเลือกที่ปิดอยู่ต้องมี tooltip อธิบายเหตุผล tooltip จึงห่อตัวข้างในของ MenuItem แทนการห่อ MenuItem ด้วย span
-// เพราะ role="menu" รับได้เฉพาะ menuitem เป็นลูก
-const MENU_ITEM_PADDING = '6px 16px';
-
-const MenuItemBody = styled('span')({
-  display: 'flex',
-  alignItems: 'center',
-  width: '100%',
-  // MenuItem ตัวนอกเป็น p: 0 เพื่อให้ tooltip ครอบทั้งแถว กล่องข้างในจึงต้องวาด padding เอง ค่าต้องเท่ากับ padding เริ่มต้นของ MenuItem ไม่งั้นแถวไม่เรียงตรงกับตัวเลือกอื่น
-  padding: MENU_ITEM_PADDING,
-  // MenuItem ที่ disabled เป็น pointer-events: none ทั้งก้อน ต้องคืนให้ตัวข้างใน tooltip จึงยังขึ้นเมื่อชี้
-  pointerEvents: 'auto',
-});
-
-const SecurityMenuItem = ({
-  id,
-  tooltipId,
-  enabled,
-  enabledTitle,
-  disabledReason,
-  icon,
-  label,
-  onSelect,
-}: SecurityMenuItemProps) => (
-  <MenuItem id={id} disabled={!enabled} onClick={onSelect} sx={{ p: 0 }}>
-    {/* describeChild ให้ tooltip บรรยายตัวเลือก ไม่ใช่แทนที่ชื่อของมัน */}
-    <Tooltip id={tooltipId} title={enabled ? enabledTitle : disabledReason} placement='left' describeChild>
-      <MenuItemBody>
-        {icon}
-        {label}
-      </MenuItemBody>
-    </Tooltip>
-    {/* screen reader อ่าน tooltip ไม่ได้ เหตุผลที่ปิดจึงเป็นส่วนหนึ่งของชื่อตัวเลือกเมื่อปิดอยู่ */}
-    {!enabled && (
-      <Box component='span' sx={visuallyHidden}>
-        {disabledReason}
-      </Box>
-    )}
-  </MenuItem>
-);
-
 const getRowMenuId = (rowId: string) => `teacher-row-menu-${rowId}`;
 
+/**
+ * เมนู ⋮ ของการ์ดครูบนมือถือ (TeacherMobileCard) — ปุ่ม [ดู][แก้ไข] ของเดสก์ท็อปอยู่ใน TeacherRowActions
+ * id ของตัวเลือกต้องไม่ซ้ำกันจึงเมนูนี้ไม่มีดู/แก้ไข ดูผ่านชื่อที่ลิงก์อยู่แล้วในหัวการ์ด
+ */
 const RowOptions = ({
   row,
   handleDelete,
-  handleEdit,
   handleChangePassword,
   handleResetMfa,
   handleResetPasskey,
   isAdmin,
   onMenuOpen,
 }: RowOptionsProps) => {
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const rowOptionsOpen = Boolean(anchorEl);
-
   const mfaEnabled = row.user?.authUser?.twoFactorEnabled === true;
   const passkeyCount = row.user?.authUser?._count?.passkeys ?? 0;
   const hasPasskey = passkeyCount > 0;
 
-  const handleRowOptionsClick = (event: MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-    onMenuOpen?.();
-  };
-
-  const handleRowOptionsClose = () => {
-    setAnchorEl(null);
-  };
-
-  const handleEditRow = () => {
-    handleEdit(row);
-    handleRowOptionsClose();
-  };
-
-  const handleChangePasswordRow = () => {
-    handleChangePassword(row);
-    handleRowOptionsClose();
-  };
-
-  const handleResetMfaRow = () => {
-    handleResetMfa?.(row);
-    handleRowOptionsClose();
-  };
-
-  const handleResetPasskeyRow = () => {
-    handleResetPasskey?.(row);
-    handleRowOptionsClose();
-  };
-
-  const handleDeleteRow = () => {
-    handleDelete(row);
-    handleRowOptionsClose();
-  };
-
   return (
-    <>
-      <IconButton
-        id={`teacher-row-options-${row.id}`}
-        size='small'
-        onClick={handleRowOptionsClick}
-        aria-label={`ตัวเลือกอื่น ๆ ของ${getFullName(row)}`}
-        aria-haspopup='menu'
-        aria-expanded={rowOptionsOpen}
-        aria-controls={rowOptionsOpen ? getRowMenuId(row.id) : undefined}
-      >
-        <DotsVertical />
-      </IconButton>
-      <Menu
-        anchorEl={anchorEl}
-        open={rowOptionsOpen}
-        onClose={handleRowOptionsClose}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'right',
-        }}
-        transformOrigin={{
-          vertical: 'top',
-          horizontal: 'right',
-        }}
-        slotProps={{
-          // aria-controls ของปุ่มต้องชี้ไปที่ตัวเมนู (ul) prop id ของ Menu ไปอยู่ที่ root ของ popover ไม่ใช่ตัวเมนู
-          list: { id: getRowMenuId(row.id) },
-          paper: {
-            sx: { minWidth: '11rem' },
-          },
-        }}
-      >
-        <MenuItem id={`teacher-change-password-${row.id}`} onClick={handleChangePasswordRow}>
-          <FormTextboxPassword fontSize='small' sx={{ mr: 2 }} />
-          เปลี่ยนรหัสผ่าน
-        </MenuItem>
+    <RowActionsMenu
+      rowId={row.id}
+      label={getFullName(row)}
+      buttonId={`teacher-row-options-${row.id}`}
+      menuId={getRowMenuId(row.id)}
+      onOpen={onMenuOpen}
+    >
+      {/* MenuItem ธรรมดาต้องปิดเมนูเองผ่าน close ที่ส่งเข้ามา ส่วน RowActionMenuItem ปิดเองจากข้างใน */}
+      {(closeMenu) => (
+        <>
+          <MenuItem
+            id={`teacher-change-password-${row.id}`}
+            onClick={() => {
+              handleChangePassword(row);
+              closeMenu();
+            }}
+          >
+            <FormTextboxPassword fontSize='small' sx={{ mr: 2 }} />
+            เปลี่ยนรหัสผ่าน
+          </MenuItem>
 
-        {isAdmin && handleResetMfa && (
-          <SecurityMenuItem
-            id={`teacher-reset-mfa-${row.id}`}
-            tooltipId={`teacher-reset-mfa-tooltip-${row.id}`}
-            enabled={mfaEnabled}
-            enabledTitle='รีเซ็ตการยืนยันตัวตนสองขั้นตอน'
-            disabledReason='ผู้ใช้รายนี้ยังไม่ได้เปิดใช้งาน MFA'
-            icon={<TwoFactorAuthentication fontSize='small' sx={{ mr: 2 }} />}
-            label='รีเซ็ต MFA'
-            onSelect={handleResetMfaRow}
-          />
-        )}
+          {isAdmin && handleResetMfa && (
+            <RowActionMenuItem
+              id={`teacher-reset-mfa-${row.id}`}
+              tooltipId={`teacher-reset-mfa-tooltip-${row.id}`}
+              enabled={mfaEnabled}
+              enabledTitle='รีเซ็ตการยืนยันตัวตนสองขั้นตอน'
+              disabledReason='ผู้ใช้รายนี้ยังไม่ได้เปิดใช้งาน MFA'
+              icon={<TwoFactorAuthentication fontSize='small' sx={{ mr: 2 }} />}
+              label='รีเซ็ต MFA'
+              onSelect={() => handleResetMfa(row)}
+            />
+          )}
 
-        {isAdmin && handleResetPasskey && (
-          <SecurityMenuItem
-            id={`teacher-reset-passkey-${row.id}`}
-            tooltipId={`teacher-reset-passkey-tooltip-${row.id}`}
-            enabled={hasPasskey}
-            enabledTitle='รีเซ็ต Passkey ทั้งหมด'
-            disabledReason='ผู้ใช้รายนี้ยังไม่มี Passkey'
-            icon={<Fingerprint fontSize='small' sx={{ mr: 2 }} />}
-            label='รีเซ็ต Passkey'
-            onSelect={handleResetPasskeyRow}
-          />
-        )}
+          {isAdmin && handleResetPasskey && (
+            <RowActionMenuItem
+              id={`teacher-reset-passkey-${row.id}`}
+              tooltipId={`teacher-reset-passkey-tooltip-${row.id}`}
+              enabled={hasPasskey}
+              enabledTitle='รีเซ็ต Passkey ทั้งหมด'
+              disabledReason='ผู้ใช้รายนี้ยังไม่มี Passkey'
+              icon={<Fingerprint fontSize='small' sx={{ mr: 2 }} />}
+              label='รีเซ็ต Passkey'
+              onSelect={() => handleResetPasskey(row)}
+            />
+          )}
 
-        <MenuItem
-          id={`teacher-view-${row.id}`}
-          component={Link}
-          href={`/apps/user/view/${row.id}`}
-          onClick={handleRowOptionsClose}
-          sx={{ textDecoration: 'none', color: 'inherit' }}
-        >
-          <EyeOutline fontSize='small' sx={{ mr: 2 }} />
-          ดู
-        </MenuItem>
-        <MenuItem id={`teacher-edit-${row.id}`} onClick={handleEditRow}>
-          <PencilOutline fontSize='small' sx={{ mr: 2 }} />
-          แก้ไข
-        </MenuItem>
-        <MenuItem id={`teacher-delete-${row.id}`} onClick={handleDeleteRow}>
-          <DeleteOutline fontSize='small' sx={{ mr: 2, color: 'error.main' }} />
-          ลบ
-        </MenuItem>
-      </Menu>
-    </>
+          <MenuItem
+            id={`teacher-delete-${row.id}`}
+            onClick={() => {
+              handleDelete(row);
+              closeMenu();
+            }}
+          >
+            <DeleteOutline fontSize='small' sx={{ mr: 2, color: 'error.main' }} />
+            ลบ
+          </MenuItem>
+        </>
+      )}
+    </RowActionsMenu>
   );
 };
 

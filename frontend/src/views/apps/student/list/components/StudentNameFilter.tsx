@@ -49,6 +49,7 @@ const StudentNameFilter = ({ value, students, loading, onChange, onInputChange }
     id='studentName'
     fullWidth
     disablePortal={false}
+    disableClearable={false}
     value={value || null}
     options={students}
     loading={loading}
@@ -69,6 +70,7 @@ const StudentNameFilter = ({ value, students, loading, onChange, onInputChange }
     renderInput={(params) => (
       <AppFilterTextField
         {...params}
+        size='small'
         label='ชื่อ-สกุล นักเรียน'
         placeholder='ค้นหาชื่อหรือนามสกุล'
         slotProps={{ ...params.slotProps, inputLabel: { shrink: true } }}

@@ -3,13 +3,12 @@ import { styled } from '@mui/material/styles';
 import InputLabel from '@mui/material/InputLabel';
 import Typography from '@mui/material/Typography';
 import Box, { BoxProps } from '@mui/material/Box';
-import Check from 'mdi-material-ui/Check';
-
 import type { Settings } from '@/@core/context/settingsContext';
-
 import CustomizerRadioSetting from './CustomizerRadioSetting';
 import CustomizerSection from './CustomizerSection';
 import type { CustomizerSectionProps } from './types';
+import { Check } from '@/@core/components/icon/lucide';
+import { TYPE_SCALE } from '@/@core/theme/tokens';
 
 const ColorBox = styled(Box)<BoxProps>(({ theme }) => ({
   width: 40,
@@ -32,13 +31,7 @@ const SKIN_OPTIONS: Array<{ value: Settings['skin']; label: string }> = [
 
 const HORIZONTAL_SKIN_OPTIONS = SKIN_OPTIONS.filter((option) => option.value !== 'semi-dark');
 
-const THEME_COLORS: Array<{ name: Settings['themeColor']; backgroundColor: string }> = [
-  { name: 'primary', backgroundColor: '#9155FD' },
-  { name: 'success', backgroundColor: 'success.main' },
-  { name: 'error', backgroundColor: 'error.main' },
-  { name: 'warning', backgroundColor: 'warning.main' },
-  { name: 'info', backgroundColor: 'info.main' },
-];
+const THEME_COLORS: Settings['themeColor'][] = ['primary', 'success', 'error', 'warning', 'info'];
 
 const ThemingSection = ({ settings, onChange }: CustomizerSectionProps) => {
   const { layout, mode, skin, themeColor } = settings;
@@ -60,7 +53,7 @@ const ThemingSection = ({ settings, onChange }: CustomizerSectionProps) => {
             htmlFor='change-mode'
             sx={{
               cursor: 'pointer',
-              fontSize: '0.875rem',
+              fontSize: TYPE_SCALE.label.size,
               color: 'text.secondary',
             }}
           >
@@ -70,13 +63,13 @@ const ThemingSection = ({ settings, onChange }: CustomizerSectionProps) => {
             id='change-mode'
             name='change-mode'
             checked={mode === 'dark'}
-            onChange={(e) => onChange({ mode: e.target.checked ? 'dark' : 'light' })}
+            onChange={(e) => onChange({ modePreference: e.target.checked ? 'dark' : 'light' })}
           />
           <InputLabel
             htmlFor='change-mode'
             sx={{
               cursor: 'pointer',
-              fontSize: '0.875rem',
+              fontSize: TYPE_SCALE.label.size,
               color: 'text.secondary',
             }}
           >
@@ -88,7 +81,7 @@ const ThemingSection = ({ settings, onChange }: CustomizerSectionProps) => {
       <Box>
         <Typography sx={{ mb: 2.5 }}>Primary Color</Typography>
         <Box sx={{ display: 'flex' }}>
-          {THEME_COLORS.map(({ name, backgroundColor }) => {
+          {THEME_COLORS.map((name) => {
             const isSelected = themeColor === name;
 
             return (
@@ -97,7 +90,7 @@ const ThemingSection = ({ settings, onChange }: CustomizerSectionProps) => {
                 id={`customizer-color-${name}`}
                 onClick={() => onChange({ themeColor: name })}
                 sx={{
-                  backgroundColor,
+                  backgroundColor: (theme) => theme.palette[name].main,
                   '&:first-of-type': { ml: 0 },
                   '&:last-of-type': { mr: 0 },
                   ...(isSelected ? { boxShadow: 9 } : { '&:hover': { boxShadow: 4 } }),

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
-import ImageOutline from 'mdi-material-ui/ImageOutline';
+import { ImageOutline } from '@/@core/components/icon/lucide';
 
 interface VisitImageDropZoneProps {
   imageCount: number;
@@ -39,7 +39,7 @@ const VisitImageDropZone = ({ imageCount, disabled, onAddImage }: VisitImageDrop
         justifyContent: 'center',
         gap: 1,
         p: 3,
-        borderRadius: 1.5,
+        borderRadius: 'var(--shape-control, 6px)',
         border: (theme) => `2px dashed ${alpha(theme.palette.primary.main, isDragging ? 0.6 : 0.22)}`,
         bgcolor: (theme) =>
           alpha(theme.palette.primary.main, isDragging ? (theme.palette.mode === 'dark' ? 0.14 : 0.06) : 0),

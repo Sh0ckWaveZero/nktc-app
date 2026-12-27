@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
 import {
   Card,
   CardHeader,
@@ -16,9 +17,7 @@ import { DataGrid } from '@mui/x-data-grid';
 import type { DataGridProps, GridPaginationModel, GridRowId } from '@mui/x-data-grid';
 import { useQueryClient } from '@tanstack/react-query';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
-import CloseIcon from '@mui/icons-material/Close';
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import Grid from '@mui/material/Grid';
 import { goodnessIndividualStore } from '@/store/index';
@@ -36,6 +35,8 @@ import { queryKeys } from '@/libs/react-query/queryKeys';
 import TimelineGoodness from '@/views/apps/student/view/TimelineGoodness';
 import ConfirmDialog, { type ConfirmDialogOptions } from '@/@core/components/dialogs/ConfirmDialog';
 import { useGoodnessSummaryColumns } from './components/GoodnessSummaryColumns';
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
+import { Close as CloseIcon, Trophy } from '@/@core/components/icon/lucide';
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
   '& .MuiDialogContent-root': {
@@ -222,27 +223,30 @@ const GoodnessSummaryReportPage = () => {
   return (
     ability?.can('read', 'student-goodness-summary-report') && (
       <React.Fragment>
-        <Grid container spacing={6}>
+        <Grid container spacing={{ xs: 4, md: 6 }}>
+          <Grid size={12}>
+            <PageHeader
+              icon={<Trophy />}
+              color='success'
+              title='สรุปคะแนนความดี'
+              actions={
+                isAdmin && (
+                  <Button
+                    id='reset-all-goodness-summary-button'
+                    variant='outlined'
+                    color='error'
+                    disabled={isResettingAll || total === 0}
+                    onClick={handleOpenResetConfirm}
+                  >
+                    รีเซตข้อมูลความดีทั้งหมด
+                  </Button>
+                )
+              }
+            />
+          </Grid>
           <Grid size={12}>
             <Card>
-              <CardHeader
-                sx={{ color: 'text.primary', flexWrap: 'wrap', rowGap: 2 }}
-                title='สรุปคะแนนความดี'
-                action={
-                  isAdmin && (
-                    <Button
-                      id='reset-all-goodness-summary-button'
-                      variant='outlined'
-                      color='error'
-                      disabled={isResettingAll || total === 0}
-                      onClick={handleOpenResetConfirm}
-                    >
-                      รีเซตข้อมูลความดีทั้งหมด
-                    </Button>
-                  )
-                }
-              />
-              <DataGrid
+              <AppDataGrid
                 columns={columns}
                 rows={data?.rows ?? EMPTY_SUMMARY_ROWS}
                 getRowId={getRowId}

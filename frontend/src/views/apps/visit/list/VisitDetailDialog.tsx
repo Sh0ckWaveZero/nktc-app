@@ -103,7 +103,7 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
         aria-labelledby='visit-detail-dialog-title'
         sx={{
           '& .MuiDialog-paper': {
-            borderRadius: 1.5,
+            borderRadius: 'var(--shape-surface, 8px)',
             m: { xs: 0, sm: 2 },
             maxHeight: { xs: '100dvh', sm: 'calc(100dvh - 32px)' },
           },

@@ -1,21 +1,21 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
+import StatItem from '@/@core/components/stat-item';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Box, Button, Card, CardContent, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
-import { FaFileExcel } from 'react-icons/fa';
 import * as XLSX from 'xlsx';
-
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import { formatDateForAPI, formatThaiDate } from '@/@core/components/mui/date-picker-thai/utils';
 import { useDepartments, usePrograms, useTermStatistics } from '@/hooks/queries';
-
 import DailyBreakdownTable from './components/DailyBreakdownTable';
 import TeacherActivityTable from './components/TeacherActivityTable';
 import { formatThaiDateTime } from './statistics-format.utils';
+import { FaFileExcel, AccountGroup, CheckCircleOutline, CalendarCheck, ChartBar } from '@/@core/components/icon/lucide';
 
 const DailyAttendanceChart = dynamic(() => import('./components/DailyAttendanceChart'), {
   ssr: false,
@@ -65,7 +65,7 @@ const StatisticsSkeleton = () => (
       <Skeleton variant='rounded' sx={{ height: { xs: 410, xl: '100%' } }} />
     </Grid>
     <Grid size={{ xs: 12, xl: 4 }}>
-      <Stack spacing={6}>
+      <Stack spacing={{ xs: 3, md: 4 }}>
         <Skeleton variant='rounded' height={365} />
         <Skeleton variant='rounded' height={365} />
       </Stack>
@@ -198,30 +198,31 @@ const TermStatisticsPage = () => {
   };
 
   return (
-    <Grid container spacing={6}>
+    <Grid container spacing={{ xs: 4, md: 6 }}>
+      <Grid size={12}>
+        <PageHeader
+          title='สถิติการใช้งานระบบตามเทอม'
+          icon={<ChartBar />}
+          actions={
+            <Button
+              id='term-statistics-export-button'
+              variant='contained'
+              startIcon={<FaFileExcel />}
+              onClick={handleExportExcel}
+              disabled={!statistics}
+            >
+              ดาวน์โหลด Excel
+            </Button>
+          }
+        />
+      </Grid>
       <Grid size={12}>
         <Card>
           <CardContent>
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={3}
-              sx={{ mb: 5, alignItems: { xs: 'flex-start', sm: 'center' }, justifyContent: 'space-between' }}
-            >
-              <Typography variant='h5'>สถิติการใช้งานระบบตามเทอม</Typography>
-              <Button
-                id='term-statistics-export-button'
-                variant='contained'
-                startIcon={<FaFileExcel />}
-                onClick={handleExportExcel}
-                disabled={!statistics}
-              >
-                ดาวน์โหลด Excel
-              </Button>
-            </Stack>
-
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
                 <ThaiDatePicker
+                  density='compact'
                   id='term-statistics-start-date'
                   label='วันที่เริ่มต้น'
                   value={termStartDate}
@@ -232,6 +233,7 @@ const TermStatisticsPage = () => {
               </Grid>
               <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
                 <ThaiDatePicker
+                  density='compact'
                   id='term-statistics-end-date'
                   label='วันที่สิ้นสุด'
                   value={termEndDate}
@@ -290,26 +292,37 @@ const TermStatisticsPage = () => {
       {statistics ? (
         <>
           <Grid size={12}>
-            <Stack direction='row' useFlexGap sx={{ flexWrap: 'wrap', columnGap: 10, rowGap: 3 }}>
-              <Box>
-                <Typography variant='body2'>นักเรียนทั้งหมด</Typography>
-                <Typography variant='h6'>{statistics.summary.scope.totalStudents.toLocaleString()} คน</Typography>
-              </Box>
+            <Card
+              sx={{
+                p: { xs: 3, sm: 4 },
+                display: 'grid',
+                gap: 5,
+                gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' },
+              }}
+            >
+              <StatItem
+                label='นักเรียนทั้งหมด'
+                value={`${statistics.summary.scope.totalStudents.toLocaleString()} คน`}
+                icon={<AccountGroup />}
+                color='primary'
+              />
               <Tooltip title='จำนวนที่มาเข้าแถว หารด้วยจำนวนที่เช็คชื่อจริง'>
                 <Box id='term-statistics-average-rate' tabIndex={0}>
-                  <Typography variant='body2'>อัตราเข้าแถวเฉลี่ย</Typography>
-                  <Typography variant='h6'>
-                    {statistics.studentCheckInStats.averageAttendanceRate.toFixed(2)}%
-                  </Typography>
+                  <StatItem
+                    label='อัตราเข้าแถวเฉลี่ย'
+                    value={`${statistics.studentCheckInStats.averageAttendanceRate.toFixed(2)}%`}
+                    icon={<CheckCircleOutline />}
+                    color='success'
+                  />
                 </Box>
               </Tooltip>
-              <Box>
-                <Typography variant='body2'>วันที่มีการเช็คชื่อ</Typography>
-                <Typography variant='h6'>
-                  {statistics.studentCheckInStats.totalCheckInDays.toLocaleString()} วัน
-                </Typography>
-              </Box>
-            </Stack>
+              <StatItem
+                label='วันที่มีการเช็คชื่อ'
+                value={`${statistics.studentCheckInStats.totalCheckInDays.toLocaleString()} วัน`}
+                icon={<CalendarCheck />}
+                color='info'
+              />
+            </Card>
           </Grid>
 
           {hasChartData ? (
@@ -323,7 +336,7 @@ const TermStatisticsPage = () => {
               </Grid>
 
               <Grid size={{ xs: 12, xl: 4 }} sx={{ minWidth: 0 }}>
-                <Stack spacing={6}>
+                <Stack spacing={{ xs: 3, md: 4 }}>
                   <Card>
                     <CardContent>
                       <AttendanceChart

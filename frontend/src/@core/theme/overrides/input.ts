@@ -1,68 +1,125 @@
-// ** MUI Imports
 import { Theme } from '@mui/material/styles';
+import { CONTROL_DENSITY, FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
+import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
-// The border is the only thing marking a field's bounds, so it needs at least 3:1 against the surface (WCAG 1.4.11)
+// The idle outline stays visible when it is the only thing marking a field's bounds (WCAG 1.4.11).
 const OUTLINE_ALPHA = { light: 0.6, dark: 0.45 } as const;
 const OUTLINE_HOVER_ALPHA_BUMP = 0.1;
 
 const input = (theme: Theme) => {
   const outlineAlpha = OUTLINE_ALPHA[theme.palette.mode];
   const outlineHoverAlpha = outlineAlpha + OUTLINE_HOVER_ALPHA_BUMP;
+  const mobileDensity = {
+    [theme.breakpoints.down('sm')]: { minHeight: CONTROL_DENSITY.field.mobile },
+  };
+  const inputTypography = {
+    fontFamily: theme.typography.fontFamily,
+    fontSize: TYPE_SCALE.body.size,
+    lineHeight: TYPE_SCALE.body.lineHeight,
+    fontWeight: FONT_WEIGHTS.regular,
+    [theme.breakpoints.down('sm')]: { fontSize: '1rem' },
+  };
 
   return {
     MuiInputLabel: {
       styleOverrides: {
         root: {
           color: theme.palette.text.secondary,
+          fontFamily: theme.typography.fontFamily,
+          fontSize: TYPE_SCALE.label.size,
+          lineHeight: TYPE_SCALE.label.lineHeight,
+        },
+      },
+    },
+    MuiFormHelperText: {
+      styleOverrides: {
+        root: {
+          fontFamily: theme.typography.fontFamily,
+          fontSize: TYPE_SCALE.caption.size,
+          lineHeight: TYPE_SCALE.caption.lineHeight,
+        },
+      },
+    },
+    MuiInputBase: {
+      styleOverrides: {
+        root: {
+          boxSizing: 'border-box',
+          display: 'flex',
+          alignItems: 'center',
+          minHeight: CONTROL_DENSITY.field.regular,
+          fontFamily: theme.typography.fontFamily,
+          fontSize: TYPE_SCALE.body.size,
+          lineHeight: TYPE_SCALE.body.lineHeight,
+          '&.MuiInputBase-multiline': { alignItems: 'flex-start' },
+          '&.MuiInputBase-sizeSmall': {
+            minHeight: CONTROL_DENSITY.field.compact,
+            [theme.breakpoints.down('sm')]: { minHeight: CONTROL_DENSITY.field.mobile },
+          },
+          ...mobileDensity,
+        },
+        input: {
+          ...inputTypography,
+          boxSizing: 'border-box',
+          paddingBlock: 0,
         },
       },
     },
     MuiInput: {
       styleOverrides: {
         root: {
-          '&:before': {
-            borderBottom: `1px solid rgba(${theme.palette.customColors.main}, ${outlineAlpha})`,
-          },
-          '&:hover:not(.Mui-disabled):before': {
-            borderBottom: `1px solid rgba(${theme.palette.customColors.main}, ${outlineHoverAlpha})`,
-          },
-          '&.Mui-disabled:before': {
-            borderBottomStyle: 'solid',
-          },
+          '&:before': { borderBottom: `1px solid rgba(${theme.palette.customColors.main}, ${outlineAlpha})` },
+          '&:hover:not(.Mui-disabled):before': { borderBottom: `1px solid rgba(${theme.palette.customColors.main}, ${outlineHoverAlpha})` },
+          '&.Mui-disabled:before': { borderBottomStyle: 'solid' },
         },
       },
     },
     MuiFilledInput: {
       styleOverrides: {
         root: {
+          boxSizing: 'border-box',
+          display: 'flex',
+          alignItems: 'center',
+          borderRadius: SHAPE_TOKENS.control,
+          minHeight: CONTROL_DENSITY.field.regular,
           backgroundColor: `rgba(${theme.palette.customColors.main}, 0.04)`,
-          '&:hover:not(.Mui-disabled)': {
-            backgroundColor: `rgba(${theme.palette.customColors.main}, 0.08)`,
+          '&.MuiInputBase-sizeSmall': {
+            minHeight: CONTROL_DENSITY.field.compact,
+            [theme.breakpoints.down('sm')]: { minHeight: CONTROL_DENSITY.field.mobile },
           },
-          '&:before': {
-            borderBottom: `1px solid rgba(${theme.palette.customColors.main}, ${outlineAlpha})`,
-          },
-          '&:hover:not(.Mui-disabled):before': {
-            borderBottom: `1px solid rgba(${theme.palette.customColors.main}, ${outlineHoverAlpha})`,
-          },
+          '&.MuiInputBase-multiline': { alignItems: 'flex-start' },
+          ...mobileDensity,
+          '&:hover:not(.Mui-disabled)': { backgroundColor: `rgba(${theme.palette.customColors.main}, 0.08)` },
+          '&:before': { borderBottom: `1px solid rgba(${theme.palette.customColors.main}, ${outlineAlpha})` },
+          '&:hover:not(.Mui-disabled):before': { borderBottom: `1px solid rgba(${theme.palette.customColors.main}, ${outlineHoverAlpha})` },
         },
+        input: { ...inputTypography, boxSizing: 'border-box', paddingBlock: 0 },
       },
     },
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
+          boxSizing: 'border-box',
+          display: 'flex',
+          alignItems: 'center',
+          borderRadius: SHAPE_TOKENS.control,
+          minHeight: CONTROL_DENSITY.field.regular,
+          '&.MuiInputBase-sizeSmall': {
+            minHeight: CONTROL_DENSITY.field.compact,
+            [theme.breakpoints.down('sm')]: { minHeight: CONTROL_DENSITY.field.mobile },
+          },
+          '&.MuiInputBase-multiline': { alignItems: 'flex-start' },
+          ...mobileDensity,
           '&:hover:not(.Mui-focused):not(.Mui-disabled) .MuiOutlinedInput-notchedOutline': {
             borderColor: `rgba(${theme.palette.customColors.main}, ${outlineHoverAlpha})`,
           },
-          '&:hover.Mui-error .MuiOutlinedInput-notchedOutline': {
-            borderColor: theme.palette.error.main,
-          },
-          '& .MuiOutlinedInput-notchedOutline': {
-            borderColor: `rgba(${theme.palette.customColors.main}, ${outlineAlpha})`,
-          },
-          '&.Mui-disabled .MuiOutlinedInput-notchedOutline': {
-            borderColor: theme.palette.text.disabled,
-          },
+          '&:hover.Mui-error .MuiOutlinedInput-notchedOutline': { borderColor: theme.palette.error.main },
+          '& .MuiOutlinedInput-notchedOutline': { borderColor: `rgba(${theme.palette.customColors.main}, ${outlineAlpha})` },
+          '&.Mui-disabled .MuiOutlinedInput-notchedOutline': { borderColor: theme.palette.text.disabled },
+        },
+        input: {
+          ...inputTypography,
+          boxSizing: 'border-box',
+          paddingBlock: 0,
         },
       },
     },

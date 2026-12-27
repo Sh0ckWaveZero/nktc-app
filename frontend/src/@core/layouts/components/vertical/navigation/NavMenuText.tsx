@@ -1,8 +1,7 @@
-/* eslint-disable no-undef */
 'use client';
 
-import { useRef, useEffect } from 'react';
 import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 import Translations from '@/layouts/components/Translations';
 
 interface Props {
@@ -11,36 +10,11 @@ interface Props {
 }
 
 const NavMenuText = ({ text, collapsed }: Props) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    const textEl = textRef.current;
-    if (!container || !textEl) return;
-
-    if (collapsed) {
-      textEl.style.removeProperty('--nav-scroll-dist');
-      return;
-    }
-
-    const update = () => {
-      const overflow = textEl.scrollWidth - container.clientWidth;
-      textEl.style.setProperty('--nav-scroll-dist', overflow > 4 ? `-${overflow}px` : '0px');
-    };
-
-    const observer = new ResizeObserver(update);
-    observer.observe(container);
-    update();
-
-    return () => observer.disconnect();
-  }, [text, collapsed]);
-
   return (
-    <Box ref={containerRef} sx={{ overflow: 'hidden', flex: 1, minWidth: 0 }}>
-      <Box ref={textRef} component='span' className='nav-text-inner'>
+    <Box sx={{ overflow: 'hidden', flex: 1, minWidth: 0 }}>
+      <Typography component='span' variant='body1' className='nav-text-inner' sx={{ display: 'block', whiteSpace: collapsed ? 'nowrap' : 'normal', overflowWrap: 'anywhere', lineHeight: 1.35 }}>
         <Translations text={text} />
-      </Box>
+      </Typography>
     </Box>
   );
 };

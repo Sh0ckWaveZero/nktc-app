@@ -2,9 +2,6 @@
 
 import { useMemo, useState } from 'react';
 
-import Button from '@mui/material/Button';
-
-import Icon from '@/@core/components/icon';
 import ClassroomDeleteDialog from '@/components/dialogs/ClassroomDeleteDialog';
 import { authConfig } from '@/configs/auth';
 import {
@@ -17,6 +14,8 @@ import {
   type ClassroomPayload,
 } from '@/hooks/queries/useClassrooms';
 import { useDepartments, useLevels, usePrograms } from '@/hooks/queries/useDepartments';
+import { RiArrowUpLine } from '@/@core/components/icon/lucide';
+import { RowActionMenuItem } from '@/@core/components/data-grid/row-actions';
 
 import SettingsExcelTools from '../components/SettingsExcelTools';
 import SettingsListCard from '../components/SettingsListCard';
@@ -78,23 +77,22 @@ const ClassroomSettingsPage = () => {
           />
         }
         tools={
-          <>
-            <Button
-              id='promote-students-button'
-              size='small'
-              startIcon={<Icon icon='tabler:arrow-up' />}
-              disabled={excel.isBusy || promotion.isPromoting}
-              onClick={promotion.handleOpen}
-            >
-              เลื่อนชั้นนักเรียน
-            </Button>
-            <SettingsExcelTools
-              entity={CLASSROOM_ENTITY}
-              excel={excel}
-              hasRows={filteredClassrooms.length > 0}
-              onExport={() => excel.exportRows(filteredClassrooms.map(toExportRow))}
-            />
-          </>
+          <SettingsExcelTools
+            entity={CLASSROOM_ENTITY}
+            excel={excel}
+            hasRows={filteredClassrooms.length > 0}
+            onExport={() => excel.exportRows(filteredClassrooms.map(toExportRow))}
+            prepend={
+              <RowActionMenuItem
+                id='promote-students-button'
+                enabled={!excel.isBusy && !promotion.isPromoting}
+                disabledReason='กำลังเลื่อนชั้น...'
+                icon={<RiArrowUpLine fontSize='small' sx={{ mr: 2 }} />}
+                label='เลื่อนชั้นนักเรียน'
+                onSelect={promotion.handleOpen}
+              />
+            }
+          />
         }
         rows={filteredClassrooms}
         totalCount={classrooms.length}

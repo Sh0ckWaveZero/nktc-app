@@ -26,7 +26,7 @@ describe('TextSizeControls', () => {
 
     expect(button).toHaveAttribute('id', 'text-size-menu-button');
     expect(button).not.toHaveTextContent('ตัวอักษร 100%');
-    expect(button.querySelector('[data-testid="TextFieldsOutlinedIcon"]')).toBeInTheDocument();
+    expect(button.querySelector('svg')).toBeInTheDocument();
   });
 
   it('แสดงขนาดปัจจุบันเมื่อ Hover ที่ไอคอน', async () => {

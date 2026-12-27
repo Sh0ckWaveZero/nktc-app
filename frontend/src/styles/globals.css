@@ -3,12 +3,12 @@ body {
   height: 100% !important;
   margin: 0 !important;
   padding: 0 !important;
-  font-family: var(--font-prompt), 'Prompt', sans-serif;
+  font-family: var(--font-app), 'Kanit', 'Noto Sans Thai', 'Sarabun', sans-serif;
 }
 
 html.dark,
 body.dark {
-  background-color: #1a1625 !important;
+  background-color: var(--mui-palette-background-default) !important;
 }
 
 #__next {
@@ -20,11 +20,11 @@ body.dark {
 }
 
 code {
-  font-family: var(--font-prompt), 'Prompt', monospace;
+  font-family: var(--font-app), 'Kanit', 'Noto Sans Thai', 'Sarabun', monospace;
   padding: 0.1rem 0.4rem;
   font-size: 90%;
   color: #d400ff;
-  border-radius: 0.1335rem;
+  border-radius: var(--shape-control, 6px);
 }
 code:not([class*='language-']):before,
 code:not([class*='language-']):after {
@@ -41,7 +41,7 @@ code[class*='language-'] {
 .swal2-confirm,
 .swal2-styled,
 .swal2-default-outline {
-  font-family: var(--font-prompt), 'Prompt', sans-serif;
+  font-family: var(--font-app), 'Kanit', 'Noto Sans Thai', 'Sarabun', sans-serif;
 }
 
 /* View Transitions - Vercel React Best Practices */

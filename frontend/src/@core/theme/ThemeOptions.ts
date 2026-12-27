@@ -13,16 +13,16 @@ import palette from './palette';
 import spacing from './spacing';
 import shadows from './shadows';
 import breakpoints from './breakpoints';
-import SHAPE_TOKENS from './tokens/shape';
+import { CORNER_RADII } from './appearance';
+import { APP_BAR_HEIGHT, FONT_STACKS } from './tokens';
 
 const themeOptions = (settings: Settings): ThemeOptions => {
   // ** Vars
-  const { skin, mode, direction, themeColor } = settings;
+  const { skin, mode, direction, themeColor, colorPreset, cornerRadius } = settings;
 
   // ** Create New object before removing user component overrides and typography objects from userThemeOptions
   const userThemeConfig: any = Object.assign({}, UserThemeOptions());
 
-  const userFontFamily = userThemeConfig.typography?.fontFamily;
 
   // ** Remove component overrides and typography objects from userThemeOptions
   delete userThemeConfig.components;
@@ -31,36 +31,19 @@ const themeOptions = (settings: Settings): ThemeOptions => {
   const mergedThemeConfig = deepmerge(
     {
       direction,
-      palette: palette(mode, skin, themeColor),
+      palette: palette(mode, skin, themeColor, colorPreset),
       typography: {
-        fontFamily:
-          userFontFamily ||
-          [
-            'Kanit',
-            'Noto Sans Thai',
-            'Sarabun',
-            'sans-serif',
-            '-apple-system',
-            'BlinkMacSystemFont',
-            '"Segoe UI"',
-            'Roboto',
-            '"Helvetica Neue"',
-            'Arial',
-            'sans-serif',
-            '"Apple Color Emoji"',
-            '"Segoe UI Emoji"',
-            '"Segoe UI Symbol"',
-          ].join(','),
+        fontFamily: FONT_STACKS.app,
       },
       shadows: shadows(mode),
       ...spacing,
       breakpoints: breakpoints(),
       shape: {
-        borderRadius: Number.parseFloat(SHAPE_TOKENS.surface),
+        borderRadius: CORNER_RADII[cornerRadius].surface,
       },
       mixins: {
         toolbar: {
-          minHeight: 64,
+          minHeight: APP_BAR_HEIGHT.desktop,
         },
       },
     },

@@ -19,6 +19,7 @@ import { getSectionTitleColors } from './nav-styles';
 
 interface Props {
   navHover: boolean;
+  navVisible?: boolean;
   settings: Settings;
   item: NavSectionTitle;
   collapsedNavWidth: number;
@@ -31,24 +32,24 @@ const ListSubheader = styled((props: ListSubheaderProps) => <MuiListSubheader co
     lineHeight: 1,
     display: 'flex',
     position: 'static',
-    marginTop: theme.spacing(7),
-    marginBottom: theme.spacing(2),
+    marginTop: theme.spacing(2.5),
+    marginBottom: theme.spacing(1),
     backgroundColor: 'transparent',
   }),
 );
 
 const TypographyHeaderText = styled(Typography)<TypographyProps>(({ theme }) => ({
-  fontSize: '0.75rem',
+  fontSize: theme.typography.caption.fontSize,
   lineHeight: 'normal',
   letterSpacing: '0.21px',
-  textTransform: 'uppercase',
+  textTransform: 'none',
   color: theme.palette.text.disabled,
   fontWeight: theme.typography.fontWeightMedium,
 }));
 
 const VerticalNavSectionTitle = (props: Props) => {
   // ** Props
-  const { item, navHover, settings, collapsedNavWidth, navigationBorderWidth } = props;
+  const { item, settings, collapsedNavWidth, navigationBorderWidth } = props;
 
   // ** Hook
   const theme = useTheme();
@@ -56,7 +57,7 @@ const VerticalNavSectionTitle = (props: Props) => {
   // ** Vars
   const { skin, navCollapsed } = settings;
 
-  const isRail = navCollapsed && !navHover;
+  const isRail = navCollapsed && !props.navVisible;
 
   return (
     <CanViewNavSectionTitle navTitle={item}>
@@ -66,11 +67,11 @@ const VerticalNavSectionTitle = (props: Props) => {
           ...getSectionTitleColors(theme, skin, isRail),
           ...(isRail
             ? {
-                py: 3.5,
+                py: 1.25,
                 pr: (collapsedNavWidth - navigationBorderWidth - 24) / 8 - 1,
                 pl: (collapsedNavWidth - navigationBorderWidth - 24) / 8 + 0.25,
               }
-            : { px: 0, py: 1.75 }),
+            : { px: 0, py: 1 }),
         }}
       >
         <Divider
@@ -82,7 +83,7 @@ const VerticalNavSectionTitle = (props: Props) => {
               ? { width: 22 }
               : {
                   width: '100%',
-                  textTransform: 'uppercase',
+            textTransform: 'none',
                   '&:before, &:after': { top: 7, transform: 'none' },
                   '& .MuiDivider-wrapper': {
                     px: 2.5,

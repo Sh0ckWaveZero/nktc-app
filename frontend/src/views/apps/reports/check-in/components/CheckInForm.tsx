@@ -33,7 +33,8 @@ const CheckInForm = ({ report }: CheckInFormProps) => {
         sx={{
           flexShrink: 0,
           px: responsiveConfig.cardPadding,
-          py: 2,
+          pt: 4,
+          pb: 3,
           backgroundColor: 'action.hover',
         }}
       >

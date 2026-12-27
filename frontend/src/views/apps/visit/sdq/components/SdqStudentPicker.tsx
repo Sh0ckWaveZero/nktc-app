@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import Autocomplete from '@mui/material/Autocomplete';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Grid from '@mui/material/Grid';
@@ -13,6 +12,7 @@ import { THAI_GRID_PAGINATION } from '@/@core/theme/overrides/dataGrid';
 import AppListDataGrid from '@/@core/components/data-grid/AppListDataGrid';
 import type { TeacherVisitStudentRow } from '@/hooks/queries/useVisits';
 import ClassificationLabel from '@/views/apps/visit/sdq/components/ClassificationLabel';
+import SdqRowActions from '@/views/apps/visit/sdq/components/SdqRowActions';
 import { getSdqRecords } from '@/views/apps/visit/sdq/sdq-records';
 
 const SdqLatestResult = ({ row }: { row: TeacherVisitStudentRow }) => {
@@ -90,39 +90,15 @@ const SdqStudentPicker = ({
         renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => <SdqLatestResult row={row} />,
       },
       {
-        flex: 0.15,
-        minWidth: 200,
+        width: 176,
         field: 'actions',
         headerName: 'การทำรายการ',
         sortable: false,
-        align: 'center',
-        headerAlign: 'center',
-        renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => {
-          const hasRecord = getSdqRecords(row).length > 0;
-
-          return (
-            <Stack direction='row' spacing={1} sx={{ width: '100%', py: 1, justifyContent: 'center' }}>
-              {hasRecord && (
-                <Button
-                  id={`sdq-history-row-button-${row.id}`}
-                  variant='text'
-                  size='small'
-                  onClick={() => onShowHistory(row)}
-                >
-                  ประวัติ
-                </Button>
-              )}
-              <Button
-                id={`sdq-assess-row-button-${row.id}`}
-                variant='outlined'
-                size='small'
-                onClick={() => onAssess(row)}
-              >
-                {hasRecord ? 'ประเมินใหม่' : 'เริ่มประเมิน'}
-              </Button>
-            </Stack>
-          );
-        },
+        align: 'right',
+        headerAlign: 'right',
+        renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => (
+          <SdqRowActions row={row} onAssess={onAssess} onShowHistory={onShowHistory} />
+        ),
       },
     ],
     [onAssess, onShowHistory],

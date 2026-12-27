@@ -2,10 +2,9 @@
 import { FormControl, InputLabel, MenuItem, OutlinedInput, Select, useTheme } from '@mui/material';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-
-// ** Icons Imports
-import { FaFileExcel } from 'react-icons/fa';
 import CustomDay from './CustomPickersDay';
+import { textShade } from '@/@core/theme/textShade';
+import { FaFileExcel } from '@/@core/components/icon/lucide';
 
 interface TableHeaderProps {
   selectedDate: Date | null;
@@ -19,29 +18,46 @@ interface TableHeaderProps {
 
 const TableHeader = (props: TableHeaderProps) => {
   // ** Props
-  const { selectedDate, handleSelectedDate, activityType, handleActivityTypeChange, activityTypes, onExport, isExportDisabled } = props;
+  const {
+    selectedDate,
+    handleSelectedDate,
+    activityType,
+    handleActivityTypeChange,
+    activityTypes,
+    onExport,
+    isExportDisabled,
+  } = props;
 
   // ** Hooks
   const theme = useTheme();
 
   return (
-    <Box sx={{ p: 5, pb: 3, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+    <Box
+      sx={{
+        p: { xs: 4, sm: 5 },
+        gap: 3,
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+      }}
+    >
       {onExport ? (
         <Button
-          sx={{ mr: 4, mb: 2 }}
+          sx={{ width: { xs: '100%', sm: 'auto' } }}
           color='success'
           variant='outlined'
           id='admin-checkin-weekly-download-button'
-          startIcon={<FaFileExcel fontSize='small' color={theme.palette.success.dark} />}
+          startIcon={<FaFileExcel fontSize='small' color={textShade(theme.palette, 'success')} />}
           onClick={() => void onExport()}
           disabled={isExportDisabled}
         >
           ดาวน์โหลด Excel
         </Button>
       ) : null}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 3, width: { xs: '100%', sm: 'auto' } }}>
         {activityTypes && handleActivityTypeChange && (
-          <FormControl sx={{ mr: 4, mb: 2, width: 300 }} size='medium'>
+          <FormControl sx={{ width: { xs: '100%', sm: 300 } }} size='medium'>
             <InputLabel id='admin-checkin-weekly-activity-type-label'>ประเภทกิจกรรม</InputLabel>
             <Select
               labelId='admin-checkin-weekly-activity-type-label'
@@ -58,7 +74,7 @@ const TableHeader = (props: TableHeaderProps) => {
             </Select>
           </FormControl>
         )}
-        <FormControl sx={{ mr: 4, mb: 2, width: 340 }} size='medium'>
+        <FormControl sx={{ width: { xs: '100%', sm: 340 } }} size='medium'>
           <CustomDay selectedDate={selectedDate} handleSelectedDate={handleSelectedDate} />
         </FormControl>
       </Box>

@@ -81,8 +81,8 @@ const StudentOverviewPage = () => {
       },
     },
     {
-      title: 'รายงาน',
-      subtitle: 'ความดี',
+      title: 'รายงานความดี',
+      subtitle: 'ของฉัน',
       icon: <Icon icon='humbleicons:bulb' />,
       navLink: {
         title: 'Report ความประพฤติ',
@@ -92,8 +92,8 @@ const StudentOverviewPage = () => {
       },
     },
     {
-      title: 'รายงาน',
-      subtitle: 'ความประพฤติ',
+      title: 'รายงานความประพฤติ',
+      subtitle: 'ของฉัน',
       icon: <Icon icon='fluent:people-error-24-regular' />,
       navLink: {
         title: 'Report ความประพฤติ',
@@ -138,7 +138,7 @@ const StudentOverviewPage = () => {
   ];
 
   return (
-    <Grid container spacing={6}>
+    <Grid container spacing={{ xs: 4, md: 6 }}>
       <Grid
         size={{
           xs: 12,
@@ -163,7 +163,7 @@ const StudentOverviewPage = () => {
           lg: 8,
         }}
       >
-        <Grid container spacing={6}>
+        <Grid container spacing={{ xs: 4, md: 6 }}>
           {trophyOverview?.totalTrophy >= 1 && (
             <Grid size={12}>
               {user?.account ? <CardAward trophyOverview={trophyOverview} account={user.account} /> : null}
@@ -176,7 +176,7 @@ const StudentOverviewPage = () => {
                 key={item.navLink?.path}
                 sx={{ order: index }}
                 size={{
-                  xs: 12,
+                  xs: 6,
                   sm: 6,
                   md: 4,
                 }}

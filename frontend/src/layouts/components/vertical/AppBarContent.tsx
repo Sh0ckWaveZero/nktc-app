@@ -1,18 +1,13 @@
 // ** MUI Imports
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
-
-// ** Icons Imports
-import MenuIcon from 'mdi-material-ui/Menu';
-
-// ** Type Import
 import { Settings } from '@/@core/context/settingsContext';
-
-// ** Components
 import ModeToggler from '@/@core/layouts/components/shared-components/ModeToggler';
-import TextSizeControls from '@/@core/layouts/components/shared-components/TextSizeControls';
-import UserDropdown from '@/layouts/components/UserDropdown';
 import Autocomplete from '@/layouts/components/Autocomplete';
+import { getAppBarTitle } from '@/layouts/components/vertical/app-bar-title';
+import { Menu as MenuIcon, PanelLeft } from '@/@core/components/icon/lucide';
+import { usePathname } from 'next/navigation';
+import Typography from '@mui/material/Typography';
 
 interface Props {
   hidden: boolean;
@@ -24,6 +19,8 @@ interface Props {
 const AppBarContent = (props: Props) => {
   // ** Props
   const { hidden, settings, saveSettings, toggleNavVisibility } = props;
+  const pathname = usePathname();
+  const pageTitle = getAppBarTitle(pathname);
   return (
     <Box
       id='appbar-content'
@@ -41,20 +38,40 @@ const AppBarContent = (props: Props) => {
         sx={{ display: 'flex', alignItems: 'center', flex: 1, minWidth: 0 }}
       >
         {hidden ? (
-          <IconButton id='menu-toggle-button' color='inherit' sx={{ ml: 1, mr: 1 }} onClick={toggleNavVisibility}>
+          <IconButton
+            id='menu-toggle-button'
+            color='inherit'
+            aria-label='เปิดเมนู'
+            sx={{ ml: 1, mr: 1 }}
+            onClick={toggleNavVisibility}
+          >
             <MenuIcon />
           </IconButton>
-        ) : null}
-        <Autocomplete hidden={hidden} settings={settings} />
+        ) : (
+          <IconButton
+            id='menu-toggle-button'
+            color='inherit'
+            aria-label={settings.navCollapsed ? 'ขยายเมนู' : 'ย่อเมนู'}
+            aria-pressed={settings.navCollapsed}
+            sx={{ ml: 1, mr: 1 }}
+            onClick={() => saveSettings({ ...settings, navCollapsed: !settings.navCollapsed })}
+          >
+            <PanelLeft />
+          </IconButton>
+        )}
+        {pageTitle !== undefined && (
+          <Typography variant='body2' noWrap sx={{ fontWeight: 600, fontSize: 13, mr: 2 }}>
+            {pageTitle}
+          </Typography>
+        )}
       </Box>
       <Box
         id='appbar-actions-right'
         className='actions-right'
-        sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}
+        sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1 }, flexShrink: 0 }}
       >
-        <TextSizeControls />
+        <Autocomplete hidden={hidden} />
         <ModeToggler settings={settings} saveSettings={saveSettings} />
-        <UserDropdown settings={settings} />
       </Box>
     </Box>
   );

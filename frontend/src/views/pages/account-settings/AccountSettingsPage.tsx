@@ -1,79 +1,126 @@
 'use client';
 
-// ** React Imports
+import Grid from '@mui/material/Grid';
+import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
+import MenuItem from '@mui/material/MenuItem';
+import type { ReactNode } from 'react';
+import { Suspense } from 'react';
+import TextField from '@mui/material/TextField';
+import { useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { lazy, SyntheticEvent, useState } from 'react';
-
-// ** MUI Imports
 import Card from '@mui/material/Card';
+import List from '@mui/material/List';
 import TabList from '@mui/lab/TabList';
 import TabPanel from '@mui/lab/TabPanel';
 import TabContext from '@mui/lab/TabContext';
 import { styled } from '@mui/material/styles';
 import MuiTab, { TabProps } from '@mui/material/Tab';
-
-// ** Tabs Imports
 import TabAccount from '@/views/pages/account-settings/TabAccount';
 import TabSecurity from '@/views/pages/account-settings/TabSecurity';
-
-// ** Third Party Styles Imports
-import 'react-datepicker/dist/react-datepicker.css';
 import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
 import FallbackSpinner from '@/@core/components/spinner';
 import { isEmpty } from '@/@core/utils/utils';
 import React from 'react';
+import NextLink from 'next/link';
+import PageHeader from '@/@core/components/page-header';
+import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import TabAppearance from '@/views/pages/account-settings/appearance/TabAppearance';
+import { CogOutline, LockOutline, PaletteOutline, AccountOutline } from '@/@core/components/icon/lucide';
 
-const TabTeacherAccount = lazy(() => import('@/views/pages/account-settings/TabTeacherAccount')); // Lazy-loaded
+const TabTeacherAccount = lazy(() => import('@/views/pages/account-settings/TabTeacherAccount'));
 
-const Tab = styled(MuiTab)<TabProps>(({ theme }) => ({
-  [theme.breakpoints.down('md')]: {
-    minWidth: 100,
-  },
-  [theme.breakpoints.down('sm')]: {
-    minWidth: 67,
-  },
-}));
+const SECTIONS = [
+  { id: 'account', label: 'ข้อมูลส่วนตัว', icon: <AccountOutline /> },
+  { id: 'security', label: 'ความปลอดภัย', icon: <LockOutline /> },
+  { id: 'appearance', label: 'รูปลักษณ์', icon: <PaletteOutline /> },
+] as const;
 
-const AccountSettingsPage = () => {
-  // ** State
-  const [value, setValue] = useState<string>('account');
+type SectionId = (typeof SECTIONS)[number]['id'];
 
-  // Hooks
+const getSectionHref = (id: SectionId) => `/pages/account-settings?tab=${id}`;
+
+const AccountSection = () => {
   const auth = useAuth();
   const { isTeacher } = useRole();
-  const handleChange = (event: SyntheticEvent, newValue: string) => {
-    event.preventDefault();
-    setValue(newValue);
-  };
+
+  if (isEmpty(auth?.user)) return <FallbackSpinner />;
+
+  return isTeacher ? <TabTeacherAccount /> : <TabAccount />;
+};
+
+const SECTION_CONTENT: Record<SectionId, ReactNode> = {
+  account: <AccountSection />,
+  security: <TabSecurity />,
+  appearance: <TabAppearance />,
+};
+
+const AccountSettings = () => {
+  const router = useRouter();
+  const tab = useSearchParams().get('tab');
+  const activeId = SECTIONS.find((section) => section.id === tab)?.id ?? 'account';
 
   return (
-    <React.Fragment>
-      <Card>
-        <TabContext value={value}>
-          <TabList
-            onChange={handleChange}
-            aria-label='ตั้งค่าบัญชี'
-            sx={{ borderBottom: (theme) => `1px solid ${theme.palette.divider}` }}
-          >
-            <Tab id='account-settings-account-tab' value='account' label='บัญชี' />
-            <Tab id='account-settings-security-tab' value='security' label='ความปลอดภัย' />
-          </TabList>
-          <TabPanel sx={{ p: 0 }} value='account'>
-            {isEmpty(auth?.user) ? (
-              <FallbackSpinner />
-            ) : isTeacher ? (
-              <TabTeacherAccount />
-            ) : (
-              <TabAccount />
-            )}
-          </TabPanel>
-          <TabPanel sx={{ p: 0 }} value='security'>
-            <TabSecurity />
-          </TabPanel>
-        </TabContext>
-      </Card>
-    </React.Fragment>
+    <Grid container spacing={{ xs: 4, md: 6 }} id='account-settings-page'>
+      <Grid size={12}>
+        <PageHeader title='ตั้งค่าบัญชี' icon={<CogOutline />} />
+      </Grid>
+      <Grid size={{ xs: 12, md: 4, lg: 3 }}>
+        <TextField
+          id='account-settings-section-select'
+          select
+          fullWidth
+          label='หัวข้อ'
+          value={activeId}
+          onChange={(event) => router.replace(getSectionHref(event.target.value as SectionId), { scroll: false })}
+          sx={{ display: { md: 'none' } }}
+        >
+          {SECTIONS.map((section) => (
+            <MenuItem key={section.id} id={`account-settings-${section.id}-option`} value={section.id}>
+              {section.label}
+            </MenuItem>
+          ))}
+        </TextField>
+        <Card component='nav' aria-label='หัวข้อการตั้งค่า' sx={{ display: { xs: 'none', md: 'block' }, p: 2 }}>
+          <List disablePadding>
+            {SECTIONS.map((section) => (
+              <ListItem key={section.id} disablePadding>
+                <ListItemButton
+                  id={`account-settings-${section.id}-link`}
+                  component={NextLink}
+                  href={getSectionHref(section.id)}
+                  replace
+                  scroll={false}
+                  selected={section.id === activeId}
+                  aria-current={section.id === activeId ? 'page' : undefined}
+                  sx={{ px: 3, borderRadius: SHAPE_TOKENS.control }}
+                >
+                  <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}>{section.icon}</ListItemIcon>
+                  <ListItemText primary={section.label} />
+                </ListItemButton>
+              </ListItem>
+            ))}
+          </List>
+        </Card>
+      </Grid>
+      <Grid size={{ xs: 12, md: 8, lg: 9 }}>
+        <Card>
+          <Suspense fallback={<FallbackSpinner />}>{SECTION_CONTENT[activeId]}</Suspense>
+        </Card>
+      </Grid>
+    </Grid>
   );
 };
+
+/** The active section comes from the URL, which Next only knows in the browser, hence the boundary. */
+const AccountSettingsPage = () => (
+  <Suspense fallback={<FallbackSpinner />}>
+    <AccountSettings />
+  </Suspense>
+);
 
 export default AccountSettingsPage;

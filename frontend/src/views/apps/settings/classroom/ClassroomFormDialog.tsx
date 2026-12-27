@@ -10,6 +10,7 @@ import {
   DialogTitle,
   FormControl,
   FormHelperText,
+  Grid,
   InputLabel,
   MenuItem,
   Select,
@@ -115,138 +116,159 @@ const ClassroomFormDialog = ({
   return (
     <Dialog open={open} fullWidth maxWidth='sm' onClose={isSubmitting ? undefined : onClose}>
       <DialogTitle>{mode === 'create' ? 'เพิ่มห้องเรียน' : 'แก้ไขข้อมูลห้องเรียน'}</DialogTitle>
-      <DialogContent>
-        <Box sx={{ display: 'grid', gap: 4, pt: 1 }}>
-          <Controller
-            name='classroomId'
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                id='classroom-form-code'
-                fullWidth
-                label='รหัสห้องเรียน'
-                placeholder='เช่น CR001'
-                disabled={mode === 'edit'}
-                error={Boolean(errors.classroomId)}
-                helperText={
-                  errors.classroomId?.message || (mode === 'create' ? 'รหัสห้องเรียนแก้ไขไม่ได้หลังสร้างแล้ว' : undefined)
-                }
-              />
-            )}
-          />
+      <DialogContent sx={{ pt: 2 }}>
+        <Box component='form' id='classroom-form' aria-label='แบบฟอร์มห้องเรียน' onSubmit={handleSubmit(handleFormSubmit)}>
+          <Grid container spacing={{ xs: 2, sm: 3 }}>
+            <Controller
+              name='classroomId'
+              control={control}
+              render={({ field }) => (
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <TextField
+                    {...field}
+                    id='classroom-form-code'
+                    fullWidth
+                    label='รหัสห้องเรียน'
+                    placeholder='เช่น CR001'
+                    disabled={mode === 'edit'}
+                    error={Boolean(errors.classroomId)}
+                    helperText={
+                      errors.classroomId?.message || (mode === 'create' ? 'รหัสห้องเรียนแก้ไขไม่ได้หลังสร้างแล้ว' : undefined)
+                    }
+                  />
+                </Grid>
+              )}
+            />
 
-          <Controller
-            name='name'
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                id='classroom-form-name'
-                fullWidth
-                label='ชื่อห้องเรียน'
-                placeholder='เช่น ปวช.1/1-เทคโนโลยีสารสนเทศ'
-                error={Boolean(errors.name)}
-                helperText={errors.name?.message}
-              />
-            )}
-          />
+            <Controller
+              name='name'
+              control={control}
+              render={({ field }) => (
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <TextField
+                    {...field}
+                    id='classroom-form-name'
+                    fullWidth
+                    label='ชื่อห้องเรียน'
+                    placeholder='เช่น ปวช.1/1-เทคโนโลยีสารสนเทศ'
+                    error={Boolean(errors.name)}
+                    helperText={errors.name?.message}
+                  />
+                </Grid>
+              )}
+            />
 
-          <Controller
-            name='description'
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                id='classroom-form-description'
-                fullWidth
-                multiline
-                minRows={3}
-                label='คำอธิบาย'
-                placeholder='อธิบายรายละเอียดของห้องเรียน'
-                error={Boolean(errors.description)}
-                helperText={errors.description?.message}
-              />
-            )}
-          />
+            <Controller
+              name='description'
+              control={control}
+              render={({ field }) => (
+                <Grid size={12}>
+                  <TextField
+                    {...field}
+                    id='classroom-form-description'
+                    fullWidth
+                    multiline
+                    minRows={3}
+                    label='คำอธิบาย'
+                    placeholder='อธิบายรายละเอียดของห้องเรียน'
+                    error={Boolean(errors.description)}
+                    helperText={errors.description?.message}
+                  />
+                </Grid>
+              )}
+            />
 
-          <Controller
-            name='departmentId'
-            control={control}
-            render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.departmentId)}>
-                <InputLabel id='classroom-department-label'>แผนก</InputLabel>
-                <Select {...field} id='classroom-form-department-id' labelId='classroom-department-label' label='แผนก'>
-                  <MenuItem value=''>ไม่ระบุแผนก</MenuItem>
-                  {departments.map((department) => (
-                    <MenuItem key={department.id} value={department.id}>
-                      {department.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-                {errors.departmentId && <FormHelperText>{errors.departmentId.message}</FormHelperText>}
-              </FormControl>
-            )}
-          />
+            <Controller
+              name='departmentId'
+              control={control}
+              render={({ field }) => (
+                <Grid size={{ xs: 12, sm: 4 }}>
+                  <FormControl fullWidth error={Boolean(errors.departmentId)}>
+                    <InputLabel id='classroom-department-label'>แผนก</InputLabel>
+                    <Select
+                      {...field}
+                      id='classroom-form-department-id'
+                      labelId='classroom-department-label'
+                      label='แผนก'
+                    >
+                      <MenuItem value=''>ไม่ระบุแผนก</MenuItem>
+                      {departments.map((department) => (
+                        <MenuItem key={department.id} value={department.id}>
+                          {department.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                    {errors.departmentId && <FormHelperText>{errors.departmentId.message}</FormHelperText>}
+                  </FormControl>
+                </Grid>
+              )}
+            />
 
-          <Controller
-            name='programId'
-            control={control}
-            render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.programId)}>
-                <InputLabel id='classroom-program-label'>สาขาวิชา</InputLabel>
-                <Select {...field} id='classroom-form-program-id' labelId='classroom-program-label' label='สาขาวิชา'>
-                  <MenuItem value=''>ไม่ระบุสาขา</MenuItem>
-                  {filteredPrograms.map((program) => (
-                    <MenuItem key={program.id} value={program.id}>
-                      {program.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-                {errors.programId && <FormHelperText>{errors.programId.message}</FormHelperText>}
-              </FormControl>
-            )}
-          />
+            <Controller
+              name='programId'
+              control={control}
+              render={({ field }) => (
+                <Grid size={{ xs: 12, sm: 4 }}>
+                  <FormControl fullWidth error={Boolean(errors.programId)}>
+                    <InputLabel id='classroom-program-label'>สาขาวิชา</InputLabel>
+                    <Select {...field} id='classroom-form-program-id' labelId='classroom-program-label' label='สาขาวิชา'>
+                      <MenuItem value=''>ไม่ระบุสาขา</MenuItem>
+                      {filteredPrograms.map((program) => (
+                        <MenuItem key={program.id} value={program.id}>
+                          {program.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                    {errors.programId && <FormHelperText>{errors.programId.message}</FormHelperText>}
+                  </FormControl>
+                </Grid>
+              )}
+            />
 
-          <Controller
-            name='levelId'
-            control={control}
-            render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.levelId)}>
-                <InputLabel id='classroom-level-label'>ระดับชั้น</InputLabel>
-                <Select {...field} id='classroom-form-level-id' labelId='classroom-level-label' label='ระดับชั้น'>
-                  <MenuItem value=''>ไม่ระบุระดับชั้น</MenuItem>
-                  {levels.map((level) => (
-                    <MenuItem key={level.id} value={level.id}>
-                      {level.levelName}
-                    </MenuItem>
-                  ))}
-                </Select>
-                {errors.levelId && <FormHelperText>{errors.levelId.message}</FormHelperText>}
-              </FormControl>
-            )}
-          />
+            <Controller
+              name='levelId'
+              control={control}
+              render={({ field }) => (
+                <Grid size={{ xs: 12, sm: 4 }}>
+                  <FormControl fullWidth error={Boolean(errors.levelId)}>
+                    <InputLabel id='classroom-level-label'>ระดับชั้น</InputLabel>
+                    <Select {...field} id='classroom-form-level-id' labelId='classroom-level-label' label='ระดับชั้น'>
+                      <MenuItem value=''>ไม่ระบุระดับชั้น</MenuItem>
+                      {levels.map((level) => (
+                        <MenuItem key={level.id} value={level.id}>
+                          {level.levelName}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                    {errors.levelId && <FormHelperText>{errors.levelId.message}</FormHelperText>}
+                  </FormControl>
+                </Grid>
+              )}
+            />
 
-          <Controller
-            name='status'
-            control={control}
-            render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.status)}>
-                <InputLabel id='classroom-status-label'>สถานะ</InputLabel>
-                <Select {...field} id='classroom-form-status' labelId='classroom-status-label' label='สถานะ'>
-                  {STATUS_OPTIONS.map((option) => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-                {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
-              </FormControl>
-            )}
-          />
+            <Controller
+              name='status'
+              control={control}
+              render={({ field }) => (
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <FormControl fullWidth error={Boolean(errors.status)}>
+                    <InputLabel id='classroom-status-label'>สถานะ</InputLabel>
+                    <Select {...field} id='classroom-form-status' labelId='classroom-status-label' label='สถานะ'>
+                      {STATUS_OPTIONS.map((option) => (
+                        <MenuItem key={option.value} value={option.value}>
+                          {option.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                    {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
+                  </FormControl>
+                </Grid>
+              )}
+            />
+          </Grid>
         </Box>
       </DialogContent>
-      <DialogActions sx={{ px: 6, pb: 5, pt: 1 }}>
+      <DialogActions sx={{ px: { xs: 3, sm: 6 }, pb: { xs: 3, sm: 5 }, pt: 1, flexWrap: 'wrap', gap: 1 }}>
         <Button
           color='secondary'
           variant='outlined'
@@ -258,8 +280,9 @@ const ClassroomFormDialog = ({
         </Button>
         <Button
           id='submit-classroom-form-button'
+          type='submit'
+          form='classroom-form'
           variant='contained'
-          onClick={handleSubmit(handleFormSubmit)}
           disabled={isSubmitting}
         >
           {mode === 'create' ? 'เพิ่มห้องเรียน' : 'บันทึกการแก้ไข'}

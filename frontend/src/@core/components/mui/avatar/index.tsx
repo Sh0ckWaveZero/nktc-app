@@ -52,7 +52,8 @@ const Avatar = forwardRef<HTMLDivElement, CustomAvatarProps>((props, ref) => {
   };
 
   const avatarElement = (
-    <MuiAvatar ref={ref} {...props} sx={!src && skin && color ? Object.assign(colors[color], sx) : sx} />
+    // MUI's dark-mode grey fallback has a more specific selector than a plain sx rule.
+    <MuiAvatar ref={ref} {...props} sx={!src && skin && color ? { '&&&': { ...colors[color], ...sx } } : sx} />
   );
 
   if (badge) {

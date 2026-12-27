@@ -6,6 +6,7 @@ export interface ThaiDatePickerProps {
   minDate?: Date;
   maxDate?: Date;
   placeholder?: string;
+  density?: 'compact' | 'regular';
   fullWidth?: boolean;
   disabled?: boolean;
   error?: boolean;

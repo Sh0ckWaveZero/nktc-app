@@ -10,6 +10,7 @@ import {
   DialogTitle,
   FormControl,
   FormHelperText,
+  Grid,
   InputLabel,
   MenuItem,
   Select,
@@ -90,81 +91,96 @@ const DepartmentFormDialog = ({
   return (
     <Dialog open={open} fullWidth maxWidth='sm' onClose={isSubmitting ? undefined : onClose}>
       <DialogTitle>{mode === 'create' ? 'เพิ่มแผนกวิชา' : 'แก้ไขข้อมูลแผนกวิชา'}</DialogTitle>
-      <DialogContent>
-        <Box sx={{ display: 'grid', gap: 4, pt: 1 }}>
-          <Controller
-            name='departmentId'
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                id='department-form-code'
-                fullWidth
-                label='รหัสแผนก'
-                placeholder='เช่น D011'
-                disabled={mode === 'edit'}
-                error={Boolean(errors.departmentId)}
-                helperText={
-                  errors.departmentId?.message || (mode === 'create' ? 'รหัสแผนกแก้ไขไม่ได้หลังสร้างแล้ว' : undefined)
-                }
-              />
-            )}
-          />
+      <DialogContent sx={{ pt: 2 }}>
+        <Box
+          component='form'
+          id='department-form'
+          aria-label='แบบฟอร์มแผนกวิชา'
+          onSubmit={handleSubmit(handleFormSubmit)}
+        >
+          <Grid container spacing={{ xs: 2, sm: 3 }}>
+            <Controller
+              name='departmentId'
+              control={control}
+              render={({ field }) => (
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <TextField
+                    {...field}
+                    id='department-form-code'
+                    fullWidth
+                    label='รหัสแผนก'
+                    placeholder='เช่น D011'
+                    disabled={mode === 'edit'}
+                    error={Boolean(errors.departmentId)}
+                    helperText={
+                      errors.departmentId?.message || (mode === 'create' ? 'รหัสแผนกแก้ไขไม่ได้หลังสร้างแล้ว' : undefined)
+                    }
+                  />
+                </Grid>
+              )}
+            />
 
-          <Controller
-            name='name'
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                id='department-form-name'
-                fullWidth
-                label='ชื่อแผนก'
-                placeholder='เช่น แผนกวิชาเทคโนโลยีสารสนเทศ'
-                error={Boolean(errors.name)}
-                helperText={errors.name?.message}
-              />
-            )}
-          />
+            <Controller
+              name='name'
+              control={control}
+              render={({ field }) => (
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <TextField
+                    {...field}
+                    id='department-form-name'
+                    fullWidth
+                    label='ชื่อแผนก'
+                    placeholder='เช่น แผนกวิชาเทคโนโลยีสารสนเทศ'
+                    error={Boolean(errors.name)}
+                    helperText={errors.name?.message}
+                  />
+                </Grid>
+              )}
+            />
 
-          <Controller
-            name='description'
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                id='department-form-description'
-                fullWidth
-                multiline
-                minRows={3}
-                label='คำอธิบาย'
-                placeholder='อธิบายขอบเขตหรือรายละเอียดของแผนกวิชา'
-                error={Boolean(errors.description)}
-                helperText={errors.description?.message}
-              />
-            )}
-          />
+            <Controller
+              name='description'
+              control={control}
+              render={({ field }) => (
+                <Grid size={12}>
+                  <TextField
+                    {...field}
+                    id='department-form-description'
+                    fullWidth
+                    multiline
+                    minRows={3}
+                    label='คำอธิบาย'
+                    placeholder='อธิบายขอบเขตหรือรายละเอียดของแผนกวิชา'
+                    error={Boolean(errors.description)}
+                    helperText={errors.description?.message}
+                  />
+                </Grid>
+              )}
+            />
 
-          <Controller
-            name='status'
-            control={control}
-            render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.status)}>
-                <InputLabel id='department-status-label'>สถานะ</InputLabel>
-                <Select {...field} id='department-form-status' labelId='department-status-label' label='สถานะ'>
-                  {STATUS_OPTIONS.map((option) => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-                {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
-              </FormControl>
-            )}
-          />
+            <Controller
+              name='status'
+              control={control}
+              render={({ field }) => (
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <FormControl fullWidth error={Boolean(errors.status)}>
+                    <InputLabel id='department-status-label'>สถานะ</InputLabel>
+                    <Select {...field} id='department-form-status' labelId='department-status-label' label='สถานะ'>
+                      {STATUS_OPTIONS.map((option) => (
+                        <MenuItem key={option.value} value={option.value}>
+                          {option.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                    {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
+                  </FormControl>
+                </Grid>
+              )}
+            />
+          </Grid>
         </Box>
       </DialogContent>
-      <DialogActions sx={{ px: 6, pb: 5, pt: 1 }}>
+      <DialogActions sx={{ px: { xs: 3, sm: 6 }, pb: { xs: 3, sm: 5 }, pt: 1, flexWrap: 'wrap', gap: 1 }}>
         <Button
           color='secondary'
           variant='outlined'
@@ -176,8 +192,9 @@ const DepartmentFormDialog = ({
         </Button>
         <Button
           id='submit-department-form-button'
+          type='submit'
+          form='department-form'
           variant='contained'
-          onClick={handleSubmit(handleFormSubmit)}
           disabled={isSubmitting}
         >
           {mode === 'create' ? 'เพิ่มแผนกวิชา' : 'บันทึกการแก้ไข'}

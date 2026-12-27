@@ -1,7 +1,5 @@
 // ** React Imports
 import { useState } from 'react';
-
-// ** MUI Imports
 import {
   Drawer,
   Typography,
@@ -17,13 +15,8 @@ import {
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { BoxProps } from '@mui/material/Box';
-
-// ** Icons Imports
-import Close from 'mdi-material-ui/Close';
-
 import { formatThaiFullDate } from '../utils/format-thai-full-date';
-
-// ** Utils
+import { Close } from '@/@core/components/icon/lucide';
 
 interface SidebarAddClassroomType {
   open: boolean;
@@ -60,7 +53,7 @@ const SidebarEditCheckInDrawer = (props: SidebarAddClassroomType) => {
       variant='temporary'
       onClose={handleClose}
       ModalProps={{ keepMounted: true }}
-      sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
+      sx={{ '& .MuiDrawer-paper': { width: { xs: 'min(100vw, 400px)', sm: 400 } } }}
     >
       <Header>
         <Typography variant='h6'>แก้ไขเช็คชื่อการเข้าร่วมกิจกรรม</Typography>
@@ -68,7 +61,7 @@ const SidebarEditCheckInDrawer = (props: SidebarAddClassroomType) => {
       </Header>
 
       <form onSubmit={(event) => onSubmitted(event, { isCheckInStatus: values, data })}>
-        <Stack sx={{ p: 5 }} spacing={5}>
+        <Stack sx={{ p: { xs: 3, sm: 4 } }} spacing={{ xs: 3, sm: 4 }}>
           <Typography variant='subtitle1' component='h2'>
             {formatThaiFullDate(selectedDate)}
           </Typography>

@@ -4,12 +4,10 @@ import type { Skin } from '@/@core/layouts/types';
 import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
 
 /** Side padding of a menu row. It centers the icon while only the icon rail is visible. */
-export const getNavRowPadding = (isRail: boolean, collapsedNavWidth: number, navigationBorderWidth: number) => {
+export const getNavRowPadding = (isRail: boolean, _collapsedNavWidth: number, _navigationBorderWidth: number) => {
   if (!isRail) return { pl: 5.5, pr: 3.5 };
 
-  const freeWidth = collapsedNavWidth - navigationBorderWidth - 24;
-
-  return { pl: freeWidth / 8, pr: (freeWidth / 2 - 5) / 4 };
+  return { pl: 0, pr: 0 };
 };
 
 export const getGroupToggleColor = (theme: Theme, skin: Skin) =>

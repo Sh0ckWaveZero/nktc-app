@@ -2,8 +2,6 @@
 
 // ** React Imports
 import React, { useState } from 'react';
-
-// ** MUI Imports
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Button from '@mui/material/Button';
@@ -15,21 +13,14 @@ import FormControl from '@mui/material/FormControl';
 import OutlinedInput from '@mui/material/OutlinedInput';
 import InputAdornment from '@mui/material/InputAdornment';
 import PasswordStrengthBar from 'react-password-strength-bar';
-
-// ** Third Party Imports
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-
-// ** Icons Imports
-import EyeOutline from 'mdi-material-ui/EyeOutline';
-import EyeOffOutline from 'mdi-material-ui/EyeOffOutline';
-
-// ** Custom Components Imports
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { FormHelperText } from '@mui/material';
 import { toast } from 'react-toastify';
 import { useChangePassword } from '@/hooks/queries/useUser';
 import AuthenticationMethods from './AuthenticationMethods';
+import { EyeOutline, EyeOffOutline } from '@/@core/components/icon/lucide';
 
 interface State {
   showNewPassword: boolean;

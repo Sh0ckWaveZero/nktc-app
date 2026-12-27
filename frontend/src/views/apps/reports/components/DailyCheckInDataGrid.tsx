@@ -1,21 +1,20 @@
 'use client';
 
 import type { ReactElement } from 'react';
-import { Button, Typography, alpha, styled } from '@mui/material';
+import { Typography, alpha, styled } from '@mui/material';
 import { DataGrid, gridClasses, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid';
-import {
-  AccountCancelOutline,
-  AccountCheckOutline,
-  AccountEditOutline,
-  AccountLockOutline,
-  AlertOctagramOutline,
-} from 'mdi-material-ui';
-
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import CustomChip from '@/@core/components/mui/chip';
 import type { ThemeColor } from '@/@core/layouts/types';
-
 import type { DailyReportRow } from '../daily-report.types';
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
+import {
+  AccountCancelOutline,
+  AccountCheckOutline,
+  AccountLockOutline,
+  AlertOctagramOutline,
+} from '@/@core/components/icon/lucide';
+import DailyCheckInEditRowAction from './DailyCheckInEditRowAction';
 
 const STATUS_ICONS: Record<string, ReactElement> = {
   present: <AccountCheckOutline />,
@@ -46,7 +45,7 @@ const COMMON_STATUS_LABELS: Record<string, string> = {
 };
 
 const NORMAL_OPACITY = 0.2;
-const DataGridCustom = styled(DataGrid)(({ theme }) => ({
+const DataGridCustom = styled(AppDataGrid)(({ theme }) => ({
   [`& .${gridClasses.row}.internship`]: {
     backgroundColor: theme.palette.grey[200],
     ...theme.applyStyles('dark', {
@@ -114,6 +113,7 @@ const DailyCheckInDataGrid = ({
           <Typography
             noWrap
             variant='subtitle2'
+            component='span'
             sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
           >
             {student.studentId}
@@ -135,6 +135,7 @@ const DailyCheckInDataGrid = ({
           <Typography
             noWrap
             variant='subtitle2'
+            component='span'
             sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
           >
             {account.title + '' + account.firstName + ' ' + account.lastName}
@@ -180,6 +181,7 @@ const DailyCheckInDataGrid = ({
           <Typography
             noWrap
             variant='subtitle2'
+            component='span'
             sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
           >
             {(account.title ?? '') + account.firstName + ' ' + account.lastName}
@@ -188,25 +190,24 @@ const DailyCheckInDataGrid = ({
       },
     },
     {
-      flex: 0.15,
-      minWidth: 160,
+      width: 132,
       field: 'action',
       headerName: 'แก้ไขเช็คชื่อ',
       editable: false,
       sortable: false,
       hideSortIcons: true,
+      align: 'right',
+      headerAlign: 'right',
       renderCell: ({ row }: CellType) => {
         const { status } = row.student;
+
         return (
-          <Button
+          <DailyCheckInEditRowAction
             id={`${editButtonIdPrefix}-${row.id}`}
             disabled={status === 'internship' || loading}
-            variant='text'
-            startIcon={<AccountEditOutline fontSize='small' />}
-            onClick={() => onEdit(row)}
-          >
-            แก้ไข
-          </Button>
+            row={row}
+            onEdit={onEdit}
+          />
         );
       },
     },

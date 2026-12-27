@@ -73,7 +73,7 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
       onClose={form.handleClose}
       slots={{ transition: Transition }}
     >
-      <DialogContent sx={{ pb: 8, px: { xs: 8, sm: 15 }, pt: { xs: 8, sm: 12.5 }, position: 'relative' }}>
+      <DialogContent sx={{ pb: { xs: 3, sm: 5 }, px: { xs: 2.5, sm: 5 }, pt: { xs: 5, sm: 7 }, position: 'relative' }}>
         <IconButton
           id='record-goodness-group-close-button'
           aria-label='ปิด'
@@ -88,9 +88,9 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
             บันทึกการทำความดีแบบกลุ่ม
           </Typography>
         </Box>
-        <Grid container spacing={6}>
+        <Grid container spacing={{ xs: 2.5, sm: 3 }}>
           <Grid size={12}>
-            <Grid container spacing={6}>
+            <Grid container spacing={{ xs: 2.5, sm: 3 }}>
               <Grid
                 size={{
                   xs: 12,
@@ -180,7 +180,7 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
           </Grid>
         </Grid>
       </DialogContent>
-      <DialogActions sx={{ pb: { xs: 8, sm: 12.5 }, justifyContent: 'center' }}>
+      <DialogActions sx={{ px: { xs: 2.5, sm: 5 }, pb: { xs: 3, sm: 5 }, justifyContent: 'center', flexWrap: 'wrap', gap: 1 }}>
         <Button
           id='record-goodness-group-save-button'
           variant='contained'

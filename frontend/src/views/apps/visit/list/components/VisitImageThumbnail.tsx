@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import IconButton from '@mui/material/IconButton';
-import Close from 'mdi-material-ui/Close';
+import { Close } from '@/@core/components/icon/lucide';
 
 interface VisitImageThumbnailProps {
   src: string;
@@ -22,7 +22,7 @@ const VisitImageThumbnail = ({
 }: VisitImageThumbnailProps) => (
   <Box
     id={`visit-image-thumbnail-${position}`}
-    sx={{ position: 'relative', borderRadius: 1.5, overflow: 'hidden', flexShrink: 0, cursor: 'zoom-in' }}
+    sx={{ position: 'relative', borderRadius: 'var(--shape-control, 6px)', overflow: 'hidden', flexShrink: 0, cursor: 'zoom-in' }}
     onClick={onPreview}
   >
     {isProcessing ? (
@@ -34,7 +34,7 @@ const VisitImageThumbnail = ({
           alignItems: 'center',
           justifyContent: 'center',
           bgcolor: 'action.hover',
-          borderRadius: 1.5,
+          borderRadius: 'var(--shape-control, 6px)',
         }}
       >
         <CircularProgress id={`visit-image-processing-${position}`} size={24} />

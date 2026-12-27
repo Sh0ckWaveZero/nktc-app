@@ -102,11 +102,10 @@ export const getClassroomColumns = ({ onEdit, onDelete }: ClassroomColumnActions
   {
     field: 'actions',
     headerName: 'จัดการ',
-    flex: 0.12,
-    minWidth: 120,
+    width: 176,
     sortable: false,
-    align: 'center',
-    headerAlign: 'center',
+    align: 'right',
+    headerAlign: 'right',
     renderCell: ({ row }) => (
       <SettingsRowActions
         entity={CLASSROOM_ENTITY}

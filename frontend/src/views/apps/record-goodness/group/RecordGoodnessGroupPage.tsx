@@ -1,8 +1,8 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
 import { Card, CardHeader } from '@mui/material';
 import React, { useCallback, useContext, useDeferredValue, useRef, useState } from 'react';
-
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import DialogAddGroup from '@/views/apps/record-goodness/DialogAddGroup';
 import DialogClassroomGoodnessGroup from '@/views/apps/record-goodness/DialogClassroomGroup';
@@ -14,6 +14,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
 import { useClassrooms, useStudents } from '@/hooks/queries';
 import { toast } from 'react-toastify';
+import { Star } from '@/@core/components/icon/lucide';
 
 export interface DialogTitleProps {
   id: string;
@@ -166,10 +167,17 @@ const RecordGoodnessGroupPage = () => {
     ability?.can('read', 'report-goodness-page') &&
     !isAdmin && (
       <React.Fragment>
-        <Grid container spacing={6}>
+        <Grid container spacing={{ xs: 4, md: 6 }}>
+          <Grid size={12}>
+            <PageHeader
+              icon={<Star />}
+              color='success'
+              title='บันทึกการทำความดีแบบกลุ่ม'
+              facts={[students.length > 0 && `เลือกแล้ว ${students.length} คน`]}
+            />
+          </Grid>
           <Grid size={12}>
             <Card>
-              <CardHeader sx={{ color: 'text.primary' }} title='บันทึกการทำความดีแบบกลุ่ม' />
               <TableHeaderGroup
                 onOpenClassroom={onOpenSelectClassroom}
                 onOpenGoodnessDetail={onOpenGoodnessDetail}

@@ -121,6 +121,7 @@ const app = new Elysia()
     app
       .get("/health", () => ({ status: "ok" }))
       .use(auth)
+      .use(systemSettings)
       .use(users)
       .use(accounts)
       .use(levels)
@@ -137,7 +138,6 @@ const app = new Elysia()
       .use(goodnessIndividual)
       .use(badnessIndividual)
       .use(statics)
-      .use(systemSettings),
   )
   .mount(betterAuthServer.handler)
   .listen(process.env.PORT || 3001);

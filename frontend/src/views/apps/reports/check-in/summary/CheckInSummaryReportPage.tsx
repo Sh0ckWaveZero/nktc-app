@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
 import React, { useContext, useState } from 'react';
 import { CardHeader, Card, Grid } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
@@ -16,8 +17,9 @@ import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
 import ReportLoadError from '@/views/apps/reports/components/ReportLoadError';
 import { sortStudentRecordsByStudentId } from '@/utils/student-sort';
-
 import { CHECK_IN_SUMMARY_COLUMNS } from './CheckInSummaryColumns';
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
+import { ChartBar } from '@/@core/components/icon/lucide';
 
 const CheckInSummaryReportPage = () => {
   // ** Hooks
@@ -123,14 +125,17 @@ const CheckInSummaryReportPage = () => {
     ability?.can('read', 'report-check-in-summary-page') &&
     !isAdmin && (
       <React.Fragment>
-        <Grid container spacing={6}>
+        <Grid container spacing={{ xs: 4, md: 6 }}>
+          <Grid size={12}>
+            <PageHeader
+              icon={<ChartBar />}
+              color='info'
+              title='รายงานสรุปการเช็คชื่อกิจกรรมหน้าเสาธง'
+              facts={[classroomName?.name && `ชั้น ${classroomName.name}`]}
+            />
+          </Grid>
           <Grid size={12}>
             <Card>
-              <CardHeader
-                sx={{ color: 'text.primary' }}
-                title={`รายงานสรุปการเช็คชื่อกิจกรรมหน้าเสาธง ${classroomName?.name ? `ชั้น ${classroomName.name}` : ''}`}
-              />
-
               <TableHeaderSummary
                 students={currentStudents}
                 classrooms={classrooms}
@@ -143,7 +148,7 @@ const CheckInSummaryReportPage = () => {
                   onRetry={() => (classroomName?.id ? fetchDailyReport(classroomName.id) : loadClassrooms())}
                 />
               ) : (
-                <DataGrid
+                <AppDataGrid
                   columns={CHECK_IN_SUMMARY_COLUMNS}
                   rows={currentStudents ?? []}
                   disableColumnMenu

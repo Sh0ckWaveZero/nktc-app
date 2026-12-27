@@ -1,14 +1,12 @@
 import React from 'react';
-
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { DatePickerProps } from './types';
-import { FcCalendar } from 'react-icons/fc';
 import { TextField } from '@mui/material';
 import { th } from 'date-fns/locale';
+import { FcCalendar } from '@/@core/components/icon/lucide';
 
-// Date helpers using Date
 const getCurrentYear = (): number => new Date().getFullYear();
 const getLastYear = (): number => getCurrentYear() - 1;
 

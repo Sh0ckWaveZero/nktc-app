@@ -86,7 +86,7 @@ const HorizontalNavLink = (props: Props) => {
               ...(!hasParent
                 ? {
                     px: 5.5,
-                    borderRadius: 3.5,
+                    borderRadius: 'var(--shape-control, 6px)',
                     '&.active, &.active:hover': {
                       boxShadow: 3,
                       backgroundImage: (theme) =>

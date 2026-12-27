@@ -91,7 +91,7 @@ const ClassroomPromotionDialog = ({
                         maxHeight: 180,
                         overflowY: 'auto',
                         border: (theme) => `1px solid ${theme.palette.divider}`,
-                        borderRadius: 1,
+                        borderRadius: 'var(--shape-surface, 8px)',
                       }}
                     >
                       <List disablePadding dense>

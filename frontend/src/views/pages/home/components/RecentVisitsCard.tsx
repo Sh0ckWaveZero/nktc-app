@@ -1,7 +1,7 @@
 'use client';
 
+import CustomAvatar from '@/@core/components/mui/avatar';
 import NextLink from 'next/link';
-
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
@@ -11,10 +11,9 @@ import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
-
 import type { AdminVisitSummaryRow } from '@/hooks/queries/useVisits';
-
 import { formatCount, formatDisplayDate, getAdminVisitRecordedAt } from '../admin-home.utils';
+import { HomeHeart } from '@/@core/components/icon/lucide';
 
 interface RecentVisitsCardProps {
   rows: AdminVisitSummaryRow[];
@@ -27,7 +26,12 @@ const RecentVisitsCard = ({ rows, isLoading, isError }: RecentVisitsCardProps) =
     <Card sx={{ height: '100%' }}>
       <CardHeader
         title='เยี่ยมบ้านล่าสุด'
-        sx={{ px: 6 }}
+        avatar={
+          <CustomAvatar aria-hidden variant='rounded' color='info'>
+            <HomeHeart />
+          </CustomAvatar>
+        }
+        sx={{ px: { xs: 4, sm: 6 } }}
         slotProps={{ title: { variant: 'h6', component: 'h2' } }}
         action={
           <Button
@@ -47,7 +51,7 @@ const RecentVisitsCard = ({ rows, isLoading, isError }: RecentVisitsCardProps) =
       ) : rows.length > 0 ? (
         <List disablePadding sx={{ pb: 2 }}>
           {rows.map((row) => (
-            <ListItem key={row.id} sx={{ px: 6, gap: 4 }}>
+            <ListItem key={row.id} sx={{ px: { xs: 4, sm: 6 }, gap: 4 }}>
               <ListItemText primary={row.teacherName} secondary={row.classroomName} />
               <ListItemText
                 primary={`${formatCount(row.recordedStudentCount)} จาก ${formatCount(row.studentCount)} คน`}

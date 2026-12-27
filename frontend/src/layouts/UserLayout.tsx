@@ -1,7 +1,7 @@
 'use client';
 
 // ** React Imports
-import { ReactNode } from 'react';
+import { ReactNode, useContext } from 'react';
 
 // ** Custom Hook
 import { useLayoutBreakpoint } from '@/@core/hooks/useResponsive';
@@ -28,6 +28,10 @@ import { useSettings } from '@/@core/hooks/useSettings';
 // ** Auth Guard Import
 import AuthGuard from '@/@core/components/auth/AuthGuard';
 import FallbackSpinner from '@/@core/components/spinner';
+import UserDropdown from '@/layouts/components/UserDropdown';
+import Box from '@mui/material/Box';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
+import { filterNavigationForAbility } from '@/navigation/vertical/filterNavigation';
 
 interface Props {
   children: ReactNode;
@@ -37,6 +41,7 @@ const UserLayout = ({ children }: Props) => {
   // ** Hooks
   const { settings, saveSettings } = useSettings();
   const { hidden, mounted } = useLayoutBreakpoint();
+  const ability = useContext(AbilityContext);
 
   /**
    *  The below variable will hide the current layout menu at given screen size.
@@ -73,7 +78,17 @@ const UserLayout = ({ children }: Props) => {
             }
           : {
               // ** Navigation Items
-              verticalNavItems: VerticalNavItems(),
+              verticalNavItems: filterNavigationForAbility(VerticalNavItems(), ability),
+              afterVerticalNavMenuContent: (navProps: { settings: typeof settings; navCollapsed: boolean; navHover: boolean; hidden: boolean }) => (
+                <Box sx={{ mt: 'auto', mb: 2, px: 2, py: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
+                  <UserDropdown
+                    settings={settings}
+                    sidebar
+                    collapsed={navProps.settings.navCollapsed && !navProps.navHover}
+                    mobile={navProps.hidden}
+                  />
+                </Box>
+              ),
 
               // Uncomment the below line when using server-side menu in vertical layout and comment the above line
               // verticalNavItems: ServerSideVerticalNavItems(),

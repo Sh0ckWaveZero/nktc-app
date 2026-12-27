@@ -95,6 +95,7 @@ const GroupStudentTable = ({
                 return (
                   <TableRowCustom key={id} id={`record-goodness-group-table-row-${id}`}>
                     <TableCellCustom
+                      data-label='รหัสนักเรียน'
                       id={`record-goodness-group-table-cell-studentId-${id}`}
                       isLastRow={isLastRow}
                       sx={{ minWidth: 160, ...lastRowSx }}
@@ -104,6 +105,7 @@ const GroupStudentTable = ({
                       </Typography>
                     </TableCellCustom>
                     <TableCellCustom
+                      data-label='ชื่อ-นามสกุล'
                       id={`record-goodness-group-table-cell-fullName-${id}`}
                       isLastRow={isLastRow}
                       sx={{ minWidth: 150, ...lastRowSx }}
@@ -115,6 +117,7 @@ const GroupStudentTable = ({
                       </Tooltip>
                     </TableCellCustom>
                     <TableCellCustom
+                      data-label='ชั้นเรียน'
                       id={`record-goodness-group-table-cell-classroom-${id}`}
                       isLastRow={isLastRow}
                       sx={{ minWidth: 160, ...lastRowSx }}

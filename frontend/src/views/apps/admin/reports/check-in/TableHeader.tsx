@@ -1,8 +1,9 @@
 import { Box, Button, FormControl, InputLabel, MenuItem, OutlinedInput, Select } from '@mui/material';
 import { useTheme } from '@mui/material';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
-import { FaFileExcel } from 'react-icons/fa';
 import { getReportDateBounds } from '@/views/apps/admin/reports/report-date.utils';
+import { textShade } from '@/@core/theme/textShade';
+import { FaFileExcel } from '@/@core/components/icon/lucide';
 
 interface TableHeaderProps {
   selectedDate: Date | null;
@@ -34,8 +35,7 @@ const TableHeader = ({
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: 2,
-        px: { xs: 4, sm: 5 },
-        py: { xs: 3, sm: 3.5 },
+        p: { xs: 4, sm: 5 },
         borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
       }}
     >
@@ -43,8 +43,9 @@ const TableHeader = ({
         <Button
           variant='outlined'
           color='success'
+          sx={{ width: { xs: '100%', sm: 'auto' } }}
           id='admin-checkin-download-button'
-          startIcon={<FaFileExcel fontSize='small' color={theme.palette.success.dark} />}
+          startIcon={<FaFileExcel fontSize='small' color={textShade(theme.palette, 'success')} />}
           onClick={() => void onExport()}
           disabled={isExportDisabled}
         >
@@ -53,7 +54,7 @@ const TableHeader = ({
       ) : null}
 
       {activityTypes && handleActivityTypeChange && (
-        <FormControl sx={{ width: 250 }}>
+        <FormControl sx={{ width: { xs: '100%', sm: 250 } }}>
           <InputLabel id='admin-checkin-activity-type-label'>ประเภทกิจกรรม</InputLabel>
           <Select
             labelId='admin-checkin-activity-type-label'
@@ -72,6 +73,7 @@ const TableHeader = ({
       )}
 
       <ThaiDatePicker
+        density='compact'
         id='admin-checkin-date-picker'
         label='เลือกวันที่'
         value={selectedDate}
@@ -80,7 +82,7 @@ const TableHeader = ({
         minDate={minDate}
         maxDate={maxDate}
         placeholder='วัน เดือน ปี (พ.ศ.)'
-        sx={{ width: 250 }}
+        sx={{ width: { xs: '100%', sm: 250 } }}
       />
     </Box>
   );

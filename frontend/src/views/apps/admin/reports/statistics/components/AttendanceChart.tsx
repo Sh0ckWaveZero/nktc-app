@@ -19,7 +19,7 @@ const AttendanceChart = ({ studentsCheckedIn, studentsNotCheckedIn }: Attendance
 
   return (
     <Box>
-      <Typography variant='h6' sx={{ mb: 2 }}>
+      <Typography variant='h6' component='h2' sx={{ mb: 2 }}>
         สัดส่วนการเข้าแถว
       </Typography>
 

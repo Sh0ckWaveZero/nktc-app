@@ -3,14 +3,11 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
-import ContentCopyRounded from '@mui/icons-material/ContentCopyRounded';
-import DownloadRounded from '@mui/icons-material/DownloadRounded';
-import KeyRounded from '@mui/icons-material/KeyRounded';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import VisibilityOffRounded from '@mui/icons-material/VisibilityOffRounded';
-import VisibilityRounded from '@mui/icons-material/VisibilityRounded';
 import { alpha } from '@mui/material/styles';
+import { textShade } from '@/@core/theme/textShade';
+import { ContentCopyRounded, DownloadRounded, KeyRounded, VisibilityOffRounded, VisibilityRounded } from '@/@core/components/icon/lucide';
 
 interface BackupCodesRecoveryProps {
   codes: string[];
@@ -37,7 +34,7 @@ const BackupCodesRecovery = ({
       sx={(theme) => ({
         mt: 2,
         p: { xs: 1.5, sm: 2.5 },
-        borderRadius: 1.5,
+        borderRadius: 'var(--shape-surface, 8px)',
         backgroundColor: alpha(theme.palette.warning.main, 0.055),
       })}
     >
@@ -49,8 +46,8 @@ const BackupCodesRecovery = ({
             height: 40,
             flexShrink: 0,
             placeItems: 'center',
-            borderRadius: 1.5,
-            color: theme.palette.warning.dark,
+            borderRadius: 'var(--shape-control, 6px)',
+            color: textShade(theme.palette, 'warning'),
             backgroundColor: alpha(theme.palette.warning.main, 0.14),
           })}
         >
@@ -87,7 +84,7 @@ const BackupCodesRecovery = ({
             gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
             gap: 0.75,
             p: 1,
-            borderRadius: 1,
+            borderRadius: 'var(--shape-surface, 8px)',
             filter: isVisible ? 'none' : 'blur(6px)',
             opacity: isVisible ? 1 : 0.62,
             pointerEvents: isVisible ? 'auto' : 'none',
@@ -98,7 +95,7 @@ const BackupCodesRecovery = ({
             '& li': {
               px: 1.25,
               py: 0.75,
-              borderRadius: 1,
+              borderRadius: 'var(--shape-control, 6px)',
               color: theme.palette.text.primary,
               backgroundColor: alpha(theme.palette.warning.main, 0.08),
               fontSize: '0.85rem',

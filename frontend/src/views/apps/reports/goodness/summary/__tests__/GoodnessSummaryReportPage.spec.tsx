@@ -10,6 +10,8 @@ import type { GoodnessSummaryResponse, GoodnessSummaryRow } from '@/hooks/querie
 import { queryKeys } from '@/libs/react-query/queryKeys';
 import { goodnessIndividualStore } from '@/store/index';
 import GoodnessSummaryReportPage from '../GoodnessSummaryReportPage';
+import { appTheme } from '@/@core/theme/__tests__/fixtures';
+import { ThemeProvider } from '@mui/material/styles';
 
 const hoisted = vi.hoisted(() => ({
   useGoodnessSummary: vi.fn(),
@@ -120,7 +122,9 @@ function renderPage() {
 
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
-      <AbilityContext.Provider value={ability}>{children}</AbilityContext.Provider>
+      <ThemeProvider theme={appTheme}>
+        <AbilityContext.Provider value={ability}>{children}</AbilityContext.Provider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 
@@ -236,9 +240,11 @@ describe('GoodnessSummaryReportPage', () => {
 
     const { container } = render(
       <QueryClientProvider client={queryClient}>
-        <AbilityContext.Provider value={ability}>
-          <GoodnessSummaryReportPage />
-        </AbilityContext.Provider>
+        <ThemeProvider theme={appTheme}>
+          <AbilityContext.Provider value={ability}>
+            <GoodnessSummaryReportPage />
+          </AbilityContext.Provider>
+        </ThemeProvider>
       </QueryClientProvider>,
     );
 

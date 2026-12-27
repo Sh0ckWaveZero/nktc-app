@@ -3,11 +3,23 @@ import { Theme } from '@mui/material/styles';
 
 // ** Util Imports
 import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
+import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
 const Chip = (theme: Theme) => {
   return {
     MuiChip: {
       styleOverrides: {
+        root: {
+          borderRadius: SHAPE_TOKENS.control,
+          minHeight: 24,
+          height: 'auto',
+          alignItems: 'center',
+        },
+        label: {
+          lineHeight: 1.35,
+          paddingTop: 2,
+          paddingBottom: 2,
+        },
         outlined: {
           '&.MuiChip-colorDefault': {
             borderColor: `rgba(${theme.palette.customColors.main}, 0.22)`,

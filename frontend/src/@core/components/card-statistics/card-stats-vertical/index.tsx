@@ -4,15 +4,9 @@ import Card from '@mui/material/Card';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import CardContent from '@mui/material/CardContent';
-
-// ** Icons Imports
-import DotsVertical from 'mdi-material-ui/DotsVertical';
-
-// ** Custom Components Imports
 import CustomAvatar from '@/@core/components/mui/avatar';
-
-// ** Types Imports
 import { CardStatsVerticalProps } from '@/@core/components/card-statistics/types';
+import { DotsVertical } from '@/@core/components/icon/lucide';
 
 const CardStatsVertical = (props: CardStatsVerticalProps) => {
   // ** Props

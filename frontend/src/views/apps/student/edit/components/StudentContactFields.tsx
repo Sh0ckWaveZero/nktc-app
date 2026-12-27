@@ -2,10 +2,9 @@ import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Controller } from 'react-hook-form';
-import { FcCalendar } from 'react-icons/fc';
-
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import type { StudentEditFieldsProps } from '../utils/studentEditForm';
+import { FcCalendar } from '@/@core/components/icon/lucide';
 
 const StudentContactFields = ({ control, errors }: StudentEditFieldsProps) => (
   <>

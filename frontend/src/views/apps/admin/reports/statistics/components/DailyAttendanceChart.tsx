@@ -37,7 +37,7 @@ const DailyAttendanceChart = ({ dailyData }: DailyAttendanceChartProps) => {
 
   return (
     <Box>
-      <Typography variant='h6' sx={{ mb: 2.5 }}>
+      <Typography variant='h6' component='h2' sx={{ mb: 2.5 }}>
         อัตราการเข้าแถวรายวัน
       </Typography>
 

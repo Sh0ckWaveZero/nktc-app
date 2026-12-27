@@ -11,10 +11,8 @@ import {
   TextField,
   styled,
 } from '@mui/material';
-import { MdCheckBox, MdCheckBoxOutlineBlank } from 'react-icons/md';
-
-import CloseIcon from '@mui/icons-material/Close';
 import React, { ChangeEvent } from 'react';
+import { MdCheckBox, MdCheckBoxOutlineBlank, Close as CloseIcon } from '@/@core/components/icon/lucide';
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
   '& .MuiDialogContent-root': {

@@ -5,6 +5,7 @@ import { useTheme } from '@mui/material/styles';
 
 // ** Util Import
 import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
+import { textShade } from '@/@core/theme/textShade';
 
 export type UseBgColorType = {
   [key: string]: {
@@ -23,7 +24,7 @@ const UseBgColor = () => {
       backgroundColor: theme.palette.primary.main,
     },
     primaryLight: {
-      color: theme.palette.primary.main,
+      color: textShade(theme.palette, 'primary'),
       backgroundColor: hexToRGBA(theme.palette.primary.main, 0.12),
     },
     secondaryFilled: {
@@ -31,7 +32,7 @@ const UseBgColor = () => {
       backgroundColor: theme.palette.secondary.main,
     },
     secondaryLight: {
-      color: theme.palette.secondary.main,
+      color: textShade(theme.palette, 'secondary'),
       backgroundColor: hexToRGBA(theme.palette.secondary.main, 0.12),
     },
     successFilled: {
@@ -39,7 +40,7 @@ const UseBgColor = () => {
       backgroundColor: theme.palette.success.main,
     },
     successLight: {
-      color: theme.palette.success.main,
+      color: textShade(theme.palette, 'success'),
       backgroundColor: hexToRGBA(theme.palette.success.main, 0.12),
     },
     errorFilled: {
@@ -47,7 +48,7 @@ const UseBgColor = () => {
       backgroundColor: theme.palette.error.main,
     },
     errorLight: {
-      color: theme.palette.error.main,
+      color: textShade(theme.palette, 'error'),
       backgroundColor: hexToRGBA(theme.palette.error.main, 0.12),
     },
     warningFilled: {
@@ -55,7 +56,7 @@ const UseBgColor = () => {
       backgroundColor: theme.palette.warning.main,
     },
     warningLight: {
-      color: theme.palette.warning.main,
+      color: textShade(theme.palette, 'warning'),
       backgroundColor: hexToRGBA(theme.palette.warning.main, 0.12),
     },
     infoFilled: {
@@ -63,7 +64,7 @@ const UseBgColor = () => {
       backgroundColor: theme.palette.info.main,
     },
     infoLight: {
-      color: theme.palette.info.main,
+      color: textShade(theme.palette, 'info'),
       backgroundColor: hexToRGBA(theme.palette.info.main, 0.12),
     },
     otherFilled: {
@@ -71,7 +72,7 @@ const UseBgColor = () => {
       backgroundColor: theme.palette.other.main,
     },
     otherLight: {
-      color: theme.palette.other.main,
+      color: textShade(theme.palette, 'other'),
       backgroundColor: hexToRGBA(theme.palette.other.main, 0.12),
     },
   };

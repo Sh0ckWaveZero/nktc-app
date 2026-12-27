@@ -1,9 +1,7 @@
-import ViewAgendaOutlined from '@mui/icons-material/ViewAgendaOutlined';
-import ViewColumnOutlined from '@mui/icons-material/ViewColumnOutlined';
 import { ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import { ViewAgendaOutlined, ViewColumnOutlined } from '@/@core/components/icon/lucide';
 
 export type CheckInViewMode = 'table' | 'cards';
 

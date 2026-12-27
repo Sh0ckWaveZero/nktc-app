@@ -1,13 +1,13 @@
 'use client';
 
+import PageHeader from '@/@core/components/page-header';
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import { useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import React, { useCallback, useMemo } from 'react';
-
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import AppListDataGrid from '@/@core/components/data-grid/AppListDataGrid';
-import { AppListCard, AppListCardHeader } from '@/@core/components/list-page';
 import { useStudentList } from '@/hooks/features/student';
 import { studentKeys } from '@/libs/react-query/queryKeys';
 import TableHeader from '@/views/apps/student/list/TableHeader';
@@ -17,6 +17,9 @@ import { getColumns } from '@/views/apps/student/list/utils/getColumns';
 import { getStudentSummaryItems } from '@/views/apps/student/list/utils/getStudentSummaryItems';
 import SecurityResetDialogs from '@/views/apps/user/view/components/SecurityResetDialogs';
 import { useSecurityReset } from '@/views/apps/user/view/hooks/useSecurityReset';
+import AppListCard from '@/@core/components/list-page/AppListCard';
+import { ListAddButton } from '@/@core/components/toolbar';
+import { AccountSchool } from '@/@core/components/icon/lucide';
 
 const getAccountName = (student?: StudentListRow): string => {
   const account = student?.user?.account;
@@ -75,16 +78,22 @@ const StudentListPage = () => {
 
   return (
     <React.Fragment>
-      <Grid id='student-list-container' container spacing={6}>
+      <Grid id='student-list-container' container spacing={{ xs: 4, md: 6 }}>
+        <Grid size={12}>
+          <PageHeader
+            id='student-list-header'
+            title='รายชื่อนักเรียน'
+            icon={<AccountSchool />}
+            stats={studentSummaryItems}
+            actions={
+              <ListAddButton id='add-student-button' component={Link} href='/apps/student/add'>
+                เพิ่มนักเรียน
+              </ListAddButton>
+            }
+          />
+        </Grid>
         <Grid size={12}>
           <AppListCard id='student-list-card'>
-            <AppListCardHeader
-              id='student-list-card-header'
-              title='รายชื่อนักเรียน'
-              count={students.length}
-              countUnit='คน'
-              summaryItems={studentSummaryItems}
-            />
             <TableHeader
               classrooms={list.classrooms}
               defaultClassroom={list.initClassroom}

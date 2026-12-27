@@ -4,12 +4,11 @@ import Collapse from '@mui/material/Collapse';
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import ChevronDown from 'mdi-material-ui/ChevronDown';
-import ChevronUp from 'mdi-material-ui/ChevronUp';
 import ClassificationLabel from '@/views/apps/visit/sdq/components/ClassificationLabel';
 import SubscaleLabel from '@/views/apps/visit/sdq/components/SubscaleLabel';
 import { SDQ_SUBSCALE_ORDER, SDQ_SUBSCALES } from '@/views/apps/visit/sdq/sdq-constants';
 import { rebuildResultFromRecord, type SdqAssessmentRecord } from '@/views/apps/visit/sdq/sdq-scoring';
+import { ChevronDown, ChevronUp } from '@/@core/components/icon/lucide';
 
 interface SdqHistoryCardProps {
   index: number;

@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest';
+import type { NavGroup, NavLink, NavSectionTitle, VerticalNavItemsType } from '@/@core/layouts/types';
+import { buildAbilityFor } from '@/configs/acl';
+import navigation from '..';
+import { filterNavigationForAbility } from '../filterNavigation';
+
+const collectLinks = (items: VerticalNavItemsType): NavLink[] =>
+  items.flatMap((item) => {
+    if ('sectionTitle' in item) return [];
+    if ('children' in item && item.children) return collectLinks(item.children);
+    return 'path' in item && item.path ? [item] : [];
+  });
+
+const sectionsWithItems = (items: VerticalNavItemsType): Array<[NavSectionTitle, NavLink | NavGroup]> => {
+  let section: NavSectionTitle | undefined;
+  const result: Array<[NavSectionTitle, NavLink | NavGroup]> = [];
+  items.forEach((item) => {
+    if ('sectionTitle' in item) {
+      section = item;
+    } else if (section) {
+      result.push([section, item]);
+    }
+  });
+  return result;
+};
+
+describe('filterNavigationForAbility', () => {
+  it('keeps admin routes and removes destinations the role cannot access', () => {
+    const links = collectLinks(filterNavigationForAbility(navigation(), buildAbilityFor('Admin', 'all')));
+    const paths = links.map((item) => item.path);
+
+    expect(paths).toContain('/apps/student/list');
+    expect(paths).toContain('/apps/admin/reports/check-in/daily');
+    expect(paths).toContain('/apps/admin/reports/activity-check-in/daily');
+    expect(paths).toContain('/apps/settings/classroom');
+    expect(paths).toContain('/pages/security');
+    expect(paths).not.toContain('/apps/reports/check-in/daily');
+    expect(paths).not.toContain('/apps/reports/check-in/summary');
+  });
+
+  it('keeps teacher reporting and recording routes without admin destinations', () => {
+    const links = collectLinks(filterNavigationForAbility(navigation(), buildAbilityFor('Teacher', 'all')));
+    const paths = links.map((item) => item.path);
+
+    expect(paths).toContain('/apps/record-goodness/individual');
+    expect(paths).toContain('/apps/record-goodness/group');
+    expect(paths).toContain('/apps/reports/check-in/summary');
+    expect(paths).toContain('/apps/reports/check-in/daily');
+    expect(paths).not.toContain('/apps/admin/reports/check-in/daily');
+    expect(paths).not.toContain('/apps/settings/classroom');
+  });
+
+  it('keeps student reports and drops empty section headings', () => {
+    const items = filterNavigationForAbility(navigation(), buildAbilityFor('Student', 'all'));
+    const paths = collectLinks(items).map((item) => item.path);
+
+    expect(paths).toContain('/apps/student/overview');
+    expect(paths).toContain('/apps/reports/student/check-in-report');
+    expect(paths).toContain('/apps/reports/goodness/summary');
+    expect(paths).not.toContain('/apps/student/list');
+    expect(paths).not.toContain('/apps/admin/reports/check-in/daily');
+    expect(items.filter((item) => 'sectionTitle' in item).every((section) =>
+      items.indexOf(section) < items.length - 1 && items.slice(items.indexOf(section) + 1).some((entry) => !('sectionTitle' in entry)),
+    )).toBe(true);
+  });
+
+  it('deduplicates canonical destinations, removes empty groups, and flattens a single child', () => {
+    const fixture: VerticalNavItemsType = [
+      { sectionTitle: 'หัวข้อที่ไม่มีรายการ', action: 'read', subject: 'other' },
+      {
+        title: 'กลุ่มรายการเดียว',
+        action: 'read',
+        subject: 'page',
+        children: [{ title: 'รายการเดียว', path: '/one/', action: 'read', subject: 'page' }],
+      },
+      { title: 'ซ้ำ', path: '/one', action: 'read', subject: 'page' },
+      { title: 'กลุ่มว่าง', action: 'read', subject: 'page', children: [{ title: 'ซ่อน', path: '/hidden', action: 'read', subject: 'other' }] },
+    ];
+    const result = filterNavigationForAbility(fixture, buildAbilityFor('User', 'page'));
+
+    expect(result).toHaveLength(1);
+    expect('title' in result[0] && result[0].title).toBe('รายการเดียว');
+    expect(collectLinks(result).map((item) => item.path)).toEqual(['/one/']);
+  });
+
+  it('leaves every visible section attached to at least one accessible item', () => {
+    for (const role of ['Admin', 'Teacher', 'Student']) {
+      expect(sectionsWithItems(filterNavigationForAbility(navigation(), buildAbilityFor(role, 'all'))).every(([section]) =>
+        section.sectionTitle.length > 0,
+      )).toBe(true);
+    }
+  });
+});

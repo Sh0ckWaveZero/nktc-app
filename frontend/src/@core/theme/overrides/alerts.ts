@@ -2,6 +2,9 @@
 import { Theme } from '@mui/material/styles';
 import { lighten, darken } from '@mui/material/styles';
 
+// ** Theme Token Imports
+import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+
 // ** Util Import
 import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
 
@@ -10,7 +13,7 @@ const Alert = (theme: Theme) => {
     MuiAlert: {
       styleOverrides: {
         root: {
-          borderRadius: 5,
+          borderRadius: SHAPE_TOKENS.control,
           '& .MuiAlertTitle-root': {
             marginBottom: theme.spacing(1.6),
           },
