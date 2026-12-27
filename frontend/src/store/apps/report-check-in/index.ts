@@ -37,47 +37,38 @@ export const useReportCheckInStore = createWithEqualityFn<UserState>()((set) => 
     set({ reportCheckInLoading: true });
     try {
       const response = await httpClient.post(authConfig.reportCheckInEndpoint as string, data);
-      set({ reportCheckIn: await response.data });
+      set({ reportCheckIn: response.data, reportCheckInLoading: false, hasReportCheckInErrors: false });
     } catch (err) {
       set({ reportCheckInLoading: false, hasReportCheckInErrors: true });
+      throw err;
     }
   },
   updateReportCheckIn: async (data: any) => {
     set({ reportCheckInLoading: true });
     try {
       const response = await httpClient.patch(`${authConfig.reportCheckInEndpoint}/${data.id}/daily-report`, data);
-      return await response.data;
+      set({ reportCheckInLoading: false, hasReportCheckInErrors: false });
+      return response.data;
     } catch (err) {
-      return err;
+      set({ reportCheckInLoading: false, hasReportCheckInErrors: true });
+      throw err;
     }
   },
   findDailyReport: async (param: any) => {
-    try {
-      const { data } = await httpClient.get(
-        `${authConfig.reportCheckInEndpoint}/teacher/${param.teacherId}/classroom/${param.classroomId}/start-date/${param.startDate}/daily-report`,
-      );
-      return await data;
-    } catch (err) {
-      return err;
-    }
+    const { data } = await httpClient.get(
+      `${authConfig.reportCheckInEndpoint}/teacher/${param.teacherId}/classroom/${param.classroomId}/start-date/${param.startDate}/daily-report`,
+    );
+    return data;
   },
   findSummaryReport: async (param: any) => {
-    try {
-      const { data } = await httpClient.get(
-        `${authConfig.reportCheckInEndpoint}/teacher/${param.teacherId}/classroom/${param.classroomId}/summary-report`,
-      );
-      return await data;
-    } catch (err) {
-      return err;
-    }
+    const { data } = await httpClient.get(
+      `${authConfig.reportCheckInEndpoint}/teacher/${param.teacherId}/classroom/${param.classroomId}/summary-report`,
+    );
+    return data;
   },
   removeReportCheckIn: async (id: string) => {
-    try {
-      const { data } = await httpClient.delete(`${authConfig.reportCheckInEndpoint}/${id}`);
-      return await data;
-    } catch (err) {
-      return err;
-    }
+    const { data } = await httpClient.delete(`${authConfig.reportCheckInEndpoint}/${id}`);
+    return data;
   },
   findDailyReportAdmin: async (param: any) => {
     try {

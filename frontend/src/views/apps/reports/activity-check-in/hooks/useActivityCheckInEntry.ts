@@ -59,6 +59,7 @@ export const useActivityCheckInEntry = () => {
     activityType,
   });
   const addCheckInMutation = useAddActivityCheckIn();
+  const [isSaving, setIsSaving] = useState(false);
 
   const savedCheckIn = getSavedCheckIn(checkInData, { classroomId: classroom?.id, checkInDate, activityType });
   const hasSavedCheckIn = savedCheckIn !== null;
@@ -69,12 +70,12 @@ export const useActivityCheckInEntry = () => {
   const isComplete = present.length + absent.length === selectableStudents.length && selectableStudents.length > 0;
 
   const toggleStatus = ({ field, row }: { field: string; row: ActivityStudent }) => {
-    if (hasSavedCheckIn || row.status === 'internship' || !isAttendance(field)) return;
+    if (isSaving || hasSavedCheckIn || row.status === 'internship' || !isAttendance(field)) return;
     toggleStudent(field, row.id);
   };
 
   const toggleEveryone = ({ field }: { field: string }) => {
-    if (hasSavedCheckIn || !isAttendance(field)) return;
+    if (isSaving || hasSavedCheckIn || !isAttendance(field)) return;
     toggleAll(
       field,
       selectableStudents.map(({ id }) => id),
@@ -82,12 +83,13 @@ export const useActivityCheckInEntry = () => {
   };
 
   const save = async () => {
-    if (!classroom) return;
+    if (!classroom || isSaving) return;
     if (!isComplete || hasSavedCheckIn) {
       toast.error('กรุณาเช็คชื่อของนักเรียนทุกคนให้ครบถ้วน');
       return;
     }
 
+    setIsSaving(true);
     try {
       await addCheckInMutation.mutateAsync({
         teacherId,
@@ -102,7 +104,9 @@ export const useActivityCheckInEntry = () => {
       discard();
       toast.success('บันทึกเช็คชื่อสำเร็จ');
     } catch {
-      toast.error('เกิดข้อผิดพลาด');
+      toast.error('บันทึกไม่สำเร็จ กรุณาลองใหม่');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -145,6 +149,7 @@ export const useActivityCheckInEntry = () => {
     note,
     isComplete,
     hasSavedCheckIn,
+    isSaving,
     isLoading: isLoadingTeacherData || isLoadingCheckIn,
     currentPage,
     pageSize: chosenPageSize ?? fitPageSize(students.length),

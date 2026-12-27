@@ -11,6 +11,7 @@ import type { DailyReportRow } from '../daily-report.types';
 import type { DailyCheckInReport } from '../hooks/useDailyCheckInReport';
 import { formatThaiFullDate } from '../utils/format-thai-full-date';
 import DailyCheckInDataGrid from './DailyCheckInDataGrid';
+import ReportLoadError from './ReportLoadError';
 
 interface DailyCheckInReportCardProps {
   title: string;
@@ -63,10 +64,10 @@ const DailyCheckInReportCard = ({
         <Card>
           <CardHeader sx={{ color: 'text.primary' }} title={title} subheader={formatThaiFullDate(selectedDate)} />
           <CardContent>
-            {students.length > 0 && (
+            {!report.hasLoadError && students.length > 0 && (
               <Typography variant='subtitle1'>{`ชั้น ${classroom?.name} จำนวน ${students.length} คน`}</Typography>
             )}
-            {note && (
+            {!report.hasLoadError && note && (
               <Typography variant='body2' sx={{ mt: 1, color: 'text.secondary', whiteSpace: 'pre-wrap' }}>
                 {`หมายเหตุ: ${note}`}
               </Typography>
@@ -79,18 +80,22 @@ const DailyCheckInReportCard = ({
             selectedDate={selectedDate}
             handleDateChange={report.selectDate}
             handleClickOpen={onDelete}
-            isDisabled={isLoading || isEmpty(record)}
+            isDisabled={isLoading || report.hasLoadError || isEmpty(record)}
             {...activityFilter}
           />
-          <DailyCheckInDataGrid
-            rows={students}
-            loading={isLoading}
-            attendanceLabels={attendanceLabels}
-            editButtonIdPrefix={editButtonIdPrefix}
-            paginationModel={report.paginationModel}
-            onPaginationModelChange={report.setPaginationModel}
-            onEdit={onEdit}
-          />
+          {report.hasLoadError ? (
+            <ReportLoadError onRetry={report.retry} />
+          ) : (
+            <DailyCheckInDataGrid
+              rows={students}
+              loading={isLoading}
+              attendanceLabels={attendanceLabels}
+              editButtonIdPrefix={editButtonIdPrefix}
+              paginationModel={report.paginationModel}
+              onPaginationModelChange={report.setPaginationModel}
+              onEdit={onEdit}
+            />
+          )}
         </Card>
       </Grid>
     </Grid>

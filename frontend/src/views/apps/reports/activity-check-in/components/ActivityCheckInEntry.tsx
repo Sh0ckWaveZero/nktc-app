@@ -83,7 +83,7 @@ const ActivityCheckInEntry = () => {
                     defaultClassroom={classroom}
                     currentStudentsCount={students.length}
                     isComplete={entry.isComplete}
-                    loading={isLoading}
+                    loading={isLoading || entry.isSaving}
                     hasSavedCheckIn={entry.hasSavedCheckIn}
                     selectedDate={entry.selectedDate}
                     onDateChange={entry.changeDate}

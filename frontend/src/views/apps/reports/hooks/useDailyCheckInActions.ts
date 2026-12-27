@@ -38,6 +38,7 @@ export const useDailyCheckInActions = ({
 }: UseDailyCheckInActionsOptions) => {
   const auth = useAuth();
   const [editingRow, setEditingRow] = useState<EditableDailyReportRow | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const openEdit = (row: DailyReportRow) => {
@@ -49,10 +50,12 @@ export const useDailyCheckInActions = ({
 
   const submitEdit = async (event: FormEvent, { isCheckInStatus, data }: EditedCheckIn) => {
     event.preventDefault();
+    if (isSaving) return;
     const { reportCheckInData: record, classroomName } = data;
     const buckets = getStatusBuckets(record, isCheckInStatus, data.student?.id || data.id);
-    const messages = { pending: 'กำลังบันทึก...', success: 'บันทึกสำเร็จ', error: 'เกิดข้อผิดพลาด' };
+    const messages = { pending: 'กำลังบันทึก...', success: 'บันทึกสำเร็จ', error: 'บันทึกไม่สำเร็จ กรุณาลองใหม่' };
 
+    setIsSaving(true);
     try {
       if (record) {
         const updated = { ...record, ...buckets, ...recordFields, updateBy: auth?.user?.id };
@@ -72,6 +75,8 @@ export const useDailyCheckInActions = ({
       closeEdit();
     } catch (error) {
       console.error('Save failed:', error);
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -83,7 +88,7 @@ export const useDailyCheckInActions = ({
       await toast.promise(removeCheckIn(report.record.id), {
         pending: 'กำลังลบการเช็คชื่อ...',
         success: 'ลบการเช็คชื่อสำเร็จ',
-        error: 'เกิดข้อผิดพลาด',
+        error: 'ลบไม่สำเร็จ กรุณาลองใหม่',
       });
       await report.reload();
     } catch (error) {
@@ -93,6 +98,7 @@ export const useDailyCheckInActions = ({
 
   return {
     editingRow,
+    isSaving,
     openEdit,
     closeEdit,
     submitEdit,

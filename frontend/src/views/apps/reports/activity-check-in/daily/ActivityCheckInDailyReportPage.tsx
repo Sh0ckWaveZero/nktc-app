@@ -72,6 +72,7 @@ const ActivityCheckInDailyReportPage = () => {
       {actions.editingRow && (
         <SidebarEditCheckInDrawer
           open
+          isSaving={actions.isSaving}
           onSubmitted={actions.submitEdit}
           toggle={actions.closeEdit}
           data={actions.editingRow}

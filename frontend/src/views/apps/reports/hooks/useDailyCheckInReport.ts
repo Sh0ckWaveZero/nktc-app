@@ -32,7 +32,12 @@ export const useDailyCheckInReport = ({ getQueryKey, findDailyReport }: UseDaily
   const auth = useAuth();
   const queryClient = useQueryClient();
   const teacherId = (auth?.user?.teacher?.id as string) ?? '';
-  const { data: teacherData } = useTeacherStudents(teacherId);
+  const {
+    data: teacherData,
+    isError: hasClassroomError,
+    isFetching: isFetchingClassrooms,
+    refetch: refetchClassrooms,
+  } = useTeacherStudents(teacherId);
 
   const [selectedClassroomId, setSelectedClassroomId] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState(() => new Date());
@@ -48,7 +53,12 @@ export const useDailyCheckInReport = ({ getQueryKey, findDailyReport }: UseDaily
     startDate: toApiDate(selectedDate),
   };
   const queryKey = getQueryKey(params);
-  const { data, isFetching } = useQuery({
+  const {
+    data,
+    isError: hasReportError,
+    isFetching,
+    refetch: refetchReport,
+  } = useQuery({
     queryKey,
     queryFn: async (): Promise<ClassroomDailyReport | null> => {
       const reports = await findDailyReport(params);
@@ -82,8 +92,15 @@ export const useDailyCheckInReport = ({ getQueryKey, findDailyReport }: UseDaily
     setChosenPagination(null);
   };
 
+  // Without its classrooms the page has no report to ask for, so those are fetched again first.
+  const isClassroomMissing = hasClassroomError && !teacherData;
+
   return {
     hasNoClassroom,
+    hasLoadError: isClassroomMissing ? !isFetchingClassrooms : hasReportError && !isFetching,
+    retry: () => {
+      void (isClassroomMissing ? refetchClassrooms() : refetchReport());
+    },
     classrooms,
     classroom,
     selectedDate,

@@ -14,6 +14,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
 import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
+import ReportLoadError from '@/views/apps/reports/components/ReportLoadError';
 import { sortStudentRecordsByStudentId } from '@/utils/student-sort';
 
 import { CHECK_IN_SUMMARY_COLUMNS } from './CheckInSummaryColumns';
@@ -46,30 +47,52 @@ const CheckInSummaryReportPage = () => {
   const [classroomName, setClassroomName] = useState<any>(null);
   const [classrooms, setClassrooms] = useState<any>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [hasLoadError, setHasLoadError] = useState(false);
 
   const fetchDailyReport = async (classroom: any = '') => {
     setLoading(true);
-    await findSummaryReport({
-      teacherId: auth?.user?.teacher?.id,
-      classroomId: classroom ? classroom : classroomName.id,
-    }).then(async (data: any) => {
-      const students = sortStudentRecordsByStudentId(await data);
+    setHasLoadError(false);
+    try {
+      const data = await findSummaryReport({
+        teacherId: auth?.user?.teacher?.id,
+        classroomId: classroom ? classroom : classroomName.id,
+      });
+      const students = sortStudentRecordsByStudentId(data);
       setCurrentStudents(students);
-      setPageSize(Array.isArray(students) && students.length > 0 ? students.length : 10);
+      setPageSize(students.length > 0 ? students.length : 10);
       setCurrentPage(0);
+    } catch {
+      setCurrentStudents([]);
+      setHasLoadError(true);
+    } finally {
       setLoading(false);
-    });
+    }
+  };
+
+  const loadClassrooms = async () => {
+    setLoading(true);
+    setHasLoadError(false);
+    try {
+      // The store answers undefined when the request fails.
+      const teacherClassrooms = await fetchTeachClassroom(auth?.user?.teacher?.id as string);
+      if (!teacherClassrooms) {
+        setHasLoadError(true);
+        return;
+      }
+
+      setClassrooms(teacherClassrooms);
+      const [firstClassroom] = teacherClassrooms;
+      if (!firstClassroom) return;
+
+      setClassroomName(firstClassroom);
+      await fetchDailyReport(firstClassroom.id);
+    } finally {
+      setLoading(false);
+    }
   };
 
   // ดึงข้อมูลห้องเรียนของครู
   useEffectOnce(() => {
-    const fetch = async () => {
-      fetchTeachClassroom(auth?.user?.teacher?.id as string).then(async (result: any) => {
-        setClassroomName((await result) ? result[0] : []);
-        setClassrooms((await result) ? result : []);
-        await fetchDailyReport((await result) ? result[0].id : {});
-      });
-    };
     // check permission
     if (ability?.can('read', 'report-check-in-summary-page') && !isAdmin) {
       // check teacher on classroom
@@ -78,7 +101,7 @@ const CheckInSummaryReportPage = () => {
         router.push('/pages/account-settings');
         return;
       }
-      fetch();
+      loadClassrooms();
     } else {
       router.push('/401');
     }
@@ -115,49 +138,55 @@ const CheckInSummaryReportPage = () => {
                 defaultValue={classroomName?.name}
                 isDisabled={isEmpty(currentStudents)}
               />
-              <DataGrid
-                columns={CHECK_IN_SUMMARY_COLUMNS}
-                rows={currentStudents ?? []}
-                disableColumnMenu
-                loading={loading}
-                rowHeight={isEmpty(currentStudents) ? 100 : 50}
-                getRowHeight={() => 'auto'}
-                slots={{
-                  noRowsOverlay: CustomNoRowsOverlay,
-                }}
-                paginationModel={{ page: currentPage, pageSize: pageSize }}
-                onPaginationModelChange={(model) => {
-                  setCurrentPage(model.page);
-                  setPageSize(model.pageSize);
-                }}
-                initialState={{
-                  pagination: {
-                    paginationModel: { page: currentPage, pageSize: pageSize },
-                  },
-                }}
-                pageSizeOptions={[pageSize]}
-                sx={{
-                  overflowX: 'auto',
-                  '& .MuiDataGrid-row': {
-                    '&:hover': {
-                      backgroundColor: 'action.hover',
+              {hasLoadError ? (
+                <ReportLoadError
+                  onRetry={() => (classroomName?.id ? fetchDailyReport(classroomName.id) : loadClassrooms())}
+                />
+              ) : (
+                <DataGrid
+                  columns={CHECK_IN_SUMMARY_COLUMNS}
+                  rows={currentStudents ?? []}
+                  disableColumnMenu
+                  loading={loading}
+                  rowHeight={isEmpty(currentStudents) ? 100 : 50}
+                  getRowHeight={() => 'auto'}
+                  slots={{
+                    noRowsOverlay: CustomNoRowsOverlay,
+                  }}
+                  paginationModel={{ page: currentPage, pageSize: pageSize }}
+                  onPaginationModelChange={(model) => {
+                    setCurrentPage(model.page);
+                    setPageSize(model.pageSize);
+                  }}
+                  initialState={{
+                    pagination: {
+                      paginationModel: { page: currentPage, pageSize: pageSize },
                     },
-                    maxHeight: 'none !important',
-                  },
-                  '& .MuiDataGrid-cell': {
-                    display: 'flex',
-                    alignItems: 'center',
-                    lineHeight: 'unset !important',
-                    maxHeight: 'none !important',
-                    overflow: 'visible',
-                    whiteSpace: 'normal',
-                    wordWrap: 'break-word',
-                  },
-                  '& .MuiDataGrid-renderingZone': {
-                    maxHeight: 'none !important',
-                  },
-                }}
-              />
+                  }}
+                  pageSizeOptions={[pageSize]}
+                  sx={{
+                    overflowX: 'auto',
+                    '& .MuiDataGrid-row': {
+                      '&:hover': {
+                        backgroundColor: 'action.hover',
+                      },
+                      maxHeight: 'none !important',
+                    },
+                    '& .MuiDataGrid-cell': {
+                      display: 'flex',
+                      alignItems: 'center',
+                      lineHeight: 'unset !important',
+                      maxHeight: 'none !important',
+                      overflow: 'visible',
+                      whiteSpace: 'normal',
+                      wordWrap: 'break-word',
+                    },
+                    '& .MuiDataGrid-renderingZone': {
+                      maxHeight: 'none !important',
+                    },
+                  }}
+                />
+              )}
             </Card>
           </Grid>
         </Grid>

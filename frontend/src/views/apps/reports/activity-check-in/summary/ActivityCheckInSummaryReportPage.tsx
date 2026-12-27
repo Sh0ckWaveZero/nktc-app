@@ -14,6 +14,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
 import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
+import ReportLoadError from '@/views/apps/reports/components/ReportLoadError';
 import { sortStudentRecordsByStudentId } from '@/utils/student-sort';
 
 interface CellType {
@@ -50,38 +51,59 @@ const ActivityCheckInSummaryReportPage = () => {
   const [classroomName, setClassroomName] = useState<any>(null);
   const [classrooms, setClassrooms] = useState<any>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [hasLoadError, setHasLoadError] = useState(false);
   const [activityType, setActivityType] = useState<string>('CLUB');
 
   const fetchDailyReport = async (classroom: any = '', actType: string = activityType) => {
     setLoading(true);
-    await findSummaryReport({
-      teacherId: auth?.user?.teacher?.id,
-      classroomId: classroom ? classroom : classroomName.id,
-      activityType: actType,
-    }).then(async (data: any) => {
-      const students = sortStudentRecordsByStudentId(await data);
+    setHasLoadError(false);
+    try {
+      const data = await findSummaryReport({
+        teacherId: auth?.user?.teacher?.id,
+        classroomId: classroom ? classroom : classroomName.id,
+        activityType: actType,
+      });
+      const students = sortStudentRecordsByStudentId(data);
       setCurrentStudents(students);
-      setPaginationModel({ page: 0, pageSize: Array.isArray(students) && students.length > 0 ? students.length : 10 });
+      setPaginationModel({ page: 0, pageSize: students.length > 0 ? students.length : 10 });
+    } catch {
+      setCurrentStudents([]);
+      setHasLoadError(true);
+    } finally {
       setLoading(false);
-    });
+    }
+  };
+
+  const loadClassrooms = async () => {
+    setLoading(true);
+    setHasLoadError(false);
+    try {
+      // The store answers undefined when the request fails.
+      const teacherClassrooms = await fetchTeachClassroom(auth?.user?.teacher?.id as string);
+      if (!teacherClassrooms) {
+        setHasLoadError(true);
+        return;
+      }
+
+      setClassrooms(teacherClassrooms);
+      const [firstClassroom] = teacherClassrooms;
+      if (!firstClassroom) return;
+
+      setClassroomName(firstClassroom);
+      await fetchDailyReport(firstClassroom.id);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffectOnce(() => {
-    const fetch = async () => {
-      fetchTeachClassroom(auth?.user?.teacher?.id as string).then(async (result: any) => {
-        setClassroomName((await result) ? result[0] : []);
-        setClassrooms((await result) ? result : []);
-        await fetchDailyReport((await result) ? result[0].id : {}, activityType);
-      });
-    };
-
     if (ability?.can('read', 'summary-check-in-report-activity-page') && !isAdmin) {
       if (isEmpty(auth?.user?.teacherOnClassroom)) {
         toast.error('ไม่พบข้อมูลที่ปรีกษาประจำชั้น');
         router.push('/pages/account-settings');
         return;
       }
-      fetch();
+      loadClassrooms();
     } else {
       router.push('/401');
     }
@@ -276,20 +298,26 @@ const ActivityCheckInSummaryReportPage = () => {
                 onActivityTypeChange={handleActivityTypeChange}
                 activityTypes={ACTIVITY_TYPES}
               />
-              <DataGrid
-                columns={columns}
-                rows={currentStudents ?? []}
-                disableColumnMenu
-                loading={loading}
-                rowHeight={isEmpty(currentStudents) ? 100 : 60}
-                paginationModel={paginationModel}
-                onPaginationModelChange={setPaginationModel}
-                pageSizeOptions={[10, 20, 50, { value: -1, label: 'ทั้งหมด' }]}
-                slots={{
-                  noRowsOverlay: CustomNoRowsOverlay,
-                }}
-                sx={{ overflowX: 'auto' }}
-              />
+              {hasLoadError ? (
+                <ReportLoadError
+                  onRetry={() => (classroomName?.id ? fetchDailyReport(classroomName.id) : loadClassrooms())}
+                />
+              ) : (
+                <DataGrid
+                  columns={columns}
+                  rows={currentStudents ?? []}
+                  disableColumnMenu
+                  loading={loading}
+                  rowHeight={isEmpty(currentStudents) ? 100 : 60}
+                  paginationModel={paginationModel}
+                  onPaginationModelChange={setPaginationModel}
+                  pageSizeOptions={[10, 20, 50, { value: -1, label: 'ทั้งหมด' }]}
+                  slots={{
+                    noRowsOverlay: CustomNoRowsOverlay,
+                  }}
+                  sx={{ overflowX: 'auto' }}
+                />
+              )}
             </Card>
           </Grid>
         </Grid>

@@ -27,6 +27,7 @@ import { formatThaiFullDate } from '../utils/format-thai-full-date';
 
 interface SidebarAddClassroomType {
   open: boolean;
+  isSaving: boolean;
   toggle: () => void;
   onSubmitted: (event: any, value: any) => void;
   data: any;
@@ -43,7 +44,7 @@ const Header = styled(Box)<BoxProps>(({ theme }) => ({
 
 const SidebarEditCheckInDrawer = (props: SidebarAddClassroomType) => {
   // ** Props
-  const { open, toggle, onSubmitted, data, selectedDate } = props;
+  const { open, isSaving, toggle, onSubmitted, data, selectedDate } = props;
 
   // ** State
   const [values, setValues] = useState(data?.checkInStatus);
@@ -117,7 +118,8 @@ const SidebarEditCheckInDrawer = (props: SidebarAddClassroomType) => {
           </FormControl>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <Button
-              disabled={data?.checkInStatus === values}
+              id='edit-check-in-save-button'
+              disabled={isSaving || data?.checkInStatus === values}
               size='large'
               type='submit'
               variant='contained'
