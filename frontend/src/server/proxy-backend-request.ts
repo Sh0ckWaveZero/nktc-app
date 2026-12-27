@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import {
+  clearAuthCookies,
+  readAuthTokens,
+  removeTokenCookies,
+  setAuthCookies,
+  type AuthTokens,
+} from '@/server/auth-cookies';
 import { backendServerConfig } from '@/server/backend';
 
 const HOP_BY_HOP_HEADERS = new Set([
@@ -15,7 +22,12 @@ const HOP_BY_HOP_HEADERS = new Set([
   'upgrade',
 ]);
 
-const buildForwardHeaders = (request: NextRequest): Headers => {
+const REFRESH_PATH = 'auth/refresh';
+const LOGOUT_PATH = 'auth/logout';
+const TOKEN_ISSUING_PATHS = new Set(['auth/login', 'auth/token-exchange', REFRESH_PATH]);
+const BETTER_AUTH_PATH = 'auth/better-auth';
+
+const buildForwardHeaders = (request: NextRequest, path: string, token?: string): Headers => {
   const headers = new Headers();
 
   request.headers.forEach((value, key) => {
@@ -23,6 +35,17 @@ const buildForwardHeaders = (request: NextRequest): Headers => {
       headers.set(key, value);
     }
   });
+
+  const cookies = removeTokenCookies(headers.get('cookie') ?? '');
+  if (cookies) {
+    headers.set('cookie', cookies);
+  } else {
+    headers.delete('cookie');
+  }
+
+  if (token && !headers.has('authorization') && !path.startsWith(BETTER_AUTH_PATH)) {
+    headers.set('authorization', `Bearer ${token}`);
+  }
 
   headers.set('x-forwarded-host', request.headers.get('host') || '');
   headers.set('x-forwarded-proto', request.nextUrl.protocol.replace(':', ''));
@@ -48,6 +71,26 @@ const buildResponseHeaders = (response: Response): Headers => {
   return headers;
 };
 
+/** Moves the tokens from the JSON body into HttpOnly cookies so page scripts never see them. */
+const buildTokenResponse = async (response: Response): Promise<NextResponse> => {
+  const { token, refreshToken, ...body } = (await response.json()) as Partial<AuthTokens> & Record<string, unknown>;
+  const headers = buildResponseHeaders(response);
+  headers.delete('content-encoding');
+  const result = NextResponse.json(body, { headers, status: response.status });
+
+  if (token && refreshToken) {
+    setAuthCookies(result, { refreshToken, token });
+  }
+
+  return result;
+};
+
+const unauthorizedResponse = (): NextResponse => {
+  const response = NextResponse.json({ message: 'Missing refresh token' }, { status: 401 });
+  clearAuthCookies(response);
+  return response;
+};
+
 /** ส่งคำขอจาก Next.js ไปยัง Elysia โดยรักษา cookie และ Set-Cookie สำหรับ Better Auth */
 export const proxyBackendRequest = async (request: NextRequest, path: string[]): Promise<NextResponse> => {
   const cleanPath = path.filter(Boolean);
@@ -56,27 +99,56 @@ export const proxyBackendRequest = async (request: NextRequest, path: string[]):
     return NextResponse.json({ message: 'Invalid backend path' }, { status: 400 });
   }
 
-  const targetUrl = backendServerConfig.url(cleanPath.join('/'), request.nextUrl.search);
-  const requestInit: RequestInit & { duplex?: 'half' } = {
-    headers: buildForwardHeaders(request),
-    method: request.method,
-    redirect: 'manual',
-  };
+  const backendPath = cleanPath.join('/');
+  const tokens = readAuthTokens(request);
+  const isRefresh = backendPath === REFRESH_PATH;
 
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    requestInit.body = request.body;
-    requestInit.duplex = 'half';
+  if (isRefresh && !tokens.refreshToken) {
+    return unauthorizedResponse();
+  }
+
+  const headers = buildForwardHeaders(request, backendPath, tokens.token);
+  let body: string | NextRequest['body'] = null;
+
+  if (isRefresh) {
+    headers.set('content-type', 'application/json');
+    body = JSON.stringify({ refreshToken: tokens.refreshToken });
+  } else if (request.method !== 'GET' && request.method !== 'HEAD') {
+    body = request.body;
   }
 
   try {
-    const response = await fetch(targetUrl, requestInit);
-    return new NextResponse(response.body, {
+    const response = await fetch(backendServerConfig.url(backendPath, request.nextUrl.search), {
+      body,
+      duplex: 'half',
+      headers,
+      method: request.method,
+      redirect: 'manual',
+    } as RequestInit);
+
+    if (response.ok && TOKEN_ISSUING_PATHS.has(backendPath)) {
+      return await buildTokenResponse(response);
+    }
+
+    const result = new NextResponse(response.body, {
       headers: buildResponseHeaders(response),
       status: response.status,
       statusText: response.statusText,
     });
+
+    if (backendPath === LOGOUT_PATH || (isRefresh && response.status === 401)) {
+      clearAuthCookies(result);
+    }
+
+    return result;
   } catch (error) {
     console.error('Backend proxy error:', error);
-    return NextResponse.json({ message: 'Backend service unavailable' }, { status: 502 });
+    const result = NextResponse.json({ message: 'Backend service unavailable' }, { status: 502 });
+
+    if (backendPath === LOGOUT_PATH) {
+      clearAuthCookies(result);
+    }
+
+    return result;
   }
 };

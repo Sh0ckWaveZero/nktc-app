@@ -1,12 +1,13 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AuthGuard from '../AuthGuard';
+import GuestGuard from '../GuestGuard';
 
-const replace = vi.fn();
+const redirect = vi.fn();
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ replace }),
+  redirect: (url: string) => redirect(url),
   usePathname: () => '/apps/teacher/list',
 }));
 
@@ -20,44 +21,58 @@ vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => authState,
 }));
 
-const renderGuard = () =>
+const renderGuard = (Guard: typeof AuthGuard) =>
   render(
-    <AuthGuard fallback={<div>loading</div>}>
-      <div>protected</div>
-    </AuthGuard>,
+    <Guard fallback={<div>loading</div>}>
+      <div>content</div>
+    </Guard>,
   );
 
+beforeEach(() => {
+  redirect.mockReset();
+  authState.user = null;
+  authState.loading = false;
+  authState.isInitialized = true;
+});
+
 describe('AuthGuard', () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    replace.mockReset();
-    authState.user = null;
-    authState.loading = false;
-    authState.isInitialized = true;
+  it('should send a signed-out visitor to login and remember the page', () => {
+    renderGuard(AuthGuard);
+
+    expect(redirect).toHaveBeenCalledWith('/login?returnUrl=%2Fapps%2Fteacher%2Flist');
   });
 
-  it('redirects to login when userData is left behind without an access token', async () => {
-    window.localStorage.setItem('userData', JSON.stringify({ id: 'stale' }));
+  it('should wait while the session is being checked', () => {
+    authState.loading = true;
 
-    renderGuard();
+    renderGuard(AuthGuard);
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('/login?returnUrl=%2Fapps%2Fteacher%2Flist'));
-    expect(window.localStorage.getItem('userData')).toBeNull();
+    expect(screen.getByText('loading')).toBeInTheDocument();
+    expect(redirect).not.toHaveBeenCalled();
   });
 
-  it('redirects to login when there is no auth data', async () => {
-    renderGuard();
-
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('/login?returnUrl=%2Fapps%2Fteacher%2Flist'));
-  });
-
-  it('renders children once the user is loaded', async () => {
-    window.localStorage.setItem('accessToken', 'token');
+  it('should render the page once the user is loaded', () => {
     authState.user = { id: 'u1' };
 
-    renderGuard();
+    renderGuard(AuthGuard);
 
-    expect(await screen.findByText('protected')).toBeInTheDocument();
-    expect(replace).not.toHaveBeenCalled();
+    expect(screen.getByText('content')).toBeInTheDocument();
+    expect(redirect).not.toHaveBeenCalled();
+  });
+});
+
+describe('GuestGuard', () => {
+  it('should send a signed-in user home', () => {
+    authState.user = { id: 'u1' };
+
+    renderGuard(GuestGuard);
+
+    expect(redirect).toHaveBeenCalledWith('/');
+  });
+
+  it('should show the page to a visitor', () => {
+    renderGuard(GuestGuard);
+
+    expect(screen.getByText('content')).toBeInTheDocument();
   });
 });

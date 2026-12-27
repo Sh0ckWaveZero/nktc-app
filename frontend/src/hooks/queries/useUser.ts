@@ -120,10 +120,15 @@ export const useUpdateProfile = () => {
  * Admin-only operation
  */
 export const useResetPasswordByAdmin = () => {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: async (data: { teacher: { id: string }; newPassword: string }) => {
       const response = await httpClient.put(`${authConfig.userEndpoint}/update/password/${data.teacher.id}`, data);
       return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
     },
   });
 };

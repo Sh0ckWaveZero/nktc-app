@@ -1,8 +1,8 @@
 // ** React Imports
-import { ReactNode, ReactElement, useEffect } from 'react';
+import { ReactNode, ReactElement } from 'react';
 
 // ** Next Imports
-import { useRouter } from 'next/navigation';
+import { redirect } from 'next/navigation';
 
 // ** Hooks Import
 import { useAuth } from '@/hooks/useAuth';
@@ -12,19 +12,15 @@ interface GuestGuardProps {
   fallback: ReactElement | null;
 }
 
-const GuestGuard = (props: GuestGuardProps) => {
-  const { children, fallback } = props;
-  const auth = useAuth();
-  const router = useRouter();
+const GuestGuard = ({ children, fallback }: GuestGuardProps) => {
+  const { user, loading } = useAuth();
 
-  useEffect(() => {
-    if (window.localStorage.getItem('userData')) {
-      router.replace('/');
-    }
-  }, [router]);
-
-  if (auth.loading || (!auth.loading && auth.user !== null)) {
+  if (loading) {
     return fallback;
+  }
+
+  if (user !== null) {
+    redirect('/');
   }
 
   return <>{children}</>;

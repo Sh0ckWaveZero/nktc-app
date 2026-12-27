@@ -7,31 +7,18 @@ import { useState, type MouseEvent, useCallback, useEffect, useRef, useSyncExter
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
-import InputLabel from '@mui/material/InputLabel';
 import Typography from '@mui/material/Typography';
-import IconButton from '@mui/material/IconButton';
 import CardContent from '@mui/material/CardContent';
-import FormControl from '@mui/material/FormControl';
-import FormHelperText from '@mui/material/FormHelperText';
-import OutlinedInput from '@mui/material/OutlinedInput';
-import InputAdornment from '@mui/material/InputAdornment';
-import GlobalStyles from '@mui/material/GlobalStyles';
 import CircularProgress from '@mui/material/CircularProgress';
 import Checkbox from '@mui/material/Checkbox';
-import Divider from '@mui/material/Divider';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { styled, useTheme } from '@mui/material/styles';
 import MuiCard, { type CardProps } from '@mui/material/Card';
 
-// ** Icons Imports
-import EyeOutline from 'mdi-material-ui/EyeOutline';
-import EyeOffOutline from 'mdi-material-ui/EyeOffOutline';
-
 // ** Form & Validation
-import { Controller, useForm, type Control, type FieldErrors } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 
 // ** Next Imports
 import { useSearchParams } from 'next/navigation';
@@ -47,16 +34,11 @@ import { exchangeBetterAuthSession } from '@/libs/better-auth/exchange-session';
 import { toast } from 'react-toastify';
 
 // ** Components
-
-// ** Types
-type LoginFormData = z.infer<typeof VALIDATION_SCHEMA>;
+import CredentialsForm from './components/CredentialsForm';
+import LoginGlobalStyles from './components/LoginGlobalStyles';
+import { VALIDATION_SCHEMA, type LoginFormData } from './utils/loginSchema';
 
 // ** Constants
-const VALIDATION_SCHEMA = z.object({
-  username: z.string().min(1, 'กรุณากรอกชื่อผู้ใช้'),
-  password: z.string().min(1, 'กรุณากรอกรหัสผ่าน'),
-});
-
 const DEFAULT_VALUES: LoginFormData = {
   username: '',
   password: '',
@@ -176,178 +158,6 @@ const WelcomeText = () => (
       ระบบช่วยเหลือผู้เรียน
     </Typography>
   </Box>
-);
-
-interface UsernameFieldProps {
-  control: Control<LoginFormData>;
-  errors: FieldErrors<LoginFormData>;
-  inputRef: React.RefObject<HTMLInputElement | null>;
-  shouldAutoFocus: boolean;
-}
-
-const UsernameField = ({ control, errors, inputRef, shouldAutoFocus }: UsernameFieldProps) => (
-  <Controller
-    name='username'
-    control={control}
-    render={({ field }) => (
-      <TextField
-        {...field}
-        inputRef={inputRef}
-        id='login-username'
-        name='username'
-        autoFocus={shouldAutoFocus}
-        fullWidth
-        label='ชื่อผู้ใช้งาน'
-        autoComplete='username webauthn'
-        spellCheck={false}
-        sx={{
-          mb: { xs: 1.5, sm: 2.5, md: 3, lg: 3.5 },
-          '& .MuiInputBase-root': {
-            fontSize: { xs: '0.875rem', sm: '0.9375rem', md: '1rem' },
-          },
-          '& .MuiInputLabel-root': {
-            fontSize: { xs: '0.875rem', sm: '0.9375rem', md: '1rem' },
-          },
-        }}
-        error={Boolean(errors.username)}
-        helperText={errors.username?.message}
-        slotProps={{
-          htmlInput: {
-            'aria-describedby': errors.username ? 'login-username-error' : undefined,
-            'aria-invalid': errors.username ? true : undefined,
-          },
-          formHelperText: {
-            id: 'login-username-error',
-            role: 'alert',
-            sx: {
-              fontSize: { xs: '0.75rem', sm: '0.8125rem' },
-            },
-          },
-        }}
-      />
-    )}
-  />
-);
-
-interface PasswordFieldProps {
-  control: Control<LoginFormData>;
-  errors: FieldErrors<LoginFormData>;
-  showPassword: boolean;
-  onTogglePassword: () => void;
-  onMouseDownPassword: (event: MouseEvent<HTMLButtonElement>) => void;
-}
-
-const PasswordField = ({
-  control,
-  errors,
-  showPassword,
-  onTogglePassword,
-  onMouseDownPassword,
-}: PasswordFieldProps) => (
-  <Controller
-    name='password'
-    control={control}
-    render={({ field }) => (
-      <FormControl
-        id='login-password-form-control'
-        fullWidth
-        sx={{
-          mb: { xs: 1.5, sm: 2.5, md: 3, lg: 3.5 },
-          '& .MuiInputBase-root': {
-            fontSize: { xs: '0.875rem', sm: '0.9375rem', md: '1rem' },
-          },
-          '& .MuiInputLabel-root': {
-            fontSize: { xs: '0.875rem', sm: '0.9375rem', md: '1rem' },
-          },
-        }}
-        error={Boolean(errors.password)}
-      >
-        <InputLabel id='login-password-label' htmlFor='login-password'>
-          รหัสผ่าน
-        </InputLabel>
-        <OutlinedInput
-          {...field}
-          id='login-password'
-          name='password'
-          label='รหัสผ่าน'
-          type={showPassword ? 'text' : 'password'}
-          autoComplete='current-password'
-          aria-describedby={errors.password ? 'login-password-error' : undefined}
-          aria-invalid={errors.password ? true : undefined}
-          slotProps={{
-            input: {
-              spellCheck: false,
-            },
-          }}
-          endAdornment={
-            <InputAdornment position='end'>
-              <IconButton
-                id='login-password-toggle'
-                edge='end'
-                onClick={onTogglePassword}
-                onMouseDown={onMouseDownPassword}
-                aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
-                size='small'
-                sx={{
-                  '& svg': {
-                    fontSize: { xs: '1.125rem', sm: '1.25rem' },
-                  },
-                }}
-              >
-                {showPassword ? <EyeOutline aria-hidden='true' /> : <EyeOffOutline aria-hidden='true' />}
-              </IconButton>
-            </InputAdornment>
-          }
-        />
-        {errors.password ? (
-          <FormHelperText
-            id='login-password-error'
-            role='alert'
-            sx={{
-              fontSize: { xs: '0.75rem', sm: '0.8125rem' },
-            }}
-          >
-            {errors.password.message}
-          </FormHelperText>
-        ) : null}
-      </FormControl>
-    )}
-  />
-);
-
-interface SubmitButtonProps {
-  isLoading: boolean;
-}
-
-const SubmitButton = ({ isLoading }: SubmitButtonProps) => (
-  <Button
-    id='login-submit-button'
-    fullWidth
-    size='large'
-    variant='contained'
-    type='submit'
-    disabled={isLoading}
-    aria-busy={isLoading}
-    sx={{
-      marginTop: { xs: 0.5, sm: 0 },
-      height: { xs: '44px', sm: '48px', md: '52px' },
-      fontSize: { xs: '0.9375rem', sm: '1rem', md: '1.0625rem' },
-      fontWeight: 600,
-      textTransform: 'none',
-      flexShrink: 0,
-      touchAction: 'manipulation',
-      gap: 1,
-    }}
-  >
-    {isLoading ? (
-      <>
-        <CircularProgress size={20} color='inherit' aria-hidden='true' />
-        กำลังเข้าสู่ระบบ&#x2026;
-      </>
-    ) : (
-      'เข้าสู่ระบบ'
-    )}
-  </Button>
 );
 
 interface MfaFormProps {
@@ -614,35 +424,7 @@ const LoginPage = () => {
 
   return (
     <>
-      <GlobalStyles
-        styles={(theme) => ({
-          '.layout-wrapper': {
-            height: '100dvh',
-            overflow: 'hidden',
-          },
-          '.layout-wrapper .content-center': {
-            padding: '0 !important',
-            margin: '0 !important',
-            width: '100%',
-            height: '100dvh',
-            minHeight: '100dvh',
-            [theme.breakpoints.up('sm')]: {
-              padding: `${theme.spacing(2)} !important`,
-              height: 'auto',
-              minHeight: 'auto',
-            },
-            [theme.breakpoints.up('md')]: {
-              padding: `${theme.spacing(3)} !important`,
-            },
-            [theme.breakpoints.up('lg')]: {
-              padding: `${theme.spacing(4)} !important`,
-            },
-            [theme.breakpoints.up('xl')]: {
-              padding: `${theme.spacing(5)} !important`,
-            },
-          },
-        })}
-      />
+      <LoginGlobalStyles />
       <Box
         id='login-page-container'
         className='content-center'
@@ -730,44 +512,19 @@ const LoginPage = () => {
                   onTrustDeviceChange={setTrustDevice}
                 />
               ) : (
-                <Box
-                  component='form'
-                  id='login-form'
-                  noValidate
+                <CredentialsForm
+                  control={control}
+                  errors={errors}
+                  usernameRef={usernameRef}
+                  shouldAutoFocus={isDesktop}
+                  showPassword={showPassword}
+                  isLoading={isAuthenticating}
+                  isPasskeySupported={isPasskeySupported}
                   onSubmit={handleSubmit(onSubmit)}
-                  sx={{
-                    width: '100%',
-                    display: 'flex',
-                    flexDirection: 'column',
-                  }}
-                >
-                  <UsernameField control={control} errors={errors} inputRef={usernameRef} shouldAutoFocus={isDesktop} />
-                  <PasswordField
-                    control={control}
-                    errors={errors}
-                    showPassword={showPassword}
-                    onTogglePassword={handleTogglePassword}
-                    onMouseDownPassword={handleMouseDownPassword}
-                  />
-                  <SubmitButton isLoading={isAuthenticating} />
-                  {isPasskeySupported ? (
-                    <>
-                      <Divider sx={{ my: 2.5 }}>หรือ</Divider>
-                      <Button
-                        id='login-passkey-button'
-                        fullWidth
-                        size='large'
-                        type='button'
-                        variant='outlined'
-                        disabled={isAuthenticating}
-                        onClick={handlePasskeyLogin}
-                        sx={{ minHeight: { xs: 44, sm: 48 }, textTransform: 'none' }}
-                      >
-                        เข้าสู่ระบบด้วย Passkey
-                      </Button>
-                    </>
-                  ) : null}
-                </Box>
+                  onTogglePassword={handleTogglePassword}
+                  onMouseDownPassword={handleMouseDownPassword}
+                  onPasskeyLogin={handlePasskeyLogin}
+                />
               )}
             </Box>
           </CardContent>

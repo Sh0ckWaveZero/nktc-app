@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authConfig } from '@/configs/auth';
 import httpClient from '@/@core/utils/http';
 import { queryKeys } from '@/libs/react-query/queryKeys';
+import { clearClientSession } from '@/configs/session';
 import { authClient } from '@/libs/better-auth/client';
 
 interface LoginParams {
@@ -64,17 +65,10 @@ export const useLogin = () => {
       return data;
     },
     onSuccess: (data) => {
-      // Save token and user data to localStorage
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem('accessToken', data.token);
-        window.localStorage.setItem('userData', JSON.stringify(data));
-        if (data.refreshToken) {
-          window.localStorage.setItem('refreshToken', data.refreshToken);
-        }
-      }
+      window.localStorage.setItem('userData', JSON.stringify(data));
 
       // Set user in cache
-      queryClient.setQueryData(queryKeys.users.current(), data.data);
+      queryClient.setQueryData(queryKeys.users.current(), data);
 
       // Invalidate all queries to refresh data
       queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
@@ -110,12 +104,7 @@ export const useLogout = () => {
       ]);
     },
     onSuccess: () => {
-      // Clear localStorage
-      if (typeof window !== 'undefined') {
-        window.localStorage.removeItem('accessToken');
-        window.localStorage.removeItem('userData');
-        window.localStorage.removeItem('refreshToken');
-      }
+      clearClientSession();
 
       // Clear all React Query cache
       queryClient.clear();
@@ -144,6 +133,7 @@ export const useLogout = () => {
  * ```
  */
 export const useRegister = () => {
+  const queryClient = useQueryClient();
   const { mutate: login } = useLogin();
 
   return useMutation({
@@ -152,6 +142,8 @@ export const useRegister = () => {
       return data;
     },
     onSuccess: (data, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
+
       // Auto-login after successful registration
       login({
         username: variables.username,
