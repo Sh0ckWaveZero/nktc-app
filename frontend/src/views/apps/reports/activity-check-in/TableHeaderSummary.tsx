@@ -1,5 +1,4 @@
 // ** MUI Imports
-import Chip from '@/@core/components/mui/chip';
 import { Button, Box, FormControl, InputLabel, MenuItem, OutlinedInput, Select, Container } from '@mui/material';
 import { useRef, type RefObject } from 'react';
 import { BsPrinter } from 'react-icons/bs';
@@ -11,8 +10,6 @@ interface TableHeaderProps {
   students: any;
   defaultValue: any[];
   handleChange: (event: any) => void;
-  handleDateChange: (event: Date | null) => void;
-  selectedDate: Date | null;
   isDisabled: boolean;
   activityType?: string;
   onActivityTypeChange?: (event: any) => void;
@@ -61,15 +58,7 @@ const TableHeaderSummary = (props: TableHeaderProps) => {
             id='select-activity-type'
             value={activityType || ''}
             onChange={onActivityTypeChange}
-            input={<OutlinedInput id='select-activity-type-chip' label='ประเภทกิจกรรม' />}
-            renderValue={(selected: any) => {
-              const label = activityTypes.find((t) => t.value === selected)?.label || selected;
-              return (
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                  <Chip label={label} />
-                </Box>
-              );
-            }}
+            input={<OutlinedInput label='ประเภทกิจกรรม' />}
             MenuProps={MenuProps}
           >
             {activityTypes.map((type) => (
@@ -82,19 +71,15 @@ const TableHeaderSummary = (props: TableHeaderProps) => {
       )}
 
       <FormControl sx={{ mr: 4, mb: 2, width: 300 }}>
-        <InputLabel id='demo-multiple-name-label'>ห้องเรียน</InputLabel>
+        <InputLabel id='activity-summary-classroom-label'>ห้องเรียน</InputLabel>
         <Select
-          labelId='demo-multiple-name-label'
-          id='demo-multiple-name'
+          labelId='activity-summary-classroom-label'
+          id='activity-summary-classroom'
           displayEmpty
           value={defaultValue ?? []}
           onChange={handleChange}
-          input={<OutlinedInput id='select-multiple-chip' label='ห้องเรียน' />}
-          renderValue={(selected: any) => (
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-              <Chip label={selected} />
-            </Box>
-          )}
+          input={<OutlinedInput label='ห้องเรียน' />}
+          renderValue={(selected: any) => selected}
           MenuProps={MenuProps}
         >
           <MenuItem disabled value=''>
@@ -113,11 +98,11 @@ const TableHeaderSummary = (props: TableHeaderProps) => {
         disabled={isDisabled}
         color={'primary'}
         startIcon={<BsPrinter />}
-        sx={{ mr: 4, mb: 2, height: 65 }}
+        sx={{ mr: 4, mb: 2, height: 56 }}
         variant='contained'
         onClick={handlePrint}
       >
-        ปริ้นรายงาน
+        พิมพ์รายงาน
       </Button>
       <Container sx={{ display: 'none' }}>
         <PrintSummaryReport ref={componentRef} value={value} classroom={defaultValue} activityType={activityType} />

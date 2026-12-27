@@ -1,7 +1,7 @@
 'use client';
 
 import React, { Fragment, useContext, useState } from 'react';
-import { Typography, CardHeader, Card, Grid, Avatar } from '@mui/material';
+import { Typography, CardHeader, Card, Grid } from '@mui/material';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import { useActivityCheckInStore, useClassroomStore } from '@/store/index';
 import { useEffectOnce } from '@/hooks/userCommon';
@@ -9,7 +9,6 @@ import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay
 import { isEmpty } from '@/@core/utils/utils';
 import { AbilityContext } from '@/layouts/components/acl/Can';
 import { useRouter } from 'next/navigation';
-import { BsBarChartLine } from 'react-icons/bs';
 import TableHeaderSummary from '@/views/apps/reports/activity-check-in/TableHeaderSummary';
 import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
@@ -50,7 +49,6 @@ const ActivityCheckInSummaryReportPage = () => {
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 });
   const [classroomName, setClassroomName] = useState<any>(null);
   const [classrooms, setClassrooms] = useState<any>([]);
-  const [selectedDate, setDateSelected] = useState<Date | null>(new Date());
   const [loading, setLoading] = useState<boolean>(true);
   const [activityType, setActivityType] = useState<string>('CLUB');
 
@@ -238,11 +236,6 @@ const ActivityCheckInSummaryReportPage = () => {
     },
   ];
 
-  const handleDateChange = async (date: Date | null) => {
-    setDateSelected(date);
-    await fetchDailyReport(date);
-  };
-
   const handleActivityTypeChange = async (event: any) => {
     const newActType = event.target.value;
     setActivityType(newActType);
@@ -270,21 +263,14 @@ const ActivityCheckInSummaryReportPage = () => {
           <Grid size={12}>
             <Card>
               <CardHeader
-                avatar={
-                  <Avatar sx={{ color: 'primary.main' }} aria-label='recipe'>
-                    <BsBarChartLine />
-                  </Avatar>
-                }
                 sx={{ color: 'text.primary' }}
-                title={`รายงานสรุปการเช็คชื่อกิจกรรม ชั้น ${classroomName?.name}`}
+                title={`รายงานสรุปการเช็คชื่อกิจกรรม ${classroomName?.name ? `ชั้น ${classroomName.name}` : ''}`}
               />
               <TableHeaderSummary
                 students={currentStudents}
                 classrooms={classrooms}
                 handleChange={handleSelectChange}
                 defaultValue={classroomName?.name}
-                selectedDate={selectedDate}
-                handleDateChange={handleDateChange}
                 isDisabled={isEmpty(currentStudents)}
                 activityType={activityType}
                 onActivityTypeChange={handleActivityTypeChange}

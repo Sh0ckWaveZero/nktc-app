@@ -167,7 +167,7 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
                   value={value}
                   label='ชื่อ-นามสกุล'
                   onChange={onChange}
-                  placeholder='อธิฐาน สุขสวัสดิ์'
+                  placeholder='ชื่อ นามสกุล'
                   required
                   error={Boolean(errors.fullName)}
                   helperText={errors.fullName ? errors.fullName.message : ''}

@@ -14,9 +14,7 @@ import {
   MenuItem,
   Select,
   TextField,
-  Typography,
 } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import { Controller, useForm } from 'react-hook-form';
 import { useEffect } from 'react';
 import { z } from 'zod';
@@ -34,8 +32,6 @@ interface ProgramFormDialogProps {
   onSubmit: (payload: ProgramPayload) => void;
 }
 
-const CONTROL_RADIUS = 10;
-
 const STATUS_OPTIONS = [
   { value: 'active', label: 'เปิดใช้งาน' },
   { value: 'inactive', label: 'ปิดใช้งาน' },
@@ -51,35 +47,6 @@ const schema = z.object({
 });
 
 type ProgramFormValues = z.infer<typeof schema>;
-
-const FORM_ITEM_SX = {
-  '& .MuiOutlinedInput-root': {
-    borderRadius: `${CONTROL_RADIUS}px`,
-    backgroundColor: (theme: any) => alpha(theme.palette.background.paper, theme.palette.mode === 'dark' ? 0.92 : 0.86),
-    color: 'text.primary',
-    transition: 'border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease',
-    '& fieldset': {
-      borderColor: (theme: any) => alpha(theme.palette.text.primary, theme.palette.mode === 'dark' ? 0.16 : 0.12),
-    },
-    '&:hover fieldset': {
-      borderColor: (theme: any) => alpha(theme.palette.primary.main, 0.28),
-    },
-    '&.Mui-focused fieldset': {
-      borderColor: 'primary.main',
-    },
-  },
-  '& .MuiInputBase-input': {
-    letterSpacing: '-0.01em',
-  },
-  '& .MuiInputLabel-root': {
-    fontSize: '0.92rem',
-    fontWeight: 600,
-    letterSpacing: '-0.01em',
-  },
-  '& .MuiInputLabel-shrink': {
-    fontSize: '0.86rem',
-  },
-} as const;
 
 const ProgramFormDialog = ({
   open,
@@ -134,39 +101,22 @@ const ProgramFormDialog = ({
 
   return (
     <Dialog open={open} fullWidth maxWidth='sm' onClose={isSubmitting ? undefined : onClose}>
-      <DialogTitle>{mode === 'create' ? 'เพิ่มสาขาวิชาใหม่' : 'แก้ไขข้อมูลสาขาวิชา'}</DialogTitle>
+      <DialogTitle>{mode === 'create' ? 'เพิ่มสาขาวิชา' : 'แก้ไขข้อมูลสาขาวิชา'}</DialogTitle>
       <DialogContent>
-        <Typography
-          variant='body2'
-          sx={{
-            color: 'text.secondary',
-            mb: 4,
-          }}
-        >
-          {mode === 'create'
-            ? 'กำหนดรหัสสาขา ชื่อสาขา แผนก และระดับชั้นเพื่อให้พร้อมใช้งานในระบบ'
-            : 'อัปเดตรายละเอียดสาขาวิชาโดยยังคงรหัสสาขาเดิมไว้เป็นคีย์อ้างอิง'}
-        </Typography>
-
-        <Box sx={{ display: 'grid', gap: 3 }}>
+        <Box sx={{ display: 'grid', gap: 4, pt: 1 }}>
           <Controller
             name='programId'
             control={control}
             render={({ field }) => (
               <TextField
                 {...field}
+                id='program-form-code'
                 fullWidth
                 label='รหัสสาขา'
                 placeholder='เช่น P001'
                 disabled={mode === 'edit'}
                 error={Boolean(errors.programId)}
-                helperText={
-                  errors.programId?.message ||
-                  (mode === 'edit'
-                    ? 'รหัสสาขาจะไม่สามารถแก้ไขได้หลังสร้างแล้ว'
-                    : 'ใช้เป็นรหัสอ้างอิงสำหรับ import และเชื่อมข้อมูล')
-                }
-                sx={FORM_ITEM_SX}
+                helperText={errors.programId?.message || (mode === 'create' ? 'รหัสสาขาแก้ไขไม่ได้หลังสร้างแล้ว' : undefined)}
               />
             )}
           />
@@ -177,12 +127,12 @@ const ProgramFormDialog = ({
             render={({ field }) => (
               <TextField
                 {...field}
+                id='program-form-name'
                 fullWidth
                 label='ชื่อสาขา'
                 placeholder='เช่น เทคโนโลยีสารสนเทศ'
                 error={Boolean(errors.name)}
                 helperText={errors.name?.message}
-                sx={FORM_ITEM_SX}
               />
             )}
           />
@@ -193,6 +143,7 @@ const ProgramFormDialog = ({
             render={({ field }) => (
               <TextField
                 {...field}
+                id='program-form-description'
                 fullWidth
                 multiline
                 minRows={3}
@@ -200,7 +151,6 @@ const ProgramFormDialog = ({
                 placeholder='อธิบายรายละเอียดของสาขาวิชา'
                 error={Boolean(errors.description)}
                 helperText={errors.description?.message}
-                sx={FORM_ITEM_SX}
               />
             )}
           />
@@ -209,9 +159,9 @@ const ProgramFormDialog = ({
             name='departmentId'
             control={control}
             render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.departmentId)} sx={FORM_ITEM_SX}>
+              <FormControl fullWidth error={Boolean(errors.departmentId)}>
                 <InputLabel id='program-department-label'>แผนก</InputLabel>
-                <Select {...field} labelId='program-department-label' label='แผนก'>
+                <Select {...field} id='program-form-department-id' labelId='program-department-label' label='แผนก'>
                   <MenuItem value=''>ไม่ระบุแผนก</MenuItem>
                   {departments.map((department) => (
                     <MenuItem key={department.id} value={department.id}>
@@ -228,9 +178,9 @@ const ProgramFormDialog = ({
             name='levelId'
             control={control}
             render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.levelId)} sx={FORM_ITEM_SX}>
+              <FormControl fullWidth error={Boolean(errors.levelId)}>
                 <InputLabel id='program-level-label'>ระดับชั้น</InputLabel>
-                <Select {...field} labelId='program-level-label' label='ระดับชั้น'>
+                <Select {...field} id='program-form-level-id' labelId='program-level-label' label='ระดับชั้น'>
                   <MenuItem value=''>ไม่ระบุระดับชั้น</MenuItem>
                   {levels.map((level) => (
                     <MenuItem key={level.id} value={level.id}>
@@ -247,9 +197,9 @@ const ProgramFormDialog = ({
             name='status'
             control={control}
             render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.status)} sx={FORM_ITEM_SX}>
+              <FormControl fullWidth error={Boolean(errors.status)}>
                 <InputLabel id='program-status-label'>สถานะ</InputLabel>
-                <Select {...field} labelId='program-status-label' label='สถานะ'>
+                <Select {...field} id='program-form-status' labelId='program-status-label' label='สถานะ'>
                   {STATUS_OPTIONS.map((option) => (
                     <MenuItem key={option.value} value={option.value}>
                       {option.label}
@@ -263,11 +213,22 @@ const ProgramFormDialog = ({
         </Box>
       </DialogContent>
       <DialogActions sx={{ px: 6, pb: 5, pt: 1 }}>
-        <Button color='secondary' variant='outlined' onClick={onClose} disabled={isSubmitting}>
+        <Button
+          color='secondary'
+          variant='outlined'
+          id='cancel-program-form-button'
+          onClick={onClose}
+          disabled={isSubmitting}
+        >
           ยกเลิก
         </Button>
-        <Button variant='contained' onClick={handleSubmit(handleFormSubmit)} disabled={isSubmitting}>
-          {mode === 'create' ? 'บันทึกสาขา' : 'อัปเดตข้อมูล'}
+        <Button
+          id='submit-program-form-button'
+          variant='contained'
+          onClick={handleSubmit(handleFormSubmit)}
+          disabled={isSubmitting}
+        >
+          {mode === 'create' ? 'เพิ่มสาขาวิชา' : 'บันทึกการแก้ไข'}
         </Button>
       </DialogActions>
     </Dialog>

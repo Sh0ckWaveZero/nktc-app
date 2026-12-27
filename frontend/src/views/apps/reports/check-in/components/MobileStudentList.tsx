@@ -1,11 +1,5 @@
 'use client';
 
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 */
-/* Hallmark · component: check-in student transition · genre: modern-minimal · theme: NKTC
- * states: default · hover · focus · active · disabled · loading · error · success
- * contrast: pass (46–50)
- */
-
 import { useEffect, useRef, useState } from 'react';
 import CasinoOutlined from '@mui/icons-material/CasinoOutlined';
 import { Alert, Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
@@ -200,8 +194,8 @@ const MobileStudentList = ({
               transition={{ duration: shouldReduceMotion ? 0 : CARD_ENTER_DURATION_SECONDS, ease: EASE_OUT }}
             >
               <Stack role='region' aria-label='นักเรียนที่สุ่มได้' spacing={1} aria-live='polite' sx={{ mb: 2 }}>
-                <Typography variant='subtitle2' color='primary.main' sx={{ fontWeight: 700 }}>
-                  นักเรียนที่สุ่มได้ — เลือกสถานะเช็คชื่อ
+                <Typography variant='subtitle2' color='primary.main' sx={{ fontWeight: 600 }}>
+                  นักเรียนที่สุ่มได้
                 </Typography>
                 <StudentCard
                   student={randomStudent}

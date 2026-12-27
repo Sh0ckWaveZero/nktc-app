@@ -1,8 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import { alpha, Box } from '@mui/material';
-import { RiArrowUpLine } from 'react-icons/ri';
+import { Box } from '@mui/material';
 import { Autocomplete, Button, Dialog, DialogActions, DialogContent, TextField, Typography } from '@mui/material';
 
 interface ClassroomOption {
@@ -61,21 +60,6 @@ const StudentIndividualPromotionDialog = memo(
         aria-labelledby='individual-promotion-dialog-title'
       >
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', px: 6, pt: 6, pb: 2 }}>
-          <Box
-            sx={{
-              width: 56,
-              height: 56,
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              bgcolor: (theme) => alpha(theme.palette.primary.main, 0.12),
-              color: 'primary.main',
-              mb: 3,
-            }}
-          >
-            <RiArrowUpLine size={28} />
-          </Box>
           <Typography
             variant='h6'
             id='individual-promotion-dialog-title'
@@ -138,7 +122,7 @@ const StudentIndividualPromotionDialog = memo(
             fullWidth
             id='individual-promotion-dialog-confirm'
           >
-            {isPromoting ? 'กำลังเลื่อนชั้น...' : 'ยืนยัน'}
+            {isPromoting ? 'กำลังเลื่อนชั้น...' : 'เลื่อนชั้น'}
           </Button>
         </DialogActions>
       </Dialog>

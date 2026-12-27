@@ -1,7 +1,6 @@
 'use client';
 
 import { memo, useCallback, useMemo, useState } from 'react';
-import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
 import Chip from '@mui/material/Chip';
@@ -10,13 +9,13 @@ import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
-import { alpha, useTheme } from '@mui/material/styles';
-import type { Theme } from '@mui/material/styles';
+import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import Grid from '@mui/material/Grid';
 import HomeOutline from 'mdi-material-ui/HomeOutline';
 import PencilOutline from 'mdi-material-ui/PencilOutline';
 import EyeOutline from 'mdi-material-ui/EyeOutline';
+import { THAI_GRID_PAGINATION } from '@/@core/theme/overrides/dataGrid';
 import AppListDataGrid from '@/@core/components/data-grid/AppListDataGrid';
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import { AppListCard, AppListCardHeader, type ListSummaryItem } from '@/@core/components/list-page';
@@ -37,16 +36,6 @@ const getAdvisorClassroomId = (value: unknown) => {
   return typeof classroomId === 'string' ? classroomId : null;
 };
 
-const getNameInitials = (fullName: string) => {
-  const segments = fullName.trim().split(/\s+/).filter(Boolean);
-  if (segments.length === 0) return '?';
-  return segments
-    .slice(0, 2)
-    .map((segment) => segment.charAt(0))
-    .join('')
-    .toUpperCase();
-};
-
 const formatVisitDate = (value: string | Date | null) => {
   if (!value) return '-';
   const date = value instanceof Date ? value : new Date(value);
@@ -56,33 +45,19 @@ const formatVisitDate = (value: string | Date | null) => {
 
 // ── Cell components ───────────────────────────────────────────────────────────
 
-const VisitStatusChip = memo(({ row }: { row: TeacherVisitStudentRow }) => {
-  const isRecorded = row.visitStatus === 'recorded';
-  return (
-    <Chip
-      id={`visit-status-chip-${row.id}`}
-      size='small'
-      color={isRecorded ? 'success' : 'warning'}
-      label={isRecorded ? 'บันทึกแล้ว' : 'ยังไม่บันทึก'}
-      variant={isRecorded ? 'filled' : 'outlined'}
-      sx={{ fontWeight: 700 }}
-    />
-  );
-});
+const VisitStatusChip = memo(({ row }: { row: TeacherVisitStudentRow }) =>
+  row.visitStatus === 'recorded' ? (
+    <Typography variant='body2'>บันทึกแล้ว</Typography>
+  ) : (
+    <Chip id={`visit-status-chip-${row.id}`} size='small' color='warning' label='รอบันทึก' sx={{ color: 'common.black' }} />
+  ),
+);
 
 VisitStatusChip.displayName = 'VisitStatusChip';
 
 const VisitImagePreviewCell = memo(({ row }: { row: TeacherVisitStudentRow }) => {
   if (!row.images.filter(Boolean).length) {
-    return (
-      <Chip
-        id={`visit-images-empty-chip-${row.id}`}
-        size='small'
-        label='ยังไม่มีรูป'
-        variant='outlined'
-        color='default'
-      />
-    );
+    return <Typography variant='body2'>-</Typography>;
   }
   return (
     <Stack direction='row' spacing={1} sx={{ alignItems: 'center' }}>
@@ -91,14 +66,12 @@ const VisitImagePreviewCell = memo(({ row }: { row: TeacherVisitStudentRow }) =>
           key={`${row.id}-image-${index}`}
           component='img'
           src={image}
-          alt={`visit-${row.studentId}-${index + 1}`}
+          alt={`รูปเยี่ยมบ้าน ${row.fullName} รูปที่ ${index + 1}`}
           sx={{
             width: 48,
             height: 36,
             borderRadius: 1.5,
             objectFit: 'cover',
-            border: (theme) => `1px solid ${alpha(theme.palette.primary.main, 0.12)}`,
-            boxShadow: (theme) => `0 8px 18px ${alpha(theme.palette.common.black, 0.12)}`,
           }}
         />
       ))}
@@ -166,7 +139,6 @@ const VisitListPage = () => {
   const {
     data: advisorStudents = [],
     isLoading,
-    isFetching,
   } = useTeacherVisitStudents(undefined, {
     enabled: Boolean(isInitialized && !loading && isTeacher),
     advisorClassroomIds,
@@ -202,63 +174,31 @@ const VisitListPage = () => {
   const summaryItems = useMemo<ListSummaryItem[]>(() => {
     const recordedCount = filteredRows.filter((row) => row.visitStatus === 'recorded').length;
     const pendingCount = filteredRows.length - recordedCount;
-    const classroomCount = new Set(filteredRows.map((row) => row.classroomId).filter(Boolean)).size;
     return [
-      { label: 'ห้องที่ดูแล', value: classroomCount, color: 'info' },
-      { label: 'บันทึกแล้ว', value: recordedCount, color: 'success' },
-      { label: 'รอบันทึก', value: pendingCount, color: 'warning' },
+      { label: 'บันทึกแล้ว', value: recordedCount },
+      { label: 'รอบันทึก', value: pendingCount },
     ];
   }, [filteredRows]);
-
-  const getActionIconSx = useCallback(
-    (color: 'info' | 'warning' | 'primary') => ({
-      width: 32,
-      height: 32,
-      borderRadius: 1.5,
-      border: (theme: Theme) => `1px solid ${alpha(theme.palette[color].main, 0.24)}`,
-      backgroundColor: (theme: Theme) => alpha(theme.palette[color].main, 0.12),
-      color: `${color}.dark`,
-      transition: 'all 160ms ease',
-      '&:hover': {
-        backgroundColor: (theme: Theme) => alpha(theme.palette[color].main, 0.2),
-      },
-    }),
-    [],
-  );
 
   const columns = useMemo<GridColDef<TeacherVisitStudentRow>[]>(
     () => [
       {
         flex: 0.12,
-        minWidth: 130,
+        minWidth: 120,
         field: 'studentId',
         headerName: 'รหัสนักเรียน',
         sortable: false,
       },
       {
         flex: 0.24,
-        minWidth: 250,
+        minWidth: 190,
         field: 'fullName',
         headerName: 'ชื่อ-นามสกุล',
         sortable: false,
         renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => (
-          <Stack direction='row' spacing={1.75} sx={{ alignItems: 'center', minWidth: 0 }}>
-            <Avatar
-              id={`visit-student-avatar-${row.id}`}
-              sx={{
-                width: 40,
-                height: 40,
-                bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.28 : 0.14),
-                color: 'primary.main',
-                fontWeight: 800,
-              }}
-            >
-              {getNameInitials(row.fullName)}
-            </Avatar>
-            <Typography noWrap variant='body2' sx={{ fontWeight: 700, color: 'text.primary' }}>
-              {row.fullName}
-            </Typography>
-          </Stack>
+          <Typography noWrap variant='body2' sx={{ fontWeight: 500, color: 'text.primary' }}>
+            {row.fullName}
+          </Typography>
         ),
       },
       {
@@ -267,24 +207,6 @@ const VisitListPage = () => {
         field: 'classroomName',
         headerName: 'ห้องเรียน',
         sortable: false,
-        renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => (
-          <Box
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              px: 1.25,
-              py: 0.35,
-              borderRadius: 1.5,
-              bgcolor: (theme) => alpha(theme.palette.primary.main, 0.06),
-              border: (theme) => `1px solid ${alpha(theme.palette.primary.main, 0.14)}`,
-              maxWidth: '100%',
-            }}
-          >
-            <Typography noWrap variant='body2' sx={{ fontWeight: 600, fontSize: '0.875rem' }}>
-              {row.classroomName}
-            </Typography>
-          </Box>
-        ),
       },
       {
         flex: 0.14,
@@ -296,22 +218,17 @@ const VisitListPage = () => {
       },
       {
         flex: 0.14,
-        minWidth: 160,
+        minWidth: 140,
         field: 'visitDate',
         headerName: 'วันที่เยี่ยมบ้าน',
         sortable: false,
         renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => (
-          <Typography
-            variant='body2'
-            sx={{ color: row.visitDate ? 'text.primary' : 'text.secondary', fontWeight: row.visitDate ? 600 : 500 }}
-          >
-            {formatVisitDate(row.visitDate)}
-          </Typography>
+          <Typography variant='body2'>{formatVisitDate(row.visitDate)}</Typography>
         ),
       },
       {
         flex: 0.14,
-        minWidth: 170,
+        minWidth: 110,
         field: 'images',
         headerName: 'รูปภาพ',
         sortable: false,
@@ -319,7 +236,7 @@ const VisitListPage = () => {
       },
       {
         flex: 0.14,
-        minWidth: 160,
+        minWidth: 130,
         field: 'actions',
         headerName: 'การดำเนินการ',
         sortable: false,
@@ -334,7 +251,8 @@ const VisitListPage = () => {
             <Tooltip title='ดูข้อมูล'>
               <IconButton
                 id={`visit-view-button-${row.id}`}
-                sx={getActionIconSx('info')}
+                size='small'
+                aria-label={`ดูข้อมูล ${row.fullName}`}
                 onClick={() => handleOpenDetail(row)}
               >
                 <EyeOutline fontSize='small' />
@@ -343,7 +261,9 @@ const VisitListPage = () => {
             <Tooltip title={row.visitId ? 'แก้ไขบันทึก' : 'บันทึกเยี่ยมบ้าน'}>
               <IconButton
                 id={`visit-action-button-${row.id}`}
-                sx={getActionIconSx(row.visitId ? 'warning' : 'primary')}
+                size='small'
+                color='primary'
+                aria-label={`${row.visitId ? 'แก้ไขบันทึก' : 'บันทึกเยี่ยมบ้าน'} ${row.fullName}`}
                 onClick={() => handleOpenRecord(row)}
               >
                 {row.visitId ? <PencilOutline fontSize='small' /> : <HomeOutline fontSize='small' />}
@@ -353,7 +273,7 @@ const VisitListPage = () => {
         ),
       },
     ],
-    [getActionIconSx, handleOpenDetail, handleOpenRecord],
+    [handleOpenDetail, handleOpenRecord],
   );
 
   return (
@@ -362,11 +282,9 @@ const VisitListPage = () => {
         <AppListCard id='visit-list-card'>
           <AppListCardHeader
             id='visit-list-header'
-            icon={<HomeOutline />}
             title='เยี่ยมบ้านนักเรียน'
             count={filteredRows.length}
             countUnit='คน'
-            description='แสดงเฉพาะนักเรียนในห้องที่คุณได้รับมอบหมายเป็นครูที่ปรึกษาจากหน้าตั้งค่าบัญชี และบันทึกผลการเยี่ยมบ้านได้จากตารางเดียว'
             summaryItems={summaryItems}
           />
 
@@ -399,7 +317,7 @@ const VisitListPage = () => {
                   autoHeight
                   rows={filteredRows}
                   columns={columns as GridColDef[]}
-                  loading={isLoading || isFetching}
+                  loading={loading || isLoading}
                   disableRowSelectionOnClick
                   disableColumnMenu
                   getRowHeight={() => 'auto'}
@@ -413,6 +331,7 @@ const VisitListPage = () => {
                     noRowsOverlay: CustomNoRowsOverlay,
                   }}
                   localeText={{
+                    ...THAI_GRID_PAGINATION,
                     noRowsLabel: 'ไม่พบข้อมูลนักเรียนที่อยู่ในความดูแล',
                   }}
                   sx={{

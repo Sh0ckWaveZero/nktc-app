@@ -14,10 +14,10 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
 import Typography from '@mui/material/Typography';
-import { alpha, useTheme } from '@mui/material/styles';
+import { alpha } from '@mui/material/styles';
 import { visuallyHidden } from '@mui/utils';
-import { HumanMaleBoard } from 'mdi-material-ui';
 import { Fragment, lazy, Suspense, useCallback, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { THAI_GRID_PAGINATION } from '@/@core/theme/overrides/dataGrid';
 import { useResponsive } from '@/@core/hooks/useResponsive';
 import { AppTeacherDataGrid } from '@/@core/components/data-grid/AppListDataGrid';
 import { AppListCard, AppListCardHeader, type ListSummaryItem } from '@/@core/components/list-page';
@@ -166,7 +166,6 @@ const formatExportBirthDate = (value?: Date | string | null) => {
 
 const TeacherListPage = () => {
   const { isMobile, isTablet } = useResponsive();
-  const theme = useTheme();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -244,18 +243,12 @@ const TeacherListPage = () => {
       toast.error(getErrorMessage(error, 'เกิดข้อผิดพลาดในการรีเซ็ต'));
     }
   };
-  const importToolIsBusy = isDownloadingTemplate || isExporting || isImporting;
   const teacherSummaryItems = useMemo<ListSummaryItem[]>(
     () => [
-      { label: 'เปิดใช้งาน', value: activeTeacherCount ?? '...', color: 'success' },
-      { label: 'มีห้องที่ปรึกษา', value: classroomAssignedCount ?? '...', color: 'primary' },
-      {
-        label: importToolIsBusy ? 'กำลังประมวลผลไฟล์' : 'พร้อมนำเข้าไฟล์',
-        value: importToolIsBusy ? '...' : '.xlsx',
-        color: 'warning',
-      },
+      { label: 'เปิดใช้งาน', value: activeTeacherCount ?? '...' },
+      { label: 'มีห้องที่ปรึกษา', value: classroomAssignedCount ?? '...' },
     ],
-    [activeTeacherCount, classroomAssignedCount, importToolIsBusy],
+    [activeTeacherCount, classroomAssignedCount],
   );
   const resetLoginDaysDialogOptions = useMemo<ConfirmDialogOptions>(() => {
     return {
@@ -285,7 +278,6 @@ const TeacherListPage = () => {
         onAddClassroom: handleAddClassroom,
         onAddClassroomIntent: preloadAddClassroomDrawer,
         onRowMenuOpen: preloadRowDialogs,
-        theme,
       }),
     [
       handleEdit,
@@ -296,7 +288,6 @@ const TeacherListPage = () => {
       isAdmin,
       handleAddClassroom,
       isMobile,
-      theme,
     ],
   );
 
@@ -320,7 +311,7 @@ const TeacherListPage = () => {
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch (error) {
-      toast.error(getErrorMessage(error, 'ไม่สามารถดาวน์โหลด template ได้'));
+      toast.error(getErrorMessage(error, 'ไม่สามารถดาวน์โหลดแบบฟอร์มได้'));
     } finally {
       setIsDownloadingTemplate(false);
     }
@@ -328,7 +319,7 @@ const TeacherListPage = () => {
 
   const handleExport = async () => {
     if (totalCount === 0) {
-      toast.warning('ไม่มีข้อมูลครู/บุคลากรสำหรับ export');
+      toast.warning('ไม่มีข้อมูลครู/บุคลากรสำหรับส่งออก');
       return;
     }
 
@@ -338,7 +329,7 @@ const TeacherListPage = () => {
       const [XLSX, exportTeachers] = await Promise.all([import('xlsx'), fetchAllTeachers<Teacher>(searchValue.trim())]);
 
       if (exportTeachers.length === 0) {
-        toast.warning('ไม่มีข้อมูลครู/บุคลากรสำหรับ export');
+        toast.warning('ไม่มีข้อมูลครู/บุคลากรสำหรับส่งออก');
         return;
       }
 
@@ -362,7 +353,7 @@ const TeacherListPage = () => {
       XLSX.utils.book_append_sheet(workbook, worksheet, 'ครูและบุคลากร');
       XLSX.writeFile(workbook, `teachers_${new Date().toISOString().slice(0, 10)}.xlsx`);
     } catch (error) {
-      toast.error(getErrorMessage(error, 'ไม่สามารถ export ข้อมูลครู/บุคลากรได้'));
+      toast.error(getErrorMessage(error, 'ไม่สามารถส่งออกข้อมูลครู/บุคลากรได้'));
     } finally {
       setIsExporting(false);
     }
@@ -421,11 +412,9 @@ const TeacherListPage = () => {
             <AppListCardHeader
               id='teacher-list-card-header'
               titleComponent='h1'
-              icon={<HumanMaleBoard />}
               title='ครู / บุคลากร'
               count={totalCount}
               countUnit='คน'
-              description='ค้นหา จัดการ และนำเข้าข้อมูลครู/บุคลากรได้จากแผงเดียว'
               summaryItems={teacherSummaryItems}
             />
             <TableHeader
@@ -457,8 +446,6 @@ const TeacherListPage = () => {
                   gap: 1.5,
                   px: { xs: 2, sm: 3 },
                   py: { xs: 2, sm: 3 },
-                  backgroundColor: (theme) =>
-                    alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.04 : 0.025),
                 }}
               >
                 <ListStatus message={getMobileListStatus(isLoadingTeachers, teachers.length, totalCount)} />
@@ -469,8 +456,6 @@ const TeacherListPage = () => {
                       justifyContent: 'center',
                       alignItems: 'center',
                       p: 6,
-                      borderRadius: 3,
-                      bgcolor: (theme) => alpha(theme.palette.primary.main, 0.06),
                     }}
                   >
                     <Typography variant='body2' sx={{ color: 'text.secondary' }}>
@@ -484,9 +469,6 @@ const TeacherListPage = () => {
                       justifyContent: 'center',
                       alignItems: 'center',
                       p: 6,
-                      borderRadius: 3,
-                      border: (theme) => `1px solid ${alpha(theme.palette.warning.main, 0.2)}`,
-                      bgcolor: (theme) => alpha(theme.palette.warning.main, 0.06),
                     }}
                   >
                     <Typography variant='body2' sx={{ color: 'text.secondary' }}>
@@ -550,7 +532,7 @@ const TeacherListPage = () => {
                   columns={columns as any}
                   pageSizeOptions={PAGE_SIZE_OPTIONS}
                   disableRowSelectionOnClick
-                  localeText={{ noRowsLabel: 'ไม่มีข้อมูล' }}
+                  localeText={{ ...THAI_GRID_PAGINATION, noRowsLabel: 'ไม่มีข้อมูล' }}
                   slotProps={{
                     // v8 ส่ง prop ของแถบแบ่งหน้าผ่าน basePagination เท่านั้น ส่วน slot pagination เป็นตัว GridPagination ที่ไม่รับ prop
                     basePagination: {
@@ -678,9 +660,6 @@ const TeacherListPage = () => {
                 severity={importResult.failed > 0 || importResult.imported === 0 ? 'warning' : 'success'}
                 sx={{ mb: 4 }}
               >
-                <AlertTitle>
-                  {importResult.failed > 0 || importResult.imported === 0 ? 'นำเข้าเสร็จบางส่วน' : 'นำเข้าสำเร็จ'}
-                </AlertTitle>
                 {importResult.message}
               </Alert>
 
@@ -693,34 +672,19 @@ const TeacherListPage = () => {
                 }}
               >
                 {[
-                  { label: 'ทั้งหมด', value: importResult.total, color: 'primary' },
-                  { label: 'สำเร็จ', value: importResult.imported, color: 'success' },
-                  { label: 'อัปเดต', value: importResult.updated, color: 'info' },
-                  {
-                    label: 'ไม่สำเร็จ',
-                    value: importResult.failed,
-                    color: importResult.failed > 0 ? 'error' : 'secondary',
-                  },
-                ].map(({ label, value, color }) => (
-                  <Box
-                    key={label}
-                    sx={{
-                      p: 3,
-                      borderRadius: 2,
-                      border: (theme) =>
-                        `1px solid ${alpha(theme.palette[color as 'primary' | 'success' | 'info' | 'error' | 'secondary'].main, theme.palette.mode === 'dark' ? 0.28 : 0.18)}`,
-                      bgcolor: (theme) =>
-                        alpha(
-                          theme.palette[color as 'primary' | 'success' | 'info' | 'error' | 'secondary'].main,
-                          theme.palette.mode === 'dark' ? 0.1 : 0.07,
-                        ),
-                      textAlign: 'center',
-                    }}
-                  >
-                    <Typography variant='h5' sx={{ fontWeight: 800, color: `${color}.dark`, lineHeight: 1.2 }}>
+                  { label: 'ทั้งหมด', value: importResult.total },
+                  { label: 'สำเร็จ', value: importResult.imported },
+                  { label: 'อัปเดต', value: importResult.updated },
+                  { label: 'ไม่สำเร็จ', value: importResult.failed },
+                ].map(({ label, value }) => (
+                  <Box key={label} sx={{ textAlign: 'center' }}>
+                    <Typography
+                      variant='h5'
+                      sx={{ color: label === 'ไม่สำเร็จ' && value > 0 ? 'error.main' : 'text.primary' }}
+                    >
                       {value}
                     </Typography>
-                    <Typography variant='caption' sx={{ color: 'text.secondary', mt: 0.5, display: 'block' }}>
+                    <Typography variant='caption' sx={{ color: 'text.secondary', display: 'block' }}>
                       {label}
                     </Typography>
                   </Box>

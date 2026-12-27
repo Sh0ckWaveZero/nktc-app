@@ -1,9 +1,3 @@
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 */
-/* Hallmark · component: check-in completion summary · genre: modern-minimal · theme: NKTC
- * state: success
- * contrast: pass (46–50)
- */
-
 import CheckCircleOutlineOutlined from '@mui/icons-material/CheckCircleOutlineOutlined';
 import { Box, Stack, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
@@ -69,12 +63,17 @@ const CheckInCompletionSummary = ({ totalStudents, hasSavedCheckIn, counts }: Ch
           <CheckCircleOutlineOutlined fontSize='small' />
         </Box>
         <Box>
-          <Typography variant='subtitle1' sx={{ fontWeight: 700 }}>
+          <Typography variant='subtitle1' sx={{ fontWeight: 600 }}>
             สรุปการเช็คชื่อ
           </Typography>
-          <Typography variant='body2' color='text.secondary'>
-            {hasSavedCheckIn ? 'บันทึกแล้ว' : 'เช็คครบแล้ว · พร้อมบันทึก'} · รวม {totalStudents} คน
-          </Typography>
+          <Stack direction='row' spacing={2} sx={{ color: 'text.secondary' }}>
+            <Typography variant='body2' color='inherit'>
+              {hasSavedCheckIn ? 'บันทึกแล้ว' : 'เช็คครบแล้ว ยังไม่ได้บันทึก'}
+            </Typography>
+            <Typography variant='body2' color='inherit'>
+              รวม {totalStudents} คน
+            </Typography>
+          </Stack>
         </Box>
       </Stack>
 
@@ -112,7 +111,7 @@ const CheckInCompletionSummary = ({ totalStudents, hasSavedCheckIn, counts }: Ch
             </Stack>
             <Typography
               variant='h6'
-              sx={{ color: 'text.primary', fontWeight: 700, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}
+              sx={{ color: 'text.primary', fontWeight: 600, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}
             >
               {counts[item.key]}
             </Typography>

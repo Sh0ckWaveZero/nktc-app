@@ -277,10 +277,10 @@ describe('TeacherListPage', () => {
   it('should give every icon-only control an accessible name', () => {
     renderPage();
 
-    expect(screen.getByRole('button', { name: 'ดาวน์โหลด Template' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'ดาวน์โหลดแบบฟอร์ม' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'รีเซตวันเข้าใช้งานของครูทั้งหมด' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'นำเข้าข้อมูล (.xlsx)' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Export ข้อมูล (.xlsx)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'ส่งออกข้อมูล (.xlsx)' })).toBeInTheDocument();
     expect(screen.getByLabelText('เลือกไฟล์ Excel สำหรับนำเข้าข้อมูลครู')).toHaveAttribute('type', 'file');
     expect(screen.getByRole('textbox', { name: 'ค้นหาครู / บุคลากร' })).toBeInTheDocument();
   });
@@ -449,9 +449,9 @@ describe('TeacherListPage', () => {
 
     const header = within(document.getElementById('teacher-list-card-header') as HTMLElement);
 
-    expect(header.getByText('คน').parentElement).toHaveTextContent(/^134คน$/);
-    expect(header.getByText('เปิดใช้งาน').parentElement).toHaveTextContent(/^7เปิดใช้งาน$/);
-    expect(header.getByText('มีห้องที่ปรึกษา').parentElement).toHaveTextContent(/^80มีห้องที่ปรึกษา$/);
+    expect(header.getByText('ทั้งหมด 134 คน')).toBeInTheDocument();
+    expect(header.getByText('เปิดใช้งาน 7')).toBeInTheDocument();
+    expect(header.getByText('มีห้องที่ปรึกษา 80')).toBeInTheDocument();
   });
 
   it('should count every teacher in the reset dialog, not only the page shown', async () => {
@@ -485,7 +485,7 @@ describe('TeacherListPage', () => {
 
     renderPage();
 
-    expect(screen.getByRole('button', { name: 'ไม่มีข้อมูลสำหรับ export' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'ไม่มีข้อมูลสำหรับส่งออก' })).toBeDisabled();
   });
 
   it('should export every teacher that matches the search, not only the page shown', async () => {
@@ -494,7 +494,7 @@ describe('TeacherListPage', () => {
 
     renderPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Export ข้อมูล (.xlsx)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'ส่งออกข้อมูล (.xlsx)' }));
 
     await waitFor(() => expect(hoisted.fetchAllTeachers).toHaveBeenCalledWith('สม'));
     await waitFor(() => expect(xlsx.writeFile).toHaveBeenCalledTimes(1));

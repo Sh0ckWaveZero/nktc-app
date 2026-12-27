@@ -1,6 +1,5 @@
 import { GridColDef } from '@mui/x-data-grid';
 import { Button, Tooltip, Typography } from '@mui/material';
-import Icon from '@/@core/components/icon';
 
 interface UseBadnessReportColumnsProps {
   isMobile: boolean;
@@ -87,25 +86,14 @@ export const useBadnessReportColumns = ({ isMobile, onDetailClick }: UseBadnessR
       renderCell: ({ row }: any) => {
         const { info } = row;
         return (
-          <Tooltip title={'รายละเอียด'} arrow>
-            <span>
-              <Button
-                aria-label='more'
-                aria-controls='long-menu'
-                aria-haspopup='true'
-                onClick={() => onDetailClick(info)}
-                variant='contained'
-                startIcon={<Icon icon={'mdi:timeline-check-outline'} width={20} height={20} />}
-                size='medium'
-                color='error'
-                sx={{ color: 'text.secondary' }}
-              >
-                <Typography variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
-                  รายละเอียด
-                </Typography>
-              </Button>
-            </span>
-          </Tooltip>
+          <Button
+            id={`badness-report-detail-button-${row.id || row.studentId}`}
+            variant='text'
+            size={isMobile ? 'small' : 'medium'}
+            onClick={() => onDetailClick(info)}
+          >
+            ดูรายละเอียด
+          </Button>
         );
       },
     },

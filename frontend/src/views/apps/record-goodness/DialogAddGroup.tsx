@@ -74,10 +74,16 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
       slots={{ transition: Transition }}
     >
       <DialogContent sx={{ pb: 8, px: { xs: 8, sm: 15 }, pt: { xs: 8, sm: 12.5 }, position: 'relative' }}>
-        <IconButton size='small' onClick={form.handleClose} sx={{ position: 'absolute', right: '1rem', top: '1rem' }}>
+        <IconButton
+          id='record-goodness-group-close-button'
+          aria-label='ปิด'
+          size='small'
+          onClick={form.handleClose}
+          sx={{ position: 'absolute', right: '1rem', top: '1rem' }}
+        >
           <Icon icon='mdi:close' />
         </IconButton>
-        <Box sx={{ mb: 20, textAlign: 'center' }}>
+        <Box sx={{ mb: 4, textAlign: 'center' }}>
           <Typography variant='h5' sx={{ mb: 3 }}>
             บันทึกการทำความดีแบบกลุ่ม
           </Typography>
@@ -142,12 +148,13 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
 
               <Grid sx={{ mt: 4.8, mb: 3 }} size={12}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  {form.imgSrc && <ImgStyled src={form.imgSrc} alt='Profile Pic' />}
+                  {form.imgSrc && <ImgStyled src={form.imgSrc} alt='รูปที่แนบ' />}
                   <Box>
                     <Button
                       loading={form.loadingImg}
                       startIcon={<Icon icon={'uil:image-upload'} />}
-                      variant='contained'
+                      id='record-goodness-group-upload-image-button'
+                      variant='outlined'
                       component='label'
                       htmlFor='account-settings-upload-image'
                     >
@@ -161,9 +168,16 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
                         id='account-settings-upload-image'
                       />
                     </Button>
-                    <ResetButtonStyled color='error' variant='outlined' onClick={form.handleInputImageReset}>
-                      รีเซ็ต
-                    </ResetButtonStyled>
+                    {form.imgSrc && (
+                      <ResetButtonStyled
+                        id='record-goodness-group-remove-image-button'
+                        color='error'
+                        variant='text'
+                        onClick={form.handleInputImageReset}
+                      >
+                        ลบรูป
+                      </ResetButtonStyled>
+                    )}
                     <Typography variant='body2' sx={{ mt: 5 }}>
                       อนุญาต PNG, JPEG หรือ WEBP
                     </Typography>
@@ -175,10 +189,21 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
         </Grid>
       </DialogContent>
       <DialogActions sx={{ pb: { xs: 8, sm: 12.5 }, justifyContent: 'center' }}>
-        <Button variant='contained' sx={{ mr: 1 }} onClick={form.handleSubmit} disabled={form.isSubmitting}>
-          บันทึก
+        <Button
+          id='record-goodness-group-save-button'
+          variant='contained'
+          sx={{ mr: 1 }}
+          onClick={form.handleSubmit}
+          disabled={form.isSubmitting}
+        >
+          บันทึกความดี
         </Button>
-        <Button variant='outlined' color='secondary' onClick={form.handleClose}>
+        <Button
+          id='record-goodness-group-cancel-button'
+          variant='outlined'
+          color='secondary'
+          onClick={form.handleClose}
+        >
           ยกเลิก
         </Button>
       </DialogActions>

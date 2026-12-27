@@ -6,7 +6,6 @@ import {
   CardHeader,
   Card,
   Grid,
-  Avatar,
   CardContent,
   Button,
   Dialog,
@@ -27,7 +26,6 @@ import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay
 import { isEmpty } from '@/@core/utils/utils';
 import { AbilityContext } from '@/layouts/components/acl/Can';
 import { useRouter } from 'next/navigation';
-import { BsCalendar2Date } from 'react-icons/bs';
 import TableHeaderDaily from '@/views/apps/reports/check-in/TableHeaderDaily';
 import {
   AccountCancelOutline,
@@ -427,8 +425,9 @@ const CheckInDailyReportPage = () => {
         const { status } = row.student;
         return (
           <Button
+            id={`edit-activity-check-in-button-${row.id}`}
             disabled={status === 'internship'}
-            variant='contained'
+            variant='text'
             startIcon={<AccountEditOutline fontSize='small' />}
             onClick={() => handleOpenEditCheckIn({ ...row, classroomName: defaultClassroom, reportCheckInData })}
           >
@@ -447,13 +446,8 @@ const CheckInDailyReportPage = () => {
           <Grid size={12}>
             <Card>
               <CardHeader
-                avatar={
-                  <Avatar sx={{ color: 'primary.main' }} aria-label='recipe'>
-                    <BsCalendar2Date />
-                  </Avatar>
-                }
                 sx={{ color: 'text.primary' }}
-                title={`รายงานการเช็คชื่อกิจกรรม - ${ACTIVITY_TYPES.find((t) => t.value === activityType)?.label || ''}`}
+                title='รายงานการเช็คชื่อกิจกรรม'
                 subheader={`${new Date(selectedDate as Date).toLocaleDateString('th-TH', {
                   weekday: 'long',
                   year: 'numeric',
@@ -544,11 +538,20 @@ const CheckInDailyReportPage = () => {
                 </DialogContentText>
               </DialogContent>
               <DialogActions className='dialog-actions-dense'>
-                <Button color='secondary' onClick={handleCloseDeletedConfirm}>
+                <Button
+                  id='delete-activity-check-in-cancel-button'
+                  color='secondary'
+                  onClick={handleCloseDeletedConfirm}
+                >
                   ยกเลิก
                 </Button>
-                <Button variant='outlined' color='error' onClick={handDeletedConfirm}>
-                  ยืนยัน
+                <Button
+                  id='delete-activity-check-in-confirm-button'
+                  variant='outlined'
+                  color='error'
+                  onClick={handDeletedConfirm}
+                >
+                  ลบการเช็คชื่อ
                 </Button>
               </DialogActions>
             </Dialog>

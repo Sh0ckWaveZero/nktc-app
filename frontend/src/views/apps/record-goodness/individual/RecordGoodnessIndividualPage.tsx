@@ -1,12 +1,10 @@
 'use client';
 
-import { Avatar, Box, Button, Card, CardHeader, Typography, Paper, CircularProgress } from '@mui/material';
+import { Box, Button, Card, CardHeader, Typography, Paper, CircularProgress } from '@mui/material';
 import React, { useState, useEffect, useMemo } from 'react';
 
-import { AccountEditOutline } from 'mdi-material-ui';
 import DialogAddCard from '@/views/apps/record-goodness/DialogAddCard';
 import Grid from '@mui/material/Grid';
-import { HiOutlineStar } from 'react-icons/hi';
 import Link from 'next/link';
 import RenderAvatar from '@/@core/components/avatar';
 import TableHeader from '@/views/apps/record-goodness/TableHeader';
@@ -152,15 +150,7 @@ const RecordGoodnessIndividualPage = () => {
       <Grid container spacing={6}>
         <Grid size={12}>
           <Card>
-            <CardHeader
-              avatar={
-                <Avatar sx={{ color: 'primary.main' }} aria-label='recipe'>
-                  <HiOutlineStar />
-                </Avatar>
-              }
-              sx={{ color: 'text.primary' }}
-              title={`บันทึกความดี ${students?.length ?? 0} คน`}
-            />
+            <CardHeader sx={{ color: 'text.primary' }} title='บันทึกความดี' />
             {students && (
               <TableHeader
                 fullName={fullName}
@@ -239,7 +229,7 @@ const RecordGoodnessIndividualPage = () => {
                             color: 'text.primary',
                           }}
                         >
-                          บันทึกความดี
+                          ดำเนินการ
                         </Typography>
                       </TableCellHeaderCustom>
                     </TableHeaderRowCustom>
@@ -360,16 +350,15 @@ const RecordGoodnessIndividualPage = () => {
                               }}
                             >
                               <Button
-                                color='success'
-                                variant='contained'
+                                id={`record-goodness-individual-open-dialog-button-${id}`}
+                                variant='outlined'
                                 size='small'
                                 onClick={() => {
                                   setSelectedStudent(row);
                                   setOpenDialog(true);
                                 }}
-                                startIcon={<AccountEditOutline fontSize='small' />}
                               >
-                                เพิ่ม
+                                บันทึกความดี
                               </Button>
                             </TableCellCustom>
                           </TableRowCustom>

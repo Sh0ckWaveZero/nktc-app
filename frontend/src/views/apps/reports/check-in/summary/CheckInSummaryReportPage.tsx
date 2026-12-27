@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useContext, useState } from 'react';
-import { Typography, CardHeader, Card, Grid, Avatar } from '@mui/material';
+import { Typography, CardHeader, Card, Grid } from '@mui/material';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import { useReportCheckInStore, useClassroomStore } from '@/store/index';
 import { useEffectOnce } from '@/hooks/userCommon';
@@ -9,7 +9,6 @@ import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay
 import { isEmpty } from '@/@core/utils/utils';
 import { AbilityContext } from '@/layouts/components/acl/Can';
 import { useRouter } from 'next/navigation';
-import { BsBarChartLine } from 'react-icons/bs';
 import TableHeaderSummary from '@/views/apps/reports/check-in/TableHeaderSummary';
 import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
@@ -48,7 +47,6 @@ const CheckInSummaryReportPage = () => {
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [classroomName, setClassroomName] = useState<any>(null);
   const [classrooms, setClassrooms] = useState<any>([]);
-  const [selectedDate, setDateSelected] = useState<Date | null>(new Date());
   const [loading, setLoading] = useState<boolean>(true);
 
   const fetchDailyReport = async (classroom: any = '') => {
@@ -349,11 +347,6 @@ const CheckInSummaryReportPage = () => {
     },
   ];
 
-  const handleDateChange = async (date: Date | null) => {
-    setDateSelected(date);
-    await fetchDailyReport(date);
-  };
-
   const handleSelectChange = async (event: any) => {
     event.preventDefault();
     const {
@@ -374,13 +367,8 @@ const CheckInSummaryReportPage = () => {
           <Grid size={12}>
             <Card>
               <CardHeader
-                avatar={
-                  <Avatar sx={{ color: 'primary.main' }} aria-label='recipe'>
-                    <BsBarChartLine />
-                  </Avatar>
-                }
                 sx={{ color: 'text.primary' }}
-                title={`รายงานสรุปการเช็คชื่อ กิจกรรมหน้าเสาธง ชั้น ${classroomName?.name}`}
+                title={`รายงานสรุปการเช็คชื่อกิจกรรมหน้าเสาธง ${classroomName?.name ? `ชั้น ${classroomName.name}` : ''}`}
               />
 
               <TableHeaderSummary
@@ -388,8 +376,6 @@ const CheckInSummaryReportPage = () => {
                 classrooms={classrooms}
                 handleChange={handleSelectChange}
                 defaultValue={classroomName?.name}
-                selectedDate={selectedDate}
-                handleDateChange={handleDateChange}
                 isDisabled={isEmpty(currentStudents)}
               />
               <DataGrid

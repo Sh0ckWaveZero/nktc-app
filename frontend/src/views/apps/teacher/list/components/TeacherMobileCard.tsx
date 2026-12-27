@@ -1,15 +1,15 @@
 'use client';
 
-import { BriefcasePlusOutline, SchoolOutline } from 'mdi-material-ui';
-import { Badge, Box, Card, IconButton, Typography } from '@mui/material';
+import { BriefcasePlusOutline } from 'mdi-material-ui';
+import { Box, Card, IconButton, Typography } from '@mui/material';
 import React from 'react';
 import Link from 'next/link';
-import { alpha, styled, useTheme } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
 import { visuallyHidden } from '@mui/utils';
 import RenderAvatar from '@/@core/components/avatar';
 import CustomChip from '@/@core/components/mui/chip';
 import { userRoleType, userStatusType } from '@/@core/utils/types';
-import { USER_ROLE_ICONS, USER_STATUS_COLORS } from '../constants';
+import { USER_STATUS_COLORS } from '../constants';
 import { Teacher, getClassroomListText, getFullName, getTeacherDisplayData } from '../utils/teacherUtils';
 import RowOptions from './RowOptions';
 
@@ -35,7 +35,7 @@ interface TeacherMobileCardProps {
 }
 
 const InfoLabel = ({ children }: { children: React.ReactNode }) => (
-  <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 0.5 }}>
+  <Typography variant='caption' sx={{ color: 'text.secondary', display: 'block', mb: 0.5 }}>
     {children}
   </Typography>
 );
@@ -53,31 +53,19 @@ const TeacherMobileCard = React.memo(
     onAddClassroom,
     onMenuOpen,
   }: TeacherMobileCardProps) => {
-    const theme = useTheme();
     const displayData = getTeacherDisplayData(teacher);
     const fullName = getFullName(teacher);
     const teacherOnClassroom = teacher.teacherOnClassroom || [];
     const loginCount = teacher.loginCountByUser?.length || 0;
     const role = teacher.user?.role || '';
-    const roleKey = role.toLowerCase();
     const status = typeof teacher.status === 'string' ? teacher.status.toLowerCase() : '';
-
-    const classroomColor = teacherOnClassroom.length > 0 ? theme.palette.success.main : theme.palette.action.disabled;
+    const statusLabel = userStatusType[teacher.status as string];
 
     return (
       <Card
+        variant='outlined'
         sx={{
-          mb: 2,
           p: { xs: 2.5, sm: 3 },
-          borderRadius: 3,
-          border: '1px solid',
-          borderColor: (theme) => alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.2 : 0.1),
-          background: (theme) =>
-            theme.palette.mode === 'dark'
-              ? `linear-gradient(145deg, ${alpha(theme.palette.primary.main, 0.1)} 0%, ${alpha(theme.palette.background.paper, 0.98)} 55%)`
-              : `linear-gradient(145deg, ${alpha(theme.palette.primary.main, 0.04)} 0%, ${theme.palette.background.paper} 55%)`,
-          boxShadow: (theme) =>
-            `0 10px 24px ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.12 : 0.07)}`,
           ...(deferRender && {
             contentVisibility: 'auto',
             containIntrinsicInlineSize: 'none',
@@ -94,18 +82,17 @@ const TeacherMobileCard = React.memo(
                 <Typography
                   variant='body2'
                   sx={{
-                    fontWeight: 800,
+                    fontWeight: 600,
                     color: 'text.primary',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
-                    letterSpacing: '-0.01em',
                   }}
                 >
                   {fullName}
                 </Typography>
               </StyledLink>
-              <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 700 }}>
+              <Typography variant='caption' sx={{ color: 'text.secondary' }}>
                 @{displayData.username}
               </Typography>
             </Box>
@@ -127,112 +114,50 @@ const TeacherMobileCard = React.memo(
           sx={{
             display: 'grid',
             gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-            gap: 1.5,
+            gap: 2,
           }}
         >
-          <Box
-            sx={{
-              minHeight: 72,
-              p: 1.75,
-              borderRadius: 2,
-              border: (theme) =>
-                `1px solid ${alpha(theme.palette.info.main, theme.palette.mode === 'dark' ? 0.2 : 0.14)}`,
-              bgcolor: (theme) => alpha(theme.palette.info.main, theme.palette.mode === 'dark' ? 0.1 : 0.065),
-            }}
-          >
+          <Box>
             <InfoLabel>บทบาท</InfoLabel>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              {USER_ROLE_ICONS[roleKey]}
-              <Typography variant='body2' sx={{ fontWeight: 600 }}>
-                {userRoleType[role] ?? 'ไม่ระบุ'}
-              </Typography>
-            </Box>
+            <Typography variant='body2'>{userRoleType[role] ?? 'ไม่ระบุ'}</Typography>
           </Box>
 
-          <Box
-            sx={{
-              minHeight: 72,
-              p: 1.75,
-              borderRadius: 2,
-              border: (theme) =>
-                `1px solid ${alpha(theme.palette.success.main, theme.palette.mode === 'dark' ? 0.2 : 0.14)}`,
-              bgcolor: (theme) => alpha(theme.palette.success.main, theme.palette.mode === 'dark' ? 0.1 : 0.065),
-            }}
-          >
+          <Box>
             <InfoLabel>สถานะ</InfoLabel>
-            <CustomChip
-              skin='light'
-              size='small'
-              label={userStatusType[teacher.status as string]}
-              color={USER_STATUS_COLORS[status]}
-              sx={{ color: 'text.primary' }}
-            />
+            {status === 'active' ? (
+              <Typography variant='body2'>{statusLabel}</Typography>
+            ) : (
+              <CustomChip
+                skin='light'
+                size='small'
+                label={statusLabel}
+                color={USER_STATUS_COLORS[status]}
+                sx={{ color: 'text.primary' }}
+              />
+            )}
           </Box>
 
-          <Box
-            sx={{
-              minHeight: 72,
-              p: 1.75,
-              borderRadius: 2,
-              border: (theme) =>
-                `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.2 : 0.12)}`,
-              bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.1 : 0.055),
-            }}
-          >
+          <Box>
             <InfoLabel>เข้าใช้งาน</InfoLabel>
-            <Typography variant='body2' sx={{ fontWeight: 600 }}>
-              {loginCount} วัน
-            </Typography>
+            <Typography variant='body2'>{loginCount} วัน</Typography>
           </Box>
 
-          <Box
-            sx={{
-              minHeight: 72,
-              p: 1.75,
-              borderRadius: 2,
-              border: (theme) =>
-                `1px solid ${alpha(teacherOnClassroom.length > 0 ? theme.palette.success.main : theme.palette.divider, teacherOnClassroom.length > 0 ? (theme.palette.mode === 'dark' ? 0.22 : 0.16) : 1)}`,
-              bgcolor: (theme) =>
-                teacherOnClassroom.length > 0
-                  ? alpha(theme.palette.success.main, theme.palette.mode === 'dark' ? 0.12 : 0.075)
-                  : alpha(theme.palette.action.disabled, theme.palette.mode === 'dark' ? 0.08 : 0.05),
-            }}
-          >
+          <Box>
             <InfoLabel>ครูประจำชั้น</InfoLabel>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
               <Box component='span' sx={visuallyHidden}>
                 {getClassroomListText(teacher.classroomNames || [])}
               </Box>
-              <Badge
-                badgeContent={teacherOnClassroom.length}
-                showZero
-                sx={{
-                  // สีขาวบนสีหลักของธีมคอนทราสต์ 2.4:1 ต่ำกว่าเกณฑ์ 4.5:1 จึงใช้คู่สีของตัวอักษรหลักแทน
-                  '& .MuiBadge-badge': {
-                    fontSize: 8,
-                    height: 16,
-                    minWidth: 16,
-                    color: 'background.paper',
-                    bgcolor: 'text.primary',
-                  },
-                }}
-              >
-                <SchoolOutline sx={{ fontSize: 20, color: classroomColor }} />
-              </Badge>
+              <Typography variant='body2' aria-hidden='true'>
+                {teacherOnClassroom.length} ห้อง
+              </Typography>
               <IconButton
+                id={`teacher-card-add-classroom-${teacher.id}`}
                 size='small'
                 onClick={() => onAddClassroom(teacher)}
-                sx={{
-                  p: 0.75,
-                  border: (theme) => `1px solid ${alpha(theme.palette.success.main, 0.22)}`,
-                  bgcolor: (theme) => alpha(theme.palette.success.main, 0.1),
-                  '&:hover': {
-                    bgcolor: (theme) => alpha(theme.palette.success.main, 0.16),
-                  },
-                }}
                 aria-label='เพิ่มห้องที่ปรึกษา'
               >
-                <BriefcasePlusOutline fontSize='small' sx={{ color: 'success.main' }} />
+                <BriefcasePlusOutline fontSize='small' />
               </IconButton>
             </Box>
           </Box>

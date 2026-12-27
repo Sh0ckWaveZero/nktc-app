@@ -47,7 +47,6 @@ import { exchangeBetterAuthSession } from '@/libs/better-auth/exchange-session';
 import { toast } from 'react-toastify';
 
 // ** Components
-import FooterIllustrationsV1 from '@/views/pages/auth/FooterIllustration';
 
 // ** Types
 type LoginFormData = z.infer<typeof VALIDATION_SCHEMA>;
@@ -110,8 +109,8 @@ const Card = styled(MuiCard)<CardProps>(({ theme }) => ({
     maxWidth: '28rem',
     minHeight: 'auto',
     height: 'auto',
-    boxShadow: theme.shadows[8],
-    borderRadius: Number(theme.shape.borderRadius) * 2,
+    boxShadow: theme.shadows[1],
+    borderRadius: theme.shape.borderRadius,
   },
   [theme.breakpoints.up('md')]: {
     width: '28rem',
@@ -168,26 +167,13 @@ const WelcomeText = () => (
       component='h1'
       sx={{
         fontWeight: 600,
-        marginBottom: { xs: 0.5, sm: 1 },
         color: 'text.primary',
         fontSize: { xs: '0.9375rem', sm: '1.0625rem', md: '1.1875rem', lg: '1.3125rem' },
         lineHeight: { xs: 1.4, sm: 1.5 },
         textWrap: 'balance',
       }}
     >
-      ยินดีต้อนรับสู่ ระบบช่วยเหลือผู้เรียน
-    </Typography>
-    <Typography
-      id='login-welcome-subtitle'
-      variant='body2'
-      sx={{
-        color: 'text.secondary',
-        fontSize: { xs: '0.75rem', sm: '0.8125rem', md: '0.875rem', lg: '0.9375rem' },
-        lineHeight: { xs: 1.5, sm: 1.6 },
-        textWrap: 'pretty',
-      }}
-    >
-      กรุณาลงชื่อเข้าใช้บัญชีของคุณและเริ่มการใช้งาน
+      ระบบช่วยเหลือผู้เรียน
     </Typography>
   </Box>
 );
@@ -359,7 +345,7 @@ const SubmitButton = ({ isLoading }: SubmitButtonProps) => (
         กำลังเข้าสู่ระบบ&#x2026;
       </>
     ) : (
-      'ลงชื่อเข้าใช้'
+      'เข้าสู่ระบบ'
     )}
   </Button>
 );
@@ -443,6 +429,7 @@ const MfaForm = ({
     <FormControlLabel
       control={
         <Checkbox
+          id='login-mfa-trust-device'
           checked={trustDevice}
           onChange={(event) => onTrustDeviceChange(event.target.checked)}
           slotProps={{ input: { 'aria-label': 'เชื่อถืออุปกรณ์นี้ 30 วัน' } }}
@@ -464,10 +451,10 @@ const MfaForm = ({
         {isLoading ? <CircularProgress size={20} color='inherit' aria-label='กำลังตรวจสอบ' /> : 'ยืนยันและเข้าสู่ระบบ'}
       </Button>
     ) : null}
-    <Button fullWidth type='button' onClick={onToggleBackupCode} disabled={isLoading}>
+    <Button id='login-mfa-toggle-backup' fullWidth type='button' onClick={onToggleBackupCode} disabled={isLoading}>
       {isBackupCode ? 'ใช้รหัสจากแอปยืนยันตัวตน' : 'ใช้รหัสสำรอง'}
     </Button>
-    <Button fullWidth type='button' color='secondary' onClick={onBack} disabled={isLoading}>
+    <Button id='login-mfa-back' fullWidth type='button' color='secondary' onClick={onBack} disabled={isLoading}>
       กลับไปหน้าเข้าสู่ระบบ
     </Button>
   </Box>
@@ -680,7 +667,6 @@ const LoginPage = () => {
             borderColor: 'divider',
             borderRadius: '50%',
             bgcolor: 'background.paper',
-            boxShadow: 1,
           }}
         >
           <ModeToggler settings={settings} saveSettings={saveSettings} />
@@ -786,10 +772,6 @@ const LoginPage = () => {
             </Box>
           </CardContent>
         </Card>
-
-        <Box id='login-footer-illustration' sx={{ display: { xs: 'none', md: 'block' } }}>
-          <FooterIllustrationsV1 />
-        </Box>
       </Box>
     </>
   );

@@ -1,22 +1,19 @@
 import Icon from '@/@core/components/icon';
-import { FilterGrid, SectionBox, SectionDescription, SectionTitle } from '@/@core/components/filter-panel';
+import { FilterGrid } from '@/@core/components/filter-panel';
 import {
   AppFilterTextField,
   AppFilterFormControl,
   AppFilterAutocomplete,
   AppFilterSelect,
 } from '@/@core/components/form';
-import { ActiveToolButton, ToolButton, ToolButtonSlot, ToolDivider } from '@/@core/components/toolbar';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import OutlinedInput from '@mui/material/OutlinedInput';
-import Stack from '@mui/material/Stack';
-import Tooltip from '@mui/material/Tooltip';
 import Grid from '@mui/material/Grid';
-import { alpha, styled } from '@mui/material/styles';
 import { Close } from '@mui/icons-material';
 import Link from 'next/link';
 import { ChangeEvent, memo, useMemo, useRef } from 'react';
@@ -50,18 +47,6 @@ interface TableHeaderProps {
   isPromoting?: boolean;
   isDeleting?: boolean;
 }
-
-const TOOLBAR_RADIUS = 14;
-
-const getToolbarSurfaceColor = (theme: any) =>
-  theme.palette.mode === 'dark'
-    ? alpha(theme.palette.background.paper, 0.04)
-    : alpha(theme.palette.background.paper, 0.98);
-
-const LinkStyled = styled(Link)(({ theme }) => ({
-  textDecoration: 'none',
-  color: theme.palette.primary.main,
-}));
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -144,154 +129,86 @@ const TableHeader = memo((props: TableHeaderProps) => {
       }}
     >
       <Grid size={12}>
-        <SectionBox id='student-list-filter-surface'>
-          <Stack
-            id='student-list-toolbar-row'
-            direction={{ xs: 'column', sm: 'row' }}
-            sx={{
-              alignItems: { xs: 'stretch', sm: 'flex-start', lg: 'center' },
-              justifyContent: 'space-between',
-              gap: { xs: 1.75, sm: 2 },
-              mb: { xs: 2, sm: 2.75 },
-            }}
+        <Box id='student-list-filter-surface'>
+          <Box
+            id='student-list-tools-surface'
+            sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 1, mb: 4 }}
           >
-            <Box sx={{ minWidth: 0, maxWidth: { xs: '100%', lg: 720 } }}>
-              <SectionTitle>ค้นหาและกรอง</SectionTitle>
-              <SectionDescription variant='body2'>
-                เลือกห้องเรียน ค้นหาจากรหัส หรือพิมพ์ชื่อเพื่อเข้าถึงข้อมูลนักเรียนได้เร็วขึ้น
-              </SectionDescription>
-            </Box>
-
-            <Box
-              id='student-list-tools-surface'
-              sx={{
-                display: 'inline-flex',
-                alignItems: 'stretch',
-                overflow: 'hidden',
-                borderRadius: TOOLBAR_RADIUS,
-                bgcolor: (theme) => getToolbarSurfaceColor(theme),
-                border: (theme) =>
-                  `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.24 : 0.18)}`,
-                boxShadow: (theme) =>
-                  theme.palette.mode === 'dark'
-                    ? `inset 0 1px 0 ${alpha(theme.palette.common.white, 0.04)}`
-                    : `0 8px 20px ${alpha(theme.palette.primary.main, 0.06)}`,
-                width: { xs: '100%', sm: 'auto' },
-                maxWidth: { xs: '100%', sm: 'none' },
-                justifyContent: 'stretch',
-                alignSelf: { xs: 'stretch', sm: 'flex-start' },
-              }}
+            {onBulkPromote && (
+              <Button
+                id='bulk-promote-button'
+                size='small'
+                startIcon={<Icon icon='tabler:arrow-up' />}
+                disabled={isPromoting}
+                onClick={onBulkPromote}
+              >
+                เลื่อนชั้นนักเรียน
+              </Button>
+            )}
+            {onBulkGraduate && (
+              <Button
+                id='bulk-graduate-button'
+                size='small'
+                startIcon={<Icon icon='tabler:school' />}
+                onClick={onBulkGraduate}
+              >
+                จบการศึกษาทั้งห้อง
+              </Button>
+            )}
+            {canImportStudents && (
+              <>
+                <input ref={fileInputRef} hidden type='file' accept='.xlsx' onChange={handleFileChange} />
+                <Button
+                  id='download-student-template-button'
+                  size='small'
+                  startIcon={<Icon icon='tabler:file-download' />}
+                  disabled={isImportingStudents || isDownloadingTemplate || isExportingStudents}
+                  onClick={() => void onDownloadTemplate()}
+                >
+                  ดาวน์โหลดแบบฟอร์ม
+                </Button>
+                <Button
+                  id='import-student-button'
+                  size='small'
+                  startIcon={<Icon icon='tabler:file-import' />}
+                  disabled={isImportingStudents || isDownloadingTemplate || isExportingStudents}
+                  onClick={handleSelectImportFile}
+                >
+                  นำเข้า Excel
+                </Button>
+                <Button
+                  id='export-student-button'
+                  size='small'
+                  startIcon={<Icon icon='tabler:file-export' />}
+                  disabled={isImportingStudents || isDownloadingTemplate || isExportingStudents || !students.length}
+                  onClick={() => void onExportStudents()}
+                >
+                  ส่งออก Excel
+                </Button>
+              </>
+            )}
+            {onDeleteAll && (
+              <Button
+                id='delete-all-students-button'
+                size='small'
+                color='error'
+                startIcon={<Icon icon='tabler:trash' />}
+                disabled={isDeleting}
+                onClick={onDeleteAll}
+              >
+                ลบนักเรียนทั้งห้อง
+              </Button>
+            )}
+            <Button
+              id='add-student-button'
+              component={Link}
+              href='/apps/student/add'
+              variant='contained'
+              startIcon={<Icon icon='tabler:plus' />}
             >
-              {canImportStudents && (
-                <>
-                  <Tooltip title={isDownloadingTemplate ? 'กำลังดาวน์โหลด Template' : 'ดาวน์โหลด Template'}>
-                    <ToolButtonSlot>
-                      <ToolButton
-                        id='download-student-template-button'
-                        disabled={isDownloadingTemplate || isImportingStudents || isExportingStudents}
-                        onClick={() => void onDownloadTemplate()}
-                      >
-                        <Icon icon='tabler:file-download' />
-                      </ToolButton>
-                    </ToolButtonSlot>
-                  </Tooltip>
-
-                  <ToolDivider />
-
-                  <Tooltip title={isExportingStudents ? 'กำลัง Export ข้อมูล' : 'Export ข้อมูลนักเรียน'}>
-                    <ToolButtonSlot>
-                      <ToolButton
-                        id='export-student-button'
-                        disabled={
-                          isExportingStudents || isImportingStudents || isDownloadingTemplate || !students.length
-                        }
-                        onClick={() => void onExportStudents()}
-                      >
-                        <Icon icon='tabler:database-export' />
-                      </ToolButton>
-                    </ToolButtonSlot>
-                  </Tooltip>
-
-                  <ToolDivider />
-
-                  <input ref={fileInputRef} hidden type='file' accept='.xlsx' onChange={handleFileChange} />
-
-                  <Tooltip title={isImportingStudents ? 'กำลัง Import ไฟล์' : 'Import ไฟล์ XLSX'}>
-                    <ToolButtonSlot>
-                      <ToolButton
-                        id='import-student-button'
-                        disabled={isImportingStudents || isDownloadingTemplate || isExportingStudents}
-                        onClick={handleSelectImportFile}
-                      >
-                        <Icon icon='tabler:file-import' />
-                      </ToolButton>
-                    </ToolButtonSlot>
-                  </Tooltip>
-
-                  <ToolDivider />
-                </>
-              )}
-
-              {onBulkGraduate && (
-                <>
-                  <Tooltip title='จบการศึกษาทั้งห้อง'>
-                    <ToolButtonSlot>
-                      <ToolButton id='bulk-graduate-button' onClick={onBulkGraduate}>
-                        <Icon icon='tabler:school' />
-                      </ToolButton>
-                    </ToolButtonSlot>
-                  </Tooltip>
-                  <ToolDivider />
-                </>
-              )}
-
-              {onBulkPromote && (
-                <>
-                  <Tooltip title={isPromoting ? 'กำลังเลื่อนชั้น...' : 'เลื่อนชั้นนักเรียน'}>
-                    <ToolButtonSlot>
-                      <ToolButton id='bulk-promote-button' onClick={onBulkPromote} disabled={isPromoting}>
-                        <Icon icon='tabler:arrow-up' />
-                      </ToolButton>
-                    </ToolButtonSlot>
-                  </Tooltip>
-                  <ToolDivider />
-                </>
-              )}
-
-              {onDeleteAll && (
-                <>
-                  <Tooltip title={isDeleting ? 'กำลังลบ...' : 'ลบนักเรียนทั้งหมดในห้อง'}>
-                    <ToolButtonSlot>
-                      <ToolButton
-                        id='delete-all-students-button'
-                        onClick={onDeleteAll}
-                        disabled={isDeleting}
-                        sx={{
-                          color: 'error.main',
-                          '&:hover': {
-                            backgroundColor: (theme) => alpha(theme.palette.error.main, 0.12),
-                          },
-                        }}
-                      >
-                        <Icon icon='tabler:trash' />
-                      </ToolButton>
-                    </ToolButtonSlot>
-                  </Tooltip>
-                  <ToolDivider />
-                </>
-              )}
-
-              <Tooltip title='เพิ่มนักเรียน'>
-                <LinkStyled href='/apps/student/add' passHref>
-                  <ToolButtonSlot>
-                    <ActiveToolButton id='add-student-button'>
-                      <Icon icon='line-md:account-add' />
-                    </ActiveToolButton>
-                  </ToolButtonSlot>
-                </LinkStyled>
-              </Tooltip>
-            </Box>
-          </Stack>
+              เพิ่มนักเรียน
+            </Button>
+          </Box>
 
           <Grid container spacing={{ xs: 1.5, sm: 2 }}>
             <FilterGrid id='student-list-student-id-filter' size={{ xs: 12, md: 3 }}>
@@ -311,7 +228,7 @@ const TableHeader = memo((props: TableHeaderProps) => {
                           size='small'
                           edge='end'
                           onClick={() => onHandleStudentId('')}
-                          aria-label='clear student id'
+                          aria-label='ล้างรหัสนักเรียน'
                         >
                           <Close fontSize='small' />
                         </IconButton>
@@ -422,7 +339,7 @@ const TableHeader = memo((props: TableHeaderProps) => {
                               size='small'
                               edge='end'
                               onClick={() => onStatusChange('')}
-                              aria-label='clear student status'
+                              aria-label='ล้างสถานะนักเรียน'
                             >
                               <Close fontSize='small' />
                             </IconButton>
@@ -440,7 +357,7 @@ const TableHeader = memo((props: TableHeaderProps) => {
               </AppFilterFormControl>
             </FilterGrid>
           </Grid>
-        </SectionBox>
+        </Box>
       </Grid>
     </Grid>
   );

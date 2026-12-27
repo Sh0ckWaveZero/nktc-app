@@ -146,6 +146,7 @@ export const useCheckInReportsByClassrooms = (params?: { teacherId?: string; cla
     data: aggregateCheckInReports(results.map((result) => result.data)),
     isLoading: results.some((result) => result.isLoading),
     isFetching: results.some((result) => result.isFetching),
+    isError: results.some((result) => result.isError),
   };
 };
 

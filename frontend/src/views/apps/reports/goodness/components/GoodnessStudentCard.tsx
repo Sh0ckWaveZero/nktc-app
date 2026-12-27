@@ -1,10 +1,9 @@
 'use client';
 
-import { Card, CardContent, Box, Typography, Button, Chip } from '@mui/material';
+import { Card, CardContent, Box, Typography, Button } from '@mui/material';
 import { useMediaQuery, useTheme } from '@mui/material';
 import { useMemo } from 'react';
 import RenderAvatar from '@/@core/components/avatar';
-import IconifyIcon from '@/@core/components/icon';
 
 interface GoodnessStudentCardProps {
   student: any;
@@ -23,7 +22,6 @@ const GoodnessStudentCard = ({ student, onDetailClick }: GoodnessStudentCardProp
     cardPadding: isMobile ? 2 : 3,
     buttonSize: 'small' as 'small' | 'medium',
     buttonFontSize: isMobile ? '0.8rem' : '0.875rem',
-    chipSize: (isMobile ? 'small' : 'medium') as 'small' | 'medium',
   };
 
   // Cache student info to avoid recalculating on every render
@@ -71,9 +69,6 @@ const GoodnessStudentCard = ({ student, onDetailClick }: GoodnessStudentCardProp
       id={`goodness-student-card-${student.id || student.studentId}`}
       sx={{
         mb: responsiveConfig.isSmallMobile ? 1 : 1.5,
-        border: 1,
-        borderColor: 'divider',
-        backgroundColor: 'background.paper',
       }}
     >
       <CardContent
@@ -114,17 +109,13 @@ const GoodnessStudentCard = ({ student, onDetailClick }: GoodnessStudentCardProp
               {studentInfo.classroom}
             </Typography>
           </Box>
-          <Chip
+          <Typography
             id={`goodness-student-score-${student.id || student.studentId}`}
-            label={`${studentInfo.score} คะแนน`}
-            color='warning'
-            size={responsiveConfig.chipSize}
-            sx={{
-              minWidth: { xs: 80, sm: 100 },
-              fontWeight: 600,
-              fontSize: { xs: '0.75rem', sm: '0.875rem' },
-            }}
-          />
+            variant='body2'
+            sx={{ flexShrink: 0, fontWeight: 500 }}
+          >
+            {studentInfo.score} คะแนน
+          </Typography>
         </Box>
 
         <Box
@@ -137,22 +128,19 @@ const GoodnessStudentCard = ({ student, onDetailClick }: GoodnessStudentCardProp
         >
           <Button
             id={`goodness-student-detail-btn-${student.id || student.studentId}`}
-            variant='contained'
-            color='success'
+            variant='outlined'
             size={responsiveConfig.buttonSize}
             onClick={() => {
-              console.log('Mobile card clicked - student:', student);
               // Pass the entire student object as it contains the goodness record with student data
               onDetailClick(student);
             }}
             fullWidth
-            startIcon={<IconifyIcon icon={'mdi:timeline-check-outline'} width={18} height={18} />}
             sx={{
               fontSize: responsiveConfig.buttonFontSize,
               fontWeight: 500,
             }}
           >
-            รายละเอียด
+            ดูรายละเอียด
           </Button>
         </Box>
       </CardContent>

@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { Button, Tooltip, Typography } from '@mui/material';
-import TimelineCheckOutline from 'mdi-material-ui/TimelineCheckOutline';
 import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
 import type { GoodnessSummaryRecord, GoodnessSummaryRow } from '@/hooks/queries/useGoodness';
 
@@ -99,25 +98,13 @@ export const useGoodnessSummaryColumns = ({
         hideSortIcons: true,
         align: 'center',
         renderCell: ({ row }: CellType) => (
-          <Tooltip title={'รายละเอียด'} arrow>
-            <span>
-              <Button
-                aria-label='more'
-                aria-controls='long-menu'
-                aria-haspopup='true'
-                onClick={() => onOpenRecords(row.records)}
-                variant='contained'
-                startIcon={<TimelineCheckOutline sx={{ fontSize: 20 }} />}
-                size='medium'
-                color='success'
-                sx={{ color: 'text.secondary' }}
-              >
-                <Typography variant='subtitle2' sx={CELL_TEXT_SX}>
-                  รายละเอียด
-                </Typography>
-              </Button>
-            </span>
-          </Tooltip>
+          <Button
+            id={`goodness-summary-detail-button-${row.studentKey}`}
+            variant='text'
+            onClick={() => onOpenRecords(row.records)}
+          >
+            ดูรายละเอียด
+          </Button>
         ),
       },
       {

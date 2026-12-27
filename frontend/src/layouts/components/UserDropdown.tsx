@@ -1,10 +1,9 @@
 'use client';
 
-import { AccountOutline, CogOutline, EmailOutline, LogoutVariant } from 'mdi-material-ui';
+import { AccountOutline, EmailOutline, LogoutVariant } from 'mdi-material-ui';
 import React, { SyntheticEvent, useState } from 'react';
 
-import { Avatar, CircularProgress } from '@mui/material';
-import Badge from '@mui/material/Badge';
+import { CircularProgress, IconButton } from '@mui/material';
 import Box from '@mui/material/Box';
 import CustomAvatar from '@/@core/components/mui/avatar';
 import Divider from '@mui/material/Divider';
@@ -13,24 +12,14 @@ import MenuItem from '@mui/material/MenuItem';
 import { Settings } from '@/@core/context/settingsContext';
 import Typography from '@mui/material/Typography';
 import { getInitials } from '@/@core/utils/get-initials';
-import { styled } from '@mui/material/styles';
+import { userRoleType } from '@/@core/utils/types';
 import { useAuth } from '@/hooks/useAuth';
-import { useRole } from '@/hooks/useRole';
 import useImageQuery from '@/hooks/useImageQuery';
 import { useRouter } from 'next/navigation';
 
 interface Props {
   settings: Settings;
 }
-
-// ** Styled Components
-const BadgeContentSpan = styled('span')(({ theme }) => ({
-  width: 8,
-  height: 8,
-  borderRadius: '50%',
-  backgroundColor: theme.palette.success.main,
-  boxShadow: `0 0 0 2px ${theme.palette.background.paper}`,
-}));
 
 const UserDropdown = (props: Props) => {
   // ** Props
@@ -42,7 +31,6 @@ const UserDropdown = (props: Props) => {
   // ** Hooks
   const router = useRouter();
   const { user, logout } = useAuth();
-  const { isAdmin } = useRole();
 
   // ** Vars
   const { direction } = settings;
@@ -79,51 +67,37 @@ const UserDropdown = (props: Props) => {
     handleDropdownClose('/login');
   };
 
-  const customAvatar = (row: any) => {
-    if (row?.avatar) {
-      {
-        return isLoading ? (
-          <CircularProgress
-            size={40}
-            sx={{
-              mr: (theme) => theme.spacing(6.25),
-            }}
-          />
-        ) : (
-          <CustomAvatar src={image as string} sx={{ width: 40, height: 40 }} />
-        );
-      }
-    } else {
-      return (
-        <CustomAvatar skin='light' color={row?.avatarColor || 'primary'} sx={{ width: 40, height: 40 }}>
-          {getInitials(row?.firstName + ' ' + row?.lastName)}
-        </CustomAvatar>
+  const account = user?.account;
+  const fullName = [account?.firstName, account?.lastName].filter(Boolean).join(' ');
+
+  const renderAvatar = () => {
+    if (account?.avatar) {
+      return isLoading ? (
+        <CircularProgress size={40} />
+      ) : (
+        <CustomAvatar src={image as string} sx={{ width: 40, height: 40 }} />
       );
     }
-  };
 
-  const avatarAccount = () => {
-    return isAdmin ? (
-      <Avatar alt={user?.username} src='/images/avatars/1.png' sx={{ width: '2.5rem', height: '2.5rem' }} />
-    ) : (
-      customAvatar(user?.account)
+    return (
+      <CustomAvatar skin='light' color='primary' sx={{ width: 40, height: 40 }}>
+        {getInitials(fullName || user?.username || '')}
+      </CustomAvatar>
     );
   };
 
   return (
     <React.Fragment>
-      <Badge
-        overlap='circular'
+      <IconButton
+        id='user-menu-button'
+        aria-label='เมนูบัญชีผู้ใช้'
+        aria-haspopup='menu'
+        aria-expanded={Boolean(anchorEl)}
         onClick={handleDropdownOpen}
-        sx={{ ml: 2, mr: 3, cursor: 'pointer' }}
-        badgeContent={<BadgeContentSpan />}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'right',
-        }}
+        sx={{ ml: 2, mr: 3, p: 0 }}
       >
-        {avatarAccount()}
-      </Badge>
+        {renderAvatar()}
+      </IconButton>
       <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
@@ -140,16 +114,7 @@ const UserDropdown = (props: Props) => {
       >
         <Box sx={{ pt: 2, pb: 3, px: 4 }}>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            <Badge
-              overlap='circular'
-              badgeContent={<BadgeContentSpan />}
-              anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'right',
-              }}
-            >
-              {avatarAccount()}
-            </Badge>
+            {renderAvatar()}
             <Box
               sx={{
                 ml: 3,
@@ -159,35 +124,33 @@ const UserDropdown = (props: Props) => {
               }}
             >
               <Typography variant={'button'} sx={{ fontWeight: 600 }}>
-                {user?.account ? user?.account?.firstName + ' ' + user?.account?.lastName : '-'}
+                {fullName || '-'}
               </Typography>
-              <Typography variant='body2' sx={{ fontSize: '0.8rem', color: 'text.disabled' }}>
-                {user?.role ?? '-'}
+              <Typography variant='body2' sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+                {userRoleType[user?.role ?? ''] ?? '-'}
               </Typography>
             </Box>
           </Box>
         </Box>
         <Divider sx={{ mt: 0, mb: 1 }} />
-        <MenuItem sx={{ p: 0 }} onClick={() => handleDropdownClose('/pages/account-settings')}>
+        <MenuItem
+          id='user-menu-account-settings'
+          sx={{ p: 0 }}
+          onClick={() => handleDropdownClose('/pages/account-settings')}
+        >
           <Box sx={styles}>
             <AccountOutline sx={{ mr: 2 }} />
             ข้อมูลส่วนตัว
           </Box>
         </MenuItem>
-        <MenuItem sx={{ p: 0 }} onClick={() => handleDropdownClose('/pages/history')}>
+        <MenuItem id='user-menu-history' sx={{ p: 0 }} onClick={() => handleDropdownClose('/pages/history')}>
           <Box sx={styles}>
             <EmailOutline sx={{ mr: 2 }} />
             ประวัติการใช้งาน
           </Box>
         </MenuItem>
-        <MenuItem sx={{ p: 0 }} onClick={() => handleDropdownClose()}>
-          <Box sx={styles}>
-            <CogOutline sx={{ mr: 2 }} />
-            การตั้งค่า
-          </Box>
-        </MenuItem>
         <Divider />
-        <MenuItem sx={{ py: 2 }} onClick={handleLogout}>
+        <MenuItem id='user-menu-logout' sx={{ py: 2 }} onClick={handleLogout}>
           <LogoutVariant
             sx={{
               mr: 2,

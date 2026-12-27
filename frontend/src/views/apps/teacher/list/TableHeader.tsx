@@ -7,7 +7,6 @@ import Box from '@mui/material/Box';
 import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
-import { alpha } from '@mui/material/styles';
 import { visuallyHidden } from '@mui/utils';
 import {
   AccountPlusOutline,
@@ -18,7 +17,6 @@ import {
   Magnify,
 } from 'mdi-material-ui';
 
-const TOOLBAR_RADIUS = 14;
 const TOOL_ICON_FONT_SIZE = 18;
 
 interface TableHeaderProps {
@@ -48,9 +46,9 @@ const getActiveStatus = ({
   TableHeaderProps,
   'isDownloadingTemplate' | 'isResettingLoginDays' | 'isExporting' | 'isImporting'
 >): string => {
-  if (isDownloadingTemplate) return 'กำลังดาวน์โหลด Template';
+  if (isDownloadingTemplate) return 'กำลังดาวน์โหลดแบบฟอร์ม';
   if (isImporting) return 'กำลังนำเข้าข้อมูล';
-  if (isExporting) return 'กำลัง export ข้อมูล';
+  if (isExporting) return 'กำลังส่งออกข้อมูล';
   if (isResettingLoginDays) return 'กำลังรีเซตวันเข้าใช้งาน';
 
   return '';
@@ -75,9 +73,9 @@ const TableHeader = ({
 }: TableHeaderProps) => {
   const busy = isDownloadingTemplate || isResettingLoginDays || isExporting || isImporting;
 
-  const downloadLabel = isDownloadingTemplate ? 'กำลังดาวน์โหลด...' : 'ดาวน์โหลด Template';
+  const downloadLabel = isDownloadingTemplate ? 'กำลังดาวน์โหลด...' : 'ดาวน์โหลดแบบฟอร์ม';
   const importLabel = isImporting ? 'กำลังนำเข้า...' : 'นำเข้าข้อมูล (.xlsx)';
-  const exportLabel = isExporting ? 'กำลัง export...' : !canExport ? 'ไม่มีข้อมูลสำหรับ export' : 'Export ข้อมูล (.xlsx)';
+  const exportLabel = isExporting ? 'กำลังส่งออก...' : !canExport ? 'ไม่มีข้อมูลสำหรับส่งออก' : 'ส่งออกข้อมูล (.xlsx)';
   const resetLabel = isResettingLoginDays
     ? 'กำลังรีเซตวันเข้าใช้งาน...'
     : !canResetLoginDays
@@ -124,24 +122,15 @@ const TableHeader = ({
             }}
           />
 
-          <Stack direction='row' sx={{ alignItems: 'center', gap: 1.5, ml: { sm: 'auto' } }}>
+          <Stack
+            direction='row'
+            sx={{ flexWrap: { xs: 'wrap', sm: 'nowrap' }, alignItems: 'center', gap: 1.5, ml: { sm: 'auto' } }}
+          >
             <Box
               id='teacher-list-tools-surface'
               sx={{
                 display: 'inline-flex',
                 alignItems: 'stretch',
-                overflow: 'hidden',
-                borderRadius: TOOLBAR_RADIUS,
-                bgcolor: (theme) =>
-                  theme.palette.mode === 'dark'
-                    ? alpha(theme.palette.background.paper, 0.04)
-                    : alpha(theme.palette.background.paper, 0.98),
-                border: (theme) =>
-                  `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.24 : 0.18)}`,
-                boxShadow: (theme) =>
-                  theme.palette.mode === 'dark'
-                    ? `inset 0 1px 0 ${alpha(theme.palette.common.white, 0.04)}`
-                    : `0 8px 20px ${alpha(theme.palette.primary.main, 0.06)}`,
                 width: { xs: '100%', sm: 'auto' },
               }}
             >

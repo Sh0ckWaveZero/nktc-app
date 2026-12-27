@@ -1,12 +1,10 @@
 'use client';
 
-import { Avatar, Box, Button, Card, CardHeader, Typography, Paper, CircularProgress } from '@mui/material';
+import { Box, Button, Card, CardHeader, Typography, Paper, CircularProgress } from '@mui/material';
 import React, { useState, useEffect, useMemo } from 'react';
 
-import { AccountEditOutline } from 'mdi-material-ui';
 import DialogAddCard from '@/views/apps/record-badness/DialogAddCard';
 import Grid from '@mui/material/Grid';
-import { HiOutlineThumbDown } from 'react-icons/hi';
 import Link from 'next/link';
 import RenderAvatar from '@/@core/components/avatar';
 import TableHeader from '@/views/apps/record-goodness/TableHeader';
@@ -148,15 +146,7 @@ const RecordBadnessIndividualPage = () => {
       <Grid container spacing={6}>
         <Grid size={12}>
           <Card>
-            <CardHeader
-              avatar={
-                <Avatar sx={{ color: 'primary.main' }} aria-label='recipe'>
-                  <HiOutlineThumbDown />
-                </Avatar>
-              }
-              sx={{ color: 'text.primary' }}
-              title={`บันทึกพฤติกรรมที่ไม่เหมาะสม ${students?.length ?? 0} คน`}
-            />
+            <CardHeader sx={{ color: 'text.primary' }} title='บันทึกพฤติกรรมที่ไม่เหมาะสม' />
             {students && (
               <TableHeader
                 fullName={fullName}
@@ -235,7 +225,7 @@ const RecordBadnessIndividualPage = () => {
                             color: 'text.primary',
                           }}
                         >
-                          บันทึก
+                          ดำเนินการ
                         </Typography>
                       </TableCellHeaderCustom>
                     </TableHeaderRowCustom>
@@ -356,8 +346,8 @@ const RecordBadnessIndividualPage = () => {
                               }}
                             >
                               <Button
-                                color='error'
-                                variant='contained'
+                                id={`record-badness-individual-open-dialog-button-${id}`}
+                                variant='outlined'
                                 size='small'
                                 onClick={() => {
                                   setSelectedStudent({
@@ -372,9 +362,8 @@ const RecordBadnessIndividualPage = () => {
                                   });
                                   setOpenDialog(true);
                                 }}
-                                startIcon={<AccountEditOutline fontSize='small' />}
                               >
-                                บันทึก
+                                บันทึกพฤติกรรม
                               </Button>
                             </TableCellCustom>
                           </TableRowCustom>

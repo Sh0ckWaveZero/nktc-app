@@ -6,7 +6,6 @@ import {
   CardHeader,
   Card,
   Grid,
-  Avatar,
   CardContent,
   Button,
   Dialog,
@@ -27,7 +26,6 @@ import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay
 import { isEmpty } from '@/@core/utils/utils';
 import { AbilityContext } from '@/layouts/components/acl/Can';
 import { useRouter } from 'next/navigation';
-import { BsCalendar2Date } from 'react-icons/bs';
 import TableHeaderDaily from '@/views/apps/reports/check-in/TableHeaderDaily';
 import {
   AccountCancelOutline,
@@ -418,8 +416,9 @@ const ActivityCheckInDailyReportPage = () => {
         const { status } = row.student;
         return (
           <Button
+            id={`edit-flagpole-check-in-button-${row.id}`}
             disabled={status === 'internship'}
-            variant='contained'
+            variant='text'
             startIcon={<AccountEditOutline fontSize='small' />}
             onClick={() => handleOpenEditCheckIn({ ...row, classroomName: defaultClassroom, reportCheckInData })}
           >
@@ -438,11 +437,6 @@ const ActivityCheckInDailyReportPage = () => {
           <Grid size={12}>
             <Card>
               <CardHeader
-                avatar={
-                  <Avatar sx={{ color: 'primary.main' }} aria-label='recipe'>
-                    <BsCalendar2Date />
-                  </Avatar>
-                }
                 sx={{ color: 'text.primary' }}
                 title='รายงานการเช็คชื่อหน้าเสาธง'
                 subheader={`${new Date(selectedDate as Date).toLocaleDateString('th-TH', {
@@ -532,11 +526,20 @@ const ActivityCheckInDailyReportPage = () => {
                 </DialogContentText>
               </DialogContent>
               <DialogActions className='dialog-actions-dense'>
-                <Button color='secondary' onClick={handleCloseDeletedConfirm}>
+                <Button
+                  id='delete-flagpole-check-in-cancel-button'
+                  color='secondary'
+                  onClick={handleCloseDeletedConfirm}
+                >
                   ยกเลิก
                 </Button>
-                <Button variant='outlined' color='error' onClick={handDeletedConfirm}>
-                  ยืนยัน
+                <Button
+                  id='delete-flagpole-check-in-confirm-button'
+                  variant='outlined'
+                  color='error'
+                  onClick={handDeletedConfirm}
+                >
+                  ลบการเช็คชื่อ
                 </Button>
               </DialogActions>
             </Dialog>

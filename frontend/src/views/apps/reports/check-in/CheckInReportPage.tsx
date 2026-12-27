@@ -1,16 +1,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
-import FlagOutlined from '@mui/icons-material/FlagOutlined';
-import GroupsOutlined from '@mui/icons-material/GroupsOutlined';
 import ViewAgendaOutlined from '@mui/icons-material/ViewAgendaOutlined';
 import ViewColumnOutlined from '@mui/icons-material/ViewColumnOutlined';
 import { Alert, Box, Card, Grid, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 
 import { useCheckInReport } from '@/hooks/features/check-in/useCheckInReport';
-import CustomAvatar from '@/@core/components/mui/avatar';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
 import CheckInControls from './components/CheckInControls';
@@ -85,11 +81,6 @@ const CheckInReportPage = () => {
               overflow: 'hidden',
               borderRadius: SHAPE_TOKENS.surface,
               backgroundColor: 'background.paper',
-              boxShadow: {
-                xs: 'none',
-                md: (theme) =>
-                  `0 8px 24px ${alpha(theme.palette.common.black, theme.palette.mode === 'dark' ? 0.16 : 0.04)}`,
-              },
             }}
           >
             {/* Header Section */}
@@ -105,27 +96,13 @@ const CheckInReportPage = () => {
                 spacing={{ xs: 2, sm: 3 }}
                 sx={{ alignItems: { xs: 'flex-start', sm: 'center' }, justifyContent: 'space-between' }}
               >
-                <Stack direction='row' spacing={1.5} sx={{ alignItems: 'center', minWidth: 0 }}>
-                  <CustomAvatar
-                    skin='light'
-                    color='primary'
-                    sx={{ width: { xs: 36, sm: 44 }, height: { xs: 36, sm: 44 }, flexShrink: 0 }}
-                  >
-                    <FlagOutlined fontSize='small' />
-                  </CustomAvatar>
-                  <Box sx={{ minWidth: 0 }}>
-                    <Typography
-                      variant='h5'
-                      component='h1'
-                      sx={{ fontWeight: 700, lineHeight: 1.3, fontSize: { xs: '1.125rem', sm: '1.5rem' } }}
-                    >
-                      เช็คชื่อกิจกรรมหน้าเสาธง
-                    </Typography>
-                    <Typography variant='body2' sx={{ color: 'text.secondary', display: { xs: 'none', sm: 'block' } }}>
-                      เลือกสถานะของนักเรียนแต่ละคน แล้วบันทึกเมื่อเช็คชื่อครบทุกคน
-                    </Typography>
-                  </Box>
-                </Stack>
+                <Typography
+                  variant='h5'
+                  component='h1'
+                  sx={{ fontWeight: 500, lineHeight: 1.3, fontSize: { xs: '1.125rem', sm: '1.5rem' } }}
+                >
+                  เช็คชื่อกิจกรรมหน้าเสาธง
+                </Typography>
 
                 <Stack
                   direction='row'
@@ -133,18 +110,12 @@ const CheckInReportPage = () => {
                   useFlexGap
                   sx={{ alignItems: 'center', flexWrap: 'wrap', color: 'text.secondary' }}
                 >
-                  <Stack direction='row' spacing={0.75} sx={{ alignItems: 'center' }}>
-                    <GroupsOutlined fontSize='small' />
-                    <Typography variant='body2' sx={{ color: 'inherit', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                      {currentStudents?.length ?? 0} คน
-                    </Typography>
-                  </Stack>
-                  <Stack direction='row' spacing={0.75} sx={{ alignItems: 'center', minWidth: 0 }}>
-                    <CalendarMonthOutlined fontSize='small' />
-                    <Typography variant='body2' sx={{ color: 'inherit', fontWeight: 500 }}>
-                      {currentDateString}
-                    </Typography>
-                  </Stack>
+                  <Typography variant='body2' sx={{ color: 'inherit', whiteSpace: 'nowrap' }}>
+                    {currentStudents?.length ?? 0} คน
+                  </Typography>
+                  <Typography variant='body2' sx={{ color: 'inherit' }}>
+                    {currentDateString}
+                  </Typography>
                 </Stack>
               </Stack>
             </Box>

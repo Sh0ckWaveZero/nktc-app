@@ -1,15 +1,12 @@
 'use client';
 
 import {
-  Avatar,
-  Box,
   Button,
   Card,
   CardHeader,
   Dialog,
   Grid,
   IconButton,
-  Stack,
   Tooltip,
   Typography,
   styled,
@@ -24,7 +21,6 @@ import React, { useCallback, useContext, useEffect, useMemo, useState } from 're
 import { AbilityContext } from '@/layouts/components/acl/Can';
 import CloseIcon from '@mui/icons-material/Close';
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
-import IconifyIcon from '@/@core/components/icon';
 import TimelineBadness from '@/views/apps/student/view/TimelineBadness';
 import { badnessIndividualStore } from '@/store/index';
 import { shallow } from 'zustand/shallow';
@@ -32,9 +28,6 @@ import { toast } from 'react-toastify';
 import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
 import ConfirmDialog, { type ConfirmDialogOptions } from '@/@core/components/dialogs/ConfirmDialog';
-import { SectionBox } from '@/@core/components/filter-panel';
-import { ToolButton, ToolButtonSlot } from '@/@core/components/toolbar';
-import { alpha } from '@mui/material/styles';
 
 interface CellType {
   row: any;
@@ -48,8 +41,6 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
     padding: theme.spacing(1),
   },
 }));
-
-const TOOLBAR_RADIUS = 14;
 
 const BadnessSummaryReportPage = () => {
   // ** Hooks
@@ -336,25 +327,9 @@ const BadnessSummaryReportPage = () => {
       renderCell: ({ row }: CellType) => {
         const { info } = row;
         return (
-          <Tooltip title={'รายละเอียด'} arrow>
-            <span>
-              <Button
-                aria-label='more'
-                aria-controls='long-menu'
-                aria-haspopup='true'
-                onClick={() => handleClickOpen(info)}
-                variant='contained'
-                startIcon={<IconifyIcon icon={'mdi:timeline-check-outline'} width={20} height={20} />}
-                size='medium'
-                color='error'
-                sx={{ color: 'text.secondary' }}
-              >
-                <Typography variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
-                  รายละเอียด
-                </Typography>
-              </Button>
-            </span>
-          </Tooltip>
+          <Button id={`badness-summary-detail-button-${row.id}`} variant='text' onClick={() => handleClickOpen(info)}>
+            ดูรายละเอียด
+          </Button>
         );
       },
     },
@@ -385,62 +360,22 @@ const BadnessSummaryReportPage = () => {
           <Grid size={12}>
             <Card>
               <CardHeader
-                avatar={
-                  <Avatar sx={{ color: 'primary.main' }} aria-label='recipe'>
-                    <IconifyIcon icon={'icon-park-outline:bad-two'} />
-                  </Avatar>
+                sx={{ color: 'text.primary', flexWrap: 'wrap', rowGap: 2 }}
+                title='สรุปคะแนนความประพฤติ'
+                action={
+                  isAdmin && (
+                    <Button
+                      id='reset-all-badness-summary-button'
+                      variant='outlined'
+                      color='error'
+                      disabled={isResettingAll || total === 0}
+                      onClick={handleOpenResetConfirm}
+                    >
+                      รีเซตข้อมูลความประพฤติทั้งหมด
+                    </Button>
+                  )
                 }
-                sx={{ color: 'text.primary' }}
-                title={`เรียงลำดับ คะแนนตามความประพฤติ`}
               />
-              {isAdmin && (
-                <Box sx={{ px: { xs: 3, sm: 4, lg: 5 }, pb: { xs: 3, sm: 4 } }}>
-                  <SectionBox id='badness-summary-toolbar-surface'>
-                    <Stack direction='row' sx={{ justifyContent: 'flex-end' }}>
-                      <Box
-                        id='badness-summary-tools-surface'
-                        sx={{
-                          display: 'inline-flex',
-                          alignItems: 'stretch',
-                          overflow: 'hidden',
-                          borderRadius: TOOLBAR_RADIUS,
-                          bgcolor: (theme) =>
-                            theme.palette.mode === 'dark'
-                              ? alpha(theme.palette.background.paper, 0.04)
-                              : alpha(theme.palette.background.paper, 0.98),
-                          border: (theme) =>
-                            `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.24 : 0.18)}`,
-                          boxShadow: (theme) =>
-                            theme.palette.mode === 'dark'
-                              ? `inset 0 1px 0 ${alpha(theme.palette.common.white, 0.04)}`
-                              : `0 8px 20px ${alpha(theme.palette.primary.main, 0.06)}`,
-                        }}
-                      >
-                        <Tooltip
-                          title={
-                            isResettingAll
-                              ? 'กำลังรีเซตข้อมูลความประพฤติ...'
-                              : total === 0
-                                ? 'ไม่มีข้อมูลสำหรับรีเซต'
-                                : 'รีเซตข้อมูลความประพฤติทั้งหมด'
-                          }
-                        >
-                          <ToolButtonSlot>
-                            <ToolButton
-                              id='reset-all-badness-summary-button'
-                              size='small'
-                              disabled={isResettingAll || total === 0}
-                              onClick={handleOpenResetConfirm}
-                            >
-                              <IconifyIcon icon='mdi:restore-alert' width={18} />
-                            </ToolButton>
-                          </ToolButtonSlot>
-                        </Tooltip>
-                      </Box>
-                    </Stack>
-                  </SectionBox>
-                </Box>
-              )}
               <DataGrid
                 columns={columns}
                 rows={data ?? []}
@@ -483,7 +418,13 @@ const BadnessSummaryReportPage = () => {
             </Card>
           </Grid>
         </Grid>
-        <BootstrapDialog fullWidth maxWidth='xs' onClose={handleClose} aria-labelledby='คะแนนตามความพฤติ' open={open}>
+        <BootstrapDialog
+          fullWidth
+          maxWidth='xs'
+          onClose={handleClose}
+          slotProps={{ paper: { 'aria-label': 'บันทึกความประพฤติ' } }}
+          open={open}
+        >
           {handleClose ? (
             <IconButton
               aria-label='close'
@@ -504,7 +445,7 @@ const BadnessSummaryReportPage = () => {
           fullWidth
           maxWidth='xs'
           onClose={handleCloseConfirm}
-          aria-labelledby='ยืนยันการลบบันทึกความประพฤติ'
+          aria-labelledby='alert-dialog-title-badness'
           open={openConfirm}
         >
           {handleCloseConfirm ? (
@@ -521,7 +462,7 @@ const BadnessSummaryReportPage = () => {
               <CloseIcon />
             </IconButton>
           ) : null}
-          <DialogTitle id='alert-dialog-title-goodness'>ยืนยันการลบบันทึกความประพฤติ</DialogTitle>
+          <DialogTitle id='alert-dialog-title-badness'>ยืนยันการลบบันทึกความประพฤติ</DialogTitle>
           <DialogContent>
             <DialogContentText
               id='alert-delete-badness'
@@ -529,15 +470,15 @@ const BadnessSummaryReportPage = () => {
                 p: 5,
               }}
             >
-              {`คุณต้องการลบข้อมูลการการบันทึกความประพฤตินี้ ใช่หรือไม่?`}
+              {`คุณต้องการลบข้อมูลการบันทึกความประพฤตินี้ ใช่หรือไม่?`}
             </DialogContentText>
           </DialogContent>
           <DialogActions className='dialog-badness-dense'>
-            <Button color='secondary' onClick={handleCloseConfirm}>
+            <Button id='delete-badness-record-cancel-button' color='secondary' onClick={handleCloseConfirm}>
               ยกเลิก
             </Button>
-            <Button variant='contained' color='error' onClick={handleConfirm}>
-              ยืนยัน
+            <Button id='delete-badness-record-confirm-button' variant='contained' color='error' onClick={handleConfirm}>
+              ลบบันทึก
             </Button>
           </DialogActions>
         </BootstrapDialog>

@@ -10,12 +10,6 @@ export interface SystemSettingsData {
   collegeName: string;
   collegeNameEn: string;
   securityEmail: string;
-  primaryDataResidency: string;
-  primaryServerDetail: string;
-  drRegion: string;
-  systemUptime: string;
-  latestAuditCycle: string;
-  latestAuditMonth: string;
 }
 
 const systemSettingsEndpoint = authConfig.systemSettingsEndpoint || '/api/system-settings';
@@ -28,12 +22,6 @@ export function useSystemSettings() {
     collegeName: siteConfig.name,
     collegeNameEn: siteConfig.nameEn,
     securityEmail: siteConfig.securityEmail,
-    primaryDataResidency: siteConfig.dataResidency.primaryLocation,
-    primaryServerDetail: siteConfig.dataResidency.primaryServer,
-    drRegion: siteConfig.dataResidency.drRegion,
-    systemUptime: siteConfig.systemUptime,
-    latestAuditCycle: siteConfig.latestAuditCycle,
-    latestAuditMonth: siteConfig.latestAuditMonth,
   };
 
   const query = useQuery<SystemSettingsData>({

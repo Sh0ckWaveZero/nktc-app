@@ -1,14 +1,12 @@
 import { memo } from 'react';
 import Grid from '@mui/material/Grid';
-import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import OutlinedInput from '@mui/material/OutlinedInput';
 import InputAdornment from '@mui/material/InputAdornment';
 import IconButton from '@mui/material/IconButton';
 import { Close } from '@mui/icons-material';
-import { FilterGrid, SectionBox, SectionDescription, SectionTitle } from '@/@core/components/filter-panel';
+import { FilterGrid, SectionBox } from '@/@core/components/filter-panel';
 import { AppFilterTextField, AppFilterAutocomplete, AppFilterFormControl, AppFilterSelect } from '@/@core/components/form';
 
 interface ClassroomOption {
@@ -46,24 +44,6 @@ const TableHeader = memo(({
     >
       <Grid size={12}>
         <SectionBox id='visit-list-filter-surface'>
-          <Stack
-            id='visit-list-toolbar-row'
-            direction={{ xs: 'column', sm: 'row' }}
-            sx={{
-              alignItems: { xs: 'stretch', sm: 'flex-start', lg: 'center' },
-              justifyContent: 'space-between',
-              gap: { xs: 1.75, sm: 2 },
-              mb: { xs: 2, sm: 2.75 },
-            }}
-          >
-            <Box sx={{ minWidth: 0, maxWidth: { xs: '100%', lg: 640 } }}>
-              <SectionTitle>ค้นหาและกรอง</SectionTitle>
-              <SectionDescription variant='body2'>
-                เลือกห้องเรียน กรองสถานะ หรือพิมพ์ชื่อ-รหัสเพื่อค้นหานักเรียนในความดูแล
-              </SectionDescription>
-            </Box>
-          </Stack>
-
           <Grid container spacing={{ xs: 1.5, sm: 2 }}>
             <FilterGrid id='visit-list-classroom-filter' size={{ xs: 12, md: 4 }}>
               <AppFilterAutocomplete
@@ -115,7 +95,7 @@ const TableHeader = memo(({
                           size='small'
                           edge='end'
                           onClick={() => onSearchChange('')}
-                          aria-label='clear search'
+                          aria-label='ล้างคำค้นหา'
                         >
                           <Close fontSize='small' />
                         </IconButton>
@@ -149,7 +129,7 @@ const TableHeader = memo(({
                               size='small'
                               edge='end'
                               onClick={() => onVisitStatusChange('all')}
-                              aria-label='clear visit status'
+                              aria-label='ล้างสถานะบันทึก'
                             >
                               <Close fontSize='small' />
                             </IconButton>

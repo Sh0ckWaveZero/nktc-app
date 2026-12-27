@@ -8,9 +8,9 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
     <html lang='th'>
       <body>
         <StatusPage
-          code='Error'
-          title='เกิดข้อผิดพลาด! 🤯'
-          description='ขออภัย เกิดข้อผิดพลาดในระบบ'
+          code='500'
+          title='ระบบขัดข้อง'
+          description='ลองใหม่อีกครั้ง หากยังพบปัญหาให้แจ้งผู้ดูแลระบบ'
           action={{ label: 'ลองใหม่อีกครั้ง', onClick: reset }}
         />
       </body>

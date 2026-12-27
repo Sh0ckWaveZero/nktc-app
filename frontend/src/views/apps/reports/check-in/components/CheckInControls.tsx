@@ -1,11 +1,5 @@
 'use client';
 
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 */
-/* Hallmark · component: check-in controls · genre: modern-minimal · theme: NKTC
- * states: default · hover · focus · active · disabled · loading · error · success
- * contrast: pass (46–50)
- */
-
 import { useState } from 'react';
 import RestartAltOutlined from '@mui/icons-material/RestartAltOutlined';
 import {

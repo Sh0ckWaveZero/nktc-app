@@ -18,13 +18,10 @@ import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { GridColDef } from '@mui/x-data-grid';
-import { alpha } from '@mui/material/styles';
-import type { Theme } from '@mui/material/styles';
 import AppListDataGrid from '@/@core/components/data-grid/AppListDataGrid';
 import { AppListCard, AppListCardHeader, type ListSummaryItem } from '@/@core/components/list-page';
 import React, { memo, useMemo, useCallback, useState } from 'react';
 import {
-  RiContactsBookLine,
   RiUserSearchLine,
   RiUserUnfollowLine,
   RiGraduationCapLine,
@@ -59,20 +56,12 @@ const StudentNameCell = memo(({ row }: { row: any }) => {
     <Stack direction='row' sx={{ alignItems: 'center', gap: 1.75 }}>
       <RenderAvatar row={row.user?.account} />
       <Stack sx={{ minWidth: 0 }}>
-        <Typography
-          noWrap
-          variant='body2'
-          sx={{ fontWeight: 700, fontSize: '1rem', letterSpacing: '-0.02em', color: 'text.primary' }}
-        >
+        <Typography noWrap variant='body2' sx={{ fontWeight: 500, color: 'text.primary' }}>
           {`${row.user?.account?.title ?? ''}${row.user?.account?.firstName ?? ''} ${row.user?.account?.lastName ?? ''}`.trim()}
         </Typography>
         <Stack direction='row' sx={{ alignItems: 'center', gap: 0.75, mt: 0.25 }}>
-          <Typography
-            noWrap
-            variant='caption'
-            sx={{ fontSize: '0.84rem', fontWeight: 600, letterSpacing: '0.01em', color: 'text.secondary' }}
-          >
-            @{row.user?.username}
+          <Typography noWrap variant='caption'>
+            {row.user?.username}
           </Typography>
           {(isGrad || isDropped) && (
             <Chip
@@ -80,7 +69,6 @@ const StudentNameCell = memo(({ row }: { row: any }) => {
               size='small'
               color={isGrad ? 'warning' : 'error'}
               variant='outlined'
-              sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, '& .MuiChip-label': { px: 0.75 } }}
             />
           )}
         </Stack>
@@ -102,11 +90,7 @@ const StudentImportResultDialog = memo(({ open, result, onClose }: StudentImport
   const isPartialImport = result.failed > 0;
   const isEmptyImport = result.total === 0 || !hasImportedRows;
   const alertSeverity = isEmptyImport ? 'warning' : isPartialImport ? 'warning' : 'success';
-  const alertTitle = isEmptyImport
-    ? 'ไม่พบข้อมูลสำหรับนำเข้า'
-    : isPartialImport
-      ? 'นำเข้าเสร็จบางส่วน'
-      : 'นำเข้าสำเร็จ';
+  const alertTitle = isEmptyImport ? 'ไม่พบข้อมูลสำหรับนำเข้า' : isPartialImport ? 'นำเข้าเสร็จบางส่วน' : 'นำเข้าสำเร็จ';
   const processedLabel = result.updated && result.updated > 0 ? 'สำเร็จ' : 'นำเข้าได้';
 
   return (
@@ -142,7 +126,6 @@ const StudentImportResultDialog = memo(({ open, result, onClose }: StudentImport
               p: 3,
               borderRadius: 1,
               bgcolor: 'action.hover',
-              border: (theme) => `1px solid ${theme.palette.success.light}`,
             }}
           >
             <Typography
@@ -160,8 +143,6 @@ const StudentImportResultDialog = memo(({ open, result, onClose }: StudentImport
               p: 3,
               borderRadius: 1,
               bgcolor: 'action.hover',
-              border: (theme) =>
-                result.failed > 0 ? `1px solid ${theme.palette.error.light}` : `1px solid ${theme.palette.divider}`,
             }}
           >
             <Typography
@@ -201,7 +182,7 @@ const StudentImportResultDialog = memo(({ open, result, onClose }: StudentImport
         )}
       </DialogContent>
       <DialogActions className='dialog-actions-dense'>
-        <Button variant='contained' onClick={onClose}>
+        <Button id='close-student-import-result-button' variant='contained' onClick={onClose}>
           ปิด
         </Button>
       </DialogActions>
@@ -325,17 +306,14 @@ const StudentListPage = () => {
       ).length,
     [students],
   );
-  const droppedCount = useMemo(
-    () => students.filter((s: any) => s.studentStatus === 'ออกก่อนกำหนด').length,
-    [students],
-  );
+  const droppedCount = useMemo(() => students.filter((s: any) => s.studentStatus === 'ออกก่อนกำหนด').length, [students]);
 
   const studentSummaryItems = useMemo<ListSummaryItem[]>(() => {
     const items: ListSummaryItem[] = [
-      { label: 'กำลังศึกษา', value: activeStudentCount, color: 'success' },
-      { label: 'จบการศึกษา', value: graduatedCount, color: 'warning' },
+      { label: 'กำลังศึกษา', value: activeStudentCount },
+      { label: 'จบการศึกษา', value: graduatedCount },
     ];
-    if (droppedCount > 0) items.push({ label: 'ออกก่อนกำหนด', value: droppedCount, color: 'error' });
+    if (droppedCount > 0) items.push({ label: 'ออกก่อนกำหนด', value: droppedCount });
     return items;
   }, [activeStudentCount, graduatedCount, droppedCount]);
 
@@ -363,22 +341,9 @@ const StudentListPage = () => {
         filterable: false,
         renderCell: ({ row }) =>
           row.classroom?.name ? (
-            <Box
-              sx={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                px: 1.25,
-                py: 0.35,
-                borderRadius: 1.5,
-                bgcolor: (theme) => alpha(theme.palette.primary.main, 0.06),
-                border: (theme) => `1px solid ${alpha(theme.palette.primary.main, 0.14)}`,
-                maxWidth: '100%',
-              }}
-            >
-              <Typography noWrap variant='body2' sx={{ fontWeight: 600, fontSize: '0.875rem' }}>
-                {row.classroom.name}
-              </Typography>
-            </Box>
+            <Typography noWrap variant='body2'>
+              {row.classroom.name}
+            </Typography>
           ) : (
             <Typography variant='body2' sx={{ color: 'text.disabled' }}>
               —
@@ -397,24 +362,6 @@ const StudentListPage = () => {
         renderCell: ({ row }) => {
           const isGraduated = row.studentStatus === 'graduated' || row.isGraduation === true;
 
-          const getActionIconSx = (color: 'info' | 'warning' | 'error' | 'success' | 'primary') => ({
-            width: 32,
-            height: 32,
-            borderRadius: 1.5,
-            border: (theme: Theme) => `1px solid ${alpha(theme.palette[color].main, 0.24)}`,
-            backgroundColor: (theme: Theme) => alpha(theme.palette[color].main, 0.12),
-            color: `${color}.dark`,
-            transition: 'all 160ms ease',
-            '&:hover': {
-              backgroundColor: (theme: Theme) => alpha(theme.palette[color].main, 0.2),
-            },
-            '&.Mui-disabled': {
-              borderColor: (theme: Theme) => alpha(theme.palette.action.disabled, 0.28),
-              backgroundColor: (theme: Theme) => alpha(theme.palette.action.disabledBackground, 0.46),
-              color: 'text.disabled',
-            },
-          });
-
           return (
             <Stack
               id={`student-actions-${row?.id}`}
@@ -427,7 +374,7 @@ const StudentListPage = () => {
                     <IconButton
                       id={`student-reset-mfa-${row?.id}`}
                       disabled={row?.user?.authUser?.twoFactorEnabled !== true}
-                      sx={getActionIconSx('error')}
+                      size='small'
                       onClick={(e) => {
                         e.stopPropagation();
                         handleResetMfa(row);
@@ -444,7 +391,7 @@ const StudentListPage = () => {
                     <IconButton
                       id={`student-reset-passkey-${row?.id}`}
                       disabled={(row?.user?.authUser?._count?.passkeys ?? 0) === 0}
-                      sx={getActionIconSx('error')}
+                      size='small'
                       onClick={(e) => {
                         e.stopPropagation();
                         handleResetPasskey(row);
@@ -456,11 +403,7 @@ const StudentListPage = () => {
                 </Tooltip>
               )}
               <Tooltip title='ดูรายละเอียด'>
-                <IconButton
-                  id={`view-student-${row?.id}`}
-                  href={`/apps/student/view/${row?.id}`}
-                  sx={getActionIconSx('info')}
-                >
+                <IconButton id={`view-student-${row?.id}`} href={`/apps/student/view/${row?.id}`} size='small'>
                   <RiUserSearchLine fontSize='1rem' />
                 </IconButton>
               </Tooltip>
@@ -468,7 +411,7 @@ const StudentListPage = () => {
                 <IconButton
                   id={`edit-student-${row?.id}`}
                   href={`/apps/student/edit/${row?.id}?classroom=${currentClassroomId}`}
-                  sx={getActionIconSx('warning')}
+                  size='small'
                 >
                   <AccountEditOutline fontSize='small' />
                 </IconButton>
@@ -477,7 +420,7 @@ const StudentListPage = () => {
                 <IconButton
                   id={`promote-student-${row?.id}`}
                   disabled={isGraduated}
-                  sx={getActionIconSx('primary')}
+                  size='small'
                   onClick={(e) => {
                     e.stopPropagation();
                     handleIndividualPromoteClick(row);
@@ -490,7 +433,7 @@ const StudentListPage = () => {
                 <IconButton
                   id={`graduate-student-${row?.id}`}
                   disabled={isGraduated}
-                  sx={getActionIconSx('success')}
+                  size='small'
                   onClick={(e) => {
                     e.stopPropagation();
                     handleGraduationClick(row);
@@ -502,7 +445,8 @@ const StudentListPage = () => {
               <Tooltip title='ลบข้อมูล'>
                 <IconButton
                   id={`delete-student-${row?.id}`}
-                  sx={getActionIconSx('error')}
+                  size='small'
+                  color='error'
                   onClick={(e) => {
                     e.stopPropagation();
                     handleDeleteClick(row);
@@ -516,7 +460,15 @@ const StudentListPage = () => {
         },
       },
     ],
-    [currentClassroomId, handleDeleteClick, handleGraduationClick, handleIndividualPromoteClick, handleResetMfa, handleResetPasskey, isAdmin],
+    [
+      currentClassroomId,
+      handleDeleteClick,
+      handleGraduationClick,
+      handleIndividualPromoteClick,
+      handleResetMfa,
+      handleResetPasskey,
+      isAdmin,
+    ],
   );
 
   return (
@@ -526,11 +478,9 @@ const StudentListPage = () => {
           <AppListCard id='student-list-card'>
             <AppListCardHeader
               id='student-list-card-header'
-              icon={<RiContactsBookLine />}
-              title='รายชื่อนักเรียนทั้งหมด'
+              title='รายชื่อนักเรียน'
               count={students.length}
               countUnit='คน'
-              description='ค้นหา จัดการ และนำเข้าข้อมูลนักเรียนได้จากแผงเดียว'
               summaryItems={studentSummaryItems}
             />
             <TableHeader

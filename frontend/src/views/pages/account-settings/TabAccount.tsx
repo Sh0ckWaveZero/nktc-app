@@ -226,17 +226,17 @@ const TabAccount = () => {
                     }}
                   />
                 ) : (
-                  <ImgStyled src={image as string} alt='Profile Pic' loading='lazy' />
+                  <ImgStyled src={image as string} alt='รูปโปรไฟล์' loading='lazy' />
                 )}
                 <Box>
                   <Button
                     loading={isCompressing}
                     startIcon={<Icon icon={'uil:image-upload'} />}
-                    variant='contained'
+                    variant='outlined'
                     component='label'
                     htmlFor='account-settings-upload-image'
                   >
-                    อัปโหลดรูปภาพส่วนตัว
+                    อัปโหลดรูปโปรไฟล์
                     <input
                       hidden
                       type='file'
@@ -246,16 +246,16 @@ const TabAccount = () => {
                     />
                   </Button>
                   <ResetButtonStyled
-                    color='error'
-                    variant='outlined'
+                    id='account-settings-reset-image'
+                    color='secondary'
                     onClick={() => {
                       setImgSrc('/images/avatars/1.png');
                     }}
                   >
-                    รีเซ็ต
+                    รีเซ็ตรูป
                   </ResetButtonStyled>
                   <Typography variant='body2' sx={{ mt: 5 }}>
-                    ไฟล์ที่อนุญาต PNG หรือ JPEG ขนาดสูงสุด 800K.
+                    รองรับไฟล์ PNG, JPEG และ WebP
                   </Typography>
                 </Box>
               </Box>
@@ -577,8 +577,8 @@ const TabAccount = () => {
               <Button id={'submit-account'} variant='contained' sx={{ mr: 3.5 }} type='submit'>
                 บันทึกการเปลี่ยนแปลง
               </Button>
-              <Button type='reset' variant='outlined' color='secondary' onClick={() => reset()}>
-                รีเซ็ต
+              <Button id='reset-account' type='reset' color='secondary' onClick={() => reset()}>
+                คืนค่าข้อมูลในฟอร์ม
               </Button>
             </Grid>
           </Grid>

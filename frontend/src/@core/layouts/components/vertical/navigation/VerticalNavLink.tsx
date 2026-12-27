@@ -56,7 +56,7 @@ const MenuNavLink = styled(ListItemButton)<
       boxShadow: theme.shadows[3],
       backgroundImage: `linear-gradient(98deg, ${theme.palette.customColors.primaryGradient}, ${theme.palette.primary.main} 94%)`,
     },
-    '& .MuiTypography-root, & .MuiListItemIcon-root': {
+    '& .nav-text-inner, & .MuiListItemIcon-root': {
       color: `${theme.palette.primary.contrastText} !important`,
     },
   },

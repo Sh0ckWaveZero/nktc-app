@@ -4,7 +4,6 @@
 import { lazy, SyntheticEvent, useState } from 'react';
 
 // ** MUI Imports
-import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import TabList from '@mui/lab/TabList';
 import TabPanel from '@mui/lab/TabPanel';
@@ -12,11 +11,7 @@ import TabContext from '@mui/lab/TabContext';
 import { styled } from '@mui/material/styles';
 import MuiTab, { TabProps } from '@mui/material/Tab';
 
-// ** Icons Imports
-import AccountOutline from 'mdi-material-ui/AccountOutline';
-import LockOpenOutline from 'mdi-material-ui/LockOpenOutline';
-
-// ** Demo Tabs Imports
+// ** Tabs Imports
 import TabAccount from '@/views/pages/account-settings/TabAccount';
 import TabSecurity from '@/views/pages/account-settings/TabSecurity';
 
@@ -39,15 +34,6 @@ const Tab = styled(MuiTab)<TabProps>(({ theme }) => ({
   },
 }));
 
-const TabName = styled('span')(({ theme }) => ({
-  lineHeight: 1.71,
-  fontSize: '0.875rem',
-  marginLeft: theme.spacing(2.4),
-  [theme.breakpoints.down('md')]: {
-    display: 'none',
-  },
-}));
-
 const AccountSettingsPage = () => {
   // ** State
   const [value, setValue] = useState<string>('account');
@@ -66,27 +52,11 @@ const AccountSettingsPage = () => {
         <TabContext value={value}>
           <TabList
             onChange={handleChange}
-            aria-label='account-settings tabs'
+            aria-label='ตั้งค่าบัญชี'
             sx={{ borderBottom: (theme) => `1px solid ${theme.palette.divider}` }}
           >
-            <Tab
-              value='account'
-              label={
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <AccountOutline />
-                  <TabName>บัญชี</TabName>
-                </Box>
-              }
-            />
-            <Tab
-              value='security'
-              label={
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <LockOpenOutline />
-                  <TabName>ความปลอดภัย</TabName>
-                </Box>
-              }
-            />
+            <Tab id='account-settings-account-tab' value='account' label='บัญชี' />
+            <Tab id='account-settings-security-tab' value='security' label='ความปลอดภัย' />
           </TabList>
           <TabPanel sx={{ p: 0 }} value='account'>
             {isEmpty(auth?.user) ? (

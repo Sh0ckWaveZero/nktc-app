@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { GridColDef } from '@mui/x-data-grid';
-import { Typography, Button, Tooltip } from '@mui/material';
-import IconifyIcon from '@/@core/components/icon';
+import { Typography, Button } from '@mui/material';
 import { getStudentName } from '@/utils/student';
 
 interface CellType {
@@ -25,13 +24,8 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
         sortable: false,
         hideSortIcons: true,
         renderCell: ({ row }: CellType) => {
-          console.log('studentId column - row:', row);
-          console.log('studentId column - row.studentId:', row?.studentId);
-          console.log('studentId column - row.student:', row?.student);
-
           // Get studentId - prioritize student.studentId (actual student ID number)
           const displayStudentId = row?.student?.studentId || row?.studentId || row?.id || '-';
-          console.log('studentId column - displayStudentId:', displayStudentId);
 
           return (
             <Typography
@@ -117,34 +111,18 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
         align: 'center',
         headerAlign: 'center',
         renderCell: ({ row }: CellType) => {
-          const { info } = row;
-
           return (
-            <Tooltip title='รายละเอียดความดี' arrow>
-              <Button
-                id={`goodness-report-detail-button-${row.id || row.studentId}`}
-                aria-label='more'
-                aria-controls='long-menu'
-                aria-haspopup='true'
-                onClick={() => {
-                  // Pass the entire row object as it contains the goodness record with student data
-                  onDetailClick(row);
-                }}
-                variant='contained'
-                startIcon={!isMobile && <IconifyIcon icon={'mdi:timeline-check-outline'} width={18} height={18} />}
-                size={isMobile ? 'small' : 'medium'}
-                color='success'
-                sx={{
-                  fontSize: { xs: '0.75rem', sm: '0.875rem' },
-                  fontWeight: 500,
-                  px: { xs: 1.5, sm: 2.5 },
-                  py: { xs: 0.75, sm: 1 },
-                  minWidth: { xs: '60px', sm: 'auto' },
-                }}
-              >
-                {isMobile ? 'ดู' : 'รายละเอียด'}
-              </Button>
-            </Tooltip>
+            <Button
+              id={`goodness-report-detail-button-${row.id || row.studentId}`}
+              variant='text'
+              size={isMobile ? 'small' : 'medium'}
+              onClick={() => {
+                // Pass the entire row object as it contains the goodness record with student data
+                onDetailClick(row);
+              }}
+            >
+              ดูรายละเอียด
+            </Button>
           );
         },
       },
@@ -165,7 +143,7 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
               variant='subtitle2'
               sx={{
                 fontWeight: 600,
-                color: 'primary.main',
+                color: 'text.primary',
                 textDecoration: 'none',
                 fontSize: { xs: '0.875rem', sm: '1rem' },
               }}

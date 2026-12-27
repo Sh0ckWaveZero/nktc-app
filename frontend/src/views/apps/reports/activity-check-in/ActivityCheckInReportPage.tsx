@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useMemo, useContext, useEffect, useRef } from 'react';
-import { Avatar, Box, Grid, Typography, useMediaQuery, useTheme } from '@mui/material';
-import Icon from '@/@core/components/icon';
+import { Box, Grid, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { useAuth } from '@/hooks/useAuth';
 import { useTeacherStudents } from '@/hooks/queries/useTeachers';
 import { useActivityCheckIn, useAddActivityCheckIn } from '@/hooks/queries/useActivityCheckIn';
@@ -65,9 +64,6 @@ const ActivityCheckInReportPage = () => {
       gridSpacing: isMobile ? 3 : 4,
       containerSpacing: isMobile ? 4 : 6,
       buttonSize: 'small' as 'small' | 'medium',
-      titleVariant: isMobile ? 'h6' : 'h5',
-      titleFontSize: isMobile ? '1.1rem' : '1.25rem',
-      subheaderVariant: isMobile ? 'body2' : 'body1',
       dataGridRowHeight: isTablet ? 70 : 80,
       dataGridFontSize: isMobile ? '0.75rem' : isTablet ? '0.8rem' : '0.875rem',
       dataGridPadding: isMobile ? '8px' : '16px',
@@ -361,7 +357,7 @@ const ActivityCheckInReportPage = () => {
         toast.error('เกิดข้อผิดพลาด');
       }
     } else {
-      toast.error('กรุณาเช็คชื่อของนักเรียนทุกคนให้ครบถ้วน!');
+      toast.error('กรุณาเช็คชื่อของนักเรียนทุกคนให้ครบถ้วน');
     }
   };
 
@@ -440,42 +436,24 @@ const ActivityCheckInReportPage = () => {
                 borderColor: 'divider',
               }}
             >
-              <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
-                <Avatar sx={{ bgcolor: 'info.main', mt: 0.5 }}>
-                  <Icon icon='pepicons-pop:flag' fontSize={24} color={theme.palette.common.white} />
-                </Avatar>
-                <Box sx={{ flex: 1 }}>
-                  <Typography variant='h6' component='div' sx={{ fontWeight: 600, mb: 0.5 }}>
-                    เช็คชื่อกิจกรรม
-                  </Typography>
-                  <Typography
-                    variant='body2'
-                    sx={{
-                      color: 'text.secondary',
-                      fontWeight: 500,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 1,
-                      mb: 0.5,
-                    }}
-                  >
-                    <Box component='span' sx={{ color: 'primary.main', fontWeight: 600 }}>
-                      ชั้น {defaultClassroom?.name || 'ไม่ระบุ'}
-                    </Box>
-                    <Box component='span' sx={{ color: 'text.secondary' }}>
-                      •
-                    </Box>
-                    <Box component='span'>จำนวน {currentStudents?.length ?? 0} คน</Box>
-                  </Typography>
-                  <Typography variant='body2' sx={{ color: 'text.secondary' }}>
-                    {(selectedDate || new Date()).toLocaleDateString('th-TH', {
-                      weekday: 'long',
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                    })}
-                  </Typography>
-                </Box>
+              <Typography variant='h6' component='h1' sx={{ fontWeight: 500, mb: 0.5 }}>
+                เช็คชื่อกิจกรรม
+              </Typography>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 4, color: 'text.secondary' }}>
+                <Typography variant='body2' color='inherit'>
+                  ชั้น {defaultClassroom?.name || 'ไม่ระบุ'}
+                </Typography>
+                <Typography variant='body2' color='inherit'>
+                  {currentStudents?.length ?? 0} คน
+                </Typography>
+                <Typography variant='body2' color='inherit'>
+                  {(selectedDate || new Date()).toLocaleDateString('th-TH', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                  })}
+                </Typography>
               </Box>
             </Box>
 

@@ -7,8 +7,8 @@ const UnauthorizedPage = () => {
   return (
     <StatusPage
       code='401'
-      title='ไม่ได้รับอนุญาต! 🔐'
-      description='คุณไม่ได้รับอนุญาตให้เข้าถึงหน้านี้'
+      title='ไม่มีสิทธิ์เข้าถึงหน้านี้'
+      description='หากต้องใช้งานหน้านี้ ให้ติดต่อผู้ดูแลระบบ'
       action={{ label: 'กลับสู่หน้าหลัก', href: '/home' }}
     />
   );

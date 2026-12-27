@@ -1,14 +1,10 @@
 'use client';
 
 import {
-  Avatar,
-  Box,
   Card,
   CardHeader,
   Dialog,
   IconButton,
-  Stack,
-  Tooltip,
   styled,
   Button,
   DialogTitle,
@@ -19,8 +15,6 @@ import {
 import { DataGrid } from '@mui/x-data-grid';
 import type { DataGridProps, GridPaginationModel, GridRowId } from '@mui/x-data-grid';
 import { useQueryClient } from '@tanstack/react-query';
-import RestoreAlert from 'mdi-material-ui/RestoreAlert';
-import Trophy from 'mdi-material-ui/Trophy';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { AbilityContext } from '@/layouts/components/acl/Can';
@@ -41,9 +35,6 @@ import {
 import { queryKeys } from '@/libs/react-query/queryKeys';
 import TimelineGoodness from '@/views/apps/student/view/TimelineGoodness';
 import ConfirmDialog, { type ConfirmDialogOptions } from '@/@core/components/dialogs/ConfirmDialog';
-import { SectionBox } from '@/@core/components/filter-panel';
-import { ToolButton, ToolButtonSlot } from '@/@core/components/toolbar';
-import { alpha } from '@mui/material/styles';
 import { useGoodnessSummaryColumns } from './components/GoodnessSummaryColumns';
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
@@ -55,7 +46,6 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
   },
 }));
 
-const TOOLBAR_RADIUS = 14;
 const DEFAULT_PAGE_SIZE = 10;
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 const EMPTY_SUMMARY_ROWS: GoodnessSummaryRow[] = [];
@@ -236,62 +226,22 @@ const GoodnessSummaryReportPage = () => {
           <Grid size={12}>
             <Card>
               <CardHeader
-                avatar={
-                  <Avatar sx={{ color: 'primary.main' }} aria-label='recipe'>
-                    <Trophy />
-                  </Avatar>
+                sx={{ color: 'text.primary', flexWrap: 'wrap', rowGap: 2 }}
+                title='สรุปคะแนนความดี'
+                action={
+                  isAdmin && (
+                    <Button
+                      id='reset-all-goodness-summary-button'
+                      variant='outlined'
+                      color='error'
+                      disabled={isResettingAll || total === 0}
+                      onClick={handleOpenResetConfirm}
+                    >
+                      รีเซตข้อมูลความดีทั้งหมด
+                    </Button>
+                  )
                 }
-                sx={{ color: 'text.primary' }}
-                title={`เรียงลำดับ คะแนนตามความดี`}
               />
-              {isAdmin && (
-                <Box sx={{ px: { xs: 3, sm: 4, lg: 5 }, pb: { xs: 3, sm: 4 } }}>
-                  <SectionBox id='goodness-summary-toolbar-surface'>
-                    <Stack direction='row' sx={{ justifyContent: 'flex-end' }}>
-                      <Box
-                        id='goodness-summary-tools-surface'
-                        sx={{
-                          display: 'inline-flex',
-                          alignItems: 'stretch',
-                          overflow: 'hidden',
-                          borderRadius: TOOLBAR_RADIUS,
-                          bgcolor: (theme) =>
-                            theme.palette.mode === 'dark'
-                              ? alpha(theme.palette.background.paper, 0.04)
-                              : alpha(theme.palette.background.paper, 0.98),
-                          border: (theme) =>
-                            `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.24 : 0.18)}`,
-                          boxShadow: (theme) =>
-                            theme.palette.mode === 'dark'
-                              ? `inset 0 1px 0 ${alpha(theme.palette.common.white, 0.04)}`
-                              : `0 8px 20px ${alpha(theme.palette.primary.main, 0.06)}`,
-                        }}
-                      >
-                        <Tooltip
-                          title={
-                            isResettingAll
-                              ? 'กำลังรีเซตข้อมูลความดี...'
-                              : total === 0
-                                ? 'ไม่มีข้อมูลสำหรับรีเซต'
-                                : 'รีเซตข้อมูลความดีทั้งหมด'
-                          }
-                        >
-                          <ToolButtonSlot>
-                            <ToolButton
-                              id='reset-all-goodness-summary-button'
-                              size='small'
-                              disabled={isResettingAll || total === 0}
-                              onClick={handleOpenResetConfirm}
-                            >
-                              <RestoreAlert sx={{ fontSize: 18 }} />
-                            </ToolButton>
-                          </ToolButtonSlot>
-                        </Tooltip>
-                      </Box>
-                    </Stack>
-                  </SectionBox>
-                </Box>
-              )}
               <DataGrid
                 columns={columns}
                 rows={data?.rows ?? EMPTY_SUMMARY_ROWS}
@@ -310,7 +260,13 @@ const GoodnessSummaryReportPage = () => {
             </Card>
           </Grid>
         </Grid>
-        <BootstrapDialog fullWidth maxWidth='xs' onClose={handleClose} aria-labelledby='บรรทึกความดี' open={open}>
+        <BootstrapDialog
+          fullWidth
+          maxWidth='xs'
+          onClose={handleClose}
+          slotProps={{ paper: { 'aria-label': 'บันทึกความดี' } }}
+          open={open}
+        >
           {handleClose ? (
             <IconButton
               aria-label='close'
@@ -331,7 +287,7 @@ const GoodnessSummaryReportPage = () => {
           fullWidth
           maxWidth='xs'
           onClose={handleCloseConfirm}
-          aria-labelledby='บรรทึกความดี'
+          aria-labelledby='alert-dialog-title-goodness'
           open={openConfirm}
         >
           {handleCloseConfirm ? (
@@ -356,15 +312,20 @@ const GoodnessSummaryReportPage = () => {
                 p: 5,
               }}
             >
-              {`คุณต้องการลบข้อมูลการการบันทึกความดีนี้ ใช่หรือไม่?`}
+              {`คุณต้องการลบข้อมูลการบันทึกความดีนี้ ใช่หรือไม่?`}
             </DialogContentText>
           </DialogContent>
           <DialogActions className='dialog-goodness-dense'>
-            <Button color='secondary' onClick={handleCloseConfirm}>
+            <Button id='delete-goodness-record-cancel-button' color='secondary' onClick={handleCloseConfirm}>
               ยกเลิก
             </Button>
-            <Button variant='contained' color='error' onClick={handleConfirm}>
-              ยืนยัน
+            <Button
+              id='delete-goodness-record-confirm-button'
+              variant='contained'
+              color='error'
+              onClick={handleConfirm}
+            >
+              ลบบันทึก
             </Button>
           </DialogActions>
         </BootstrapDialog>

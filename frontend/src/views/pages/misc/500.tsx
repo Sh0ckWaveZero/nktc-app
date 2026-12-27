@@ -7,8 +7,8 @@ const ServerErrorPage = () => {
   return (
     <StatusPage
       code='500'
-      title='เกิดข้อผิดพลาดในเซิร์ฟเวอร์! 🤯'
-      description='ขออภัย เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์'
+      title='เซิร์ฟเวอร์ขัดข้อง'
+      description='ลองเปิดหน้านี้ใหม่อีกครั้งในอีกสักครู่'
       action={{ label: 'กลับสู่หน้าหลัก', href: '/home' }}
     />
   );

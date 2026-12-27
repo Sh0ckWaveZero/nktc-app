@@ -101,7 +101,7 @@ const navigation = (): VerticalNavItemsType => {
       ],
     },
     {
-      sectionTitle: 'เกี่ยวกับระบบ',
+      sectionTitle: 'บันทึกข้อมูล',
       action: 'read',
       subject: 'about-the-system',
     },
@@ -186,7 +186,7 @@ const navigation = (): VerticalNavItemsType => {
       ],
     },
     {
-      sectionTitle: '📝 รายงาน',
+      sectionTitle: 'รายงาน',
       action: 'read',
       subject: 'report-category',
     },
@@ -392,7 +392,7 @@ const navigation = (): VerticalNavItemsType => {
       subject: 'student-academic-performance-report',
     },
     {
-      title: 'ศูนย์ความปลอดภัย (Trust Center)',
+      title: 'ความปลอดภัยของข้อมูล',
       icon: 'mdi:shield-check-outline',
       path: '/pages/security',
       action: 'read',

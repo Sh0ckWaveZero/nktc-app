@@ -10,7 +10,6 @@ import {
   TwoFactorAuthentication,
 } from 'mdi-material-ui';
 import { Box, IconButton, Menu, MenuItem, Tooltip, styled } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import { visuallyHidden } from '@mui/utils';
 import React, { MouseEvent, ReactNode, useState } from 'react';
 import Link from 'next/link';
@@ -62,17 +61,7 @@ const SecurityMenuItem = ({
   label,
   onSelect,
 }: SecurityMenuItemProps) => (
-  <MenuItem
-    id={id}
-    disabled={!enabled}
-    onClick={onSelect}
-    sx={{
-      p: 0,
-      '&:hover': {
-        backgroundColor: (theme) => alpha(theme.palette.error.main, 0.08),
-      },
-    }}
-  >
+  <MenuItem id={id} disabled={!enabled} onClick={onSelect} sx={{ p: 0 }}>
     {/* describeChild ให้ tooltip บรรยายตัวเลือก ไม่ใช่แทนที่ชื่อของมัน */}
     <Tooltip id={tooltipId} title={enabled ? enabledTitle : disabledReason} placement='left' describeChild>
       <MenuItemBody>
@@ -152,13 +141,6 @@ const RowOptions = ({
         aria-haspopup='menu'
         aria-expanded={rowOptionsOpen}
         aria-controls={rowOptionsOpen ? getRowMenuId(row.id) : undefined}
-        sx={{
-          borderRadius: 2,
-          color: 'primary.main',
-          '&:hover': {
-            backgroundColor: (theme) => alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.16 : 0.08),
-          },
-        }}
       >
         <DotsVertical />
       </IconButton>
@@ -178,26 +160,12 @@ const RowOptions = ({
           // aria-controls ของปุ่มต้องชี้ไปที่ตัวเมนู (ul) prop id ของ Menu ไปอยู่ที่ root ของ popover ไม่ใช่ตัวเมนู
           list: { id: getRowMenuId(row.id) },
           paper: {
-            sx: {
-              minWidth: '11rem',
-              border: (theme) =>
-                `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.2 : 0.1)}`,
-              boxShadow: (theme) =>
-                `0 14px 34px ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.18 : 0.12)}`,
-            },
+            sx: { minWidth: '11rem' },
           },
         }}
       >
-        <MenuItem
-          id={`teacher-change-password-${row.id}`}
-          onClick={handleChangePasswordRow}
-          sx={{
-            '&:hover': {
-              backgroundColor: (theme) => alpha(theme.palette.primary.main, 0.08),
-            },
-          }}
-        >
-          <FormTextboxPassword fontSize='small' sx={{ mr: 2, color: 'error.main' }} />
+        <MenuItem id={`teacher-change-password-${row.id}`} onClick={handleChangePasswordRow}>
+          <FormTextboxPassword fontSize='small' sx={{ mr: 2 }} />
           เปลี่ยนรหัสผ่าน
         </MenuItem>
 
@@ -208,7 +176,7 @@ const RowOptions = ({
             enabled={mfaEnabled}
             enabledTitle='รีเซ็ตการยืนยันตัวตนสองขั้นตอน'
             disabledReason='ผู้ใช้รายนี้ยังไม่ได้เปิดใช้งาน MFA'
-            icon={<TwoFactorAuthentication fontSize='small' sx={{ mr: 2, color: 'error.main' }} />}
+            icon={<TwoFactorAuthentication fontSize='small' sx={{ mr: 2 }} />}
             label='รีเซ็ต MFA'
             onSelect={handleResetMfaRow}
           />
@@ -221,7 +189,7 @@ const RowOptions = ({
             enabled={hasPasskey}
             enabledTitle='รีเซ็ต Passkey ทั้งหมด'
             disabledReason='ผู้ใช้รายนี้ยังไม่มี Passkey'
-            icon={<Fingerprint fontSize='small' sx={{ mr: 2, color: 'error.main' }} />}
+            icon={<Fingerprint fontSize='small' sx={{ mr: 2 }} />}
             label='รีเซ็ต Passkey'
             onSelect={handleResetPasskeyRow}
           />
@@ -232,38 +200,16 @@ const RowOptions = ({
           component={Link}
           href={`/apps/user/view/${row.id}`}
           onClick={handleRowOptionsClose}
-          sx={{
-            textDecoration: 'none',
-            color: 'inherit',
-            '&:hover': {
-              backgroundColor: (theme) => alpha(theme.palette.info.main, 0.08),
-            },
-          }}
+          sx={{ textDecoration: 'none', color: 'inherit' }}
         >
-          <EyeOutline fontSize='small' sx={{ mr: 2, color: 'info.main' }} />
+          <EyeOutline fontSize='small' sx={{ mr: 2 }} />
           ดู
         </MenuItem>
-        <MenuItem
-          id={`teacher-edit-${row.id}`}
-          onClick={handleEditRow}
-          sx={{
-            '&:hover': {
-              backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.08),
-            },
-          }}
-        >
-          <PencilOutline fontSize='small' sx={{ mr: 2, color: 'warning.main' }} />
+        <MenuItem id={`teacher-edit-${row.id}`} onClick={handleEditRow}>
+          <PencilOutline fontSize='small' sx={{ mr: 2 }} />
           แก้ไข
         </MenuItem>
-        <MenuItem
-          id={`teacher-delete-${row.id}`}
-          onClick={handleDeleteRow}
-          sx={{
-            '&:hover': {
-              backgroundColor: (theme) => alpha(theme.palette.error.main, 0.08),
-            },
-          }}
-        >
+        <MenuItem id={`teacher-delete-${row.id}`} onClick={handleDeleteRow}>
           <DeleteOutline fontSize='small' sx={{ mr: 2, color: 'error.main' }} />
           ลบ
         </MenuItem>

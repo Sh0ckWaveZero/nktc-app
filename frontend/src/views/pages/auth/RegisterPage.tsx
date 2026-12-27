@@ -14,7 +14,7 @@ import IconButton from '@mui/material/IconButton';
 import CardContent from '@mui/material/CardContent';
 import FormControl from '@mui/material/FormControl';
 import OutlinedInput from '@mui/material/OutlinedInput';
-import { styled, useTheme } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
 import MuiCard, { CardProps } from '@mui/material/Card';
 import InputAdornment from '@mui/material/InputAdornment';
 
@@ -28,9 +28,6 @@ import { useSystemSettings } from '@/hooks/queries';
 
 // ** Layout Import
 import BlankLayout from '@/@core/layouts/BlankLayout';
-
-// ** Demo Imports
-import FooterIllustrationsV1 from '@/views/pages/auth/FooterIllustration';
 
 interface State {
   password: string;
@@ -60,7 +57,6 @@ const RegisterPage = () => {
   });
 
   // ** Hook
-  const theme = useTheme();
   const { settings } = useSystemSettings();
 
   const handleChange = (prop: keyof State) => (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -83,25 +79,20 @@ const RegisterPage = () => {
             <Typography
               variant='h6'
               sx={{
-                ml: 3,
                 lineHeight: 1,
                 fontWeight: 600,
-                textTransform: 'uppercase',
                 fontSize: '1.5rem !important',
               }}
             >
-              {settings?.collegeAcronym ? `${settings.collegeAcronym}-SYSTEM` : themeConfig.templateName}
+              {settings?.collegeAcronym || themeConfig.templateName}
             </Typography>
           </Box>
-          <Box sx={{ mb: 6 }}>
-            <Typography variant='h5' sx={{ fontWeight: 600, marginBottom: 1.5 }}>
-              เริ่มต้นการผจญภัยของคุณ! 🚀
-            </Typography>
-            <Typography variant='body2'>สร้างบัญชีใหม่เพื่อเริ่มใช้งาน</Typography>
-          </Box>
+          <Typography variant='h5' component='h1' sx={{ mb: 6 }}>
+            สมัครสมาชิก
+          </Typography>
           <form noValidate autoComplete='off' onSubmit={(e) => e.preventDefault()}>
             <TextField autoFocus fullWidth id='username' label='ชื่อผู้ใช้' sx={{ marginBottom: 4 }} />
-            <TextField fullWidth type='email' label='อีเมล' sx={{ marginBottom: 4 }} />
+            <TextField fullWidth id='auth-register-email' type='email' label='อีเมล' sx={{ marginBottom: 4 }} />
             <FormControl fullWidth>
               <InputLabel htmlFor='auth-register-password'>รหัสผ่าน</InputLabel>
               <OutlinedInput
@@ -116,7 +107,8 @@ const RegisterPage = () => {
                       edge='end'
                       onClick={handleClickShowPassword}
                       onMouseDown={handleMouseDownPassword}
-                      aria-label='toggle password visibility'
+                      id='auth-register-password-toggle'
+                      aria-label={values.showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
                     >
                       {values.showPassword ? <EyeOutline fontSize='small' /> : <EyeOffOutline fontSize='small' />}
                     </IconButton>
@@ -124,7 +116,14 @@ const RegisterPage = () => {
                 }
               />
             </FormControl>
-            <Button fullWidth size='large' type='submit' variant='contained' sx={{ marginBottom: 7, marginTop: 4 }}>
+            <Button
+              id='auth-register-submit'
+              fullWidth
+              size='large'
+              type='submit'
+              variant='contained'
+              sx={{ marginBottom: 7, marginTop: 4 }}
+            >
               สมัครสมาชิก
             </Button>
             <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -138,7 +137,6 @@ const RegisterPage = () => {
           </form>
         </CardContent>
       </Card>
-      <FooterIllustrationsV1 />
     </Box>
   );
 };

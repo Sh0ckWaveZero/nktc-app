@@ -1,8 +1,6 @@
-import { Box, Button, TextField, Tooltip } from '@mui/material';
+import { Box, Button, TextField } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import { ChangeEvent } from 'react';
-
-import Icon from '@/@core/components/icon';
 
 interface TableHeaderProps {
   fullName: string;
@@ -76,36 +74,26 @@ const TableHeader = ({ fullName, id, onChangeFullName, onChangeId, onSearch, onC
 
         <Grid size={{ xs: 12, sm: 12, md: 4 }}>
           <Box sx={{ display: 'flex', gap: 2 }}>
-            <Tooltip title='ค้นหา' arrow>
-              <span style={{ flex: 1 }}>
-                <Button
-                  id='record-goodness-individual-filter-search-button'
-                  fullWidth
-                  variant='contained'
-                  disableElevation
-                  disabled={!hasValue}
-                  startIcon={<Icon icon='icon-park-outline:people-search-one' />}
-                  onClick={handleSearch}
-                >
-                  ค้นหา
-                </Button>
-              </span>
-            </Tooltip>
-            <Tooltip title='ล้างข้อมูลค้นหา' arrow>
-              <span style={{ flex: 1 }}>
-                <Button
-                  id='record-goodness-individual-filter-clear-button'
-                  fullWidth
-                  variant='outlined'
-                  color='warning'
-                  disabled={!hasValue}
-                  startIcon={<Icon icon='carbon:clean' />}
-                  onClick={handleClear}
-                >
-                  ล้างค่า
-                </Button>
-              </span>
-            </Tooltip>
+            <Button
+              id='record-goodness-individual-filter-search-button'
+              fullWidth
+              variant='contained'
+              disableElevation
+              disabled={!hasValue}
+              onClick={handleSearch}
+            >
+              ค้นหา
+            </Button>
+            <Button
+              id='record-goodness-individual-filter-clear-button'
+              fullWidth
+              variant='outlined'
+              color='secondary'
+              disabled={!hasValue}
+              onClick={handleClear}
+            >
+              ล้างค่า
+            </Button>
           </Box>
         </Grid>
       </Grid>

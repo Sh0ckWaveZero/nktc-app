@@ -67,9 +67,6 @@ const ConfirmResetDialog = ({
           <IconifyIcon icon='mdi:close' />
         </IconButton>
         <Box sx={{ mb: 4, textAlign: 'center' }}>
-          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-            <IconifyIcon icon='mdi:alert-circle-outline' fontSize={48} color='error' />
-          </Box>
           <Typography id={dialogId ? `${idPrefix}dialog-title` : undefined} variant='h5' sx={{ mb: 2 }}>
             {title}
           </Typography>

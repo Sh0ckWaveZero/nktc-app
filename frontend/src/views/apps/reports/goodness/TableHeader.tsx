@@ -10,7 +10,6 @@ import Button from '@mui/material/Button';
 import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
-import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 
 // ** Icon Imports
@@ -19,9 +18,6 @@ import Icon from '@/@core/components/icon';
 // ** Custom Components Imports
 import { Controller } from 'react-hook-form';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
-
-// ** Utils Imports
-import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
 
 interface TableHeaderProps {
   control: any;
@@ -118,21 +114,16 @@ const StudentAutocomplete = React.memo(({ value, onChange, students, loadingStud
         }
         return (
           <li {...optionProps} key={option.id || key}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Icon icon='mdi:account-outline' fontSize='1.25rem' color='primary.main' />
-              <Box>
-                <Typography variant='body2' sx={{ fontWeight: 600 }}>
-                  {displayText}
-                </Typography>
-                <Typography
-                  variant='caption'
-                  sx={{
-                    color: 'text.secondary',
-                  }}
-                >
-                  {option.studentId || ''}
-                </Typography>
-              </Box>
+            <Box>
+              <Typography variant='body2'>{displayText}</Typography>
+              <Typography
+                variant='caption'
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
+                {option.studentId || ''}
+              </Typography>
             </Box>
           </li>
         );
@@ -168,7 +159,7 @@ const StudentAutocomplete = React.memo(({ value, onChange, students, loadingStud
               inputLabel: {
                 ...(params.slotProps?.inputLabel ?? {}),
                 shrink: true,
-                sx: { fontWeight: 600, transform: 'translate(14px, -9px) scale(0.75)' },
+                sx: { transform: 'translate(14px, -9px) scale(0.75)' },
               },
             }}
           />
@@ -197,55 +188,7 @@ const TableHeader = (props: TableHeaderProps) => {
   } = props;
 
   return (
-    <Box
-      id='goodness-report-header-container'
-      sx={{
-        p: { xs: 4, sm: 6 },
-        mb: 8,
-        borderRadius: 1,
-        bgcolor: (theme) => (theme.palette.mode === 'light' ? 'background.paper' : 'background.default'),
-        border: (theme) => `1px solid ${theme.palette.divider}`,
-        boxShadow: (theme) =>
-          `0 8px 32px -4px ${hexToRGBA(theme.palette.mode === 'light' ? '#3A3541' : '#000000', 0.08)}`,
-        position: 'relative',
-        overflow: 'hidden',
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 4,
-          background: (theme) => `linear-gradient(90deg, ${theme.palette.primary.main}, ${theme.palette.info.main})`,
-        },
-      }}
-    >
-      <Box sx={{ display: 'flex', alignItems: 'center', mb: 6, gap: 3 }}>
-        <Box
-          sx={{
-            p: 2,
-            borderRadius: 1.5,
-            bgcolor: (theme) => hexToRGBA(theme.palette.primary.main, 0.1),
-            color: 'primary.main',
-            display: 'flex',
-          }}
-        >
-          <Icon icon='mdi:filter-variant' fontSize='1.5rem' />
-        </Box>
-        <Box>
-          <Typography variant='h6' sx={{ fontWeight: 800, letterSpacing: -0.5, lineHeight: 1.2 }}>
-            ตัวกรองข้อมูล
-          </Typography>
-          <Typography
-            variant='caption'
-            sx={{
-              color: 'text.secondary',
-            }}
-          >
-            ค้นหาและสรุปรายงานความดีรายบุคคล/รายห้อง
-          </Typography>
-        </Box>
-      </Box>
+    <Box id='goodness-report-header-container'>
       <Grid container spacing={6} sx={{ alignItems: 'flex-start' }}>
         <Grid size={{ xs: 12, md: showDatePicker ? 3.5 : 5 }}>
           <FormControl fullWidth>
@@ -281,10 +224,7 @@ const TableHeader = (props: TableHeaderProps) => {
                   isOptionEqualToValue={(option: any, val: any) => option?.id === val?.id}
                   renderOption={(props, option: any) => (
                     <li {...props} key={option.id}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                        <Icon icon='mdi:google-classroom' fontSize='1.2rem' color='info.main' />
-                        {option.name}
-                      </Box>
+                      {option.name}
                     </li>
                   )}
                   slotProps={{ popper: { sx: { zIndex: 1300 } } }}
@@ -315,7 +255,7 @@ const TableHeader = (props: TableHeaderProps) => {
                           inputLabel: {
                             ...(params.slotProps?.inputLabel ?? {}),
                             shrink: true,
-                            sx: { fontWeight: 600, transform: 'translate(14px, -9px) scale(0.75)' },
+                            sx: { transform: 'translate(14px, -9px) scale(0.75)' },
                           },
                         }}
                       />
@@ -350,7 +290,6 @@ const TableHeader = (props: TableHeaderProps) => {
                             bgcolor: 'background.paper',
                           },
                           '& .MuiInputLabel-root': {
-                            fontWeight: 600,
                             transform: 'translate(14px, -9px) scale(0.75)',
                           },
                         },
@@ -377,54 +316,26 @@ const TableHeader = (props: TableHeaderProps) => {
         <Grid size={{ xs: 12, md: 3 }}>
           <Box sx={{ display: 'flex', gap: 3 }}>
             <Button
+              id='goodness-report-search-button'
               fullWidth
               variant='contained'
               onClick={onSubmit}
               loading={isPending}
               disabled={isPending}
               startIcon={<Icon icon='mdi:magnify' />}
-              sx={{
-                height: { xs: 44, sm: 48 },
-                borderRadius: 2.5,
-                fontWeight: 700,
-                fontSize: '0.95rem',
-                textTransform: 'none',
-                boxShadow: (theme) => `0 8px 24px ${hexToRGBA(theme.palette.primary.main, 0.25)}`,
-                background: (theme) =>
-                  `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
-                transition: 'all 0.2s ease-in-out',
-                '&:hover': {
-                  transform: 'translateY(-2px)',
-                  boxShadow: (theme) => `0 12px 32px ${hexToRGBA(theme.palette.primary.main, 0.4)}`,
-                },
-                '&:active': { transform: 'translateY(0)' },
-              }}
+              sx={{ height: { xs: 44, sm: 48 } }}
             >
               แสดงรายงาน
             </Button>
-            <Tooltip title='ล้างค่าทั้งหมด' arrow>
-              <Button
-                variant='outlined'
-                color='secondary'
-                onClick={onClear}
-                sx={{
-                  minWidth: { xs: 44, sm: 48 },
-                  width: { xs: 44, sm: 48 },
-                  height: { xs: 44, sm: 48 },
-                  borderRadius: 2.5,
-                  p: 0,
-                  bgcolor: (theme) => hexToRGBA(theme.palette.secondary.main, 0.05),
-                  border: (theme) => `1px solid ${theme.palette.divider}`,
-                  '&:hover': {
-                    bgcolor: (theme) => hexToRGBA(theme.palette.secondary.main, 0.1),
-                    borderColor: 'secondary.main',
-                    color: 'secondary.main',
-                  },
-                }}
-              >
-                <Icon icon='mdi:filter-off-outline' fontSize='1.25rem' />
-              </Button>
-            </Tooltip>
+            <Button
+              id='goodness-report-clear-button'
+              variant='text'
+              color='secondary'
+              onClick={onClear}
+              sx={{ flexShrink: 0, height: { xs: 44, sm: 48 } }}
+            >
+              ล้างค่า
+            </Button>
           </Box>
         </Grid>
       </Grid>

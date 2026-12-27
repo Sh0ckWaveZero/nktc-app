@@ -3,7 +3,6 @@ import {
   Button,
   Card,
   CardContent,
-  Divider,
   Pagination,
   PaginationItem,
   Stack,
@@ -18,7 +17,6 @@ import {
   useTheme,
 } from '@mui/material';
 import { ChevronLeft, ChevronRight } from '@mui/icons-material';
-import Icon from '@/@core/components/icon';
 
 interface BadnessReportMobileViewProps {
   students: any[];
@@ -48,39 +46,17 @@ export const BadnessReportMobileView = ({
     <Box id='badness-report-mobile-view-section' sx={{ px: { xs: 4, sm: 6 }, py: { xs: 4, sm: 6 } }}>
       <Stack id='badness-report-mobile-cards' spacing={3}>
         {students.map((student: any, index: number) => (
-          <Card
-            key={student.id || student.studentId || index}
-            sx={{
-              borderRadius: 2,
-              boxShadow: 3,
-              overflow: 'hidden',
-              '&:hover': {
-                boxShadow: 6,
-              },
-            }}
-          >
+          <Card key={student.id || student.studentId || index}>
             <CardContent sx={{ p: 3 }}>
               {/* Student Info Header */}
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Icon icon='mdi:account' fontSize='1.5rem' color='primary.main' />
-                  <Box>
-                    <Typography variant='h6' sx={{ fontWeight: 700, fontSize: '1.1rem' }}>
-                      {student.fullName}
-                    </Typography>
-                    <Typography
-                      variant='body2'
-                      sx={{
-                        color: 'text.secondary',
-                      }}
-                    >
-                      {student.studentId}
-                    </Typography>
-                  </Box>
-                </Box>
+              <Box sx={{ mb: 2 }}>
+                <Typography variant='subtitle1' sx={{ fontWeight: 600 }}>
+                  {student.fullName}
+                </Typography>
+                <Typography variant='body2' sx={{ color: 'text.secondary' }}>
+                  {student.studentId}
+                </Typography>
               </Box>
-
-              <Divider sx={{ my: 2 }} />
 
               {/* Details Table */}
               <TableContainer>
@@ -130,7 +106,7 @@ export const BadnessReportMobileView = ({
                         </Typography>
                       </TableCell>
                       <TableCell sx={{ border: 'none', pb: 1, pl: 0 }}>
-                        <Typography variant='body2' sx={{ fontWeight: 600, color: 'error.main' }}>
+                        <Typography variant='body2' sx={{ fontWeight: 600 }}>
                           {student.badnessScore}
                         </Typography>
                       </TableCell>
@@ -143,14 +119,11 @@ export const BadnessReportMobileView = ({
               <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
                 <Button
                   id={`badness-student-detail-btn-${student.id || student.studentId || index}`}
-                  variant='contained'
-                  color='error'
+                  variant='outlined'
                   size='small'
-                  startIcon={<Icon icon='mdi:timeline-check-outline' width={18} height={18} />}
                   onClick={() => onDetailClick(student.info)}
-                  sx={{ borderRadius: 2 }}
                 >
-                  รายละเอียด
+                  ดูรายละเอียด
                 </Button>
               </Box>
             </CardContent>
@@ -167,9 +140,6 @@ export const BadnessReportMobileView = ({
               px: 2,
             }}
           >
-            <Box sx={{ mb: 2, opacity: 0.5, color: 'text.disabled' }}>
-              <Icon icon='mdi:file-search-outline' fontSize='4rem' />
-            </Box>
             <Typography
               variant='h6'
               gutterBottom

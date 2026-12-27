@@ -1,5 +1,4 @@
 // ** MUI Imports
-import Chip from '@/@core/components/mui/chip';
 import { Button, Box, FormControl, InputLabel, MenuItem, OutlinedInput, Select } from '@mui/material';
 import { BsXCircle } from 'react-icons/bs';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
@@ -55,15 +54,7 @@ const TableHeaderDaily = (props: TableHeaderProps) => {
             id='select-activity-type'
             value={activityType || ''}
             onChange={onActivityTypeChange}
-            input={<OutlinedInput id='select-activity-type-chip' label='ประเภทกิจกรรม' />}
-            renderValue={(selected: any) => {
-              const label = activityTypes.find((t) => t.value === selected)?.label || selected;
-              return (
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                  <Chip label={label} />
-                </Box>
-              );
-            }}
+            input={<OutlinedInput label='ประเภทกิจกรรม' />}
             MenuProps={MenuProps}
           >
             {activityTypes.map((type) => (
@@ -86,29 +77,18 @@ const TableHeaderDaily = (props: TableHeaderProps) => {
           mr: 4,
           mb: 2,
           width: 300,
-          '& .MuiInputBase-input': {
-            fontSize: '0.813rem',
-            height: '2rem',
-          },
-          '& .MuiInputLabel-root': {
-            padding: '0.4rem 0 0 0',
-          },
         }}
       />
       <FormControl sx={{ mr: 4, mb: 2, width: 300 }}>
-        <InputLabel id='demo-multiple-name-label'>ห้องเรียน</InputLabel>
+        <InputLabel id='daily-check-in-classroom-label'>ห้องเรียน</InputLabel>
         <Select
-          labelId='demo-multiple-name-label'
-          id='demo-multiple-name'
+          labelId='daily-check-in-classroom-label'
+          id='daily-check-in-classroom'
           displayEmpty
           value={defaultValue ?? []}
           onChange={handleChange}
-          input={<OutlinedInput id='select-multiple-chip' label='ห้องเรียน' />}
-          renderValue={(selected: any) => (
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-              <Chip label={selected} />
-            </Box>
-          )}
+          input={<OutlinedInput label='ห้องเรียน' />}
+          renderValue={(selected: any) => selected}
           MenuProps={MenuProps}
         >
           <MenuItem disabled value=''>
@@ -123,14 +103,15 @@ const TableHeaderDaily = (props: TableHeaderProps) => {
         </Select>
       </FormControl>
       <Button
+        id='delete-daily-check-in-button'
         disabled={isDisabled}
-        color={'error'}
+        color='error'
         startIcon={<BsXCircle />}
-        sx={{ mr: 4, mb: 2, height: 65 }}
-        variant='contained'
+        sx={{ mr: 4, mb: 2, height: 56 }}
+        variant='outlined'
         onClick={handleClickOpen}
       >
-        ลบข้อมูลการเช็คชื่อของวันนี้
+        ลบการเช็คชื่อ
       </Button>
     </Box>
   );

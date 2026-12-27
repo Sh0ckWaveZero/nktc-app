@@ -14,9 +14,7 @@ import {
   MenuItem,
   Select,
   TextField,
-  Typography,
 } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import { Controller, useForm } from 'react-hook-form';
 import { useEffect } from 'react';
 import { z } from 'zod';
@@ -32,8 +30,6 @@ interface DepartmentFormDialogProps {
   onSubmit: (payload: DepartmentPayload) => void;
 }
 
-const CONTROL_RADIUS = 10;
-
 const STATUS_OPTIONS = [
   { value: 'active', label: 'เปิดใช้งาน' },
   { value: 'inactive', label: 'ปิดใช้งาน' },
@@ -47,35 +43,6 @@ const schema = z.object({
 });
 
 type DepartmentFormValues = z.infer<typeof schema>;
-
-const FORM_ITEM_SX = {
-  '& .MuiOutlinedInput-root': {
-    borderRadius: `${CONTROL_RADIUS}px`,
-    backgroundColor: (theme: any) => alpha(theme.palette.background.paper, theme.palette.mode === 'dark' ? 0.92 : 0.86),
-    color: 'text.primary',
-    transition: 'border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease',
-    '& fieldset': {
-      borderColor: (theme: any) => alpha(theme.palette.text.primary, theme.palette.mode === 'dark' ? 0.16 : 0.12),
-    },
-    '&:hover fieldset': {
-      borderColor: (theme: any) => alpha(theme.palette.primary.main, 0.28),
-    },
-    '&.Mui-focused fieldset': {
-      borderColor: 'primary.main',
-    },
-  },
-  '& .MuiInputBase-input': {
-    letterSpacing: '-0.01em',
-  },
-  '& .MuiInputLabel-root': {
-    fontSize: '0.92rem',
-    fontWeight: 600,
-    letterSpacing: '-0.01em',
-  },
-  '& .MuiInputLabel-shrink': {
-    fontSize: '0.86rem',
-  },
-} as const;
 
 const DepartmentFormDialog = ({
   open,
@@ -122,39 +89,24 @@ const DepartmentFormDialog = ({
 
   return (
     <Dialog open={open} fullWidth maxWidth='sm' onClose={isSubmitting ? undefined : onClose}>
-      <DialogTitle>{mode === 'create' ? 'เพิ่มแผนกวิชาใหม่' : 'แก้ไขข้อมูลแผนกวิชา'}</DialogTitle>
+      <DialogTitle>{mode === 'create' ? 'เพิ่มแผนกวิชา' : 'แก้ไขข้อมูลแผนกวิชา'}</DialogTitle>
       <DialogContent>
-        <Typography
-          variant='body2'
-          sx={{
-            color: 'text.secondary',
-            mb: 4,
-          }}
-        >
-          {mode === 'create'
-            ? 'กำหนดรหัส ชื่อ และสถานะของแผนกวิชาให้พร้อมใช้งานในระบบ'
-            : 'อัปเดตรายละเอียดของแผนกวิชาโดยไม่กระทบกับภาษาออกแบบและการใช้งานเดิม'}
-        </Typography>
-
-        <Box sx={{ display: 'grid', gap: 3 }}>
+        <Box sx={{ display: 'grid', gap: 4, pt: 1 }}>
           <Controller
             name='departmentId'
             control={control}
             render={({ field }) => (
               <TextField
                 {...field}
+                id='department-form-code'
                 fullWidth
                 label='รหัสแผนก'
                 placeholder='เช่น D011'
                 disabled={mode === 'edit'}
                 error={Boolean(errors.departmentId)}
                 helperText={
-                  errors.departmentId?.message ||
-                  (mode === 'edit'
-                    ? 'รหัสแผนกจะไม่สามารถแก้ไขได้หลังสร้างแล้ว'
-                    : 'ใช้เป็นรหัสอ้างอิงสำหรับ import และเชื่อมข้อมูล')
+                  errors.departmentId?.message || (mode === 'create' ? 'รหัสแผนกแก้ไขไม่ได้หลังสร้างแล้ว' : undefined)
                 }
-                sx={FORM_ITEM_SX}
               />
             )}
           />
@@ -165,12 +117,12 @@ const DepartmentFormDialog = ({
             render={({ field }) => (
               <TextField
                 {...field}
+                id='department-form-name'
                 fullWidth
                 label='ชื่อแผนก'
                 placeholder='เช่น แผนกวิชาเทคโนโลยีสารสนเทศ'
                 error={Boolean(errors.name)}
                 helperText={errors.name?.message}
-                sx={FORM_ITEM_SX}
               />
             )}
           />
@@ -181,6 +133,7 @@ const DepartmentFormDialog = ({
             render={({ field }) => (
               <TextField
                 {...field}
+                id='department-form-description'
                 fullWidth
                 multiline
                 minRows={3}
@@ -188,7 +141,6 @@ const DepartmentFormDialog = ({
                 placeholder='อธิบายขอบเขตหรือรายละเอียดของแผนกวิชา'
                 error={Boolean(errors.description)}
                 helperText={errors.description?.message}
-                sx={FORM_ITEM_SX}
               />
             )}
           />
@@ -197,9 +149,9 @@ const DepartmentFormDialog = ({
             name='status'
             control={control}
             render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.status)} sx={FORM_ITEM_SX}>
+              <FormControl fullWidth error={Boolean(errors.status)}>
                 <InputLabel id='department-status-label'>สถานะ</InputLabel>
-                <Select {...field} labelId='department-status-label' label='สถานะ'>
+                <Select {...field} id='department-form-status' labelId='department-status-label' label='สถานะ'>
                   {STATUS_OPTIONS.map((option) => (
                     <MenuItem key={option.value} value={option.value}>
                       {option.label}
@@ -213,11 +165,22 @@ const DepartmentFormDialog = ({
         </Box>
       </DialogContent>
       <DialogActions sx={{ px: 6, pb: 5, pt: 1 }}>
-        <Button color='secondary' variant='outlined' onClick={onClose} disabled={isSubmitting}>
+        <Button
+          color='secondary'
+          variant='outlined'
+          id='cancel-department-form-button'
+          onClick={onClose}
+          disabled={isSubmitting}
+        >
           ยกเลิก
         </Button>
-        <Button variant='contained' onClick={handleSubmit(handleFormSubmit)} disabled={isSubmitting}>
-          {mode === 'create' ? 'บันทึกแผนก' : 'อัปเดตข้อมูล'}
+        <Button
+          id='submit-department-form-button'
+          variant='contained'
+          onClick={handleSubmit(handleFormSubmit)}
+          disabled={isSubmitting}
+        >
+          {mode === 'create' ? 'เพิ่มแผนกวิชา' : 'บันทึกการแก้ไข'}
         </Button>
       </DialogActions>
     </Dialog>

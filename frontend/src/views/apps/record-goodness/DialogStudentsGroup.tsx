@@ -9,13 +9,11 @@ import {
   FormControl,
   IconButton,
   TextField,
-  Tooltip,
   styled,
 } from '@mui/material';
 import { MdCheckBox, MdCheckBoxOutlineBlank } from 'react-icons/md';
 
 import CloseIcon from '@mui/icons-material/Close';
-import Icon from '@/@core/components/icon';
 import React, { ChangeEvent } from 'react';
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
@@ -83,7 +81,7 @@ function DialogStudentGroup({
   return (
     <BootstrapDialog
       onClose={handleCloseSelectStudents}
-      aria-labelledby='บรรทึกความดี'
+      aria-labelledby='dialog-students-group-title'
       open={openSelectStudents}
       fullWidth
       maxWidth={'sm'}
@@ -102,7 +100,7 @@ function DialogStudentGroup({
           <CloseIcon />
         </IconButton>
       ) : null}
-      <DialogTitle id='บรรทึกความดี'>เพิ่มรายชื่อนักเรียน</DialogTitle>
+      <DialogTitle id='dialog-students-group-title'>เพิ่มรายชื่อนักเรียน</DialogTitle>
       <DialogContent>
         <FormControl
           fullWidth
@@ -175,20 +173,9 @@ function DialogStudentGroup({
           my: 2,
         }}
       >
-        <Tooltip title='เพิ่มรายชื่อนักเรียนสำหรับแสดงในตาราง' arrow>
-          <span>
-            <Button
-              fullWidth
-              size='medium'
-              color='primary'
-              variant='contained'
-              startIcon={<Icon icon='fluent:people-community-add-20-filled' />}
-              onClick={onAddStudents}
-            >
-              เพิ่มรายชื่อ
-            </Button>
-          </span>
-        </Tooltip>
+        <Button id='dialog-students-group-add-button' variant='contained' onClick={onAddStudents}>
+          เพิ่มรายชื่อ
+        </Button>
       </DialogActions>
     </BootstrapDialog>
   );

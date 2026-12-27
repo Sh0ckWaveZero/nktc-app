@@ -8,7 +8,6 @@ import DialogTitle from '@mui/material/DialogTitle';
 import FormControl from '@mui/material/FormControl';
 import IconButton from '@mui/material/IconButton';
 import TextField from '@mui/material/TextField';
-import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { createFilterOptions } from '@mui/material';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
@@ -17,7 +16,6 @@ import { ViewTransition } from 'react';
 
 import CloseIcon from '@mui/icons-material/Close';
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
-import Icon from '@/@core/components/icon';
 import { isEmpty } from '@/@core/utils/utils';
 import { getStudentName } from '@/utils/student';
 import { StyledClassroomDialog } from './DialogClassroomGroup.styles';
@@ -244,10 +242,7 @@ export default function DialogClassroomGoodnessGroup({
           <CloseIcon />
         </IconButton>
       ) : null}
-      <DialogTitle id='dialog-classroom-group-title'>
-        เพิ่มรายชื่อตามห้องเรียน
-        {defaultClassroom ? `- ${defaultClassroom.name}` : ''}
-      </DialogTitle>
+      <DialogTitle id='dialog-classroom-group-title'>เพิ่มรายชื่อตามห้องเรียน</DialogTitle>
       <DialogContent>
         <FormControl
           id='dialog-classroom-group-classroom-form'
@@ -417,22 +412,14 @@ export default function DialogClassroomGoodnessGroup({
           my: 2,
         }}
       >
-        <Tooltip title='เพิ่มรายชื่อของนักเรียนตามชั้นเรียนสำหรับแสดงในตาราง' arrow describeChild>
-          <span>
-            <Button
-              id='dialog-classroom-group-add-button'
-              fullWidth
-              size='medium'
-              color='warning'
-              variant='contained'
-              startIcon={<Icon icon='mdi:google-classroom' />}
-              disabled={isEmpty(selectClassrooms)}
-              onClick={() => onAddClassroom()}
-            >
-              เพิ่มรายชื่อ
-            </Button>
-          </span>
-        </Tooltip>
+        <Button
+          id='dialog-classroom-group-add-button'
+          variant='contained'
+          disabled={isEmpty(selectClassrooms)}
+          onClick={() => onAddClassroom()}
+        >
+          เพิ่มรายชื่อ
+        </Button>
       </DialogActions>
     </StyledClassroomDialog>
   );

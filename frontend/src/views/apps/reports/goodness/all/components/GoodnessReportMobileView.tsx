@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import GoodnessStudentCard from '@/views/apps/reports/goodness/components/GoodnessStudentCard';
 import MobilePaginationControls from '@/views/apps/reports/check-in/components/MobilePaginationControls';
 
@@ -42,6 +42,11 @@ export const GoodnessReportMobileView = ({
             gap: 1.5,
           }}
         >
+          {students.length === 0 && (
+            <Typography variant='body2' sx={{ color: 'text.secondary', textAlign: 'center', py: 8 }}>
+              ไม่พบข้อมูล
+            </Typography>
+          )}
           {students.map((student: any) => (
             <GoodnessStudentCard
               key={student.id || student.studentId}

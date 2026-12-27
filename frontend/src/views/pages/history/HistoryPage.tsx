@@ -1,12 +1,11 @@
 'use client';
 
 import React, { useCallback, useState } from 'react';
-import { Box, Card, CardHeader, Chip, Skeleton, Tooltip, Typography } from '@mui/material';
+import { Box, Card, CardHeader, Skeleton, Tooltip, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
-import IconifyIcon from '@/@core/components/icon';
 import { useAuth } from '@/hooks/useAuth';
 import { useAuditLogs } from '@/hooks/queries/useUser';
 import type { AuditLog } from '@/types/apps/userTypes';
@@ -21,34 +20,9 @@ type KnownAction = 'CheckIn' | 'Login';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const ACTION_MAP: Record<
-  KnownAction,
-  { label: string; icon: string; color: 'primary' | 'success' | 'warning' | 'error' | 'info' | 'default' }
-> = {
-  Login: {
-    label: 'เข้าสู่ระบบ',
-    icon: 'material-symbols:login-rounded',
-    color: 'primary',
-  },
-  CheckIn: {
-    label: 'เช็คชื่อหน้าเสาธง',
-    icon: 'material-symbols:check-circle-outline-rounded',
-    color: 'success',
-  },
-};
-
-const BROWSER_ICON: Record<string, string> = {
-  Chrome: 'logos:chrome',
-  Firefox: 'logos:firefox',
-  Safari: 'logos:safari',
-  Edge: 'logos:microsoft-edge',
-};
-
-const DEVICE_ICON: Record<string, string> = {
-  Apple: 'logos:apple',
-  Windows: 'logos:microsoft-windows',
-  Android: 'logos:android-icon',
-  Linux: 'logos:linux-tux',
+const ACTION_LABEL: Record<KnownAction, string> = {
+  Login: 'เข้าสู่ระบบ',
+  CheckIn: 'เช็คชื่อหน้าเสาธง',
 };
 
 // ─── Column Definitions ───────────────────────────────────────────────────────
@@ -58,31 +32,20 @@ const buildColumns = (): GridColDef<AuditLog>[] => [
     flex: 0.18,
     field: 'action',
     minWidth: 170,
-    headerName: 'ข้อมูลการใช้งาน',
+    headerName: 'การใช้งาน',
     editable: false,
     sortable: false,
     hideSortIcons: true,
     filterable: false,
-    renderCell: ({ row }: CellType) => {
-      const meta = ACTION_MAP[row.action as KnownAction];
-      return meta ? (
-        <Chip
-          size='small'
-          icon={<IconifyIcon icon={meta.icon} fontSize={14} />}
-          label={meta.label}
-          color={meta.color}
-          variant='outlined'
-        />
-      ) : (
-        <Typography variant='body2'>{row.action}</Typography>
-      );
-    },
+    renderCell: ({ row }: CellType) => (
+      <Typography variant='body2'>{ACTION_LABEL[row.action as KnownAction] ?? row.action}</Typography>
+    ),
   },
   {
     flex: 0.16,
     field: 'createdAt',
     minWidth: 140,
-    headerName: 'วัน / เวลา',
+    headerName: 'วันและเวลา',
     editable: false,
     sortable: false,
     hideSortIcons: true,
@@ -132,24 +95,12 @@ const buildColumns = (): GridColDef<AuditLog>[] => [
     flex: 0.15,
     field: 'ipAddr',
     minWidth: 130,
-    headerName: 'IP Address',
+    headerName: 'หมายเลข IP',
     editable: false,
     sortable: false,
     hideSortIcons: true,
     filterable: false,
-    renderCell: ({ row }: CellType) => (
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <IconifyIcon icon='material-symbols:lan-outline-rounded' fontSize={16} color='text.secondary' />
-        <Typography
-          variant='body2'
-          sx={{
-            fontFamily: 'monospace',
-          }}
-        >
-          {row.ipAddr ?? '-'}
-        </Typography>
-      </Box>
-    ),
+    renderCell: ({ row }: CellType) => <Typography variant='body2'>{row.ipAddr ?? '-'}</Typography>,
   },
   {
     flex: 0.14,
@@ -160,15 +111,7 @@ const buildColumns = (): GridColDef<AuditLog>[] => [
     sortable: false,
     hideSortIcons: true,
     filterable: false,
-    renderCell: ({ row }: CellType) => {
-      const icon = BROWSER_ICON[row.browser] ?? 'material-symbols:public';
-      return (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <IconifyIcon icon={icon} fontSize={18} />
-          <Typography variant='body2'>{row.browser ?? '-'}</Typography>
-        </Box>
-      );
-    },
+    renderCell: ({ row }: CellType) => <Typography variant='body2'>{row.browser ?? '-'}</Typography>,
   },
   {
     flex: 0.14,
@@ -179,15 +122,7 @@ const buildColumns = (): GridColDef<AuditLog>[] => [
     sortable: false,
     hideSortIcons: true,
     filterable: false,
-    renderCell: ({ row }: CellType) => {
-      const icon = DEVICE_ICON[row.device] ?? 'material-symbols:devices-outline';
-      return (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <IconifyIcon icon={icon} fontSize={18} />
-          <Typography variant='body2'>{row.device ?? '-'}</Typography>
-        </Box>
-      );
-    },
+    renderCell: ({ row }: CellType) => <Typography variant='body2'>{row.device ?? '-'}</Typography>,
   },
 ];
 
@@ -217,8 +152,6 @@ const HistoryPage = () => {
   const auditLogs = data?.data ?? [];
   const total = data?.total ?? 0;
 
-  const fullName = [user?.account?.title, user?.account?.firstName, user?.account?.lastName].filter(Boolean).join('');
-
   const columns = buildColumns();
 
   const handlePaginationChange = useCallback((model: { page: number; pageSize: number }) => {
@@ -230,31 +163,7 @@ const HistoryPage = () => {
     <Grid container spacing={6}>
       <Grid size={12}>
         <Card>
-          <CardHeader
-            title={
-              <Typography
-                variant='h6'
-                sx={{
-                  fontWeight: 600,
-                }}
-              >
-                ประวัติการใช้งาน
-                {fullName && (
-                  <Typography
-                    component='span'
-                    variant='body2'
-                    sx={{
-                      color: 'text.secondary',
-                      ml: 1,
-                    }}
-                  >
-                    — {fullName}
-                  </Typography>
-                )}
-              </Typography>
-            }
-            sx={{ pb: 0 }}
-          />
+          <CardHeader title='ประวัติการใช้งาน' slotProps={{ title: { component: 'h1', variant: 'h5' } }} />
 
           {isLoading ? (
             <TableSkeleton />
@@ -277,13 +186,6 @@ const HistoryPage = () => {
               }}
               sx={{
                 border: 'none',
-                '& .MuiDataGrid-columnHeaderTitle': {
-                  fontSize: '0.7rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
-                  color: 'text.secondary',
-                },
                 '& .MuiDataGrid-row:hover': {
                   bgcolor: 'action.hover',
                 },

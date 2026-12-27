@@ -1,6 +1,6 @@
 import { Box } from '@mui/material';
 import { GridColDef } from '@mui/x-data-grid';
-import DataGridCustom from '@/@core/components/mui/data-grid';
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 
 interface GoodnessReportDataGridProps {
@@ -31,21 +31,15 @@ export const GoodnessReportDataGrid = ({
         p: 3,
       }}
     >
-      <DataGridCustom
+      <AppDataGrid
+        autoHeight
+        getRowHeight={() => 'auto'}
         columns={columns}
         rows={rows || []}
         disableColumnMenu
         disableRowSelectionOnClick
         loading={loading}
         getRowId={getRowId}
-        slotProps={{
-          loadingOverlay: {
-            // variant: 'skeleton',
-          },
-          pagination: {
-            labelRowsPerPage: 'แถวต่อหน้า',
-          },
-        }}
         slots={{
           noRowsOverlay: CustomNoRowsOverlay,
         }}
@@ -58,6 +52,7 @@ export const GoodnessReportDataGrid = ({
           },
         }}
         pageSizeOptions={[10, 20, 50, 100]}
+        sx={{ '--DataGrid-overlayHeight': '180px' }}
       />
     </Box>
   );

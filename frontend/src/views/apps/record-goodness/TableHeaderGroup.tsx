@@ -1,7 +1,6 @@
-import { Button, FormControl, Tooltip } from '@mui/material';
+import { Button, FormControl } from '@mui/material';
 import Grid from '@mui/material/Grid';
 
-import Icon from '@/@core/components/icon';
 import { isEmpty } from '@/@core/utils/utils';
 import React from 'react';
 
@@ -9,13 +8,12 @@ interface TableHeaderProps {
   onOpenClassroom: () => void;
   onOpenGoodnessDetail: () => void;
   onOpenSelectStudents: () => void;
-  tooltipName: string;
   students: any;
 }
 
 const TableHeaderGroup = (props: TableHeaderProps) => {
   // ** Props
-  const { onOpenClassroom, onOpenGoodnessDetail, onOpenSelectStudents, students, tooltipName } = props;
+  const { onOpenClassroom, onOpenGoodnessDetail, onOpenSelectStudents, students } = props;
 
   return (
     <React.Fragment>
@@ -48,21 +46,16 @@ const TableHeaderGroup = (props: TableHeaderProps) => {
               }}
             >
               <FormControl fullWidth>
-                <Tooltip title='เพิ่มรายชื่อนักเรียนมากกว่าหนึ่ง' arrow>
-                  <span>
-                    <Button
-                      fullWidth
-                      size='large'
-                      color='primary'
-                      variant='contained'
-                      startIcon={<Icon icon='fluent:people-community-add-20-filled' />}
-                      sx={{ fontSize: 16, fontWeight: 500, height: 56 }}
-                      onClick={onOpenSelectStudents}
-                    >
-                      เพิ่มชื่อ
-                    </Button>
-                  </span>
-                </Tooltip>
+                <Button
+                  fullWidth
+                  size='large'
+                  id='record-group-add-students-button'
+                  variant='outlined'
+                  sx={{ fontSize: 16, fontWeight: 500, height: 56 }}
+                  onClick={onOpenSelectStudents}
+                >
+                  เพิ่มชื่อ
+                </Button>
               </FormControl>
             </Grid>
             <Grid
@@ -72,21 +65,16 @@ const TableHeaderGroup = (props: TableHeaderProps) => {
               }}
             >
               <FormControl fullWidth>
-                <Tooltip title='เพิ่มรายชื่อรายชั้นเรียน' arrow>
-                  <span>
-                    <Button
-                      fullWidth
-                      size='large'
-                      color='warning'
-                      variant='contained'
-                      startIcon={<Icon icon='mdi:google-classroom' />}
-                      sx={{ fontSize: 16, fontWeight: 500, height: 56 }}
-                      onClick={onOpenClassroom}
-                    >
-                      เพิ่มชั้นเรียน
-                    </Button>
-                  </span>
-                </Tooltip>
+                <Button
+                  fullWidth
+                  size='large'
+                  id='record-group-add-classroom-button'
+                  variant='outlined'
+                  sx={{ fontSize: 16, fontWeight: 500, height: 56 }}
+                  onClick={onOpenClassroom}
+                >
+                  เพิ่มชั้นเรียน
+                </Button>
               </FormControl>
             </Grid>
           </Grid>
@@ -112,22 +100,17 @@ const TableHeaderGroup = (props: TableHeaderProps) => {
               }}
             >
               <FormControl fullWidth>
-                <Tooltip title={tooltipName} arrow>
-                  <span>
-                    <Button
-                      fullWidth
-                      size='large'
-                      color='success'
-                      variant='contained'
-                      startIcon={<Icon icon='mdi:star-plus-outline' />}
-                      sx={{ fontSize: 16, fontWeight: 500, height: 56 }}
-                      disabled={isEmpty(students)}
-                      onClick={onOpenGoodnessDetail}
-                    >
-                      เพิ่มรายละเอียด
-                    </Button>
-                  </span>
-                </Tooltip>
+                <Button
+                  fullWidth
+                  size='large'
+                  id='record-group-add-detail-button'
+                  variant='contained'
+                  sx={{ fontSize: 16, fontWeight: 500, height: 56 }}
+                  disabled={isEmpty(students)}
+                  onClick={onOpenGoodnessDetail}
+                >
+                  เพิ่มรายละเอียด
+                </Button>
               </FormControl>
             </Grid>
           </Grid>

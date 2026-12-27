@@ -156,7 +156,13 @@ const DialogAddCard = (props: DialogAddCardProps) => {
   return (
     <Dialog fullWidth open={show} maxWidth='sm' scroll='body' onClose={handleClose} slots={{ transition: Transition }}>
       <DialogContent sx={{ pb: 8, px: { xs: 8, sm: 15 }, pt: { xs: 8, sm: 12.5 }, position: 'relative' }}>
-        <IconButton size='small' onClick={handleClose} sx={{ position: 'absolute', right: '1rem', top: '1rem' }}>
+        <IconButton
+          id='record-goodness-close-button'
+          aria-label='ปิด'
+          size='small'
+          onClick={handleClose}
+          sx={{ position: 'absolute', right: '1rem', top: '1rem' }}
+        >
           <Icon icon='mdi:close' />
         </IconButton>
         <Box sx={{ mb: 4, textAlign: 'center' }}>
@@ -174,11 +180,11 @@ const DialogAddCard = (props: DialogAddCardProps) => {
             size={12}
           >
             {isLoading ? (
-              <CircularProgress size={100} />
+              <CircularProgress size={80} />
             ) : image ? (
-              <CustomAvatar src={image as string} sx={{ m: 3, width: 160, height: 160 }} />
+              <CustomAvatar src={image as string} sx={{ width: 80, height: 80 }} />
             ) : (
-              <CustomAvatar skin='light' color={'primary'} sx={{ m: 3, width: 160, height: 160, fontSize: '5rem' }}>
+              <CustomAvatar skin='light' color={'primary'} sx={{ width: 80, height: 80, fontSize: '2rem' }}>
                 {getInitials((account?.firstName ?? '') + ' ' + (account?.lastName ?? ''))}
               </CustomAvatar>
             )}
@@ -285,12 +291,13 @@ const DialogAddCard = (props: DialogAddCardProps) => {
 
               <Grid sx={{ mt: 4.8, mb: 3 }} size={12}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  {imgSrc && <ImgStyled src={imgSrc} alt='Profile Pic' />}
+                  {imgSrc && <ImgStyled src={imgSrc} alt='รูปที่แนบ' />}
                   <Box>
                     <Button
                       loading={loadingImg}
                       startIcon={<Icon icon={'uil:image-upload'} />}
-                      variant='contained'
+                      id='record-goodness-upload-image-button'
+                      variant='outlined'
                       component='label'
                       htmlFor='account-settings-upload-image'
                     >
@@ -304,9 +311,16 @@ const DialogAddCard = (props: DialogAddCardProps) => {
                         id='account-settings-upload-image'
                       />
                     </Button>
-                    <ResetButtonStyled color='error' variant='outlined' onClick={handleInputImageReset}>
-                      รีเซ็ต
-                    </ResetButtonStyled>
+                    {imgSrc && (
+                      <ResetButtonStyled
+                        id='record-goodness-remove-image-button'
+                        color='error'
+                        variant='text'
+                        onClick={handleInputImageReset}
+                      >
+                        ลบรูป
+                      </ResetButtonStyled>
+                    )}
                     <Typography variant='body2' sx={{ mt: 5 }}>
                       อนุญาต PNG, JPEG หรือ WEBP
                     </Typography>
@@ -318,10 +332,10 @@ const DialogAddCard = (props: DialogAddCardProps) => {
         </Grid>
       </DialogContent>
       <DialogActions sx={{ pb: { xs: 8, sm: 12.5 }, justifyContent: 'center' }}>
-        <Button variant='contained' sx={{ mr: 1 }} onClick={handleSubmit}>
-          บันทึก
+        <Button id='record-goodness-save-button' variant='contained' sx={{ mr: 1 }} onClick={handleSubmit}>
+          บันทึกความดี
         </Button>
-        <Button variant='outlined' color='secondary' onClick={handleClose}>
+        <Button id='record-goodness-cancel-button' variant='outlined' color='secondary' onClick={handleClose}>
           ยกเลิก
         </Button>
       </DialogActions>

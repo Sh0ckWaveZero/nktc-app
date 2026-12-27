@@ -2,14 +2,18 @@ import React from 'react';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 import CircularProgress from '@mui/material/CircularProgress';
 import Grid from '@mui/material/Grid';
-import Icon from '@/@core/components/icon';
-import CustomChip from '@/@core/components/mui/chip';
 import CustomAvatar from '@/@core/components/mui/avatar';
 import { getInitials } from '@/@core/utils/get-initials';
+
+const ROLE_LABELS: Record<string, string> = {
+  Admin: 'ผู้ดูแลระบบ',
+  Teacher: 'ครู',
+  Student: 'นักเรียน',
+  Parent: 'ผู้ปกครอง',
+};
 
 type UserViewLeftProps = {
   user: any;
@@ -25,9 +29,6 @@ const UserViewLeft = ({ user, isLoading, image, fullName }: UserViewLeftProps) =
 
   const isTeacher = user.teacher !== null && user.teacher !== undefined;
   const isStudent = user.student !== null && user.student !== undefined;
-
-  // Determine role display
-  const roleDisplay = user.role || '-';
 
   // Determine department/classroom display
   const departmentDisplay = isTeacher
@@ -70,25 +71,19 @@ const UserViewLeft = ({ user, isLoading, image, fullName }: UserViewLeftProps) =
                 {getInitials(fullName)}
               </CustomAvatar>
             )}
-            <Typography variant='h6' sx={{ mb: 4 }}>
-              {fullName}
-            </Typography>
-            <CustomChip
-              skin='light'
-              size='small'
-              label={roleDisplay}
-              color='info'
-              sx={{ textTransform: 'capitalize' }}
-            />
+            <Typography variant='h6'>{fullName}</Typography>
           </CardContent>
 
           <CardContent>
-            <Typography variant='h6'>รายละเอียด</Typography>
-            <Divider sx={{ my: (theme) => `${theme.spacing(4)} !important` }} />
             <Box sx={{ pb: 1 }}>
               <Box sx={{ display: 'flex', mb: 2 }}>
                 <Typography sx={{ mr: 2, fontWeight: 500, fontSize: '0.875rem' }}>ชื่อผู้ใช้งาน:</Typography>
                 <Typography variant='body2'>{user.username || '-'}</Typography>
+              </Box>
+
+              <Box sx={{ display: 'flex', mb: 2 }}>
+                <Typography sx={{ mr: 2, fontWeight: 500, fontSize: '0.875rem' }}>บทบาท:</Typography>
+                <Typography variant='body2'>{ROLE_LABELS[user.role] ?? user.role ?? '-'}</Typography>
               </Box>
 
               <Box sx={{ display: 'flex', mb: 2 }}>
@@ -136,17 +131,6 @@ const UserViewLeft = ({ user, isLoading, image, fullName }: UserViewLeftProps) =
                   </Box>
                 </>
               )}
-
-              <Box sx={{ display: 'flex', mb: 2 }}>
-                <Typography sx={{ mr: 2, fontWeight: 500, fontSize: '0.875rem' }}>สถานะ:</Typography>
-                <CustomChip
-                  skin='light'
-                  size='small'
-                  label={isTeacher && user.teacher?.status === 'true' ? 'ใช้งานอยู่' : 'ใช้งานอยู่'}
-                  color='success'
-                  sx={{ textTransform: 'capitalize' }}
-                />
-              </Box>
             </Box>
           </CardContent>
         </Card>

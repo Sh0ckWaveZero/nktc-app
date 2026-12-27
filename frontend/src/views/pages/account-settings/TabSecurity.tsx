@@ -22,7 +22,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 // ** Icons Imports
 import EyeOutline from 'mdi-material-ui/EyeOutline';
-import KeyOutline from 'mdi-material-ui/KeyOutline';
 import EyeOffOutline from 'mdi-material-ui/EyeOffOutline';
 
 // ** Custom Components Imports
@@ -126,10 +125,9 @@ const TabSecurity = () => {
     <React.Fragment>
       <form onSubmit={handleSubmit(onSubmit)}>
         <CardContent sx={{ pb: 0 }}>
-          <Box sx={{ mb: 5.75, display: 'flex', alignItems: 'center' }}>
-            <KeyOutline sx={{ mr: 3 }} />
-            <Typography variant='h6'>เปลี่ยนรหัสผ่าน</Typography>
-          </Box>
+          <Typography variant='h6' component='h2'>
+            เปลี่ยนรหัสผ่าน
+          </Typography>
           <Grid container spacing={5}>
             <Grid
               size={{
@@ -157,6 +155,7 @@ const TabSecurity = () => {
                             endAdornment={
                               <InputAdornment position='end'>
                                 <IconButton
+                                  id='account-settings-toggle-current-password'
                                   edge='end'
                                   aria-label='สลับการแสดงรหัสผ่านปัจจุบัน'
                                   onClick={handleClickShowCurrentPassword}
@@ -195,8 +194,9 @@ const TabSecurity = () => {
                             endAdornment={
                               <InputAdornment position='end'>
                                 <IconButton
+                                  id='account-settings-toggle-new-password'
                                   edge='end'
-                                  aria-label='สลับการแสดงรหัสผ่านปัจจุบัน'
+                                  aria-label='สลับการแสดงรหัสผ่านใหม่'
                                   onClick={handleClickShowNewPassword}
                                   onMouseDown={(event) => event.preventDefault()}
                                 >
@@ -237,8 +237,9 @@ const TabSecurity = () => {
                             endAdornment={
                               <InputAdornment position='end'>
                                 <IconButton
+                                  id='account-settings-toggle-confirm-new-password'
                                   edge='end'
-                                  aria-label='สลับการแสดงรหัสผ่านปัจจุบัน'
+                                  aria-label='สลับการแสดงยืนยันรหัสผ่านใหม่'
                                   onClick={handleClickShowConfirmNewPassword}
                                   onMouseDown={(event) => event.preventDefault()}
                                 >
@@ -253,11 +254,6 @@ const TabSecurity = () => {
                     {errors.confirmNewPassword && (
                       <FormHelperText sx={{ color: 'error.main' }}>{errors.confirmNewPassword.message}</FormHelperText>
                     )}
-                    <PasswordStrengthBar
-                      scoreWords={SCORE_WORDS}
-                      shortScoreWord={SCORE_WORDS[0]}
-                      password={watchConfirmNewPassword}
-                    />
                   </FormControl>
                 </Grid>
               </Grid>
@@ -266,12 +262,12 @@ const TabSecurity = () => {
         </CardContent>
         <CardContent>
           <Box>
-            <Button variant='contained' sx={{ mr: 3.5 }} type='submit' disabled={isPending}>
-              {isPending ? 'กำลังบันทึก...' : 'บันทึกการเปลี่ยนแปลง'}
+            <Button id='change-password-submit' variant='contained' sx={{ mr: 3.5 }} type='submit' disabled={isPending}>
+              {isPending ? 'กำลังบันทึก...' : 'เปลี่ยนรหัสผ่าน'}
             </Button>
             <Button
+              id='change-password-reset'
               type='reset'
-              variant='outlined'
               color='secondary'
               onClick={() => {
                 setValues({
@@ -280,7 +276,7 @@ const TabSecurity = () => {
                 reset();
               }}
             >
-              รีเซ็ต
+              ล้างข้อมูล
             </Button>
           </Box>
         </CardContent>

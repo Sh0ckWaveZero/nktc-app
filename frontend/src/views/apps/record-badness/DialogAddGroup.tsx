@@ -24,7 +24,6 @@ import { generateErrorMessages } from '@/utils/event';
 import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
 import useImageCompression from '@/hooks/useImageCompression';
-import { deepOrange } from '@mui/material/colors';
 import { badnessIndividualStore } from '@/store/index';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 
@@ -165,11 +164,17 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
       slots={{ transition: Transition }}
     >
       <DialogContent sx={{ pb: 8, px: { xs: 8, sm: 15 }, pt: { xs: 8, sm: 12.5 }, position: 'relative' }}>
-        <IconButton size='small' onClick={onHandleClose} sx={{ position: 'absolute', right: '1rem', top: '1rem' }}>
+        <IconButton
+          id='record-badness-group-close-button'
+          aria-label='ปิด'
+          size='small'
+          onClick={onHandleClose}
+          sx={{ position: 'absolute', right: '1rem', top: '1rem' }}
+        >
           <Icon icon='mdi:close' />
         </IconButton>
-        <Box sx={{ mb: 20, textAlign: 'center' }}>
-          <Typography variant='h5' sx={{ mb: 3, color: deepOrange[800] }}>
+        <Box sx={{ mb: 4, textAlign: 'center' }}>
+          <Typography variant='h5' sx={{ mb: 3 }}>
             บันทึกพฤติกรรมที่ไม่เหมาะสม
           </Typography>
         </Box>
@@ -238,12 +243,13 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
 
               <Grid sx={{ mt: 4.8, mb: 3 }} size={12}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  {imgSrc && <ImgStyled src={imgSrc} alt='Profile Pic' />}
+                  {imgSrc && <ImgStyled src={imgSrc} alt='รูปที่แนบ' />}
                   <Box>
                     <Button
                       loading={loadingImg}
                       startIcon={<Icon icon={'uil:image-upload'} />}
-                      variant='contained'
+                      id='record-badness-group-upload-image-button'
+                      variant='outlined'
                       component='label'
                       htmlFor='account-settings-upload-image'
                     >
@@ -257,9 +263,16 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
                         id='account-settings-upload-image'
                       />
                     </Button>
-                    <ResetButtonStyled color='error' variant='outlined' onClick={handleInputImageReset}>
-                      รีเซ็ต
-                    </ResetButtonStyled>
+                    {imgSrc && (
+                      <ResetButtonStyled
+                        id='record-badness-group-remove-image-button'
+                        color='error'
+                        variant='text'
+                        onClick={handleInputImageReset}
+                      >
+                        ลบรูป
+                      </ResetButtonStyled>
+                    )}
                     <Typography variant='body2' sx={{ mt: 5 }}>
                       อนุญาต PNG, JPEG หรือ WEBP
                     </Typography>
@@ -271,10 +284,10 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
         </Grid>
       </DialogContent>
       <DialogActions sx={{ pb: { xs: 8, sm: 12.5 }, justifyContent: 'center' }}>
-        <Button variant='contained' sx={{ mr: 1 }} onClick={handleSubmit}>
-          บันทึก
+        <Button id='record-badness-group-save-button' variant='contained' sx={{ mr: 1 }} onClick={handleSubmit}>
+          บันทึกพฤติกรรม
         </Button>
-        <Button variant='outlined' color='secondary' onClick={onHandleClose}>
+        <Button id='record-badness-group-cancel-button' variant='outlined' color='secondary' onClick={onHandleClose}>
           ยกเลิก
         </Button>
       </DialogActions>

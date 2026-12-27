@@ -1,6 +1,6 @@
 'use client';
 
-import { Avatar, Box, Button, Card, CardHeader, Paper, Tooltip, Typography } from '@mui/material';
+import { Box, Button, Card, CardHeader, Paper, Tooltip, Typography } from '@mui/material';
 import React, { useCallback, useContext, useDeferredValue, useState } from 'react';
 
 import { AbilityContext } from '@/layouts/components/acl/Can';
@@ -9,8 +9,6 @@ import DialogAddGroup from '@/views/apps/record-goodness/DialogAddGroup';
 import DialogClassroomGoodnessGroup from '@/views/apps/record-goodness/DialogClassroomGroup';
 import DialogStudentGroup from '@/views/apps/record-goodness/DialogStudentsGroup';
 import Grid from '@mui/material/Grid';
-import { HiOutlineStar } from 'react-icons/hi';
-import Icon from '@/@core/components/icon';
 import TableHeaderGroup from '@/views/apps/record-goodness/TableHeaderGroup';
 import {
   TableContainerCustom,
@@ -201,21 +199,12 @@ const RecordGoodnessGroupPage = () => {
         <Grid container spacing={6}>
           <Grid size={12}>
             <Card>
-              <CardHeader
-                avatar={
-                  <Avatar sx={{ color: 'primary.main' }} aria-label='recipe'>
-                    <HiOutlineStar />
-                  </Avatar>
-                }
-                sx={{ color: 'text.primary' }}
-                title={`บันทึกการทำความดีแบบกลุ่ม ${students.length} คน`}
-              />
+              <CardHeader sx={{ color: 'text.primary' }} title='บันทึกการทำความดีแบบกลุ่ม' />
               <TableHeaderGroup
                 onOpenClassroom={onOpenSelectClassroom}
                 onOpenGoodnessDetail={onOpenGoodnessDetail}
                 onOpenSelectStudents={onOpenSelectStudents}
                 students={students}
-                tooltipName='เพิ่มรายละเอียดต่าง ๆ ในการบันทึกความดี'
               />
               <Box
                 id='record-goodness-group-datagrid'
@@ -297,7 +286,7 @@ const RecordGoodnessGroupPage = () => {
                             align='center'
                             sx={{ height: 400 }}
                           >
-                            <TableEmptyState text='ไม่พบข้อมูลนักเรียน' />
+                            <TableEmptyState text='ยังไม่ได้เพิ่มนักเรียน' />
                           </TableCellCustom>
                         </TableRowCustom>
                       ) : (
@@ -371,23 +360,21 @@ const RecordGoodnessGroupPage = () => {
                                   ...(isLastRow && { borderBottom: 'none' }),
                                 }}
                               >
-                                <Tooltip title='นำรายชื่อออกเฉพาะแถวที่เลือก' arrow>
-                                  <Button
-                                    startIcon={<Icon icon='line-md:account-remove' />}
-                                    variant='contained'
-                                    color='error'
-                                    size='small'
-                                    onClick={() => {
-                                      handleDeleteStudent(id);
-                                      // Reset to first page if current page becomes empty
-                                      if (paginatedStudents.length === 1 && currentPage > 0) {
-                                        setCurrentPage(currentPage - 1);
-                                      }
-                                    }}
-                                  >
-                                    นำรายชื่อออก
-                                  </Button>
-                                </Tooltip>
+                                <Button
+                                  id={`record-goodness-group-remove-button-${id}`}
+                                  variant='text'
+                                  color='error'
+                                  size='small'
+                                  onClick={() => {
+                                    handleDeleteStudent(id);
+                                    // Reset to first page if current page becomes empty
+                                    if (paginatedStudents.length === 1 && currentPage > 0) {
+                                      setCurrentPage(currentPage - 1);
+                                    }
+                                  }}
+                                >
+                                  นำรายชื่อออก
+                                </Button>
                               </TableCellCustom>
                             </TableRowCustom>
                           );

@@ -11,15 +11,11 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import Grid from '@mui/material/Grid';
 import IconButton from '@mui/material/IconButton';
+import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
-import AccountOutline from 'mdi-material-ui/AccountOutline';
-import CalendarCheckOutline from 'mdi-material-ui/CalendarCheckOutline';
 import Close from 'mdi-material-ui/Close';
-import HomeOutline from 'mdi-material-ui/HomeOutline';
-import ImageOutline from 'mdi-material-ui/ImageOutline';
-import MapMarkerOutline from 'mdi-material-ui/MapMarkerOutline';
 import OpenInNew from 'mdi-material-ui/OpenInNew';
 import { type VisitDetailData, type VisitMapData, type TeacherVisitStudentRow } from '@/hooks/queries/useVisits';
 import { useStudent } from '@/hooks/queries/useStudents';
@@ -170,21 +166,10 @@ const getErrorMessage = (error: unknown) => {
 
 const VisitInfoRow = memo(({ label, value }: { label: string; value: React.ReactNode }) => (
   <Box sx={{ mb: 1, '&:last-of-type': { mb: 0 } }}>
-    <Typography
-      variant='caption'
-      sx={{
-        display: 'block',
-        color: 'text.secondary',
-        fontWeight: 600,
-        fontSize: '0.72rem',
-        mb: 0.2,
-        textTransform: 'uppercase',
-        letterSpacing: '0.04em',
-      }}
-    >
+    <Typography variant='caption' sx={{ display: 'block' }}>
       {label}
     </Typography>
-    <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 700, wordBreak: 'break-word', fontSize: '0.9rem' }}>
+    <Typography variant='body2' sx={{ color: 'text.primary', wordBreak: 'break-word' }}>
       {value ?? '-'}
     </Typography>
   </Box>
@@ -192,36 +177,10 @@ const VisitInfoRow = memo(({ label, value }: { label: string; value: React.React
 
 VisitInfoRow.displayName = 'VisitInfoRow';
 
-const DetailSectionTitle = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => (
-  <Stack direction='row' spacing={1} sx={{ alignItems: 'center', mb: 2 }}>
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: 30,
-        height: 30,
-        borderRadius: 1.5,
-        bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.22 : 0.1),
-        color: 'primary.main',
-        flexShrink: 0,
-      }}
-    >
-      {icon}
-    </Box>
-    <Typography variant='subtitle2' sx={{ fontWeight: 800, fontSize: '0.92rem', letterSpacing: '-0.01em' }}>
-      {children}
-    </Typography>
-  </Stack>
-);
-
-const DetailEmptyState = ({ id, icon, text }: { id?: string; icon: React.ReactNode; text: string }) => (
-  <Box id={id} sx={{ py: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
-    <Box sx={{ color: 'text.disabled', display: 'flex' }}>{icon}</Box>
-    <Typography variant='body2' sx={{ color: 'text.secondary', fontSize: '0.82rem', textAlign: 'center' }}>
-      {text}
-    </Typography>
-  </Box>
+const DetailSectionTitle = ({ children }: { children: React.ReactNode }) => (
+  <Typography variant='subtitle2' sx={{ mb: 2, fontWeight: 500 }}>
+    {children}
+  </Typography>
 );
 
 // ── Main component ─────────────────────────────────────────────────────────────
@@ -235,7 +194,7 @@ export interface VisitDetailDialogProps {
 
 const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogProps) => {
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
-  const { data: student, error } = useStudent(open && row ? row.studentKey : '');
+  const { data: student, error, isLoading: isStudentLoading } = useStudent(open && row ? row.studentKey : '');
 
   const studentAccount = student?.user?.account;
   const visitMapData = row ? getVisitMapData(row.visitDetail, row.visitMap) : null;
@@ -257,19 +216,15 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
 
   const studentInfoRows = (
     [
-      { label: 'ชื่อ-นามสกุล', value: studentFullName, always: true },
-      { label: 'รหัสนักเรียน', value: row?.studentId, always: true },
-      { label: 'ห้องเรียน', value: student?.classroom?.name || row?.classroomName, always: true },
       { label: 'ระดับชั้น', value: student?.level?.levelFullName },
       { label: 'สาขาวิชา', value: student?.program?.name },
       { label: 'เบอร์โทรศัพท์', value: studentAccount?.phone },
       { label: 'วันเกิด', value: formatVisitDate(studentAccount?.birthDate ?? null) },
       { label: 'ที่อยู่', value: studentAddress },
-    ] as Array<{ label: string; value?: string | null; always?: boolean }>
-  ).flatMap(({ label, value, always }) => {
-    if (!always && (!value || value === '-')) return [];
-    return [{ label, value: value ?? '-' }];
-  });
+    ] as Array<{ label: string; value?: string | null }>
+  ).filter(({ value }) => value && value !== '-');
+  const showStudentInfo = isStudentLoading || studentInfoRows.length > 0;
+  const visitImages = row?.images.filter(Boolean) ?? [];
 
   return (
     <>
@@ -289,10 +244,6 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
           px: { xs: 2.5, sm: 3.5 },
           pt: { xs: 2.5, sm: 3 },
           pb: 2.5,
-          background: (theme) =>
-            theme.palette.mode === 'dark'
-              ? `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.28)} 0%, ${alpha(theme.palette.background.paper, 0.95)} 100%)`
-              : `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.06)} 0%, ${theme.palette.background.paper} 100%)`,
         }}
       >
         <Stack direction='row' sx={{ alignItems: 'flex-start', justifyContent: 'space-between', gap: 1.5 }}>
@@ -310,51 +261,25 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
                 bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.3 : 0.15),
                 color: 'primary.main',
                 fontSize: { xs: '1.1rem', sm: '1.3rem' },
-                fontWeight: 800,
                 flexShrink: 0,
-                border: (theme) => `2px solid ${alpha(theme.palette.primary.main, 0.2)}`,
               }}
             >
               {getNameInitials(studentFullName)}
             </Avatar>
             <Box sx={{ minWidth: 0 }}>
-              <Typography
-                id='visit-detail-dialog-title'
-                variant='h6'
-                sx={{ fontWeight: 800, fontSize: { xs: '1rem', sm: '1.15rem' }, letterSpacing: '-0.02em', lineHeight: 1.3 }}
-              >
+              <Typography id='visit-detail-dialog-title' variant='h6'>
                 {studentFullName}
               </Typography>
-              <Typography variant='body2' sx={{ color: 'text.secondary', mt: 0.4, fontWeight: 600 }}>
-                รหัสนักเรียน {row?.studentId}
-              </Typography>
-              <Stack direction='row' spacing={0.75} sx={{ flexWrap: 'wrap', mt: 1, rowGap: 0.75 }}>
-                <Chip
-                  id='visit-detail-classroom-chip'
-                  size='small'
-                  label={row?.classroomName}
-                  color='info'
-                  variant='outlined'
-                  sx={{ fontWeight: 700, height: 22, fontSize: '0.72rem' }}
-                />
-                <Chip
-                  id='visit-detail-status-chip'
-                  size='small'
-                  color={isRecorded ? 'success' : 'warning'}
-                  label={isRecorded ? 'บันทึกแล้ว' : 'ยังไม่บันทึก'}
-                  variant={isRecorded ? 'filled' : 'outlined'}
-                  sx={{ fontWeight: 700, height: 22, fontSize: '0.72rem' }}
-                />
-                {row?.visitNo ? (
-                  <Chip
-                    id='visit-detail-visit-no-chip'
-                    size='small'
-                    label={`ครั้งที่ ${row.visitNo}`}
-                    color='primary'
-                    variant='filled'
-                    sx={{ fontWeight: 700, height: 22, fontSize: '0.72rem' }}
-                  />
+              <Stack direction='row' useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center', columnGap: 3, rowGap: 0.5, mt: 0.5 }}>
+                <Typography variant='body2'>รหัสนักเรียน {row?.studentId}</Typography>
+                <Typography variant='body2'>{student?.classroom?.name || row?.classroomName}</Typography>
+                {row?.visitDate ? (
+                  <Typography variant='body2'>วันที่เยี่ยมบ้าน {formatVisitDate(row.visitDate)}</Typography>
                 ) : null}
+                {row?.visitNo ? <Typography variant='body2'>ครั้งที่ {row.visitNo}</Typography> : null}
+                {isRecorded ? null : (
+                  <Chip id='visit-detail-status-chip' size='small' color='warning' label='รอบันทึก' sx={{ color: 'common.black' }} />
+                )}
               </Stack>
             </Box>
           </Stack>
@@ -362,12 +287,8 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
             id='visit-detail-close-icon-button'
             size='small'
             onClick={onClose}
-            sx={{
-              flexShrink: 0,
-              color: 'text.secondary',
-              border: (theme) => `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.22 : 0.14)}`,
-              '&:hover': { bgcolor: 'action.hover' },
-            }}
+            aria-label='ปิด'
+            sx={{ flexShrink: 0 }}
           >
             <Close fontSize='small' />
           </IconButton>
@@ -385,107 +306,41 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
               </Grid>
             ) : null}
 
-            {/* ── Stat cards ── */}
-            <Grid size={12}>
-              <Grid container spacing={{ xs: 1.5, sm: 2 }}>
-                {[
-                  {
-                    id: 'visit-stat-status',
-                    label: 'สถานะ',
-                    value: isRecorded ? 'บันทึกแล้ว' : 'ยังไม่บันทึก',
-                    color: isRecorded ? 'success' : 'warning',
-                    icon: <CalendarCheckOutline sx={{ fontSize: '1.25rem' }} />,
-                  },
-                  {
-                    id: 'visit-stat-date',
-                    label: 'วันที่เยี่ยมบ้าน',
-                    value: formatVisitDate(row.visitDate),
-                    color: 'primary',
-                    icon: <HomeOutline sx={{ fontSize: '1.25rem' }} />,
-                  },
-                  {
-                    id: 'visit-stat-images',
-                    label: 'รูปบ้าน',
-                    value: row.images.length ? `${row.images.length} รูป` : 'ยังไม่มีรูป',
-                    color: row.images.length ? 'info' : 'default',
-                    icon: <ImageOutline sx={{ fontSize: '1.25rem' }} />,
-                  },
-                ].map((stat) => (
-                  <Grid key={stat.id} size={{ xs: 4 }}>
-                    <Box
-                      id={stat.id}
-                      sx={{
-                        p: { xs: 1.5, sm: 2 },
-                        borderRadius: 1.5,
-                        bgcolor: (theme) => {
-                          const c =
-                            stat.color !== 'default'
-                              ? theme.palette[stat.color as 'success' | 'primary' | 'info' | 'warning'].main
-                              : theme.palette.primary.main;
-                          return alpha(c, theme.palette.mode === 'dark' ? 0.12 : 0.1);
-                        },
-                        textAlign: 'center',
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          color: stat.color === 'default' ? 'text.primary' : `${stat.color}.dark`,
-                          mb: 0.5,
-                          display: 'flex',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        {stat.icon}
-                      </Box>
-                      <Typography
-                        variant='caption'
-                        sx={{ display: 'block', color: 'text.primary', fontWeight: 600, fontSize: '0.72rem', mb: 0.3, opacity: 0.6 }}
-                      >
-                        {stat.label}
-                      </Typography>
-                      <Typography
-                        variant='body2'
-                        sx={{ fontWeight: 800, fontSize: { xs: '0.82rem', sm: '0.9rem' }, lineHeight: 1.2, color: 'text.primary' }}
-                      >
-                        {stat.value}
-                      </Typography>
-                    </Box>
-                  </Grid>
-                ))}
-              </Grid>
-            </Grid>
-
             {/* ── Student info ── */}
-            <Grid size={{ xs: 12, sm: visitMapData ? 6 : 12 }}>
-              <Box
-                id='visit-detail-student-info-section'
-                sx={{
-                  height: '100%',
-                  p: { xs: 2, sm: 2.5 },
-                  borderRadius: 1.5,
-                  bgcolor: 'background.paper',
-                }}
-              >
-                <DetailSectionTitle icon={<AccountOutline sx={{ fontSize: '1rem' }} />}>
-                  ข้อมูลนักเรียน
-                </DetailSectionTitle>
-                {visitMapData ? (
-                  studentInfoRows.map(({ label, value }) => <VisitInfoRow key={label} label={label} value={value} />)
-                ) : (
-                  <Grid container spacing={{ xs: 1, sm: 1.5 }}>
-                    {studentInfoRows.map(({ label, value }) => (
-                      <Grid key={label} size={{ xs: 12, sm: 6 }}>
-                        <VisitInfoRow label={label} value={value} />
-                      </Grid>
-                    ))}
-                  </Grid>
-                )}
-              </Box>
-            </Grid>
+            {showStudentInfo ? (
+              <Grid size={{ xs: 12, sm: visitMapData ? 6 : 12 }}>
+                <Box
+                  id='visit-detail-student-info-section'
+                  sx={{
+                    height: '100%',
+                    p: { xs: 2, sm: 2.5 },
+                    borderRadius: 1.5,
+                    bgcolor: 'background.paper',
+                  }}
+                >
+                  <DetailSectionTitle>
+                    ข้อมูลนักเรียน
+                  </DetailSectionTitle>
+                  {isStudentLoading ? (
+                    <Skeleton variant='rounded' height={visitMapData ? 220 : 130} />
+                  ) : visitMapData ? (
+                    studentInfoRows.map(({ label, value }) => <VisitInfoRow key={label} label={label} value={value} />)
+                  ) : (
+                    <Grid container spacing={{ xs: 1, sm: 1.5 }}>
+                      {studentInfoRows.map(({ label, value }) => (
+                        <Grid key={label} size={{ xs: 12, sm: 6 }}>
+                          <VisitInfoRow label={label} value={value} />
+                        </Grid>
+                      ))}
+                    </Grid>
+                  )}
+                </Box>
+              </Grid>
+            ) : null}
 
             {/* ── Map ── */}
             {visitMapData ? (
-              <Grid size={{ xs: 12, sm: 6 }}>
+              <Grid size={{ xs: 12, sm: showStudentInfo ? 6 : 12 }}>
                 <Box
                   id='visit-detail-map-section'
                   sx={{
@@ -493,14 +348,10 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
                     p: { xs: 2, sm: 2.5 },
                     borderRadius: 1.5,
                     bgcolor: 'background.paper',
-                    border: (theme) =>
-                      `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.28 : 0.14)}`,
-                    boxShadow: (theme) =>
-                      `0 2px 8px ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.18 : 0.06)}`,
                   }}
                 >
                   <Stack direction='row' sx={{ alignItems: 'flex-start', justifyContent: 'space-between', mb: 2 }}>
-                    <DetailSectionTitle icon={<MapMarkerOutline sx={{ fontSize: '1rem' }} />}>
+                    <DetailSectionTitle>
                       แผนที่บ้าน
                     </DetailSectionTitle>
                     {visitMapUrl ? (
@@ -516,7 +367,7 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
                         endIcon={<OpenInNew sx={{ fontSize: '0.85rem !important' }} />}
                         sx={{ flexShrink: 0, ml: 1, height: 30, fontSize: '0.75rem' }}
                       >
-                        Google Maps
+                        เปิด Google Maps
                       </Button>
                     ) : null}
                   </Stack>
@@ -532,7 +383,7 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
                       <Box
                         id='visit-detail-map-iframe'
                         component='iframe'
-                        title='visit-detail-map-preview'
+                        title='แผนที่บ้านนักเรียน'
                         src={visitEmbedUrl}
                         loading='lazy'
                         referrerPolicy='no-referrer-when-downgrade'
@@ -566,59 +417,44 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
                   bgcolor: 'background.paper',
                 }}
               >
-                <DetailSectionTitle icon={<ImageOutline sx={{ fontSize: '1rem' }} />}>
-                  รูปบ้านที่อัปโหลด
+                <DetailSectionTitle>
+                  รูปบ้าน
                 </DetailSectionTitle>
-                {row.images.filter(Boolean).length ? (
+                {visitImages.length ? (
                   <Grid container spacing={{ xs: 1.5, sm: 2 }}>
-                    {row.images.filter(Boolean).map((image, index) => (
+                    {visitImages.map((image, index) => (
                       <Grid key={`${row.id}-detail-image-${index}`} size={{ xs: 4 }}>
                         <Box
                           id={`visit-detail-image-${row.id}-${index + 1}`}
+                          component='button'
+                          type='button'
+                          aria-label={`ดูรูปบ้านที่ ${index + 1}`}
                           onClick={() => setLightboxSrc(image)}
                           sx={{
-                            position: 'relative',
+                            display: 'block',
+                            width: '100%',
+                            p: 0,
+                            border: 0,
+                            bgcolor: 'transparent',
                             borderRadius: 1.5,
                             overflow: 'hidden',
                             cursor: 'pointer',
-                            boxShadow: (theme) =>
-                              `0 2px 8px ${alpha(theme.palette.common.black, theme.palette.mode === 'dark' ? 0.3 : 0.1)}`,
-                            '&:hover .img-overlay': { opacity: 1 },
                           }}
                         >
                           <Box
                             component='img'
                             src={image}
-                            alt={`visit-detail-home-${index + 1}`}
+                            alt=''
                             sx={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block' }}
                           />
-                          <Box
-                            className='img-overlay'
-                            sx={{
-                              position: 'absolute',
-                              inset: 0,
-                              display: 'flex',
-                              alignItems: 'flex-end',
-                              p: 1,
-                              background: 'linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 60%)',
-                              opacity: 0,
-                              transition: 'opacity 200ms ease',
-                            }}
-                          >
-                            <Typography variant='caption' sx={{ color: 'white', fontWeight: 700 }}>
-                              รูปบ้าน {index + 1}
-                            </Typography>
-                          </Box>
                         </Box>
                       </Grid>
                     ))}
                   </Grid>
                 ) : (
-                  <DetailEmptyState
-                    id='visit-detail-no-images-empty'
-                    icon={<ImageOutline sx={{ fontSize: '2rem' }} />}
-                    text='ยังไม่มีรูปบ้านในระบบ'
-                  />
+                  <Typography id='visit-detail-no-images-empty' variant='body2'>
+                    ยังไม่มีรูปบ้าน
+                  </Typography>
                 )}
               </Box>
             </Grid>
@@ -632,10 +468,6 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
           px: { xs: 2.5, sm: 3.5 },
           pt: 2,
           pb: 3,
-          background: (theme) =>
-            theme.palette.mode === 'dark'
-              ? `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.28)} 0%, ${alpha(theme.palette.background.paper, 0.95)} 100%)`
-              : `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.06)} 0%, ${theme.palette.background.paper} 100%)`,
         }}
       >
         <Stack direction='row' spacing={1.5} sx={{ justifyContent: 'flex-end', width: '100%', py: 2 }}>
@@ -652,7 +484,7 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
           ) : null}
           <Button
             id='visit-detail-close-button'
-            variant={isRecorded ? 'contained' : 'outlined'}
+            variant='outlined'
             onClick={onClose}
             sx={{ width: { xs: 160, sm: 190 }, py: 1.2 }}
           >
@@ -684,6 +516,7 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
       >
         <IconButton
           id='visit-image-lightbox-close'
+          aria-label='ปิดรูป'
           onClick={() => setLightboxSrc(null)}
           sx={{ position: 'absolute', top: -16, right: -16, bgcolor: 'rgba(0,0,0,0.5)', color: 'white', '&:hover': { bgcolor: 'rgba(0,0,0,0.75)' } }}
         >
@@ -693,7 +526,7 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
           <Box
             component='img'
             src={lightboxSrc}
-            alt='visit-image-preview'
+            alt='รูปบ้านขนาดเต็ม'
             sx={{ width: '100%', maxHeight: '80vh', objectFit: 'contain', borderRadius: 2, display: 'block' }}
           />
         )}

@@ -169,10 +169,7 @@ export const TableBodyCustom = styled(TableBody)(() => ({
 
 // Styled TableRow (Header)
 export const TableHeaderRowCustom = styled(TableRow)(({ theme }) => ({
-  backgroundColor: theme.palette.mode === 'dark' ? theme.palette.grey[800] : theme.palette.grey[200],
-  '& .MuiTableCell-root': {
-    backgroundColor: 'transparent',
-  },
+  backgroundColor: theme.palette.background.paper,
 }));
 
 // Styled TableRow (Data)
@@ -194,12 +191,12 @@ export const TableRowCustom = styled(TableRow, {
 
 // Styled TableCell (Header)
 export const TableCellHeaderCustom = styled(TableCell)(({ theme }) => ({
-  backgroundColor: theme.palette.mode === 'dark' ? theme.palette.grey[800] : theme.palette.grey[200],
+  backgroundColor: theme.palette.background.paper,
   fontWeight: 600,
-  fontSize: '0.9375rem',
+  fontSize: '0.75rem',
   color: theme.palette.text.primary,
-  borderBottom: 'none',
-  height: '64px',
+  borderBottom: `1px solid ${theme.palette.divider}`,
+  height: '54px',
   padding: '12px 16px',
 }));
 
