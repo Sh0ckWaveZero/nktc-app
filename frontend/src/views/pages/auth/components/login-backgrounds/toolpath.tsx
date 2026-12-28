@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import Box from '@mui/material/Box';
 import { keyframes } from '@mui/material/styles';
 
-import { ACCENT_COLOR, logoFrameSx } from './layout';
+import { ACCENT_COLOR, logoFrameSx } from './layout.constants';
 
 const LETTER = 'M7 33V9C7 6.8 9.8 6 11.1 7.8L28.9 32.2C30.2 34 33 33.2 33 31V19';
 const HAIRLINE = 0.08;

@@ -1,23 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
 
 import Box from '@mui/material/Box';
-import type { SxProps, Theme } from '@mui/material/styles';
 
-/** สีส้มของเฟืองในโลโก้ ใช้เป็นจุดเน้นจุดเดียวของทุกพื้นหลัง */
-export const ACCENT_COLOR = '#FF9800';
-
-/** จอมือถือแนวตั้ง ฟอร์มไม่มีการ์ดรอง วัดจากกรอบของพื้นหลัง ตัวอย่างในหน้าตั้งค่าจึงได้ผลเดียวกัน */
-export const PHONE_FRAME = '@container (max-width: 599.95px) and (max-aspect-ratio: 1/1)';
-
-/** วางโลโก้ใหญ่กลางจอ ส่วนมือถือวางใต้ฟอร์มไม่ให้ทับตัวหนังสือ */
-export const logoFrameSx: SxProps<Theme> = {
-  position: 'absolute',
-  inset: 0,
-  width: '100%',
-  height: '100%',
-  overflow: 'visible',
-  [PHONE_FRAME]: { top: 'calc(50cqh + 185px)', left: '-3cqw', width: '104cqw', height: '104cqw' },
-};
+import { PHONE_FRAME } from './layout.constants';
 
 const CORNERS = [
   { id: 'top-left', sx: { top: 0, left: 0 } },
@@ -37,7 +22,13 @@ export const CornerPair = ({ size, children }: CornerPairProps): ReactElement =>
         key={id}
         component='svg'
         viewBox='0 0 600 600'
-        sx={{ position: 'absolute', width: size, height: size, ...sx, [PHONE_FRAME]: { width: 'min(56cqw, 26cqh)', height: 'min(56cqw, 26cqh)' } }}
+        sx={{
+          position: 'absolute',
+          width: size,
+          height: size,
+          ...sx,
+          [PHONE_FRAME]: { width: 'min(56cqw, 26cqh)', height: 'min(56cqw, 26cqh)' },
+        }}
       >
         {children}
       </Box>

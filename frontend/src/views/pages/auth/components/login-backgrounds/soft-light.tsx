@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import Box from '@mui/material/Box';
 import { keyframes } from '@mui/material/styles';
 
-import { ACCENT_COLOR, PHONE_FRAME } from './layout';
+import { ACCENT_COLOR, PHONE_FRAME } from './layout.constants';
 
 const drift = keyframes`
   from { transform: translate3d(-6%, -4%, 0) scale(1); }

@@ -15,7 +15,13 @@ import { useAuth } from '@/hooks/useAuth';
 import useImageQuery from '@/hooks/useImageQuery';
 import { useRouter } from 'next/navigation';
 import { useTheme } from '@mui/material/styles';
-import { AccountOutline, EmailOutline, LogoutVariant, PaletteOutline, ChevronsUpDown } from '@/@core/components/icon/lucide';
+import {
+  AccountOutline,
+  EmailOutline,
+  LogoutVariant,
+  PaletteOutline,
+  ChevronsUpDown,
+} from '@/@core/components/icon/lucide';
 
 interface Props {
   settings: Settings;
@@ -24,192 +30,230 @@ interface Props {
   mobile?: boolean;
 }
 
-const UserDropdown = (props: Props) => {
-  // ** Props
-  const { settings, sidebar = false, collapsed = false, mobile = false } = props;
+const MENU_LINKS = [
+  {
+    id: 'user-menu-account-settings',
+    label: 'ข้อมูลส่วนตัว',
+    Icon: AccountOutline,
+    url: '/pages/account-settings',
+  },
+  {
+    id: 'user-menu-appearance',
+    label: 'รูปลักษณ์',
+    Icon: PaletteOutline,
+    url: '/pages/account-settings?tab=appearance',
+  },
+  { id: 'user-menu-history', label: 'ประวัติการใช้งาน', Icon: EmailOutline, url: '/pages/history' },
+];
 
+const MENU_LINK_SX = {
+  py: 2,
+  px: 4,
+  width: '100%',
+  display: 'flex',
+  alignItems: 'center',
+  color: 'text.primary',
+  textDecoration: 'none',
+  '& svg': {
+    fontSize: '1.375rem',
+    color: 'text.secondary',
+  },
+};
+
+interface MenuLayoutOptions {
+  sidebar: boolean;
+  isCompact: boolean;
+  isLtr: boolean;
+}
+
+/** The sidebar menu opens beside the navigation, or above its button when the screen is narrow. */
+const getMenuLayout = ({ sidebar, isCompact, isLtr }: MenuLayoutOptions) => {
+  const start = isLtr ? 'left' : 'right';
+  const end = isLtr ? 'right' : 'left';
+
+  if (!sidebar) {
+    return {
+      width: 230,
+      mt: 1,
+      anchorOrigin: { vertical: 'bottom', horizontal: end },
+      transformOrigin: { vertical: 'top', horizontal: end },
+    } as const;
+  }
+  if (isCompact) {
+    return {
+      width: 'min(320px, calc(100vw - 32px))',
+      mt: 1,
+      anchorOrigin: { vertical: 'bottom', horizontal: 'left' },
+      transformOrigin: { vertical: 'bottom', horizontal: 'left' },
+    } as const;
+  }
+  return {
+    width: 288,
+    mt: 0,
+    anchorOrigin: { vertical: 'bottom', horizontal: end },
+    transformOrigin: { vertical: 'bottom', horizontal: start },
+  } as const;
+};
+
+const useUserSummary = () => {
+  const { user } = useAuth();
+  const account = user?.account;
+  const fullName = [account?.firstName, account?.lastName].filter(Boolean).join(' ');
+
+  return {
+    avatar: account?.avatar,
+    name: fullName || user?.username || '',
+    emailOrRole: user?.email || userRoleType[user?.role ?? ''] || '-',
+  };
+};
+
+type UserSummary = ReturnType<typeof useUserSummary>;
+
+const UserAvatar = ({ avatar, name }: Pick<UserSummary, 'avatar' | 'name'>) => {
+  const { isLoading, image } = useImageQuery(avatar as string);
+
+  if (!avatar) {
+    return (
+      <CustomAvatar skin='light' color='primary' sx={{ width: 40, height: 40 }}>
+        {getInitials(name)}
+      </CustomAvatar>
+    );
+  }
+
+  return isLoading ? (
+    <CircularProgress size={40} />
+  ) : (
+    <CustomAvatar src={image as string} sx={{ width: 40, height: 40 }} />
+  );
+};
+
+interface UserMenuButtonProps {
+  summary: UserSummary;
+  open: boolean;
+  sidebar: boolean;
+  collapsed: boolean;
+  onClick: (event: SyntheticEvent) => void;
+}
+
+const UserMenuButton = ({ summary, open, sidebar, collapsed, onClick }: UserMenuButtonProps) => {
+  const showDetails = sidebar && !collapsed;
+
+  return (
+    <IconButton
+      id='user-menu-button'
+      aria-label='เมนูบัญชีผู้ใช้'
+      aria-haspopup='menu'
+      aria-expanded={open}
+      onClick={onClick}
+      sx={{
+        ...(sidebar ? { mx: 0, p: 1, width: '100%' } : { ml: 2, mr: 3, p: 0, width: 'auto' }),
+        justifyContent: showDetails ? 'flex-start' : 'center',
+        gap: 1.5,
+        borderRadius: 'var(--shape-control, 6px)',
+        color: 'text.primary',
+        backgroundColor: open && sidebar ? 'action.selected' : 'transparent',
+        '&:hover': { backgroundColor: 'action.hover' },
+      }}
+    >
+      <UserAvatar avatar={summary.avatar} name={summary.name} />
+      {showDetails && (
+        <>
+          <Box sx={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
+            <Typography variant='body2' noWrap sx={{ fontWeight: 600, lineHeight: 1.35 }}>
+              {summary.name || '-'}
+            </Typography>
+            <Typography variant='caption' noWrap color='text.secondary' sx={{ display: 'block' }}>
+              {summary.emailOrRole}
+            </Typography>
+          </Box>
+          <ChevronsUpDown fontSize='small' color='action' sx={{ flexShrink: 0 }} />
+        </>
+      )}
+    </IconButton>
+  );
+};
+
+const UserDropdown = ({ settings, sidebar = false, collapsed = false, mobile = false }: Props) => {
   // ** States
   const [anchorEl, setAnchorEl] = useState<Element | null>(null);
 
   // ** Hooks
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
+  const summary = useUserSummary();
   const theme = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'));
 
   // ** Vars
-  const { direction } = settings;
+  const layout = getMenuLayout({
+    sidebar,
+    isCompact: mobile || isSmallScreen,
+    isLtr: settings.direction === 'ltr',
+  });
 
-  const { isLoading, image } = useImageQuery(user?.account?.avatar as string);
-
-  const handleDropdownOpen = (event: SyntheticEvent) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleDropdownClose = (url?: string) => {
-    if (url) {
-      router.push(url);
-    }
+  const handleNavigate = (url: string) => {
+    router.push(url);
     setAnchorEl(null);
-  };
-
-  const styles = {
-    py: 2,
-    px: 4,
-    width: '100%',
-    display: 'flex',
-    alignItems: 'center',
-    color: 'text.primary',
-    textDecoration: 'none',
-    '& svg': {
-      fontSize: '1.375rem',
-      color: 'text.secondary',
-    },
   };
 
   const handleLogout = () => {
     logout();
-    handleDropdownClose('/login');
-  };
-
-  const account = user?.account;
-  const fullName = [account?.firstName, account?.lastName].filter(Boolean).join(' ');
-  const emailOrRole = user?.email || userRoleType[user?.role ?? ''] || '-';
-
-  const renderAvatar = () => {
-    if (account?.avatar) {
-      return isLoading ? (
-        <CircularProgress size={40} />
-      ) : (
-        <CustomAvatar src={image as string} sx={{ width: 40, height: 40 }} />
-      );
-    }
-
-    return (
-      <CustomAvatar skin='light' color='primary' sx={{ width: 40, height: 40 }}>
-        {getInitials(fullName || user?.username || '')}
-      </CustomAvatar>
-    );
+    handleNavigate('/login');
   };
 
   return (
     <React.Fragment>
-      <IconButton
-        id='user-menu-button'
-        aria-label='เมนูบัญชีผู้ใช้'
-        aria-haspopup='menu'
-        aria-expanded={Boolean(anchorEl)}
-        onClick={handleDropdownOpen}
-        sx={{
-          ml: sidebar ? 0 : 2,
-          mr: sidebar ? 0 : 3,
-          p: sidebar ? 1 : 0,
-          width: sidebar ? '100%' : 'auto',
-          justifyContent: sidebar && !collapsed ? 'flex-start' : 'center',
-          gap: 1.5,
-          borderRadius: 'var(--shape-control, 6px)',
-          color: 'text.primary',
-          backgroundColor: Boolean(anchorEl) && sidebar ? 'action.selected' : 'transparent',
-          '&:hover': { backgroundColor: 'action.hover' },
-        }}
-      >
-        {renderAvatar()}
-        {sidebar && !collapsed && (
-          <Box sx={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
-            <Typography variant='body2' noWrap sx={{ fontWeight: 600, lineHeight: 1.35 }}>
-              {fullName || user?.username || '-'}
-            </Typography>
-            <Typography variant='caption' noWrap color='text.secondary' sx={{ display: 'block' }}>
-              {emailOrRole}
-            </Typography>
-          </Box>
-        )}
-        {sidebar && !collapsed && <ChevronsUpDown fontSize='small' color='action' sx={{ flexShrink: 0 }} />}
-      </IconButton>
+      <UserMenuButton
+        summary={summary}
+        open={Boolean(anchorEl)}
+        sidebar={sidebar}
+        collapsed={collapsed}
+        onClick={(event) => setAnchorEl(event.currentTarget)}
+      />
       <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
-        onClose={() => handleDropdownClose()}
+        onClose={() => setAnchorEl(null)}
         sx={{
           '& .MuiMenu-paper': {
-            width: sidebar ? (mobile || isSmallScreen ? 'min(320px, calc(100vw - 32px))' : 288) : 230,
+            width: layout.width,
             maxWidth: 'calc(100vw - 24px)',
-            mt: sidebar && !mobile && !isSmallScreen ? 0 : 1,
+            mt: layout.mt,
             border: '1px solid',
             borderColor: 'divider',
           },
         }}
-        anchorOrigin={sidebar ? {
-          vertical: 'bottom',
-          horizontal: mobile || isSmallScreen ? 'left' : direction === 'ltr' ? 'right' : 'left',
-        } : {
-          vertical: 'bottom',
-          horizontal: direction === 'ltr' ? 'right' : 'left',
-        }}
-        transformOrigin={sidebar ? {
-          vertical: 'bottom',
-          horizontal: mobile || isSmallScreen ? 'left' : direction === 'ltr' ? 'left' : 'right',
-        } : {
-          vertical: 'top',
-          horizontal: direction === 'ltr' ? 'right' : 'left',
-        }}
+        anchorOrigin={layout.anchorOrigin}
+        transformOrigin={layout.transformOrigin}
       >
         <Box sx={{ pt: 2, pb: 3, px: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            {renderAvatar()}
-            <Box
-              sx={{
-                ml: 3,
-                display: 'flex',
-                alignItems: 'flex-start',
-                flexDirection: 'column',
-              }}
-            >
+            <UserAvatar avatar={summary.avatar} name={summary.name} />
+            <Box sx={{ ml: 3, display: 'flex', alignItems: 'flex-start', flexDirection: 'column' }}>
               <Typography variant='body1' sx={{ fontWeight: 600 }}>
-                {fullName || user?.username || '-'}
+                {summary.name || '-'}
               </Typography>
-              <Typography variant='body2' sx={{ fontSize: '0.8rem', color: 'text.secondary', overflowWrap: 'anywhere' }}>
-                {emailOrRole}
+              <Typography
+                variant='body2'
+                sx={{ fontSize: '0.8rem', color: 'text.secondary', overflowWrap: 'anywhere' }}
+              >
+                {summary.emailOrRole}
               </Typography>
             </Box>
           </Box>
         </Box>
         <Divider sx={{ mt: 0, mb: 1 }} />
-        <MenuItem
-          id='user-menu-account-settings'
-          sx={{ p: 0 }}
-          onClick={() => handleDropdownClose('/pages/account-settings')}
-        >
-          <Box sx={styles}>
-            <AccountOutline sx={{ mr: 2 }} />
-            ข้อมูลส่วนตัว
-          </Box>
-        </MenuItem>
-        <MenuItem
-          id='user-menu-appearance'
-          sx={{ p: 0 }}
-          onClick={() => handleDropdownClose('/pages/account-settings?tab=appearance')}
-        >
-          <Box sx={styles}>
-            <PaletteOutline sx={{ mr: 2 }} />
-            รูปลักษณ์
-          </Box>
-        </MenuItem>
-        <MenuItem id='user-menu-history' sx={{ p: 0 }} onClick={() => handleDropdownClose('/pages/history')}>
-          <Box sx={styles}>
-            <EmailOutline sx={{ mr: 2 }} />
-            ประวัติการใช้งาน
-          </Box>
-        </MenuItem>
+        {MENU_LINKS.map(({ id, label, Icon, url }) => (
+          <MenuItem key={id} id={id} sx={{ p: 0 }} onClick={() => handleNavigate(url)}>
+            <Box sx={MENU_LINK_SX}>
+              <Icon sx={{ mr: 2 }} />
+              {label}
+            </Box>
+          </MenuItem>
+        ))}
         <Divider />
         <MenuItem id='user-menu-logout' sx={{ py: 2 }} onClick={handleLogout}>
-          <LogoutVariant
-            sx={{
-              mr: 2,
-              fontSize: '1.375rem',
-              color: 'text.secondary',
-            }}
-          />
+          <LogoutVariant sx={{ mr: 2, fontSize: '1.375rem', color: 'text.secondary' }} />
           ออกจากระบบ
         </MenuItem>
       </Menu>

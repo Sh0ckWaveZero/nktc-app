@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 import { keyframes } from '@mui/material/styles';
 
 import { createLogoDotMatrix, DOT_PITCH, GEAR_CENTRE } from '../../utils/logo-dot-matrix';
-import { ACCENT_COLOR, logoFrameSx } from './layout';
+import { ACCENT_COLOR, logoFrameSx } from './layout.constants';
 
 const MATRIX = createLogoDotMatrix();
 const RING_STYLES = [

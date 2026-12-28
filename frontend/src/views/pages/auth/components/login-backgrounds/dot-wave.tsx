@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import Box from '@mui/material/Box';
 import { keyframes } from '@mui/material/styles';
 
-import { ACCENT_COLOR } from './layout';
+import { ACCENT_COLOR } from './layout.constants';
 
 const PITCH = 26;
 const COLUMNS = Array.from({ length: 63 }, (_, index) => index);

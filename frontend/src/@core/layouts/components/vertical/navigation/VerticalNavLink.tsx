@@ -108,6 +108,42 @@ const VerticalNavLinkIcon = ({ icon, isRail, hasParent }: VerticalNavLinkIconPro
   </ListItemIcon>
 );
 
+const RAIL_LINK_SX = {
+  p: 0,
+  width: '40px !important',
+  minWidth: 40,
+  maxWidth: 40,
+  height: 40,
+  minHeight: 40,
+  mx: 'auto',
+  justifyContent: 'center',
+};
+
+interface VerticalNavLinkContentProps {
+  item: NavLink;
+  isRail: boolean;
+  hasParent: boolean;
+  isSubToSub: boolean;
+}
+
+const VerticalNavLinkContent = ({ item, isRail, hasParent, isSubToSub }: VerticalNavLinkContentProps) => (
+  <>
+    {!isSubToSub && (
+      <VerticalNavLinkIcon
+        icon={hasParent && !item.icon ? themeConfig.navSubItemIcon : item.icon}
+        isRail={isRail}
+        hasParent={hasParent}
+      />
+    )}
+    {!isRail && (
+      <MenuItemTextMetaWrapper sx={isSubToSub ? { ml: 9 } : undefined}>
+        <NavMenuText text={item.title} collapsed={false} />
+        <NavItemBadge item={item} />
+      </MenuItemTextMetaWrapper>
+    )}
+  </>
+);
+
 const VerticalNavLink = ({
   item,
   parent,
@@ -123,8 +159,6 @@ const VerticalNavLink = ({
 
   // ** Vars
   const { navCollapsed } = settings;
-
-  const icon = parent && !item.icon ? themeConfig.navSubItemIcon : item.icon;
 
   const isRail = Boolean(navCollapsed && !navVisible);
 
@@ -166,21 +200,12 @@ const VerticalNavLink = ({
               if (navVisible) toggleNavVisibility();
             }}
             sx={{
-              ...(isRail
-                ? { p: 0, width: '40px !important', minWidth: 40, maxWidth: 40, height: 40, minHeight: 40, mx: 'auto', justifyContent: 'center' }
-                : { py: 1.1, minHeight: 38 }),
+              ...(isRail ? RAIL_LINK_SX : { py: 1.1, minHeight: 38 }),
               ...(item.disabled ? { pointerEvents: 'none' } : { cursor: 'pointer' }),
               ...getNavRowPadding(isRail, collapsedNavWidth, navigationBorderWidth),
             }}
           >
-            {isSubToSub ? null : <VerticalNavLinkIcon icon={icon} isRail={isRail} hasParent={!!parent} />}
-
-            {!isRail && (
-              <MenuItemTextMetaWrapper sx={{ ...(isSubToSub ? { ml: 9 } : {}) }}>
-                <NavMenuText text={item.title} collapsed={false} />
-                <NavItemBadge item={item} />
-              </MenuItemTextMetaWrapper>
-            )}
+            <VerticalNavLinkContent item={item} isRail={isRail} hasParent={!!parent} isSubToSub={!!isSubToSub} />
           </MenuNavLink>
         </Tooltip>
       </ListItem>

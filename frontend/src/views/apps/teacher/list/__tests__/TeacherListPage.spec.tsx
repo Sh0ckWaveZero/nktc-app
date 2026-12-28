@@ -53,6 +53,10 @@ vi.mock('@/hooks/queries', () => ({
   useResetPasskeyForAdmin: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
+// ตัวโหลดของ drawer แสดงโลโก้วิทยาลัย ซึ่งอ่านค่าจากการตั้งค่าระบบ
+vi.mock('@/hooks/queries/useSystemSettings', () => ({
+  useSystemSettings: () => ({ settings: { branding: { logoLight: null, logoDark: null } } }),
+}));
 vi.mock('next/link', () => ({
   default: ({
     href,

@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import Box from '@mui/material/Box';
 import { keyframes } from '@mui/material/styles';
 
-import { ACCENT_COLOR, PHONE_FRAME } from './layout';
+import { ACCENT_COLOR, PHONE_FRAME } from './layout.constants';
 
 interface GearProps {
   x: number;

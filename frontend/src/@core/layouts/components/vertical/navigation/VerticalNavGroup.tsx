@@ -6,13 +6,13 @@ import ListItem from '@mui/material/ListItem';
 import Box, { BoxProps } from '@mui/material/Box';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import { styled, useTheme } from '@mui/material/styles';
-import ListItemButton from '@mui/material/ListItemButton';
+import ListItemButton, { ListItemButtonProps } from '@mui/material/ListItemButton';
 import ClickAwayListener from '@mui/material/ClickAwayListener';
 import Paper from '@mui/material/Paper';
 import Popper from '@mui/material/Popper';
 import Typography from '@mui/material/Typography';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { ReactNode, Ref, useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import themeConfig from '@/configs/themeConfig';
 import { toggleAccordionGroup, toggleGroup } from './nav-groups.utils';
@@ -109,6 +109,160 @@ const VerticalNavGroupToggleIcon = ({ isOpen, skin, direction }: VerticalNavGrou
   );
 };
 
+interface VerticalNavGroupContentProps {
+  item: NavGroup;
+  isOpen: boolean;
+  isRail: boolean;
+  hasParent: boolean;
+  isSubToSub: boolean;
+  settings: Settings;
+}
+
+const VerticalNavGroupContent = ({
+  item,
+  isOpen,
+  isRail,
+  hasParent,
+  isSubToSub,
+  settings,
+}: VerticalNavGroupContentProps) => (
+  <>
+    {!isSubToSub && (
+      <VerticalNavGroupIcon
+        icon={hasParent && !item.icon ? themeConfig.navSubItemIcon : item.icon}
+        isRail={isRail}
+        hasParent={hasParent}
+      />
+    )}
+    {!isRail && (
+      <MenuItemTextWrapper sx={isSubToSub ? { ml: 9 } : undefined}>
+        <NavMenuText text={item.title} collapsed={false} />
+        <Box className='menu-item-meta' sx={{ ml: 0.8, display: 'flex', alignItems: 'center' }}>
+          <NavItemBadge item={item} mr={0.8} />
+          <VerticalNavGroupToggleIcon isOpen={isOpen} skin={settings.skin} direction={settings.direction} />
+        </Box>
+      </MenuItemTextWrapper>
+    )}
+  </>
+);
+
+/** Opens the children of a group beside the collapsed (rail) navigation. */
+const useRailFlyout = (pathname: string | null) => {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setAnchor(null);
+  }
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flyoutRef = useRef<HTMLDivElement | null>(null);
+
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  };
+  const open = (target: HTMLElement, focusFirstItem = false) => {
+    cancelClose();
+    setAnchor(target);
+    if (focusFirstItem) {
+      window.requestAnimationFrame(() => {
+        flyoutRef.current?.querySelector<HTMLElement>('a[href], button')?.focus();
+      });
+    }
+  };
+  const close = () => {
+    cancelClose();
+    setAnchor(null);
+  };
+  const scheduleClose = () => {
+    cancelClose();
+    closeTimer.current = setTimeout(() => setAnchor(null), 180);
+  };
+
+  useEffect(() => cancelClose, []);
+
+  const triggerProps: ListItemButtonProps = {
+    'aria-haspopup': 'menu',
+    'aria-expanded': Boolean(anchor),
+    onMouseEnter: (event) => open(event.currentTarget),
+    onMouseLeave: scheduleClose,
+    onFocus: (event) => open(event.currentTarget),
+    onKeyDown: (event) => {
+      if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        open(event.currentTarget, true);
+      }
+      if (event.key === 'Escape') close();
+    },
+    onClick: (event) => {
+      event.stopPropagation();
+      if (anchor) close();
+      else open(event.currentTarget);
+    },
+  };
+
+  const popperProps = { anchor, panelRef: flyoutRef, onClose: close, onEnter: cancelClose, onLeave: scheduleClose };
+
+  return { triggerProps, popperProps };
+};
+
+interface RailFlyoutProps {
+  title: string;
+  anchor: HTMLElement | null;
+  panelRef: Ref<HTMLDivElement>;
+  onClose: () => void;
+  onEnter: () => void;
+  onLeave: () => void;
+  children: ReactNode;
+}
+
+const RailFlyout = ({ title, anchor, panelRef, onClose, onEnter, onLeave, children }: RailFlyoutProps) => (
+  <Popper
+    open={Boolean(anchor)}
+    anchorEl={anchor}
+    placement='right-start'
+    modifiers={[{ name: 'offset', options: { offset: [0, 24] } }]}
+    sx={{ zIndex: (currentTheme) => currentTheme.zIndex.modal + 1 }}
+  >
+    <ClickAwayListener onClickAway={onClose}>
+      <Paper
+        ref={panelRef}
+        role='menu'
+        elevation={8}
+        onMouseEnter={onEnter}
+        onMouseLeave={onLeave}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            onClose();
+            anchor?.focus();
+          }
+        }}
+        sx={{
+          width: 288,
+          maxHeight: 'min(70vh, 560px)',
+          overflowY: 'auto',
+          p: 1.25,
+          borderRadius: 'var(--shape-surface, 8px)',
+        }}
+      >
+        <Typography variant='subtitle2' sx={{ px: 1.5, py: 1, color: 'text.secondary' }}>
+          {title}
+        </Typography>
+        {children}
+      </Paper>
+    </ClickAwayListener>
+  </Popper>
+);
+
+const RAIL_BUTTON_SX = {
+  p: 0,
+  width: 40,
+  minWidth: 40,
+  height: 40,
+  minHeight: 40,
+  mx: 'auto',
+  justifyContent: 'center',
+};
+
 const VerticalNavGroup = (props: Props) => {
   // ** Props
   const {
@@ -126,11 +280,8 @@ const VerticalNavGroup = (props: Props) => {
 
   // ** Hooks & Vars
   const theme = useTheme();
-  const { skin, direction, navCollapsed, verticalNavToggleType } = settings;
-  const pathname = usePathname();
-  const [flyoutAnchor, setFlyoutAnchor] = useState<HTMLElement | null>(null);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const flyoutRef = useRef<HTMLDivElement | null>(null);
+  const { skin, navCollapsed, verticalNavToggleType } = settings;
+  const { triggerProps: railTriggerProps, popperProps } = useRailFlyout(usePathname());
 
   const isRail = navCollapsed && !navVisible;
   const isOpen = groupActive.includes(item.title);
@@ -144,131 +295,50 @@ const VerticalNavGroup = (props: Props) => {
     );
   };
 
-  const openFlyout = (anchor: HTMLElement, focusFirstItem = false) => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    setFlyoutAnchor(anchor);
-    if (focusFirstItem) {
-      window.requestAnimationFrame(() => {
-        flyoutRef.current?.querySelector<HTMLElement>('a[href], button')?.focus();
-      });
-    }
+  const triggerProps = isRail ? railTriggerProps : { 'aria-expanded': isOpen, onClick: handleGroupClick };
+  const childProps = {
+    ...props,
+    parent: item,
+    verticalNavItems: item.children,
+    isSubToSub: parent && item.children ? item : undefined,
   };
-  const closeFlyout = () => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    setFlyoutAnchor(null);
-  };
-  const scheduleClose = () => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setFlyoutAnchor(null), 180);
-  };
-
-  useEffect(() => {
-    closeFlyout();
-  }, [pathname]);
-  useEffect(() => () => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-  }, []);
-
-  const groupIcon = parent && !item.icon ? themeConfig.navSubItemIcon : item.icon;
 
   return (
     <CanViewNavGroup navGroup={item}>
       <ListItem disablePadding className='nav-group' sx={{ mt: 0.5, px: '1 !important', flexDirection: 'column' }}>
         <ListItemButton
           aria-label={item.title}
-          aria-haspopup={isRail ? 'menu' : undefined}
-          aria-expanded={isRail ? Boolean(flyoutAnchor) : isOpen}
-          onMouseEnter={(event) => isRail && openFlyout(event.currentTarget)}
-          onMouseLeave={() => isRail && scheduleClose()}
-          onFocus={(event) => isRail && openFlyout(event.currentTarget)}
-          onKeyDown={(event) => {
-            if (!isRail) return;
-            if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowRight') {
-              event.preventDefault();
-              openFlyout(event.currentTarget, true);
-            }
-            if (event.key === 'Escape') closeFlyout();
-          }}
-          onClick={(event) => {
-            if (isRail) {
-              event.stopPropagation();
-              if (flyoutAnchor) closeFlyout();
-              else openFlyout(event.currentTarget);
-              return;
-            }
-            handleGroupClick();
-          }}
+          {...triggerProps}
           className={clsx({ 'Mui-selected': isSelected })}
           sx={{
-            ...(isRail
-              ? { p: 0, width: 40, minWidth: 40, height: 40, minHeight: 40, mx: 'auto', justifyContent: 'center' }
-              : { py: 1.25, minHeight: 38 }),
-            ...(!isRail ? { width: '100%' } : {}),
+            ...(isRail ? RAIL_BUTTON_SX : { py: 1.25, minHeight: 38, width: '100%' }),
             ...getGroupButtonColors(theme, skin),
             borderRadius: 'var(--shape-control, 6px)',
             ...getNavRowPadding(isRail, collapsedNavWidth, navigationBorderWidth),
           }}
         >
-          {isSubToSub ? null : <VerticalNavGroupIcon icon={groupIcon} isRail={isRail} hasParent={!!parent} />}
-          {!isRail && (
-            <MenuItemTextWrapper sx={{ ...(isSubToSub ? { ml: 9 } : {}) }}>
-              <NavMenuText text={item.title} collapsed={false} />
-              <Box className='menu-item-meta' sx={{ ml: 0.8, display: 'flex', alignItems: 'center' }}>
-                <NavItemBadge item={item} mr={0.8} />
-                <VerticalNavGroupToggleIcon isOpen={isOpen} skin={skin} direction={direction} />
-              </Box>
-            </MenuItemTextWrapper>
-          )}
+          <VerticalNavGroupContent
+            item={item}
+            isOpen={isOpen}
+            isRail={isRail}
+            hasParent={!!parent}
+            isSubToSub={!!isSubToSub}
+            settings={settings}
+          />
         </ListItemButton>
-        {!isRail && (
-          <Collapse component='ul' onClick={(event) => event.stopPropagation()} in={isOpen} sx={{ pl: 0, width: '100%' }}>
-            <VerticalNavItems
-              {...props}
-              parent={item}
-              navVisible={navVisible}
-              verticalNavItems={item.children}
-              isSubToSub={parent && item.children ? item : undefined}
-            />
-          </Collapse>
-        )}
-        {isRail && (
-          <Popper
-            open={Boolean(flyoutAnchor)}
-            anchorEl={flyoutAnchor}
-            placement='right-start'
-            modifiers={[{ name: 'offset', options: { offset: [0, 24] } }]}
-            sx={{ zIndex: (currentTheme) => currentTheme.zIndex.modal + 1 }}
+        {isRail ? (
+          <RailFlyout title={item.title} {...popperProps}>
+            <VerticalNavItems {...childProps} settings={{ ...settings, navCollapsed: false }} navHover />
+          </RailFlyout>
+        ) : (
+          <Collapse
+            component='ul'
+            onClick={(event) => event.stopPropagation()}
+            in={isOpen}
+            sx={{ pl: 0, width: '100%' }}
           >
-            <ClickAwayListener onClickAway={closeFlyout}>
-              <Paper
-                ref={flyoutRef}
-                role='menu'
-                elevation={8}
-                onMouseEnter={() => closeTimer.current && clearTimeout(closeTimer.current)}
-                onMouseLeave={scheduleClose}
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape') {
-                    closeFlyout();
-                    flyoutAnchor?.focus();
-                  }
-                }}
-                sx={{ width: 288, maxHeight: 'min(70vh, 560px)', overflowY: 'auto', p: 1.25, borderRadius: 'var(--shape-surface, 8px)' }}
-              >
-                <Typography variant='subtitle2' sx={{ px: 1.5, py: 1, color: 'text.secondary' }}>
-                  {item.title}
-                </Typography>
-                <VerticalNavItems
-                  {...props}
-                  settings={{ ...settings, navCollapsed: false }}
-                  navHover
-                  parent={item}
-                  navVisible={navVisible}
-                  verticalNavItems={item.children}
-                  isSubToSub={parent && item.children ? item : undefined}
-                />
-              </Paper>
-            </ClickAwayListener>
-          </Popper>
+            <VerticalNavItems {...childProps} />
+          </Collapse>
         )}
       </ListItem>
     </CanViewNavGroup>

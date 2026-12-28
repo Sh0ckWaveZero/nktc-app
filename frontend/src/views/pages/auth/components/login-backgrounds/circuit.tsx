@@ -3,7 +3,8 @@ import type { ReactElement } from 'react';
 import Box from '@mui/material/Box';
 import { keyframes } from '@mui/material/styles';
 
-import { ACCENT_COLOR, CornerPair } from './layout';
+import { CornerPair } from './layout';
+import { ACCENT_COLOR } from './layout.constants';
 
 /** ลายทองแดงเดินแนวตรงกับ 45 องศา จบที่รูเจาะ ไม่มีเส้นไหนตัดกัน */
 const TRACES = [
