@@ -1,9 +1,9 @@
 'use client';
 
 import PageHeader from '@/@core/components/page-header';
-import React, { Fragment, useContext, useState } from 'react';
-import { Typography, CardHeader, Card, Grid } from '@mui/material';
-import { DataGrid, GridColDef } from '@mui/x-data-grid';
+import React, { useContext, useState } from 'react';
+import { Typography, Card, Grid } from '@mui/material';
+import { GridColDef } from '@mui/x-data-grid';
 import { useActivityCheckInStore, useClassroomStore } from '@/store/index';
 import { useEffectOnce } from '@/hooks/userCommon';
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
@@ -28,6 +28,174 @@ const ACTIVITY_TYPES = [
   { value: 'CLUB', label: 'กิจกรรมชมรมวิชาชีพ' },
   { value: 'AST', label: 'กิจกรรม อวท.' },
   { value: 'SCOUT', label: 'กิจกรรมลูกเสือ' },
+];
+
+const ccyFormat = (num: number) => {
+  return `${isNaN(num) || isEmpty(num) ? '0.00' : num.toFixed(2)}`;
+};
+
+const columns: GridColDef[] = [
+  {
+    flex: 0.13,
+    minWidth: 130,
+    field: 'studentId',
+    headerName: 'รหัสนักเรียน',
+    editable: false,
+    sortable: false,
+    hideSortIcons: true,
+    align: 'center',
+    renderCell: ({ row }: CellType) => {
+      const { student } = row;
+      return (
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+        >
+          {student.studentId}
+        </Typography>
+      );
+    },
+  },
+  {
+    flex: 0.15,
+    minWidth: 200,
+    field: 'fullName',
+    headerName: 'ชื่อ-นามสกุล',
+    editable: false,
+    sortable: false,
+    hideSortIcons: true,
+    renderCell: ({ row }: CellType) => {
+      const { account } = row;
+      const fullName = `${account.title}${account?.firstName} ${account?.lastName}`;
+      return (
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+        >
+          {fullName}
+        </Typography>
+      );
+    },
+  },
+  {
+    flex: 0.1,
+    minWidth: 60,
+    field: 'present',
+    headerName: 'เข้าร่วม',
+    editable: false,
+    sortable: false,
+    hideSortIcons: true,
+    align: 'center',
+    renderCell: ({ row }: CellType) => {
+      const { present } = row;
+      return (
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'success.text', textDecoration: 'none' }}
+        >
+          {present}
+        </Typography>
+      );
+    },
+  },
+  {
+    flex: 0.13,
+    minWidth: 70,
+    field: 'presentPercent',
+    headerName: 'เข้าร่วม(%)',
+    editable: false,
+    sortable: false,
+    hideSortIcons: true,
+    align: 'center',
+    renderCell: ({ row }: CellType) => {
+      const { presentPercent } = row;
+      return (
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'success.text', textDecoration: 'none' }}
+        >
+          {ccyFormat(presentPercent)}
+        </Typography>
+      );
+    },
+  },
+  {
+    flex: 0.1,
+    minWidth: 60,
+    field: 'absent',
+    headerName: 'ไม่เข้าร่วม',
+    editable: false,
+    sortable: false,
+    hideSortIcons: true,
+    align: 'center',
+    renderCell: ({ row }: CellType) => {
+      const { absent } = row;
+      return (
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'error.text', textDecoration: 'none' }}
+        >
+          {absent}
+        </Typography>
+      );
+    },
+  },
+  {
+    flex: 0.13,
+    minWidth: 70,
+    field: 'absentPercent',
+    headerName: 'ไม่เข้าร่วม(%)',
+    editable: false,
+    sortable: false,
+    hideSortIcons: true,
+    align: 'center',
+    renderCell: ({ row }: CellType) => {
+      const { absentPercent } = row;
+      return (
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'error.text', textDecoration: 'none' }}
+        >
+          {ccyFormat(absentPercent)}
+        </Typography>
+      );
+    },
+  },
+  {
+    flex: 0.12,
+    minWidth: 80,
+    field: 'checkInTotal',
+    headerName: 'รวมทั้งหมด',
+    editable: false,
+    sortable: false,
+    hideSortIcons: true,
+    align: 'center',
+    renderCell: ({ row }: CellType) => {
+      const { checkInTotal } = row;
+      return (
+        <Typography
+          noWrap
+          variant='subtitle2'
+          component='span'
+          sx={{ fontWeight: 400, color: 'info.text', textDecoration: 'none' }}
+        >
+          {checkInTotal}
+        </Typography>
+      );
+    },
+  },
 ];
 
 const ActivityCheckInSummaryReportPage = () => {
@@ -111,174 +279,6 @@ const ActivityCheckInSummaryReportPage = () => {
       router.push('/401');
     }
   });
-
-  const ccyFormat = (num: number) => {
-    return `${isNaN(num) || isEmpty(num) ? '0.00' : num.toFixed(2)}`;
-  };
-
-  const columns: GridColDef[] = [
-    {
-      flex: 0.13,
-      minWidth: 130,
-      field: 'studentId',
-      headerName: 'รหัสนักเรียน',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      align: 'center',
-      renderCell: ({ row }: CellType) => {
-        const { student } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            component='span'
-            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-          >
-            {student.studentId}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.15,
-      minWidth: 200,
-      field: 'fullName',
-      headerName: 'ชื่อ-นามสกุล',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { account } = row;
-        const fullName = `${account.title}${account?.firstName} ${account?.lastName}`;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            component='span'
-            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-          >
-            {fullName}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.1,
-      minWidth: 60,
-      field: 'present',
-      headerName: 'เข้าร่วม',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      align: 'center',
-      renderCell: ({ row }: CellType) => {
-        const { present } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            component='span'
-            sx={{ fontWeight: 400, color: 'success.text', textDecoration: 'none' }}
-          >
-            {present}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.13,
-      minWidth: 70,
-      field: 'presentPercent',
-      headerName: 'เข้าร่วม(%)',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      align: 'center',
-      renderCell: ({ row }: CellType) => {
-        const { presentPercent } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            component='span'
-            sx={{ fontWeight: 400, color: 'success.text', textDecoration: 'none' }}
-          >
-            {ccyFormat(presentPercent)}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.1,
-      minWidth: 60,
-      field: 'absent',
-      headerName: 'ไม่เข้าร่วม',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      align: 'center',
-      renderCell: ({ row }: CellType) => {
-        const { absent } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            component='span'
-            sx={{ fontWeight: 400, color: 'error.text', textDecoration: 'none' }}
-          >
-            {absent}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.13,
-      minWidth: 70,
-      field: 'absentPercent',
-      headerName: 'ไม่เข้าร่วม(%)',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      align: 'center',
-      renderCell: ({ row }: CellType) => {
-        const { absentPercent } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            component='span'
-            sx={{ fontWeight: 400, color: 'error.text', textDecoration: 'none' }}
-          >
-            {ccyFormat(absentPercent)}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.12,
-      minWidth: 80,
-      field: 'checkInTotal',
-      headerName: 'รวมทั้งหมด',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      align: 'center',
-      renderCell: ({ row }: CellType) => {
-        const { checkInTotal } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            component='span'
-            sx={{ fontWeight: 400, color: 'info.text', textDecoration: 'none' }}
-          >
-            {checkInTotal}
-          </Typography>
-        );
-      },
-    },
-  ];
 
   const handleActivityTypeChange = async (event: any) => {
     const newActType = event.target.value;

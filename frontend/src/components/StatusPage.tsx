@@ -130,43 +130,64 @@ const NOT_FOUND_ACTION_STYLE: CSSProperties = {
   lineHeight: 1.45,
 };
 
+// ชุดสไตล์ครบทั้งหน้า แยกตามปกติ (401, 500) และ 404 เพื่อให้เลือกครั้งเดียวแทนเช็กทีละจุด
+interface StatusPageVariant {
+  page: CSSProperties;
+  card: CSSProperties;
+  message: CSSProperties;
+  code: CSSProperties;
+  title: CSSProperties;
+  link: CSSProperties;
+  button: CSSProperties;
+  actionClassName?: string;
+}
+
+const STANDARD_VARIANT: StatusPageVariant = {
+  page: PAGE_STYLE,
+  card: CARD_STYLE,
+  message: MESSAGE_STYLE,
+  code: CODE_STYLE,
+  title: TITLE_STYLE,
+  link: LINK_STYLE,
+  button: BUTTON_STYLE,
+};
+
+const NOT_FOUND_VARIANT: StatusPageVariant = {
+  page: NOT_FOUND_PAGE_STYLE,
+  card: NOT_FOUND_CARD_STYLE,
+  message: NOT_FOUND_MESSAGE_STYLE,
+  code: NOT_FOUND_CODE_STYLE,
+  title: NOT_FOUND_TITLE_STYLE,
+  link: { ...NOT_FOUND_ACTION_STYLE, textDecoration: 'none' },
+  button: { ...NOT_FOUND_ACTION_STYLE, border: 'none', cursor: 'pointer' },
+  actionClassName: 'status-page-404-action',
+};
+
 /**
  * โครงหน้าเต็มจอของหน้าสถานะ (404, 401, 500 และ error boundary)
  * action เป็น link เมื่อส่ง `href` และเป็นปุ่มกดเมื่อส่ง `onClick`
  */
 const StatusPage = ({ code, title, description, action }: StatusPageProps) => {
   const isNotFound = code === '404';
-  const actionStyle = isNotFound ? NOT_FOUND_ACTION_STYLE : ACTION_STYLE;
-  const messageStyle = isNotFound ? NOT_FOUND_MESSAGE_STYLE : MESSAGE_STYLE;
-  const codeStyle = isNotFound ? NOT_FOUND_CODE_STYLE : CODE_STYLE;
-  const titleStyle = isNotFound ? NOT_FOUND_TITLE_STYLE : TITLE_STYLE;
+  const variant = isNotFound ? NOT_FOUND_VARIANT : STANDARD_VARIANT;
 
   return (
-    <main style={isNotFound ? NOT_FOUND_PAGE_STYLE : PAGE_STYLE}>
+    <main style={variant.page}>
       {isNotFound && (
         <style>{`@media (max-width: 600px) { .status-page-404-action { --status-page-404-action-height: 44px; } }`}</style>
       )}
-      <div style={isNotFound ? NOT_FOUND_CARD_STYLE : CARD_STYLE}>
-        <div style={messageStyle}>
-          <h1 style={codeStyle}>{code}</h1>
-          <h2 style={titleStyle}>{title}</h2>
+      <div style={variant.card}>
+        <div style={variant.message}>
+          <h1 style={variant.code}>{code}</h1>
+          <h2 style={variant.title}>{title}</h2>
           <p style={DESCRIPTION_STYLE}>{description}</p>
         </div>
         {'href' in action ? (
-          <Link
-            href={action.href}
-            style={isNotFound ? { ...actionStyle, textDecoration: 'none' } : LINK_STYLE}
-            className={isNotFound ? 'status-page-404-action' : undefined}
-          >
+          <Link href={action.href} style={variant.link} className={variant.actionClassName}>
             {action.label}
           </Link>
         ) : (
-          <button
-            type='button'
-            onClick={action.onClick}
-            style={isNotFound ? { ...actionStyle, border: 'none', cursor: 'pointer' } : BUTTON_STYLE}
-            className={isNotFound ? 'status-page-404-action' : undefined}
-          >
+          <button type='button' onClick={action.onClick} style={variant.button} className={variant.actionClassName}>
             {action.label}
           </button>
         )}

@@ -2,12 +2,10 @@ import {
   Box,
   Collapse,
   IconButton,
-  Paper,
   Table,
   TableBody,
   TableCell,
   TableCellProps,
-  TableContainer,
   TableHead,
   TableRow,
   TableRowProps,
@@ -17,14 +15,13 @@ import {
   tableCellClasses,
   useTheme,
 } from '@mui/material';
-import { visuallyHidden } from '@mui/utils';
-import React, { Fragment, useId, useState } from 'react';
+import React, { useId, useState } from 'react';
 
 import Icon from '@/@core/components/icon';
 import { isEmpty } from '@/@core/utils/utils';
 import { formatLongDateThai } from '@/utils/datetime';
-import { stackedReportTable } from '@/@core/components/mui/table/stackedReportTable';
 import { textShade } from '@/@core/theme/textShade';
+import ReportTable, { type Header } from '../components/report-table';
 
 interface Row {
   absent: number;
@@ -35,12 +32,6 @@ interface Row {
   present: number;
   presentPercent: number;
   total: number;
-}
-
-interface Header {
-  key: string;
-  name: string;
-  align?: 'left' | 'right' | 'inherit' | 'center' | 'justify' | undefined;
 }
 
 type StudentAttendance = 'present' | 'absent' | 'leave' | 'late' | 'internship';
@@ -216,34 +207,14 @@ const RowDaily = (prop: any) => {
 
 const TableCollapsible = (prop: TableHeaderProps) => {
   const { values, totalLabel = 'รวมทั้งหมด' } = prop;
-  const levelRows = ['ปวช.', 'ปวส.'];
 
   return (
-    <TableContainer component={Paper} sx={stackedReportTable([...header.map((item) => item.name), totalLabel])}>
-      <Table sx={{ minWidth: 700 }} size='medium' aria-label='admin activity check-in daily report'>
-        <TableHead>
-          <TableRow>
-            {/* The column of the expand buttons has no visible title, but the cells still need a header */}
-            <TableCell>
-              <Box component='span' sx={visuallyHidden}>
-                รายละเอียด
-              </Box>
-            </TableCell>
-            {header.map((item) => (
-              <TableCell key={item.key} align={item.align}>
-                {item.name}
-              </TableCell>
-            ))}
-            <TableCell align='right'>{totalLabel}</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {levelRows.map((levelRow) => (
-            <RowDaily key={levelRow} values={values} levelRow={levelRow} />
-          ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
+    <ReportTable
+      header={header}
+      totalLabel={totalLabel}
+      ariaLabel='admin activity check-in daily report'
+      renderRow={(levelRow) => <RowDaily key={levelRow} values={values} levelRow={levelRow} />}
+    />
   );
 };
 
