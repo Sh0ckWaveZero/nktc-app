@@ -217,6 +217,7 @@ describe('useStudents', () => {
 ## Additional Rules
 
 - Language: Thai responses, English code
+- Do not use em dashes (U+2014) in UI text, placeholders, documentation, or responses.
 - No unnecessary blank lines in functions
 - One export per file (except utilities)
 - Use early returns to avoid nesting
