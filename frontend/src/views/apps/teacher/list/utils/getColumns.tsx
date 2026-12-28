@@ -26,7 +26,6 @@ const StyledLink = styled(Link)(({ theme }) => ({
 }));
 
 interface GetColumnsParams {
-  isMobile: boolean;
   handleEdit: (data: Teacher) => void;
   handleDelete: (data: Teacher) => void;
   handleChangePassword: (data: Teacher) => void;
@@ -39,7 +38,6 @@ interface GetColumnsParams {
 }
 
 export const getColumns = ({
-  isMobile,
   handleEdit,
   handleDelete,
   handleChangePassword,
@@ -52,7 +50,7 @@ export const getColumns = ({
 }: GetColumnsParams): GridColDef<Teacher>[] => [
   {
     flex: 0.25,
-    minWidth: isMobile ? 150 : 240,
+    minWidth: 240,
     field: 'fullName',
     headerName: 'ชื่อผู้ใช้ระบบ',
     editable: false,
@@ -91,7 +89,7 @@ export const getColumns = ({
   },
   {
     flex: 0.18,
-    minWidth: isMobile ? 100 : 150,
+    minWidth: 150,
     field: 'teacherOnClassroom',
     headerName: 'ครูประจำชั้น',
     editable: false,
@@ -162,7 +160,7 @@ export const getColumns = ({
   {
     flex: 0.14,
     field: 'role',
-    minWidth: isMobile ? 100 : 120,
+    minWidth: 120,
     headerName: 'บทบาท',
     editable: false,
     sortable: false,
@@ -178,7 +176,7 @@ export const getColumns = ({
   },
   {
     flex: 0.13,
-    minWidth: isMobile ? 100 : 120,
+    minWidth: 120,
     headerName: 'เข้าใช้งาน (วัน)',
     field: 'totalLogin',
     editable: false,
@@ -196,7 +194,7 @@ export const getColumns = ({
   },
   {
     flex: 0.12,
-    minWidth: isMobile ? 70 : 96,
+    minWidth: 96,
     field: 'status',
     headerName: 'สถานะ',
     editable: false,

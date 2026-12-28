@@ -8,12 +8,10 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Grid from '@mui/material/Grid';
 import { Fragment, useMemo, useRef } from 'react';
-import { useResponsive } from '@/@core/hooks/useResponsive';
 import TableHeader from '@/views/apps/teacher/list/TableHeader';
-import TeacherDesktopGrid from '@/views/apps/teacher/list/components/TeacherDesktopGrid';
+import TeacherGrid from '@/views/apps/teacher/list/components/TeacherGrid';
 import TeacherImportResultDialog from '@/views/apps/teacher/list/components/TeacherImportResultDialog';
 import TeacherListDialogs from '@/views/apps/teacher/list/components/TeacherListDialogs';
-import TeacherMobileList from '@/views/apps/teacher/list/components/TeacherMobileList';
 import { useTeacherList } from '@/views/apps/teacher/list/hooks/useTeacherList';
 import { useTeacherSpreadsheet } from '@/views/apps/teacher/list/hooks/useTeacherSpreadsheet';
 import { getErrorMessage } from '@/views/apps/teacher/list/utils/getErrorMessage';
@@ -23,7 +21,13 @@ import SecurityResetDialogs from '@/views/apps/user/view/components/SecurityRese
 import { useSecurityReset } from '@/views/apps/user/view/hooks/useSecurityReset';
 import AppListCard from '@/@core/components/list-page/AppListCard';
 import { ListAddButton } from '@/@core/components/toolbar';
-import { AccountCheck, AccountPlusOutline, GoogleClassroom, HumanMaleBoard, AccountGroup } from '@/@core/components/icon/lucide';
+import {
+  AccountCheck,
+  AccountPlusOutline,
+  GoogleClassroom,
+  HumanMaleBoard,
+  AccountGroup,
+} from '@/@core/components/icon/lucide';
 
 const TeacherListLoadError = ({ onRetry }: { onRetry: () => void }) => (
   <Box sx={{ px: { xs: 3, sm: 4, lg: 5 }, py: 6, textAlign: 'center' }}>
@@ -40,7 +44,6 @@ const TeacherListLoadError = ({ onRetry }: { onRetry: () => void }) => (
 const getResetErrorMessage = (error: unknown) => getErrorMessage(error, 'เกิดข้อผิดพลาดในการรีเซ็ต');
 
 const TeacherListPage = () => {
-  const { isMobile } = useResponsive();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const list = useTeacherList();
   const { searchValue, totalCount, allTeacherCount, activeTeacherCount, classroomAssignedCount, isAdmin } = list;
@@ -50,7 +53,6 @@ const TeacherListPage = () => {
     getErrorMessage: getResetErrorMessage,
   });
   const resetTeacherName = securityReset.resetTarget ? getFullName(securityReset.resetTarget.account) : '';
-  const TeacherRows = isMobile ? TeacherMobileList : TeacherDesktopGrid;
 
   const teacherSummaryItems = useMemo<PageStat[]>(
     () => [
@@ -85,32 +87,32 @@ const TeacherListPage = () => {
           />
         </Grid>
         <Grid size={12}>
-          <AppListCard id='teacher-list-card'>
-            <TableHeader
-              value={searchValue}
-              handleFilter={list.handleFilter}
-              onDownloadTemplate={spreadsheet.handleDownloadTemplate}
-              onResetLoginDays={list.handleOpenResetLoginDays}
-              onExport={spreadsheet.handleExport}
-              onImportClick={() => fileInputRef.current?.click()}
-              isDownloadingTemplate={spreadsheet.isDownloadingTemplate}
-              isResettingLoginDays={list.isResettingLoginDays}
-              isExporting={spreadsheet.isExporting}
-              isImporting={spreadsheet.isImporting}
-              canExport={totalCount > 0}
-              showResetLoginDays={isAdmin}
-              canResetLoginDays={isAdmin && allTeacherCount !== 0}
-            />
-            {list.isLoadError ? (
+          <TableHeader
+            value={searchValue}
+            handleFilter={list.handleFilter}
+            onDownloadTemplate={spreadsheet.handleDownloadTemplate}
+            onResetLoginDays={list.handleOpenResetLoginDays}
+            onExport={spreadsheet.handleExport}
+            onImportClick={() => fileInputRef.current?.click()}
+            isDownloadingTemplate={spreadsheet.isDownloadingTemplate}
+            isResettingLoginDays={list.isResettingLoginDays}
+            isExporting={spreadsheet.isExporting}
+            isImporting={spreadsheet.isImporting}
+            canExport={totalCount > 0}
+            showResetLoginDays={isAdmin}
+            canResetLoginDays={isAdmin && allTeacherCount !== 0}
+          />
+          {list.isLoadError ? (
+            <AppListCard id='teacher-list-error-card'>
               <TeacherListLoadError onRetry={list.retryLoadTeachers} />
-            ) : (
-              <TeacherRows
-                list={list}
-                onResetMfa={securityReset.openMfaReset}
-                onResetPasskey={securityReset.openPasskeyReset}
-              />
-            )}
-          </AppListCard>
+            </AppListCard>
+          ) : (
+            <TeacherGrid
+              list={list}
+              onResetMfa={securityReset.openMfaReset}
+              onResetPasskey={securityReset.openPasskeyReset}
+            />
+          )}
         </Grid>
       </Grid>
       <TeacherListDialogs list={list} />

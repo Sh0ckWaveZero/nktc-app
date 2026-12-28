@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ThemeComponent from '@/@core/theme/ThemeComponent';
 import type { Settings } from '@/@core/context/settingsContext';
 import { DEFAULT_FONT_SCALE } from '@/@core/utils/font-scale';
-import { ITEMS_PER_PAGE } from '../constants';
 import type { Teacher } from '../utils/teacherUtils';
 import TeacherListPage from '../TeacherListPage';
 
@@ -16,7 +15,6 @@ const hoisted = vi.hoisted(() => ({
   handleFilter: vi.fn(),
   handlePaginationModelChange: vi.fn(),
   fetchAllTeachers: vi.fn(),
-  isMobile: false,
   isImporting: false,
 }));
 
@@ -37,15 +35,6 @@ vi.mock('xlsx', () => ({
 }));
 
 vi.mock('../hooks/useTeacherList', () => ({ useTeacherList: () => hoisted.hookResult }));
-vi.mock('@/@core/hooks/useResponsive', () => ({
-  useResponsive: () => ({
-    isMobile: hoisted.isMobile,
-    isTablet: false,
-    isDesktop: false,
-    isLarge: false,
-    mounted: true,
-  }),
-}));
 vi.mock('@/hooks/queries', () => ({
   fetchAllTeachers: hoisted.fetchAllTeachers,
   useImportTeachers: () => ({ mutate: vi.fn(), isPending: hoisted.isImporting }),
@@ -174,8 +163,6 @@ const buildHookResult = (overrides: Record<string, unknown> = {}) => ({
   activeTeacherCount: 1,
   classroomAssignedCount: 1,
   page: 0,
-  hasNextPage: false,
-  isFetchingNextPage: false,
   isSubmittingClassroom: false,
   isLoadingTeachers: false,
   isLoadError: false,
@@ -201,7 +188,6 @@ const buildHookResult = (overrides: Record<string, unknown> = {}) => ({
   handleDeleteConfirm: noop,
   handleResetLoginDaysConfirm: noop,
   handleAddClassroom: noop,
-  handleLoadMore: noop,
   refreshTeachers: noop,
   retryLoadTeachers: hoisted.retryLoadTeachers,
   ...overrides,
@@ -210,7 +196,6 @@ const buildHookResult = (overrides: Record<string, unknown> = {}) => ({
 describe('TeacherListPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    hoisted.isMobile = false;
     hoisted.isImporting = false;
     hoisted.hookResult = buildHookResult();
     xlsx.bookNew.mockReturnValue({ sheets: [] });
@@ -262,47 +247,18 @@ describe('TeacherListPage', () => {
     await waitFor(() => expect(screen.getByTestId('add-teacher-drawer')).toBeInTheDocument());
   });
 
-  it('should keep the add button in the page header and outside the list card', () => {
+  it('should keep the add button in the page header and outside the filter bar', () => {
     renderPage();
 
     const header = within(document.getElementById('teacher-list-header') as HTMLElement);
     const addButton = header.getByRole('button', { name: 'เพิ่มครู / บุคลากร' });
 
     expect(addButton).toHaveAttribute('id', 'add-teacher-button');
-    expect(document.getElementById('teacher-list-card')).not.toContainElement(addButton);
+    expect(document.getElementById('teacher-list-toolbar-row')).not.toContainElement(addButton);
 
     fireEvent.click(addButton);
 
     expect(hoisted.toggleAddUserDrawer).toHaveBeenCalledTimes(1);
-  });
-
-  it('should defer rendering only for mobile cards after the first page', async () => {
-    hoisted.isMobile = true;
-    hoisted.hookResult = buildHookResult({
-      teachers: Array.from({ length: 12 }, (_, i) => buildTeacher(i + 1)),
-    });
-
-    renderPage();
-
-    await screen.findByText('ชื่อ1 นามสกุล1');
-
-    const injectedCss = [...document.querySelectorAll('style')].map((style) => style.textContent ?? '').join('\n');
-    const deferredClasses = [
-      ...injectedCss.matchAll(
-        /\.([a-zA-Z0-9_-]+)\{[^{}]*content-visibility:auto;[^{}]*contain-intrinsic-block-size[^{}]*\}/g,
-      ),
-    ].map((match) => match[1]);
-
-    expect(deferredClasses.length).toBeGreaterThan(0);
-
-    const isDeferred = (card: Element) => deferredClasses.some((className) => card.className.includes(className));
-
-    const cards = document.querySelectorAll('#teacher-mobile-list-container .MuiCard-root');
-    expect(cards).toHaveLength(12);
-    expect(isDeferred(cards[0])).toBe(false);
-    expect(isDeferred(cards[ITEMS_PER_PAGE - 1])).toBe(false);
-    expect(isDeferred(cards[ITEMS_PER_PAGE])).toBe(true);
-    expect(isDeferred(cards[11])).toBe(true);
   });
 
   it('should give every icon-only control an accessible name', async () => {
@@ -442,28 +398,6 @@ describe('TeacherListPage', () => {
     expect(dialog).not.toHaveTextContent('undefined');
   });
 
-  it('should tell screen readers how many teachers are shown on mobile', async () => {
-    hoisted.isMobile = true;
-    hoisted.hookResult = buildHookResult({ teachers: [teachers[0]] });
-
-    renderPage();
-    await screen.findByText('ชื่อ1 นามสกุล1');
-
-    const statuses = screen.getAllByRole('status').map((status) => status.textContent);
-    expect(statuses).toContain('แสดงครู 1 จาก 2 คน');
-    expect(statuses).not.toContain('กำลังโหลดครูเพิ่มเติม');
-  });
-
-  it('should tell screen readers when the next page is loading on mobile', async () => {
-    hoisted.isMobile = true;
-    hoisted.hookResult = buildHookResult({ hasNextPage: true, isFetchingNextPage: true });
-
-    renderPage();
-    await screen.findByText('ชื่อ1 นามสกุล1');
-
-    expect(screen.getAllByRole('status').map((status) => status.textContent)).toContain('กำลังโหลดครูเพิ่มเติม');
-  });
-
   it('should ask the server for the page the table moves to', async () => {
     hoisted.hookResult = buildHookResult({
       totalCount: 25,
@@ -473,7 +407,7 @@ describe('TeacherListPage', () => {
     renderPage();
     await screen.findByRole('grid');
 
-    expect(await screen.findByText('1–10 จาก 25')).toBeInTheDocument();
+    expect(await screen.findByText('1-10 จาก 25')).toBeInTheDocument();
     expect(screen.getByText('แถวต่อหน้า')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'ไปหน้าถัดไป' }));
@@ -531,10 +465,7 @@ describe('TeacherListPage', () => {
 
     const menu = await openToolsMenu();
 
-    expect(within(menu).getByRole('menuitem', { name: /^รีเซ็ตวันเข้าใช้งาน/ })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
+    expect(within(menu).getByRole('menuitem', { name: /^รีเซ็ตวันเข้าใช้งาน/ })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('should withhold export when the search has no result', async () => {

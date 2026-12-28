@@ -76,8 +76,6 @@ export const teacherKeys = {
   list: (filters?: Record<string, any>) => [...teacherKeys.lists(), filters] as const,
   pages: () => [...teacherKeys.lists(), 'page'] as const,
   page: (query: { q?: string; skip: number; take: number }) => [...teacherKeys.pages(), query] as const,
-  feeds: () => [...teacherKeys.lists(), 'feed'] as const,
-  feed: (query: { q?: string; take: number }) => [...teacherKeys.feeds(), query] as const,
   stats: (q: string = '') => [...teacherKeys.all, 'stats', q] as const,
   details: () => [...teacherKeys.all, 'detail'] as const,
   detail: (id: string) => [...teacherKeys.details(), id] as const,

@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authConfig } from '@/configs/auth';
 import httpClient from '@/@core/utils/http';
 import { queryKeys } from '@/libs/react-query/queryKeys';
@@ -100,27 +100,6 @@ export const useTeacherPage = <TRow>(query: TeacherPageQuery, options?: { enable
     queryFn: () => fetchTeacherPage<TRow>(params),
     // ให้แถวหน้าเดิมอยู่ต่อจนกว่าหน้าใหม่จะมาถึง ตารางจึงไม่ว่างชั่วขณะเปลี่ยนหน้า
     placeholderData: keepPreviousData,
-    staleTime: STALE_TIME,
-    enabled: options?.enabled,
-  });
-};
-
-/**
- * Hook โหลดรายชื่อครูทีละหน้าสำหรับรายการที่เลื่อนต่อได้ไม่จบ เรียก fetchNextPage เพื่อโหลดหน้าถัดไป
- */
-export const useTeacherFeed = <TRow>(query: Omit<TeacherPageQuery, 'skip'>, options?: { enabled?: boolean }) => {
-  const params = {
-    ...(query.q ? { q: query.q } : {}),
-    take: query.take ?? DEFAULT_TAKE,
-  };
-  return useInfiniteQuery({
-    queryKey: queryKeys.teachers.feed(params),
-    queryFn: ({ pageParam }) => fetchTeacherPage<TRow>({ ...params, skip: pageParam }),
-    initialPageParam: DEFAULT_SKIP,
-    getNextPageParam: (lastPage, allPages) => {
-      const loaded = allPages.reduce((count, page) => count + page.rows.length, 0);
-      return loaded < lastPage.total && lastPage.rows.length > 0 ? loaded : undefined;
-    },
     staleTime: STALE_TIME,
     enabled: options?.enabled,
   });

@@ -40,14 +40,11 @@ export const useTeacherList = () => {
     classroomAssignedCount,
     page,
     pageSize,
-    hasNextPage,
-    isFetchingNextPage,
     isLoading: isLoadingTeachers,
     isError: isLoadError,
     retryLoad: retryLoadTeachers,
     handleFilter,
     handlePaginationModelChange,
-    handleLoadMore,
     refreshTeachers,
   } = useTeacherCollection();
 
@@ -394,8 +391,6 @@ export const useTeacherList = () => {
     allTeacherCount,
     activeTeacherCount,
     classroomAssignedCount,
-    hasNextPage,
-    isFetchingNextPage,
     isSubmittingClassroom,
     isLoadingTeachers,
     isLoadError,
@@ -423,7 +418,6 @@ export const useTeacherList = () => {
     handleDeleteConfirm,
     handleResetLoginDaysConfirm,
     handleAddClassroom,
-    handleLoadMore,
     refreshTeachers,
     retryLoadTeachers,
   };

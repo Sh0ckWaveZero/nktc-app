@@ -4,21 +4,10 @@ import type { ReactNode } from 'react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import httpClient from '@/@core/utils/http';
 import { useTeacherCollection } from '../useTeacherCollection';
-import { DEFAULT_PAGE_SIZE, ITEMS_PER_PAGE } from '../../constants';
+import { DEFAULT_PAGE_SIZE } from '../../constants';
 import type { Teacher } from '../../utils/teacherUtils';
 
-const viewport = vi.hoisted(() => ({ isMobile: false, mounted: true }));
-
 vi.mock('@/@core/utils/http');
-vi.mock('@/@core/hooks/useResponsive', () => ({
-  useResponsive: () => ({
-    isMobile: viewport.isMobile,
-    isTablet: false,
-    isDesktop: false,
-    isLarge: false,
-    mounted: viewport.mounted,
-  }),
-}));
 
 interface ListParams {
   q?: string;
@@ -83,8 +72,7 @@ const statsCalls = () => callsTo('/stats');
 
 const idsOf = (result: { current: { teachers: Teacher[] } }) => result.current.teachers.map((teacher) => teacher.id);
 
-const renderCollection = async (isMobile = false) => {
-  viewport.isMobile = isMobile;
+const renderCollection = async () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const { result } = renderHook(() => useTeacherCollection(), {
     wrapper: ({ children }: { children: ReactNode }) => (
@@ -100,8 +88,6 @@ const renderCollection = async (isMobile = false) => {
 describe('useTeacherCollection', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    viewport.isMobile = false;
-    viewport.mounted = true;
     teachers = Array.from({ length: 25 }, (_, index) => buildTeacher(index));
     installServer();
   });
@@ -114,7 +100,6 @@ describe('useTeacherCollection', () => {
     expect(idsOf(result)).toEqual(pageIds(0, DEFAULT_PAGE_SIZE));
     expect(result.current.totalCount).toBe(25);
     expect(result.current.page).toBe(0);
-    expect(result.current.hasNextPage).toBe(false);
   });
 
   it('should request the page the table moves to', async () => {
@@ -252,104 +237,5 @@ describe('useTeacherCollection', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.teachers).toEqual([]);
-  });
-
-  it('should not request a page before the layout is known', () => {
-    viewport.mounted = false;
-
-    renderHook(() => useTeacherCollection(), {
-      wrapper: ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
-      ),
-    });
-
-    expect(listCalls()).toHaveLength(0);
-  });
-
-  it('should not run the phone list on desktop', async () => {
-    const result = await renderCollection();
-
-    act(() => result.current.handleLoadMore());
-
-    expect(listCalls()).toHaveLength(1);
-  });
-
-  it('should load one page at a time on a phone', async () => {
-    const result = await renderCollection(true);
-
-    expect(listCalls()).toHaveLength(1);
-    expect(listCalls()[0]?.[1]).toEqual({ params: { skip: 0, take: ITEMS_PER_PAGE } });
-    expect(idsOf(result)).toEqual(pageIds(0, ITEMS_PER_PAGE));
-    expect(result.current.totalCount).toBe(25);
-    expect(result.current.hasNextPage).toBe(true);
-    expect(result.current.isFetchingNextPage).toBe(false);
-  });
-
-  it('should load the next page when asked for more on a phone', async () => {
-    const result = await renderCollection(true);
-
-    act(() => result.current.handleLoadMore());
-
-    await waitFor(() => expect(idsOf(result)).toEqual(pageIds(0, 20)));
-    expect(listCalls()[1]?.[1]).toEqual({ params: { skip: ITEMS_PER_PAGE, take: ITEMS_PER_PAGE } });
-
-    act(() => result.current.handleLoadMore());
-
-    await waitFor(() => expect(idsOf(result)).toEqual(pageIds(0, 25)));
-    expect(result.current.hasNextPage).toBe(false);
-
-    act(() => result.current.handleLoadMore());
-
-    await waitFor(() => expect(result.current.isFetchingNextPage).toBe(false));
-    expect(listCalls()).toHaveLength(3);
-  });
-
-  it('should not ask for the same page twice while it is still loading', async () => {
-    const server = installServer();
-    const releasedBy: Array<() => void> = [];
-
-    vi.mocked(httpClient.get).mockImplementation(async (url, config) => {
-      const params: ListParams = config?.params ?? {};
-      const isStats = String(url).endsWith('/stats');
-      const response = isStats ? server.stats(params.q) : server.list(params);
-
-      if (!isStats && params.skip === ITEMS_PER_PAGE) {
-        await new Promise<void>((resolve) => {
-          releasedBy.push(resolve);
-        });
-      }
-
-      return response;
-    });
-    const result = await renderCollection(true);
-
-    act(() => result.current.handleLoadMore());
-    await waitFor(() => expect(result.current.isFetchingNextPage).toBe(true));
-
-    act(() => result.current.handleLoadMore());
-    expect(listCalls()).toHaveLength(2);
-
-    await act(async () => releasedBy.forEach((release) => release()));
-
-    await waitFor(() => expect(idsOf(result)).toEqual(pageIds(0, 20)));
-    expect(result.current.isFetchingNextPage).toBe(false);
-  });
-
-  it('should start over from the first page when the search changes on a phone', async () => {
-    const result = await renderCollection(true);
-
-    act(() => result.current.handleLoadMore());
-    await waitFor(() => expect(idsOf(result)).toEqual(pageIds(0, 20)));
-
-    act(() => result.current.handleFilter('user24'));
-
-    await waitFor(() => expect(idsOf(result)).toEqual(['t-24']));
-    expect(listCalls()[2]?.[1]).toEqual({ params: { q: 'user24', skip: 0, take: ITEMS_PER_PAGE } });
-  });
-
-  it('should not run the table pages on a phone', async () => {
-    await renderCollection(true);
-
-    expect(listCalls().map(([, config]) => config?.params)).toEqual([{ skip: 0, take: ITEMS_PER_PAGE }]);
   });
 });
