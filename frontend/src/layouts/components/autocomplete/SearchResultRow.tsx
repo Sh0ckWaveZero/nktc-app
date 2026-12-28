@@ -1,9 +1,10 @@
 'use client';
 
 import ListItemButton from '@mui/material/ListItemButton';
-import ListItemText from '@mui/material/ListItemText';
 import Typography from '@mui/material/Typography';
-import { SubdirectoryArrowLeft } from '@/@core/components/icon/lucide';
+import Icon from '@/@core/components/icon';
+import { AccountOutline } from '@/@core/components/icon/lucide';
+import { TYPE_SCALE } from '@/@core/theme/tokens';
 import type { SearchResult } from './types';
 
 interface SearchResultRowProps {
@@ -15,9 +16,8 @@ interface SearchResultRowProps {
 }
 
 /**
- * แถวผลลัพธ์หนึ่งแถวของ palette ค้นหา ตามต้นแบบ: title 16/600, subtitle 14/400 ห่างกัน ~4px, pitch แถว 68–69px
- * padding แถว 10px บนล่าง 16px ซ้ายขวา — gutter ของ ListItemButton เป็น inline style จึงต้องปิดด้วย disableGutters
- * ค่า px ใน sx ถึงจะไม่ถูกทับ และต้องเป็น li เพราะเป็นลูกของ ul[role="listbox"] ตามกฎ ARIA
+ * แถวผลลัพธ์หนึ่งแถวของ palette ค้นหา: ไอคอน ชื่อ และรายละเอียดชิดขวา
+ * gutter ของ ListItemButton เป็น inline style จึงต้องปิดด้วย disableGutters ค่าใน sx ถึงจะไม่ถูกทับ
  */
 const SearchResultRow = ({ result, active, optionId, onHover, onSelect }: SearchResultRowProps) => (
   <ListItemButton
@@ -30,35 +30,29 @@ const SearchResultRow = ({ result, active, optionId, onHover, onSelect }: Search
     onMouseMove={onHover}
     onClick={onSelect}
     sx={{
-      py: 2.5,
-      px: 4,
-      gap: 2,
+      minHeight: { xs: 44, sm: 36 },
+      px: 2,
+      py: 1,
+      gap: 2.5,
+      color: 'text.primary',
+      borderRadius: 'var(--shape-control, 6px)',
       bgcolor: active ? 'action.hover' : 'transparent',
       '&:hover': { bgcolor: 'action.hover' },
     }}
   >
-    {/* MUI เพิ่ม margin บนล่างให้ ListItemText ที่มีทั้ง primary และ secondary ความสูงแถวจึงต้องมาจาก py ของปุ่มอย่างเดียว */}
-    <ListItemText
-      disableTypography
-      sx={{ my: 0 }}
-      primary={
-        <Typography
-          component='span'
-          sx={{ display: 'block', fontSize: 16, fontWeight: 600, lineHeight: '24px', color: 'text.primary' }}
-        >
-          {result.title}
-        </Typography>
-      }
-      secondary={
-        <Typography
-          component='span'
-          sx={{ display: 'block', mt: 1, fontSize: 14, fontWeight: 400, lineHeight: '20px', color: 'text.secondary' }}
-        >
-          {result.subtitle}
-        </Typography>
-      }
-    />
-    <SubdirectoryArrowLeft sx={{ flexShrink: 0, fontSize: 16, color: 'text.secondary' }} />
+    <Icon icon={result.kind === 'menu' ? result.icon : AccountOutline} fontSize={18} aria-hidden />
+    <Typography component='span' noWrap sx={{ flex: 1, minWidth: 0, fontSize: TYPE_SCALE.body.size, color: 'inherit' }}>
+      {result.title}
+    </Typography>
+    {result.detail && (
+      <Typography
+        component='span'
+        noWrap
+        sx={{ maxWidth: '50%', fontSize: TYPE_SCALE.caption.size, color: 'text.secondary' }}
+      >
+        {result.detail}
+      </Typography>
+    )}
   </ListItemButton>
 );
 

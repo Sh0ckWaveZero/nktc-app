@@ -5,6 +5,7 @@ import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
+import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import List from '@mui/material/List';
 import Typography from '@mui/material/Typography';
@@ -12,7 +13,7 @@ import { visuallyHidden } from '@mui/utils';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppTextField } from '@/@core/components/form';
-import { Magnify } from '@/@core/components/icon/lucide';
+import { Close, Magnify } from '@/@core/components/icon/lucide';
 import VerticalNavItems from '@/navigation/vertical';
 import { filterNavigationForAbility } from '@/navigation/vertical/filterNavigation';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
@@ -20,6 +21,7 @@ import { useStudentsSearch } from '@/hooks/queries/useStudents';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { NavGroup, NavLink, NavSectionTitle, VerticalNavItemsType } from '@/@core/layouts/types';
 import type { StudentData } from '@/types/apps/studentTypes';
+import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 import SearchResultRow from './autocomplete/SearchResultRow';
 import type { MenuSearchItem, SearchResult } from './autocomplete/types';
 
@@ -31,6 +33,8 @@ const SEARCH_DEBOUNCE_MS = 250;
 const MIN_STUDENT_QUERY_LENGTH = 2;
 const STUDENT_RESULT_LIMIT = 5;
 const LISTBOX_ID = 'menu-search-listbox';
+const DEFAULT_GROUP = 'ทั่วไป';
+const STUDENT_GROUP = 'รายชื่อนักเรียน';
 const getOptionId = (index: number) => `menu-search-option-${index}`;
 
 // ข้อความบนปุ่ม trigger: มือถือซ่อนแบบ visually hidden (ยังเป็นชื่อ accessible ของปุ่ม) จอ sm ขึ้นไปแสดงปกติ จัดด้วย CSS ล้วนจึงปลอดภัยกับ hydration
@@ -46,19 +50,61 @@ const triggerLabelSx = {
   width: { xs: 1, sm: 'auto' },
 } as const;
 
-const collectSearchItems = (items: VerticalNavItemsType): MenuSearchItem[] => {
+const collectParentTitles = (items: VerticalNavItemsType): Map<string, string> => {
+  const parents = new Map<string, string>();
+  items.forEach((item) => {
+    if (!('children' in item)) return;
+    item.children?.forEach((child) => {
+      if ('path' in child && child.path && !parents.has(child.path)) parents.set(child.path, item.title);
+    });
+  });
+  return parents;
+};
+
+/** parentTitles ต้องมาจากเมนูก่อนกรองสิทธิ์ เพราะการกรองยุบกลุ่มที่เหลือลูกเดียวจนชื่อแม่หายไป */
+const collectSearchItems = (
+  items: VerticalNavItemsType,
+  parentTitles: Map<string, string>,
+  initialGroup = DEFAULT_GROUP,
+): MenuSearchItem[] => {
   const results: MenuSearchItem[] = [];
+  let group = initialGroup;
   items.forEach((item: NavLink | NavGroup | NavSectionTitle) => {
-    if ('sectionTitle' in item) return;
+    if ('sectionTitle' in item) {
+      group = item.sectionTitle;
+      return;
+    }
     if ('children' in item && item.children) {
-      results.push(...collectSearchItems(item.children));
+      results.push(...collectSearchItems(item.children, parentTitles, group));
       return;
     }
     if ('path' in item && item.path && !item.disabled) {
-      results.push({ kind: 'menu', title: item.title, path: item.path, subtitle: item.path });
+      results.push({
+        kind: 'menu',
+        title: item.title,
+        path: item.path,
+        icon: item.icon,
+        group,
+        detail: parentTitles.get(item.path),
+      });
     }
   });
   return results;
+};
+
+interface ResultGroup {
+  title: string;
+  rows: { result: SearchResult; index: number }[];
+}
+
+const groupResults = (results: SearchResult[]): ResultGroup[] => {
+  const groups: ResultGroup[] = [];
+  results.forEach((result, index) => {
+    const last = groups.at(-1);
+    if (last?.title === result.group) last.rows.push({ result, index });
+    else groups.push({ title: result.group, rows: [{ result, index }] });
+  });
+  return groups;
 };
 
 const studentFullName = (student: StudentData): string =>
@@ -71,10 +117,10 @@ const AutocompleteComponent = ({ hidden }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const router = useRouter();
   const ability = useContext(AbilityContext);
-  const menuItems = useMemo(
-    () => collectSearchItems(filterNavigationForAbility(VerticalNavItems(), ability)),
-    [ability],
-  );
+  const menuItems = useMemo(() => {
+    const navItems = VerticalNavItems();
+    return collectSearchItems(filterNavigationForAbility(navItems, ability), collectParentTitles(navItems));
+  }, [ability]);
 
   // หน่วงการยิง API นักเรียน 250ms และค้นเมื่อพิมพ์ตั้งแต่ 2 ตัวอักษรขึ้นไป
   useEffect(() => {
@@ -91,10 +137,11 @@ const AutocompleteComponent = ({ hidden }: Props) => {
   const students = ((studentRows ?? []) as StudentData[]).slice(0, STUDENT_RESULT_LIMIT);
 
   const results = useMemo<SearchResult[]>(() => {
-    // subtitle เป็นปลายทางเสมอ จึงให้ค้นจากชื่อหรือ path
     const normalizedQuery = query.trim().toLocaleLowerCase('th');
     const filteredMenus = normalizedQuery
-      ? menuItems.filter((item) => `${item.title} ${item.path}`.toLocaleLowerCase('th').includes(normalizedQuery))
+      ? menuItems.filter((item) =>
+          `${item.detail ?? ''} ${item.title} ${item.path}`.toLocaleLowerCase('th').includes(normalizedQuery),
+        )
       : menuItems;
     const menuRows: SearchResult[] = filteredMenus;
     // นักเรียนแสดงเฉพาะเมื่อคำค้นผ่านการ debounce และยาวพอ
@@ -104,7 +151,8 @@ const AutocompleteComponent = ({ hidden }: Props) => {
             kind: 'student' as const,
             id: student.id,
             title: studentFullName(student),
-            subtitle: student.classroom?.name ?? `/apps/student/view/${student.id}`,
+            group: STUDENT_GROUP,
+            detail: student.classroom?.name,
             path: `/apps/student/view/${student.id}`,
           }))
         : [];
@@ -195,20 +243,43 @@ const AutocompleteComponent = ({ hidden }: Props) => {
           color: 'text.secondary',
           borderRadius: 'var(--shape-control, 6px)',
           px: { xs: 0, sm: 1.5 },
-          fontSize: 13,
+          fontSize: TYPE_SCALE.label.size,
           '& .MuiButton-startIcon .MuiSvgIcon-root': { fontSize: 18 },
           '& .MuiButton-startIcon': { m: { xs: 0, sm: '0 8px 0 0' } },
-          '& .MuiButton-endIcon': { ml: 'auto', '& .MuiTypography-root': { fontSize: 12 } },
+          '& .MuiButton-endIcon': { ml: 'auto', '& .MuiTypography-root': { fontSize: TYPE_SCALE.caption.size } },
         }}
       >
         <Box component='span' sx={triggerLabelSx}>
           ค้นหาเมนู
         </Box>
       </Button>
-      <Dialog open={open} onClose={closePalette} fullWidth maxWidth='sm' fullScreen={hidden}>
+      <Dialog
+        open={open}
+        onClose={closePalette}
+        fullWidth
+        maxWidth='sm'
+        fullScreen={hidden}
+        slotProps={{
+          backdrop: { sx: { bgcolor: 'rgba(0, 0, 0, 0.25)', backdropFilter: 'blur(3px)' } },
+          paper: {
+            sx: hidden
+              ? undefined
+              : {
+                  maxWidth: 520,
+                  // ยึดขอบบนไว้ กล่องจึงไม่ขยับขึ้นลงเมื่อจำนวนผลลัพธ์เปลี่ยนระหว่างพิมพ์
+                  alignSelf: 'flex-start',
+                  mt: '14vh',
+                  border: 1,
+                  borderColor: 'divider',
+                  borderRadius: 'var(--shape-surface, 8px)',
+                },
+          },
+        }}
+      >
         {/* MUI ผูก aria-labelledby ของ dialog ให้เสมอ แต่จะไม่มี element ใดถือ id นั้นถ้าไม่มี DialogTitle ชื่อจึงต้องมาจากหัวข้อนี้ */}
         <DialogTitle sx={visuallyHidden}>ค้นหาเมนู</DialogTitle>
-        <DialogContent sx={{ p: 0 }}>
+        {/* MUI ตัด padding บนของเนื้อหาที่ต่อจาก DialogTitle จึงต้องเพิ่ม specificity ให้ชนะ */}
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', '&&&': { p: 2 } }}>
           <AppTextField
             id='menu-search-input'
             autoFocus
@@ -217,11 +288,14 @@ const AutocompleteComponent = ({ hidden }: Props) => {
             onKeyDown={handleInputKeyDown}
             placeholder='ค้นหาชื่อคนหรือไปยัง…'
             sx={{
-              '& .MuiOutlinedInput-notchedOutline': { border: 0 },
-              '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': { border: 0 },
-              '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': { border: 0 },
+              flexShrink: 0,
+              '& .MuiOutlinedInput-root': { px: 2, bgcolor: 'action.hover' },
+              // ช่องนี้โฟกัสตลอดเวลาที่กล่องเปิด วงโฟกัสจึงไม่บอกอะไรเพิ่ม
               '& .MuiOutlinedInput-root.Mui-focused': { boxShadow: 'none' },
-              '& .MuiInputBase-input': { fontSize: 16 },
+              '& .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline, & .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
+                { borderWidth: 1, borderColor: 'divider' },
+              // iOS ซูมหน้าจอเองเมื่อช่องกรอกเล็กกว่า 16px
+              '& .MuiInputBase-input': { px: 0, fontSize: { xs: TYPE_SCALE.bodyLarge.size, sm: TYPE_SCALE.body.size } },
             }}
             slotProps={{
               htmlInput: {
@@ -233,40 +307,64 @@ const AutocompleteComponent = ({ hidden }: Props) => {
                 'aria-label': 'ค้นหาชื่อคนหรือไปยัง',
               },
               input: {
-                // กล่อง input มี padding-left 14px อยู่แล้ว เพิ่มอีก 2px ให้ขอบซ้ายของแว่นขยาย 20px อยู่ที่ 16px จากขอบ dialog ตามต้นแบบ
                 startAdornment: (
-                  <InputAdornment position='start' sx={{ pl: 0.5 }}>
-                    <Magnify sx={{ fontSize: 20 }} />
+                  <InputAdornment position='start' sx={{ mr: 2.5 }}>
+                    <Magnify sx={{ fontSize: 18 }} />
                   </InputAdornment>
                 ),
-                endAdornment: (
+                // เต็มจอบนมือถือไม่มีฉากหลังให้แตะปิดและไม่มีปุ่ม Esc
+                endAdornment: hidden ? (
                   <InputAdornment position='end'>
-                    <Typography variant='caption' sx={{ fontSize: 12 }}>
-                      ESC
-                    </Typography>
+                    <IconButton id='menu-search-close-button' aria-label='ปิดการค้นหา' edge='end' onClick={closePalette}>
+                      <Close sx={{ fontSize: 18 }} />
+                    </IconButton>
                   </InputAdornment>
-                ),
+                ) : undefined,
               },
             }}
           />
-          {/* listbox มีเฉพาะ option เป็นลูก สถานะว่างและกำลังโหลดจึงอยู่นอก List */}
+          {/* listbox มีได้เฉพาะ group กับ option สถานะว่างและกำลังโหลดจึงอยู่นอก List */}
           {results.length > 0 ? (
             <List
               id={LISTBOX_ID}
               role='listbox'
               aria-label='ผลการค้นหา'
-              sx={{ maxHeight: 420, overflowY: 'auto', py: 1 }}
+              sx={{ flex: 1, minHeight: 0, maxHeight: hidden ? 'none' : 400, overflowY: 'auto', py: 0 }}
             >
-              {results.map((result, index) => (
-                <SearchResultRow
-                  key={result.kind === 'menu' ? `menu:${result.path}` : `student:${result.id}`}
-                  result={result}
-                  active={index === highlightedIndex}
-                  optionId={getOptionId(index)}
-                  onHover={() => setActiveIndex(index)}
-                  onSelect={() => handleSelect(result)}
-                />
-              ))}
+              {groupResults(results).map((group) => {
+                const headingId = `menu-search-group-${group.rows[0].index}`;
+                return (
+                  <Box key={headingId} component='li' role='group' aria-labelledby={headingId}>
+                    <Typography
+                      id={headingId}
+                      component='div'
+                      role='presentation'
+                      sx={{
+                        px: 2,
+                        pt: 3,
+                        pb: 1.5,
+                        fontSize: TYPE_SCALE.caption.size,
+                        fontWeight: FONT_WEIGHTS.medium,
+                        color: 'text.secondary',
+                      }}
+                    >
+                      {group.title}
+                    </Typography>
+                    <Box component='ul' role='presentation' sx={{ m: 0, p: 0, listStyle: 'none' }}>
+                      {group.rows.map(({ result, index }) => (
+                        <SearchResultRow
+                          key={result.kind === 'menu' ? `menu:${result.path}` : `student:${result.id}`}
+                          result={result}
+                          active={index === highlightedIndex}
+                          optionId={getOptionId(index)}
+                          onHover={() => setActiveIndex(index)}
+                          onSelect={() => handleSelect(result)}
+                        />
+                      ))}
+                    </Box>
+                  </Box>
+                );
+              })}
             </List>
           ) : isFetchingStudents ? (
             // นักเรียนยังค้นไม่เสร็จ ต้องไม่บอกว่าไม่พบ

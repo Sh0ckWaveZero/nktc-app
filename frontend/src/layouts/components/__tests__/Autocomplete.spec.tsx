@@ -47,6 +47,7 @@ vi.mock('@/hooks/queries/useStudents', () => ({
 vi.mock('@/navigation/vertical', () => ({
   default: () => [
     { title: 'หน้าหลัก', path: '/home', action: 'read', subject: 'home-page' },
+    { sectionTitle: 'บุคลากรและนักเรียน', action: 'read', subject: 'manage-data' },
     { title: 'ครู / บุคลากร', path: '/apps/teacher/list', action: 'read', subject: 'teacher-page' },
     { title: 'นักเรียน', path: '/apps/student/list', action: 'read', subject: 'student-page' },
   ],
@@ -109,11 +110,22 @@ describe('Autocomplete search palette', () => {
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(input).toHaveAttribute('placeholder', 'ค้นหาชื่อคนหรือไปยัง…');
-    expect(getOptions().map((option) => option.textContent)).toEqual([
-      'หน้าหลัก/home',
-      'ครู / บุคลากร/apps/teacher/list',
-      'นักเรียน/apps/student/list',
-    ]);
+    expect(getOptions().map((option) => option.textContent)).toEqual(['หน้าหลัก', 'ครู / บุคลากร', 'นักเรียน']);
+  });
+
+  it('puts the rows under the heading of their menu section', () => {
+    openPalette();
+
+    expect(within(screen.getByRole('group', { name: 'ทั่วไป' })).getAllByRole('option')).toHaveLength(1);
+    expect(within(screen.getByRole('group', { name: 'บุคลากรและนักเรียน' })).getAllByRole('option')).toHaveLength(2);
+  });
+
+  it('offers a close button only when it covers the whole screen', async () => {
+    openPalette(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'ปิดการค้นหา' }));
+
+    await waitFor(() => expect(screen.queryByRole('combobox')).not.toBeInTheDocument());
   });
 
   it('names the trigger from its own text and keeps the shortcut caption out of that name', () => {
@@ -147,13 +159,13 @@ describe('Autocomplete search palette', () => {
     expect(screen.getByRole('dialog', { name: 'ค้นหาเมนู' })).toHaveClass('MuiDialog-paperFullScreen');
   });
 
-  it('filters menus by what is typed and always shows the destination path as the subtitle', () => {
+  it('filters menus by what is typed', () => {
     const { input } = openPalette();
 
     fireEvent.change(input, { target: { value: 'ครู' } });
 
     expect(getOptions()).toHaveLength(1);
-    expect(screen.getByText('/apps/teacher/list')).toBeInTheDocument();
+    expect(getOptions()[0]).toHaveTextContent('ครู / บุคลากร');
     expect(screen.queryByText('หน้าหลัก')).not.toBeInTheDocument();
   });
 
