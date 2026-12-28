@@ -7,10 +7,6 @@ vi.mock('@/@core/components/avatar', () => ({
   default: () => <div data-testid='student-avatar' />,
 }));
 
-vi.mock('../MobilePaginationControls', () => ({
-  default: () => null,
-}));
-
 const students = [
   {
     id: 'student-1',
@@ -38,7 +34,6 @@ const defaultProps = {
   statusSelections: { present: [], absent: [], late: [], leave: [], internship: [] },
   hasSavedCheckIn: false,
   currentPage: 0,
-  totalPages: 1,
   pageSize: 2,
   onFilterChange: vi.fn(),
   onStatusChange: vi.fn(),

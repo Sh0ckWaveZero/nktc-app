@@ -5,12 +5,12 @@ import { Alert, Box, Stack, Typography } from '@mui/material';
 import { visuallyHidden } from '@mui/utils';
 import { AnimatePresence, LazyMotion, domMax, m, useReducedMotion } from 'motion/react';
 
+import TablePager from '@/@core/components/data-grid/TablePager';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
 import { useStatusTransition } from '../hooks/useStatusTransition';
 import { getFadingCardMotion, getListCardMotion, getSlidingCardMotion } from './card-motion';
 import CheckInCompletionSummary from './CheckInCompletionSummary';
-import MobilePaginationControls from './MobilePaginationControls';
 import RandomStudentButton from './RandomStudentButton';
 import StudentCard from './StudentCard';
 import StudentFilterToggle, { type StudentFilter } from './StudentFilterToggle';
@@ -39,7 +39,6 @@ interface MobileStudentListProps {
   };
   hasSavedCheckIn: boolean;
   currentPage: number;
-  totalPages: number;
   pageSize: number;
   onFilterChange: (filter: StudentFilter) => void;
   onStatusChange: (studentId: string, status: string) => void;
@@ -56,7 +55,6 @@ const MobileStudentList = ({
   statusSelections,
   hasSavedCheckIn,
   currentPage,
-  totalPages,
   pageSize,
   onFilterChange,
   onStatusChange,
@@ -178,13 +176,13 @@ const MobileStudentList = ({
           </AnimatePresence>
         </Box>
 
-        {!randomStudent && filteredStudentsCount > 0 && (
-          <MobilePaginationControls
-            currentPage={currentPage}
-            totalPages={totalPages}
+        {!randomStudent && filteredStudentsCount > pageSize && (
+          <TablePager
+            page={currentPage}
             pageSize={pageSize}
-            totalItems={filteredStudentsCount}
-            onPageChange={onPageChange}
+            total={filteredStudentsCount}
+            pageSizeOptions={[pageSize]}
+            onChange={(model) => onPageChange(model.page)}
           />
         )}
 

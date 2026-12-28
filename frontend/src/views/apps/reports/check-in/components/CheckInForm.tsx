@@ -84,7 +84,6 @@ const CheckInForm = ({ report }: CheckInFormProps) => {
               statusSelections={statusSelections}
               hasSavedCheckIn={hasSavedCheckIn}
               currentPage={report.mobilePage}
-              totalPages={report.getTotalMobilePages()}
               pageSize={report.mobilePageSize}
               onFilterChange={report.handleMobileStudentFilterChange}
               onStatusChange={(studentId, checkInStatus) => report.onHandleToggle(checkInStatus, studentId)}

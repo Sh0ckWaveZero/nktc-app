@@ -1,8 +1,8 @@
 'use client';
 
-import type { ChangeEvent } from 'react';
+import Box from '@mui/material/Box';
 
-import { TablePaginationCustom } from '@/@core/components/mui/table';
+import TablePager from '@/@core/components/data-grid/TablePager';
 
 import { PAGE_SIZE_OPTIONS } from '../utils/page-size';
 
@@ -14,21 +14,17 @@ interface CheckInTablePaginationProps {
   onChange: (model: { page: number; pageSize: number }) => void;
 }
 
-const CheckInTablePagination = ({ id, count, page, pageSize, onChange }: CheckInTablePaginationProps) => (
-  <TablePaginationCustom
-    id={id}
-    component='div'
-    count={count}
-    page={page}
-    onPageChange={(_: unknown, newPage: number) => onChange({ page: newPage, pageSize })}
-    rowsPerPage={pageSize}
-    onRowsPerPageChange={(event: ChangeEvent<HTMLInputElement>) =>
-      onChange({ page: 0, pageSize: parseInt(event.target.value, 10) })
-    }
-    rowsPerPageOptions={count === 0 ? [] : PAGE_SIZE_OPTIONS}
-    labelRowsPerPage={count === 0 ? '' : 'แสดง:'}
-    labelDisplayedRows={({ from, to, count: total }) => `${from}-${to} จากทั้งหมด ${total}`}
-  />
-);
+const CheckInTablePagination = ({ id, count, page, pageSize, onChange }: CheckInTablePaginationProps) =>
+  count > 0 && (
+    <Box id={id} sx={{ px: 4, borderTop: 1, borderColor: 'divider' }}>
+      <TablePager
+        page={page}
+        pageSize={pageSize}
+        total={count}
+        pageSizeOptions={PAGE_SIZE_OPTIONS}
+        onChange={onChange}
+      />
+    </Box>
+  );
 
 export default CheckInTablePagination;

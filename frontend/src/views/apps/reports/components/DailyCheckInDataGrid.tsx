@@ -2,8 +2,7 @@
 
 import type { ReactElement } from 'react';
 import { Typography, alpha, styled } from '@mui/material';
-import { DataGrid, gridClasses, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid';
-import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
+import { gridClasses, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid';
 import CustomChip from '@/@core/components/mui/chip';
 import type { ThemeColor } from '@/@core/layouts/types';
 import type { DailyReportRow } from '../daily-report.types';
@@ -217,16 +216,11 @@ const DailyCheckInDataGrid = ({
     <DataGridCustom
       columns={columns}
       rows={rows}
-      disableColumnMenu
       loading={loading}
-      getRowHeight={() => 'auto'}
       getEstimatedRowHeight={() => 52}
       paginationModel={paginationModel}
       onPaginationModelChange={onPaginationModelChange}
       pageSizeOptions={[10, 20, 50, { value: -1, label: 'ทั้งหมด' }]}
-      slots={{
-        noRowsOverlay: CustomNoRowsOverlay,
-      }}
       getRowClassName={(params) => {
         const { status } = params.row.student;
         return status === 'internship' ? 'internship' : 'normal';

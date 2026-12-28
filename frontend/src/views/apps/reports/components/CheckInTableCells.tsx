@@ -6,14 +6,15 @@ import { Box, Chip, Typography } from '@mui/material';
 import FallbackSpinner from '@/@core/components/spinner';
 import RenderAvatar from '@/@core/components/avatar';
 import { TableCellCustom, TableCellHeaderCustom, TableRowCustom } from '@/@core/components/mui/table';
+import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 
 const LAST_ROW_SX = { borderBottom: 'none' };
 
 export const CheckInHeaderLabel = ({ children }: { children: ReactNode }) => (
   <Typography
     sx={{
-      fontWeight: 600,
-      fontSize: '0.9375rem',
+      fontWeight: FONT_WEIGHTS.medium,
+      fontSize: TYPE_SCALE.label.size,
       color: 'text.primary',
     }}
   >
@@ -72,10 +73,10 @@ export const StudentNameCell = ({ id, isLastRow, avatarRow, fullName, studentId 
           noWrap
           variant='body1'
           sx={{
-            fontWeight: 600,
+            fontWeight: FONT_WEIGHTS.semibold,
             color: 'text.primary',
             textDecoration: 'none',
-            fontSize: '0.9375rem',
+            fontSize: TYPE_SCALE.body.size,
           }}
         >
           {fullName}
@@ -85,7 +86,7 @@ export const StudentNameCell = ({ id, isLastRow, avatarRow, fullName, studentId 
           variant='body2'
           sx={{
             textDecoration: 'none',
-            fontSize: '0.8125rem',
+            fontSize: TYPE_SCALE.label.size,
             color: 'text.secondary',
           }}
         >
@@ -150,7 +151,7 @@ export const StudentStatusCell = ({ cellId, chipId, isLastRow, column }: Student
       color={column?.color ?? 'default'}
       size='small'
       sx={{
-        fontSize: '0.8125rem',
+        fontSize: TYPE_SCALE.label.size,
         height: 'auto',
         '& .MuiChip-label': {
           px: 1,

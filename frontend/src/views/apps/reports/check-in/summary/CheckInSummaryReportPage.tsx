@@ -2,11 +2,10 @@
 
 import PageHeader from '@/@core/components/page-header';
 import React, { useContext, useState } from 'react';
-import { CardHeader, Card, Grid } from '@mui/material';
-import { DataGrid } from '@mui/x-data-grid';
+import { Card, Grid } from '@mui/material';
+import Box from '@mui/material/Box';
 import { useReportCheckInStore, useClassroomStore } from '@/store/index';
 import { useEffectOnce } from '@/hooks/userCommon';
-import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import { isEmpty } from '@/@core/utils/utils';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { useRouter } from 'next/navigation';
@@ -109,12 +108,8 @@ const CheckInSummaryReportPage = () => {
     }
   });
 
-  const handleSelectChange = async (event: any) => {
-    event.preventDefault();
-    const {
-      target: { value },
-    } = event;
-    const classroomName: any = classrooms.filter((item: any) => item.name === value)[0];
+  const handleClassroomChange = async (name: string) => {
+    const classroomName: any = classrooms.find((item: any) => item.name === name);
     setLoading(true);
     setClassroomName(classroomName);
     setCurrentPage(0); // Reset to first page when changing classroom
@@ -135,29 +130,25 @@ const CheckInSummaryReportPage = () => {
             />
           </Grid>
           <Grid size={12}>
-            <Card>
+            <Box>
               <TableHeaderSummary
                 students={currentStudents}
                 classrooms={classrooms}
-                handleChange={handleSelectChange}
-                defaultValue={classroomName?.name}
-                isDisabled={isEmpty(currentStudents)}
+                onClassroomChange={handleClassroomChange}
+                classroomName={classroomName?.name}
+                isPrintDisabled={isEmpty(currentStudents)}
               />
               {hasLoadError ? (
-                <ReportLoadError
-                  onRetry={() => (classroomName?.id ? fetchDailyReport(classroomName.id) : loadClassrooms())}
-                />
+                <Card>
+                  <ReportLoadError
+                    onRetry={() => (classroomName?.id ? fetchDailyReport(classroomName.id) : loadClassrooms())}
+                  />
+                </Card>
               ) : (
                 <AppDataGrid
                   columns={CHECK_IN_SUMMARY_COLUMNS}
                   rows={currentStudents ?? []}
-                  disableColumnMenu
                   loading={loading}
-                  rowHeight={isEmpty(currentStudents) ? 100 : 50}
-                  getRowHeight={() => 'auto'}
-                  slots={{
-                    noRowsOverlay: CustomNoRowsOverlay,
-                  }}
                   paginationModel={{ page: currentPage, pageSize: pageSize }}
                   onPaginationModelChange={(model) => {
                     setCurrentPage(model.page);
@@ -169,30 +160,10 @@ const CheckInSummaryReportPage = () => {
                     },
                   }}
                   pageSizeOptions={[pageSize]}
-                  sx={{
-                    overflowX: 'auto',
-                    '& .MuiDataGrid-row': {
-                      '&:hover': {
-                        backgroundColor: 'action.hover',
-                      },
-                      maxHeight: 'none !important',
-                    },
-                    '& .MuiDataGrid-cell': {
-                      display: 'flex',
-                      alignItems: 'center',
-                      lineHeight: 'unset !important',
-                      maxHeight: 'none !important',
-                      overflow: 'visible',
-                      whiteSpace: 'normal',
-                      wordWrap: 'break-word',
-                    },
-                    '& .MuiDataGrid-renderingZone': {
-                      maxHeight: 'none !important',
-                    },
-                  }}
+                  card={{ subtitle: ['studentId'] }}
                 />
               )}
-            </Card>
+            </Box>
           </Grid>
         </Grid>
       </React.Fragment>

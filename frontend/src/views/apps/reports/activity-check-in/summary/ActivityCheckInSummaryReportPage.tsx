@@ -3,10 +3,10 @@
 import PageHeader from '@/@core/components/page-header';
 import React, { useContext, useState } from 'react';
 import { Typography, Card, Grid } from '@mui/material';
+import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
 import { useActivityCheckInStore, useClassroomStore } from '@/store/index';
 import { useEffectOnce } from '@/hooks/userCommon';
-import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import { isEmpty } from '@/@core/utils/utils';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { useRouter } from 'next/navigation';
@@ -280,20 +280,15 @@ const ActivityCheckInSummaryReportPage = () => {
     }
   });
 
-  const handleActivityTypeChange = async (event: any) => {
-    const newActType = event.target.value;
+  const handleActivityTypeChange = async (newActType: string) => {
     setActivityType(newActType);
     if (classroomName?.id) {
       await fetchDailyReport(classroomName.id, newActType);
     }
   };
 
-  const handleSelectChange = async (event: any) => {
-    event.preventDefault();
-    const {
-      target: { value },
-    } = event;
-    const classroomName: any = classrooms.filter((item: any) => item.name === value)[0];
+  const handleClassroomChange = async (name: string) => {
+    const classroomName: any = classrooms.find((item: any) => item.name === name);
     setLoading(true);
     setClassroomName(classroomName);
     await fetchDailyReport(classroomName.id, activityType);
@@ -313,38 +308,35 @@ const ActivityCheckInSummaryReportPage = () => {
             />
           </Grid>
           <Grid size={12}>
-            <Card>
+            <Box>
               <TableHeaderSummary
                 students={currentStudents}
                 classrooms={classrooms}
-                handleChange={handleSelectChange}
-                defaultValue={classroomName?.name}
-                isDisabled={isEmpty(currentStudents)}
+                onClassroomChange={handleClassroomChange}
+                classroomName={classroomName?.name}
+                isPrintDisabled={isEmpty(currentStudents)}
                 activityType={activityType}
                 onActivityTypeChange={handleActivityTypeChange}
                 activityTypes={ACTIVITY_TYPES}
               />
               {hasLoadError ? (
-                <ReportLoadError
-                  onRetry={() => (classroomName?.id ? fetchDailyReport(classroomName.id) : loadClassrooms())}
-                />
+                <Card>
+                  <ReportLoadError
+                    onRetry={() => (classroomName?.id ? fetchDailyReport(classroomName.id) : loadClassrooms())}
+                  />
+                </Card>
               ) : (
                 <AppDataGrid
                   columns={columns}
                   rows={currentStudents ?? []}
-                  disableColumnMenu
                   loading={loading}
-                  rowHeight={isEmpty(currentStudents) ? 100 : 60}
                   paginationModel={paginationModel}
                   onPaginationModelChange={setPaginationModel}
                   pageSizeOptions={[10, 20, 50, { value: -1, label: 'ทั้งหมด' }]}
-                  slots={{
-                    noRowsOverlay: CustomNoRowsOverlay,
-                  }}
-                  sx={{ overflowX: 'auto' }}
+                  card={{ subtitle: ['studentId'] }}
                 />
               )}
-            </Card>
+            </Box>
           </Grid>
         </Grid>
       </React.Fragment>

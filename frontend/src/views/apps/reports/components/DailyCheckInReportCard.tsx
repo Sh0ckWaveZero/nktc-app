@@ -1,10 +1,10 @@
 'use client';
 
 import PageHeader from '@/@core/components/page-header';
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Link from 'next/link';
-import { Button, Card, CardContent, CardHeader, Grid, Typography } from '@mui/material';
-import type { SelectChangeEvent } from '@mui/material';
+import { Button, Card, CardContent, Grid, Typography } from '@mui/material';
 import { isEmpty } from '@/@core/utils/utils';
 import TableHeaderDaily from '@/views/apps/reports/check-in/TableHeaderDaily';
 import type { DailyReportRow } from '../daily-report.types';
@@ -22,7 +22,7 @@ interface DailyCheckInReportCardProps {
   activityFilter?: {
     activityType: string;
     activityTypes: { value: string; label: string }[];
-    onActivityTypeChange: (event: SelectChangeEvent) => void;
+    onActivityTypeChange: (activityType: string) => void;
   };
   onEdit: (row: DailyReportRow) => void;
   onDelete: () => void;
@@ -76,24 +76,26 @@ const DailyCheckInReportCard = ({
         />
       </Grid>
       <Grid size={12}>
-        <Card>
+        <Box>
           <TableHeaderDaily
-            value={classrooms}
-            handleChange={(event: SelectChangeEvent) => report.selectClassroom(event.target.value)}
-            defaultValue={classroom?.name}
+            classrooms={classrooms}
+            classroomName={classroom?.name}
+            onClassroomChange={report.selectClassroom}
             selectedDate={selectedDate}
-            handleDateChange={report.selectDate}
-            handleClickOpen={onDelete}
-            isDisabled={isLoading || report.hasLoadError || isEmpty(record)}
+            onDateChange={report.selectDate}
+            onDelete={onDelete}
+            isDeleteDisabled={isLoading || report.hasLoadError || isEmpty(record)}
             {...activityFilter}
           />
           {!report.hasLoadError && note && (
-            <Typography variant='body2' sx={{ px: 5, pb: 4, whiteSpace: 'pre-wrap' }}>
+            <Typography variant='body2' sx={{ mb: 3, whiteSpace: 'pre-wrap' }}>
               {`หมายเหตุ: ${note}`}
             </Typography>
           )}
           {report.hasLoadError ? (
-            <ReportLoadError onRetry={report.retry} />
+            <Card>
+              <ReportLoadError onRetry={report.retry} />
+            </Card>
           ) : (
             <DailyCheckInDataGrid
               rows={students}
@@ -105,7 +107,7 @@ const DailyCheckInReportCard = ({
               onEdit={onEdit}
             />
           )}
-        </Card>
+        </Box>
       </Grid>
     </Grid>
   );

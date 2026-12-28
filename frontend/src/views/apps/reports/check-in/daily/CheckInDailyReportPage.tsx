@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import type { SelectChangeEvent } from '@mui/material';
 
 import { queryKeys } from '@/libs/react-query/queryKeys';
 import { useActivityCheckInStore } from '@/store/apps/activity-check-in';
@@ -69,8 +68,8 @@ const CheckInDailyReportPage = () => {
         activityFilter={{
           activityType,
           activityTypes: ACTIVITY_TYPES,
-          onActivityTypeChange: (event: SelectChangeEvent) => {
-            setActivityType(event.target.value);
+          onActivityTypeChange: (type: string) => {
+            setActivityType(type);
             report.setPaginationModel(null);
           },
         }}

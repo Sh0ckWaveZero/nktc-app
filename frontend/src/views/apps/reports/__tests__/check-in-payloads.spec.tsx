@@ -118,9 +118,19 @@ const renderPage = (Page: ComponentType, subject: string) => {
   );
 };
 
+// หน้าบันทึกใช้ช่องเลือกของฟอร์ม ส่วนหน้ารายงานใช้ FacetFilter
 const chooseOption = (label: string, option: string) => {
-  fireEvent.mouseDown(screen.getByRole('combobox', { name: new RegExp(label) }));
-  fireEvent.click(screen.getByRole('option', { name: option }));
+  const field = screen.queryByRole('combobox', { name: new RegExp(label) });
+  if (field) {
+    fireEvent.mouseDown(field);
+    fireEvent.click(screen.getByRole('option', { name: option }));
+    return;
+  }
+
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(label) }));
+  fireEvent.click(
+    screen.queryByRole('option', { name: option }) ?? screen.getByRole('menuitemradio', { name: option }),
+  );
 };
 
 beforeEach(() => {

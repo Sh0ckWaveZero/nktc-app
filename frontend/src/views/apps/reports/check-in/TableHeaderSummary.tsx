@@ -1,89 +1,60 @@
-// ** MUI Imports
-import { Button, Box, FormControl, InputLabel, MenuItem, OutlinedInput, Select, Container } from '@mui/material';
-import { useRef, type RefObject } from 'react';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import { useRef } from 'react';
 import { useReactToPrint } from 'react-to-print';
-import PrintSummaryReport from './PrintSummaryReport';
 import { BsPrinter } from '@/@core/components/icon/lucide';
+import FacetFilter from '@/@core/components/list-page/FacetFilter';
+import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
+import PrintSummaryReport from './PrintSummaryReport';
 
-interface TableHeaderProps {
-  classrooms: any;
+interface TableHeaderSummaryProps {
+  classrooms: { id: string; name: string }[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   students: any;
-  defaultValue: any[];
-  handleChange: (event: any) => void;
-  isDisabled: boolean;
+  classroomName: string | undefined;
+  onClassroomChange: (name: string) => void;
+  isPrintDisabled: boolean;
 }
 
-const ITEM_HEIGHT = 48;
-const ITEM_PADDING_TOP = 8;
-const MenuProps = {
-  slotProps: {
-    paper: {
-      style: {
-        maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
-        width: 250,
-      },
-    },
-  },
-};
-
-const TableHeaderSummary = (props: TableHeaderProps) => {
-  // ** Props
-  const { students: value, defaultValue, handleChange, isDisabled, classrooms: classroom } = props;
-  const componentRef = useRef<HTMLDivElement>(null);
-
-  const handlePrint = useReactToPrint({
-    contentRef: componentRef as RefObject<HTMLDivElement>,
-  });
+const TableHeaderSummary = ({
+  classrooms,
+  students,
+  classroomName,
+  onClassroomChange,
+  isPrintDisabled,
+}: TableHeaderSummaryProps) => {
+  const printRef = useRef<HTMLDivElement>(null);
+  const handlePrint = useReactToPrint({ contentRef: printRef });
 
   return (
-    <Box
-      sx={{
-        p: { xs: 4, sm: 5 },
-        gap: 3,
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        justifyContent: 'flex-end',
-      }}
-    >
-      <FormControl sx={{ width: { xs: '100%', sm: 300 } }}>
-        <InputLabel id='check-in-summary-classroom-label'>ห้องเรียน</InputLabel>
-        <Select
-          labelId='check-in-summary-classroom-label'
-          id='check-in-summary-classroom'
-          displayEmpty
-          value={defaultValue ?? []}
-          onChange={handleChange}
-          input={<OutlinedInput label='ห้องเรียน' />}
-          renderValue={(selected: any) => selected}
-          MenuProps={MenuProps}
+    <ListFilterBar
+      id='check-in-summary-filters'
+      tools={
+        <Button
+          id='btn-print-checkin-summary'
+          disabled={isPrintDisabled}
+          size='small'
+          startIcon={<BsPrinter />}
+          sx={{ minHeight: { xs: 44, sm: 36 } }}
+          variant='contained'
+          onClick={handlePrint}
         >
-          <MenuItem disabled value=''>
-            <em>ห้องเรียน</em>
-          </MenuItem>
-
-          {classroom.map((item: any) => (
-            <MenuItem key={item.id} id={item.id} value={item.name}>
-              {item.name}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-      <Button
-        id='btn-print-checkin-summary'
-        disabled={isDisabled}
-        color={'primary'}
-        startIcon={<BsPrinter />}
-        sx={{ minHeight: { xs: 44, sm: 40 }, width: { xs: '100%', sm: 'auto' } }}
-        variant='contained'
-        onClick={handlePrint}
-      >
-        พิมพ์รายงาน
-      </Button>
-      <Container sx={{ display: 'none' }}>
-        <PrintSummaryReport ref={componentRef} value={value} classroom={defaultValue} />
-      </Container>
-    </Box>
+          พิมพ์รายงาน
+        </Button>
+      }
+    >
+      <FacetFilter
+        id='check-in-summary-classroom'
+        label='ห้องเรียน'
+        required
+        options={classrooms.map(({ name }) => ({ value: name, label: name }))}
+        value={classroomName ? [classroomName] : []}
+        onChange={([name]) => onClassroomChange(name)}
+      />
+      <Box sx={{ display: 'none' }}>
+        <PrintSummaryReport ref={printRef} value={students} classroom={classroomName} />
+      </Box>
+    </ListFilterBar>
   );
 };
 
