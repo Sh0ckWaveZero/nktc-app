@@ -4,13 +4,13 @@ import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
-import CircularProgress from '@mui/material/CircularProgress';
 import Grid from '@mui/material/Grid';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import Timeline from '@mui/lab/Timeline';
 import { TimelineConnector, TimelineContent, TimelineDot, TimelineItem, TimelineSeparator } from '@mui/lab';
 
+import FallbackSpinner from '@/@core/components/spinner';
 import { calculateTimeAgo } from '@/utils/datetime';
 import useImageQuery from '@/hooks/useImageQuery';
 import { Roles } from '@/configs/roles';
@@ -42,7 +42,7 @@ const ImageDisplay = ({ recordId, image }: ImageDisplayProps) => {
   };
 
   return isLoading ? (
-    <CircularProgress />
+    <FallbackSpinner compact />
   ) : loaded ? (
     <Box
       component='button'

@@ -9,7 +9,10 @@ interface CollegeLogoProps {
 }
 
 const NAV_SIZE = 30;
+const LOGO_GEAR_COLOR = '#FF9800';
+const TOOTH_ANGLES = [0, 60, 120, 180, 240, 300] as const;
 const LARGE_SIZE = { xs: 64, sm: 76, md: 88 };
+const LOGO_PATH = 'M7 33V9C7 6.8 9.8 6 11.1 7.8L28.9 32.2C30.2 34 33 33.2 33 31V19';
 
 /** แสดงสัญลักษณ์ NKTC ตามสีหลักของ theme */
 const CollegeLogo = ({ variant = 'navigation' }: CollegeLogoProps): ReactElement => {
@@ -34,14 +37,18 @@ const CollegeLogo = ({ variant = 'navigation' }: CollegeLogoProps): ReactElement
       aria-hidden={!isLogin}
       sx={{ display: 'block', flexShrink: 0, width: size, height: size, color: 'primary.main' }}
     >
-      <path
-        d='M7 33V9C7 6.8 9.8 6 11.1 7.8L28.9 32.2C30.2 34 33 33.2 33 31V19'
-        fill='none'
-        stroke='currentColor'
-        strokeWidth='7.5'
-        strokeLinecap='round'
-      />
-      <circle cx='33' cy='7' r='4' fill='currentColor' />
+      <g fill='none' stroke='currentColor' strokeWidth='7.5' strokeLinecap='round'>
+        {variant === 'loading' && <path d={LOGO_PATH} opacity='0.32' />}
+        <path d={LOGO_PATH} pathLength={1} />
+      </g>
+      <g transform='translate(33 7.9) scale(.7)' fill={LOGO_GEAR_COLOR}>
+        <g data-logo-gear=''>
+          <circle r='4.8' fill='none' stroke={LOGO_GEAR_COLOR} strokeWidth='3.4' />
+          {TOOTH_ANGLES.map(angle => (
+            <rect key={angle} x='-1.8' y='-8.2' width='3.6' height='3.2' rx='1.6' transform={`rotate(${angle})`} />
+          ))}
+        </g>
+      </g>
     </Box>;
 };
 

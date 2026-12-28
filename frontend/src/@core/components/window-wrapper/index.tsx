@@ -1,30 +1,24 @@
 // ** React Imports
-import { useState, useEffect, ReactNode } from 'react';
+import { ReactNode, useSyncExternalStore } from 'react';
 
-// ** Next Import
-import { useRouter } from 'next/navigation';
+import FallbackSpinner from '@/@core/components/spinner';
 
 interface Props {
   children: ReactNode;
 }
 
+const subscribe = () => () => undefined;
+
 const WindowWrapper = ({ children }: Props) => {
-  // ** State
-  const [windowReadyFlag, setWindowReadyFlag] = useState<boolean>(false);
+  // false while server rendering and hydrating, true once the browser takes over
+  const isWindowReady = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
 
-  const router = useRouter();
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setWindowReadyFlag(true);
-    }
-  }, [router]);
-
-  if (windowReadyFlag) {
-    return <>{children}</>;
-  } else {
-    return null;
-  }
+  if (!isWindowReady) return <FallbackSpinner />;
+  return <>{children}</>;
 };
 
 export default WindowWrapper;

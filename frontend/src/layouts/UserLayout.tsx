@@ -54,7 +54,7 @@ const UserLayout = ({ children }: Props) => {
 
   // Show loading only on initial mount to prevent flash
   if (!mounted) {
-    return null;
+    return <FallbackSpinner />;
   }
 
   return (

@@ -1,5 +1,6 @@
 'use client';
 
+import FallbackSpinner from '@/@core/components/spinner';
 import PageHeader from '@/@core/components/page-header';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -146,7 +147,7 @@ const StudentEditPage = ({ id }: StudentEditPageProps) => {
     return (
       <Card>
         <CardContent sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400 }}>
-          <CircularProgress />
+          <FallbackSpinner compact />
         </CardContent>
       </Card>
     );

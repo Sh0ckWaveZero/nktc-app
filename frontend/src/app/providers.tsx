@@ -69,7 +69,7 @@ const SettingsInnerProvider = ({ children }: { children: ReactNode }) => {
   const { settings: systemSettings } = useSystemSettings();
 
   return (
-    <ThemeComponent settings={settings} systemFontFamily={systemSettings.branding.fontFamily} systemLogoLight={systemSettings.branding.logoLight}>
+    <ThemeComponent settings={settings} systemFontFamily={systemSettings.branding.fontFamily}>
       <ToastContainerWrapper>
         <WindowWrapper>{children}</WindowWrapper>
       </ToastContainerWrapper>

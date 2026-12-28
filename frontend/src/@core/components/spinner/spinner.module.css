@@ -1,0 +1,48 @@
+@keyframes glide {
+  from { stroke-dashoffset: .28; }
+  to { stroke-dashoffset: -1; }
+}
+@keyframes flash {
+  0%, 55%, 100% { opacity: .32; }
+  78% { opacity: 1; }
+}
+@keyframes spinGear {
+  0%, 55% { transform: rotate(0deg); }
+  100% { transform: rotate(120deg); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
+.loader {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.loader > :is(svg, img) {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+  color: var(--mui-palette-primary-main, #096ebc);
+}
+@media (max-width: 899px) {
+  .loader > :is(svg, img) { width: 76px; height: 76px; }
+}
+@media (max-width: 599px) {
+  .loader > :is(svg, img) { width: 64px; height: 64px; }
+}
+.loader[data-compact='true'] { height: 40px; }
+.loader[data-compact='true'] > :is(svg, img) { width: 40px; height: 40px; }
+@media (prefers-reduced-motion: no-preference) {
+  .loader svg path:last-of-type {
+    stroke-dasharray: .28 1;
+    animation: glide 1.55s ease-in-out infinite;
+  }
+  .loader [data-logo-gear] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: flash 1.55s infinite, spinGear 1.55s ease-in-out infinite;
+  }
+  .loader img { animation: pulse 1.8s cubic-bezier(.4, 0, .2, 1) infinite; }
+}

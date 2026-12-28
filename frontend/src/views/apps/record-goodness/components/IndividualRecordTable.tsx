@@ -1,6 +1,6 @@
 import Box from '@mui/material/Box';
-import CircularProgress from '@mui/material/CircularProgress';
 import Paper from '@mui/material/Paper';
+import FallbackSpinner from '@/@core/components/spinner';
 import { TableEmptyState } from '@/@core/components/check-in/CustomNoRowsOverlay';
 import {
   TableBodyCustom,
@@ -75,7 +75,7 @@ const IndividualRecordTable = ({
             {loading ? (
               <TableRowCustom id={`${idPrefix}-table-loading-row`}>
                 <TableCellCustom id={`${idPrefix}-table-loading-cell`} colSpan={4} align='center' sx={{ height: 400 }}>
-                  <CircularProgress />
+                  <FallbackSpinner compact />
                 </TableCellCustom>
               </TableRowCustom>
             ) : visibleStudents.length === 0 ? (

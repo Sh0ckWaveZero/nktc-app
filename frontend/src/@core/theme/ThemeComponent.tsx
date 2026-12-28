@@ -23,13 +23,12 @@ import GlobalStyling from './globalStyles';
 interface Props {
   settings: Settings;
   systemFontFamily?: string;
-  systemLogoLight?: string | null;
   children: ReactNode;
 }
 
 const ThemeComponent = (props: Props) => {
   // ** Props
-  const { settings, children, systemFontFamily = FONT_FAMILIES.kanit, systemLogoLight = null } = props;
+  const { settings, children, systemFontFamily = FONT_FAMILIES.kanit } = props;
   const radius = CORNER_RADII[settings.cornerRadius];
   const defaultFontFamily = isThaiFontFamily(systemFontFamily) ? systemFontFamily : FONT_FAMILIES.kanit;
   const fontFamily = settings.fontFamily === 'system' ? defaultFontFamily : settings.fontFamily;
@@ -48,10 +47,6 @@ const ThemeComponent = (props: Props) => {
       document.head.appendChild(link);
     }
   }, [fontFamily]);
-
-  useEffect(() => {
-    document.querySelectorAll('link[rel~="icon"]').forEach((link) => link.setAttribute('href', systemLogoLight || '/favicon.ico'));
-  }, [systemLogoLight]);
 
   return (
     <ThemeProvider theme={theme}>

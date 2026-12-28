@@ -1,8 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Box, Chip, CircularProgress, Typography } from '@mui/material';
+import { Box, Chip, Typography } from '@mui/material';
 
+import FallbackSpinner from '@/@core/components/spinner';
 import RenderAvatar from '@/@core/components/avatar';
 import { TableCellCustom, TableCellHeaderCustom, TableRowCustom } from '@/@core/components/mui/table';
 
@@ -171,7 +172,7 @@ interface CheckInTableMessageRowProps {
 export const CheckInTableMessageRow = ({
   idPrefix,
   colSpan,
-  children = <CircularProgress />,
+  children = <FallbackSpinner compact />,
 }: CheckInTableMessageRowProps) => (
   <TableRowCustom id={`${idPrefix}-row`}>
     <TableCellCustom id={`${idPrefix}-cell`} colSpan={colSpan} align='center' sx={{ height: 400 }}>

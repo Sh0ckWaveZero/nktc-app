@@ -1,9 +1,9 @@
 import { Suspense } from 'react';
 import Box from '@mui/material/Box';
-import CircularProgress from '@mui/material/CircularProgress';
 import { alpha } from '@mui/material/styles';
 import { visuallyHidden } from '@mui/utils';
 
+import FallbackSpinner from '@/@core/components/spinner';
 import ConfirmDialog, { type ConfirmDialogOptions } from '@/@core/components/dialogs/ConfirmDialog';
 import DialogDeleteTeacher from '@/views/apps/admin/teacher/DialogDeleteTeacher';
 import type { useTeacherList } from '@/views/apps/teacher/list/hooks/useTeacherList';
@@ -30,7 +30,7 @@ const DialogLoadingFallback = () => (
     <Box component='span' sx={visuallyHidden}>
       กำลังเปิดหน้าต่าง
     </Box>
-    <CircularProgress />
+    <FallbackSpinner compact />
   </Box>
 );
 

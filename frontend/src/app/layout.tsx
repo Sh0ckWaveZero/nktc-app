@@ -57,7 +57,10 @@ export const metadata: Metadata = {
   creator: 'Midseelee',
   publisher: themeConfig.templateName,
   icons: {
-    icon: [{ url: '/favicon.ico' }, { url: '/icon.ico', type: 'image/x-icon' }],
+    icon: [
+      { url: '/favicon.ico', type: 'image/x-icon' },
+      { url: '/favicon.svg', type: 'image/svg+xml', sizes: 'any' },
+    ],
     shortcut: '/favicon.ico',
   },
   formatDetection: {

@@ -1,24 +1,27 @@
 'use client';
 
-// ** MUI Import
 import Box from '@mui/material/Box';
-import CircularProgress from '@mui/material/CircularProgress';
 
 import CollegeLogo from '@/@core/components/college-logo';
 
-const FallbackSpinner = () => {
+import type { ReactElement } from 'react';
+
+import styles from './spinner.module.css';
+
+interface SpinnerProps {
+  compact?: boolean;
+}
+
+/** แสดงสถานะ loading เต็มหน้าจอหรือในพื้นที่ย่อยด้วยโลโก้ของวิทยาลัย */
+const FallbackSpinner = ({ compact = false }: SpinnerProps): ReactElement => {
   return (
     <Box
-      sx={{
-        height: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        flexDirection: 'column',
-        justifyContent: 'center',
-      }}
+      className={styles.loader}
+      role='status'
+      aria-label='กำลังโหลด'
+      data-compact={compact}
     >
       <CollegeLogo variant='loading' />
-      <CircularProgress disableShrink sx={{ mt: 6 }} />
     </Box>
   );
 };
