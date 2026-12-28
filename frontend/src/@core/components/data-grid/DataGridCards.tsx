@@ -1,12 +1,12 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 
 import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
 import Checkbox from '@mui/material/Checkbox';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
-import TablePagination from '@mui/material/TablePagination';
 import Typography from '@mui/material/Typography';
 import type {
   DataGridProps,
@@ -17,7 +17,30 @@ import type {
   GridValidRowModel,
 } from '@mui/x-data-grid';
 
-import { THAI_GRID_PAGINATION } from '@/@core/theme/overrides/dataGrid';
+import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
+import DetailPanel from './DetailPanel';
+import TablePager from './TablePager';
+
+/** The columns a card shows, by field. Anything left out falls back to a guess from the field names. */
+export interface CardLayout {
+  title?: string;
+  /** Shown under the title, separated by dots. An empty list shows none. */
+  subtitle?: string[];
+  /** Before the title, such as a rank */
+  leading?: string;
+  /** At the end of the card, such as a status. Use the action column when the action is the point of the page. */
+  trailing?: string;
+}
+
+const frameSx = {
+  border: 1,
+  borderColor: 'divider',
+  borderRadius: 'var(--shape-surface, 8px)',
+  bgcolor: 'background.paper',
+} as const;
+
+// The whole card is one button behind its content, so the content lets the tap through
+const tapThroughSx = { position: 'relative', pointerEvents: 'none' } as const;
 
 const NO_SELECTION: ReadonlySet<GridRowId> = new Set();
 
@@ -114,26 +137,55 @@ const getCardSelection = (
 
 type CardSelection = NonNullable<ReturnType<typeof getCardSelection>>;
 
-const getCardLayout = (columns: DataGridProps['columns']) => {
+const SUBTITLE_LIMIT = 2;
+
+const pickColumns = (columns: GridColDef[], fields: string[]) =>
+  fields.flatMap((field) => columns.find((column) => column.field === field) ?? []);
+
+const getCardColumns = (columns: GridColDef[], card: CardLayout = {}) => {
   const action = columns.find(isActionColumn);
   // The card is titled by the person or thing it is about, when a column holds that name
-  const title = columns.find((column) => column.field === 'fullName') ?? columns.find(studentNameOf) ?? columns[0];
+  const title =
+    columns.find((column) => column.field === card.title) ??
+    columns.find((column) => column.field === 'fullName') ??
+    columns.find(studentNameOf) ??
+    columns[0];
+  const leading = columns.find((column) => column.field === card.leading);
+  const trailing = columns.find((column) =>
+    card.trailing === undefined ? /status$/i.test(column.field) : column.field === card.trailing,
+  );
+  const details = columns.filter((column) => column !== action && column !== title);
+  const candidates = details.filter((column) => column !== leading && column !== trailing);
+  const identifying = candidates.filter((column) => /studentId|classroom/i.test(column.field)).slice(0, SUBTITLE_LIMIT);
+  const subtitle = card.subtitle
+    ? pickColumns(columns, card.subtitle)
+    : identifying.length > 0
+      ? identifying
+      : candidates.slice(0, 1);
+  const shown = new Set([title, leading, trailing, ...subtitle]);
 
-  return { action, title, details: columns.filter((column) => column !== action && column !== title) };
+  return {
+    action,
+    title,
+    leading,
+    trailing,
+    details,
+    subtitle,
+    hasMore: details.some((column) => !shown.has(column)) || Boolean(action && action !== trailing),
+  };
 };
+
+type CardColumns = ReturnType<typeof getCardColumns>;
 
 const PageSelection = ({ selection }: { selection: CardSelection }) => {
   const { selectableCount, selectedCount } = selection;
   const isAllSelected = selectableCount > 0 && selectedCount === selectableCount;
 
   return (
-    <Stack
-      direction='row'
-      sx={{ alignItems: 'center', gap: 1.5, px: { xs: 2, sm: 3 }, py: 1, borderTop: 1, borderColor: 'divider' }}
-    >
+    <Stack direction='row' sx={{ alignItems: 'center', gap: 3, px: 4, pb: 2 }}>
       <Checkbox
         size='small'
-        sx={{ p: 1 }}
+        sx={{ p: 1, ml: -1 }}
         checked={isAllSelected}
         indeterminate={selectedCount > 0 && !isAllSelected}
         disabled={selectableCount === 0}
@@ -149,108 +201,183 @@ interface RowCardProps {
   id: GridRowId;
   row: GridValidRowModel;
   titleId: string;
-  layout: ReturnType<typeof getCardLayout>;
+  layout: CardColumns;
   selection: CardSelection | null;
+  onOpen: () => void;
 }
 
-const RowCard = ({ id, row, titleId, layout, selection }: RowCardProps) => (
-  <Box
-    component='li'
-    data-row-id={id}
-    sx={{
-      display: 'grid',
-      gridTemplateColumns: {
-        xs: selection ? 'auto minmax(0, 1fr)' : 'minmax(0, 1fr)',
-        sm: selection ? 'auto minmax(0, 1fr) auto' : 'minmax(0, 1fr) auto',
-      },
-      alignItems: 'center',
-      columnGap: 2,
-      px: { xs: 2, sm: 3 },
-      py: 2,
-      borderTop: 1,
-      borderColor: 'divider',
-      overflowWrap: 'anywhere',
-    }}
-  >
-    {selection && (
-      <Checkbox
-        size='small'
-        sx={{ p: 1 }}
-        checked={selection.selectedIds.has(id)}
-        disabled={!selection.isSelectable(row)}
-        onChange={() => selection.toggleRow(id)}
-        slotProps={{ input: { 'aria-labelledby': titleId } }}
-      />
-    )}
-    <Box id={titleId} sx={{ minWidth: 0, fontWeight: 500 }}>
-      {renderCell(layout.title, row, id)}
-    </Box>
-    {layout.details.length > 0 && (
-      <Box
-        component='dl'
-        sx={{
-          m: 0,
-          mt: 1.5,
-          gridColumn: selection ? '2 / -1' : '1 / -1',
-          display: 'grid',
-          columnGap: 3,
-          rowGap: 1.5,
-          gridTemplateColumns: 'repeat(auto-fill, minmax(min(130px, 100%), 1fr))',
-        }}
-      >
-        {layout.details.map((column) => (
-          <Box key={column.field} sx={{ minWidth: 0 }}>
-            <Typography component='dt' variant='caption'>
-              {column.headerName}
-            </Typography>
-            <Typography component='dd' variant='body2' sx={{ m: 0, color: 'text.primary' }}>
-              {renderCell(column, row, id)}
-            </Typography>
+const RowCard = ({ id, row, titleId, layout, selection, onOpen }: RowCardProps) => {
+  const { title, subtitle, leading, trailing, action, hasMore } = layout;
+
+  return (
+    <Box
+      component='li'
+      data-row-id={id}
+      sx={{
+        ...frameSx,
+        position: 'relative',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 3,
+        px: 4,
+        py: 3,
+        minHeight: 64,
+        '&:has(> .MuiButtonBase-root:hover)': { bgcolor: 'action.hover' },
+      }}
+    >
+      {hasMore && (
+        <ButtonBase
+          aria-labelledby={titleId}
+          aria-haspopup='dialog'
+          onClick={onOpen}
+          sx={{
+            position: 'absolute',
+            inset: 0,
+            borderRadius: 'inherit',
+            '&:focus-visible': { outline: '2px solid', outlineColor: 'text.primary', outlineOffset: -2 },
+          }}
+        />
+      )}
+      {selection && (
+        <Checkbox
+          size='small'
+          sx={{ p: 1, ml: -1 }}
+          checked={selection.selectedIds.has(id)}
+          disabled={!selection.isSelectable(row)}
+          onChange={() => selection.toggleRow(id)}
+          slotProps={{ input: { 'aria-labelledby': titleId } }}
+        />
+      )}
+      {leading && <Box sx={tapThroughSx}>{renderCell(leading, row, id)}</Box>}
+      <Box sx={{ ...tapThroughSx, flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+        <Box
+          id={titleId}
+          sx={{
+            fontSize: TYPE_SCALE.bodyLarge.size,
+            fontWeight: FONT_WEIGHTS.medium,
+            color: 'text.primary',
+            // A name cell with an avatar: line the subtitle up with the name, not with the picture
+            '&:has(.MuiAvatar-root) + *': { paddingInlineStart: '59px' },
+          }}
+        >
+          {renderCell(title, row, id)}
+        </Box>
+        {subtitle.length > 0 && (
+          <Box
+            sx={{
+              mt: 0.5,
+              fontSize: TYPE_SCALE.label.size,
+              color: 'text.secondary',
+              // Cells bring their own typography, and here they read as one line of plain text
+              '& > span, & > span *': {
+                display: 'inline',
+                p: 0,
+                fontSize: 'inherit',
+                fontWeight: 'inherit',
+                color: 'inherit',
+                whiteSpace: 'normal',
+              },
+              '& > span + span::before': { content: '" · "' },
+            }}
+          >
+            {subtitle.map((column) => (
+              <span key={column.field}>{renderCell(column, row, id)}</span>
+            ))}
           </Box>
-        ))}
+        )}
       </Box>
-    )}
-    {layout.action && (
-      <Box
-        sx={{
-          mt: { xs: 1.5, sm: 0 },
-          gridRow: { sm: 1 },
-          gridColumn: { sm: 2 },
-          minHeight: 40,
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-        }}
-      >
-        {renderCell(layout.action, row, id)}
+      {trailing && (
+        <Box sx={{ ...(trailing !== action && tapThroughSx), position: 'relative', flexShrink: 0, maxWidth: '50%' }}>
+          {renderCell(trailing, row, id)}
+        </Box>
+      )}
+    </Box>
+  );
+};
+
+interface RowPanelProps {
+  id: GridRowId;
+  row: GridValidRowModel;
+  layout: CardColumns;
+}
+
+/** Everything the table holds about one row, with its actions kept in reach at the bottom. */
+const RowPanel = ({ id, row, layout }: RowPanelProps) => {
+  const { action, title, trailing, details } = layout;
+  const badge = trailing && trailing !== action && trailing !== title ? trailing : undefined;
+  const rest = details.filter((column) => column !== badge);
+
+  return (
+    <>
+      <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 4, overflowWrap: 'anywhere' }}>
+        <Box sx={{ fontSize: TYPE_SCALE.bodyLarge.size, fontWeight: FONT_WEIGHTS.semibold }}>
+          {renderCell(title, row, id)}
+        </Box>
+        {badge && <Box sx={{ mt: 2 }}>{renderCell(badge, row, id)}</Box>}
+        {rest.length > 0 && (
+          <Box
+            component='dl'
+            sx={{
+              m: 0,
+              mt: 5,
+              display: 'grid',
+              gridTemplateColumns: 'minmax(96px, 2fr) minmax(0, 3fr)',
+              columnGap: 3,
+              rowGap: 4,
+              fontSize: TYPE_SCALE.body.size,
+              '& dt': { color: 'text.secondary' },
+              '& dd': { m: 0, minWidth: 0, color: 'text.primary' },
+              // Cells are aligned for their column, here they all start at the same edge
+              '& dd > *': { width: 'auto', justifyContent: 'flex-start', textAlign: 'start' },
+            }}
+          >
+            {rest.map((column) => (
+              <Fragment key={column.field}>
+                <dt>{column.headerName}</dt>
+                <dd>{renderCell(column, row, id)}</dd>
+              </Fragment>
+            ))}
+          </Box>
+        )}
       </Box>
-    )}
-  </Box>
-);
+      {action && action !== trailing && (
+        <Box
+          sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, minHeight: 64, p: 4, borderTop: 1, borderColor: 'divider' }}
+        >
+          {renderCell(action, row, id)}
+        </Box>
+      )}
+    </>
+  );
+};
 
 const LoadingCards = () => (
-  <Box aria-busy sx={{ p: { xs: 2, sm: 3 }, display: 'grid', gap: 2 }}>
+  <Box aria-busy sx={{ display: 'grid', gap: 3 }}>
     <Skeleton variant='rounded' height={72} />
     <Skeleton variant='rounded' height={72} />
     <Skeleton variant='rounded' height={72} />
   </Box>
 );
 
-/** The narrow-screen form of a DataGrid: one list item per row, built from the same column definitions. */
-const DataGridCards = (props: DataGridProps) => {
-  const { rows = [], columns, getRowId, loading, slots, pageSizeOptions = [10, 25, 50] } = props;
+/** The narrow-screen form of a DataGrid: one card per row, built from the same column definitions. */
+const DataGridCards = ({ card, ...props }: DataGridProps & { card?: CardLayout }) => {
+  const { rows = [], columns, getRowId, loading, slots, pageSizeOptions } = props;
   const listId = useId();
   const idOf: IdOfRow = (row) => (getRowId ? getRowId(row) : row.id);
   const { total, page, pageSize, visibleRows, changePage } = useCardPagination(props);
   const selection = getCardSelection(props, visibleRows, idOf);
-  const layout = getCardLayout(columns);
+  const layout = getCardColumns([...columns], card);
+  const [openId, setOpenId] = useState<GridRowId | null>(null);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  // A row that was deleted or filtered away closes its panel
+  const openRow = visibleRows.find((row) => idOf(row) === openId);
   const NoRowsOverlay = slots?.noRowsOverlay;
 
   if (rows.length === 0) {
     if (loading) return <LoadingCards />;
 
     return (
-      <Box sx={{ minHeight: 160, py: 6, display: 'grid', placeItems: 'center' }}>
+      <Box sx={{ ...frameSx, minHeight: 160, py: 6, display: 'grid', placeItems: 'center' }}>
         {NoRowsOverlay ? <NoRowsOverlay /> : <Typography variant='body2'>ไม่พบข้อมูล</Typography>}
       </Box>
     );
@@ -259,7 +386,7 @@ const DataGridCards = (props: DataGridProps) => {
   return (
     <Box aria-busy={loading || undefined} sx={{ opacity: loading ? 0.6 : 1 }}>
       {selection && <PageSelection selection={selection} />}
-      <Box component='ul' sx={{ m: 0, p: 0, listStyle: 'none' }}>
+      <Box component='ul' sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gap: 3 }}>
         {visibleRows.map((row) => {
           const id = idOf(row);
 
@@ -271,22 +398,24 @@ const DataGridCards = (props: DataGridProps) => {
               titleId={`${listId}-${String(id)}`}
               layout={layout}
               selection={selection}
+              onOpen={() => {
+                setOpenId(id);
+                setIsPanelOpen(true);
+              }}
             />
           );
         })}
       </Box>
-      <TablePagination
-        component='div'
-        count={total}
+      <TablePager
         page={page}
-        rowsPerPage={pageSize}
-        rowsPerPageOptions={[...pageSizeOptions]}
-        labelRowsPerPage={THAI_GRID_PAGINATION.paginationRowsPerPage}
-        labelDisplayedRows={({ from, to, count }) => `${from}-${to} จาก ${count.toLocaleString('th-TH')}`}
-        onPageChange={(_event, nextPage) => changePage({ page: nextPage, pageSize })}
-        onRowsPerPageChange={(event) => changePage({ page: 0, pageSize: Number(event.target.value) })}
-        sx={{ borderTop: 1, borderColor: 'divider' }}
+        pageSize={pageSize}
+        total={total}
+        pageSizeOptions={pageSizeOptions}
+        onChange={changePage}
       />
+      <DetailPanel id={`${listId}-panel`} open={isPanelOpen && Boolean(openRow)} onClose={() => setIsPanelOpen(false)}>
+        {openRow && <RowPanel id={idOf(openRow)} row={openRow} layout={layout} />}
+      </DetailPanel>
     </Box>
   );
 };

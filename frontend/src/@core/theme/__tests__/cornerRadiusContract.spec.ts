@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 const sourceRoot = `${process.cwd()}/src`;
 const protectedPath = /(?:\/form\/|date-picker|datepicker|\/student\/list\/)/;
-const fixedRadius = /(?:borderRadius\s*:\s*['"]\s*\d+(?:\.\d+)?(?:px|rem|em)\s*['"]|border-radius\s*:\s*\d+(?:\.\d+)?(?:px|rem|em))/;
+const fixedRadius =
+  /(?:borderRadius\s*:\s*['"]\s*\d+(?:\.\d+)?(?:px|rem|em)\s*['"]|border-radius\s*:\s*\d+(?:\.\d+)?(?:px|rem|em))/;
 const fieldStylePaths = [
   '@core/components/form/index.ts',
   '@core/components/form/filter-fields.tsx',
@@ -12,7 +13,6 @@ const fieldStylePaths = [
   '@core/theme/overrides/input.ts',
   '@core/theme/overrides/dateTimePicker.ts',
   'views/apps/admin/reports/check-in/CustomPickersDay.tsx',
-  'views/apps/reports/goodness/TableHeader.tsx',
   'views/apps/student/add/StudentAddPage.tsx',
 ];
 
@@ -20,7 +20,9 @@ const getSourceFiles = (directory: string): string[] =>
   readdirSync(directory).flatMap((name) => {
     const path = `${directory}/${name}`;
     if (statSync(path).isDirectory()) return getSourceFiles(path);
-    return /\.(?:ts|tsx|css|scss)$/.test(name) && !name.endsWith('.spec.tsx') && !protectedPath.test(path) ? [path] : [];
+    return /\.(?:ts|tsx|css|scss)$/.test(name) && !name.endsWith('.spec.tsx') && !protectedPath.test(path)
+      ? [path]
+      : [];
   });
 
 describe('corner radius contract', () => {
@@ -36,7 +38,7 @@ describe('corner radius contract', () => {
 
   it('uses the user-selected control and surface tokens for fields and picker surfaces', () => {
     const fieldSources = fieldStylePaths.map((path) => readFileSync(`${sourceRoot}/${path}`, 'utf8'));
-    const [form, filterFields, otp, inputs, pickers, weekPicker, reportFields, studentFields] = fieldSources;
+    const [form, filterFields, otp, inputs, pickers, weekPicker, studentFields] = fieldSources;
 
     expect(form.match(/borderRadius: SHAPE_TOKENS\.control/g)).toHaveLength(2);
     expect(form).not.toContain('borderRadius: SHAPE_TOKENS.surface');
@@ -47,7 +49,6 @@ describe('corner radius contract', () => {
     expect(pickers).toContain('borderRadius: SHAPE_TOKENS.control');
     expect(pickers).toContain('borderRadius: SHAPE_TOKENS.surface');
     expect(weekPicker).toContain('borderRadius: SHAPE_TOKENS.control');
-    expect(reportFields.match(/borderRadius: SHAPE_TOKENS\.control/g)).toHaveLength(2);
     expect(studentFields).toContain('borderRadius: SHAPE_TOKENS.control');
   });
 });

@@ -46,7 +46,7 @@ const ListToolsMenu = ({ id, label = DEFAULT_LABEL, children }: ListToolsMenuPro
         aria-expanded={isOpen}
         aria-controls={isOpen ? menuId : undefined}
         onClick={handleOpen}
-        sx={{ minHeight: 44, px: 2.5, width: { xs: '100%', md: 'auto' } }}
+        sx={{ minHeight: { xs: 44, sm: 36 }, px: 2.5, width: { xs: '100%', md: 'auto' } }}
       >
         {label}
       </Button>

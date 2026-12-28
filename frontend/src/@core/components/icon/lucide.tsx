@@ -4,6 +4,7 @@ import type { ElementType } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
   ArrowLeft as LucideArrowLeft,
+  ArrowDown as LucideArrowDown,
   ArrowUp as LucideArrowUp,
   Award as LucideAward,
   BadgeCheck as LucideBadgeCheck,
@@ -96,6 +97,7 @@ import {
   PanelLeft as LucidePanelLeft,
   PanelsTopLeft as LucidePanelsTopLeft,
   PencilLine as LucidePencilLine,
+  CirclePlus as LucideCirclePlus,
   Plus as LucidePlus,
   Pointer as LucidePointer,
   Presentation as LucidePresentation,
@@ -169,7 +171,8 @@ const withSx = (Icon: LucideIcon): SvgIconComponent => {
     } = props;
     const resolvedColor = color === 'inherit' ? 'inherit' : color === 'action' ? 'text.secondary' : `${color}.main`;
     const effectiveSize = size ?? fontSize;
-    const resolvedFontSize = typeof effectiveSize === 'number' ? `${effectiveSize}px` : fontSizeMap[effectiveSize] ?? effectiveSize;
+    const resolvedFontSize =
+      typeof effectiveSize === 'number' ? `${effectiveSize}px` : (fontSizeMap[effectiveSize] ?? effectiveSize);
     const sizeProp = { size: '1em' } as SvgIconProps & { size: string };
 
     return (
@@ -182,7 +185,13 @@ const withSx = (Icon: LucideIcon): SvgIconComponent => {
         fontSize='inherit'
         titleAccess={titleAccess}
         sx={[
-          { color: resolvedColor, fill: 'none', stroke: 'currentColor', fontSize: resolvedFontSize, verticalAlign: 'middle' },
+          {
+            color: resolvedColor,
+            fill: 'none',
+            stroke: 'currentColor',
+            fontSize: resolvedFontSize,
+            verticalAlign: 'middle',
+          },
           ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
         ]}
       />
@@ -214,6 +223,7 @@ export const AlertCircleOutline = withSx(LucideCircleAlert);
 export const AlertOctagramOutline = withSx(LucideOctagonAlert);
 export const AlertOutline = withSx(LucideTriangleAlert);
 export const ArrowLeft = withSx(LucideArrowLeft);
+export const ArrowDown = withSx(LucideArrowDown);
 export const ArrowUp = withSx(LucideArrowUp);
 export const BellOutline = withSx(LucideBell);
 export const BookOpenOutline = withSx(LucideBookOpen);
@@ -340,6 +350,7 @@ export const PanelLeft = withSx(LucidePanelLeft);
 export const PencilLine = withSx(LucidePencilLine);
 export const PencilOutline = withSx(LucidePencilLine);
 export const PersonOffOutlined = withSx(LucideUserRoundX);
+export const PlusCircle = withSx(LucideCirclePlus);
 export const Plus = withSx(LucidePlus);
 export const RadioboxMarked = withSx(LucideCircleDot);
 export const RecordCircleOutline = withSx(LucideCircleDot);

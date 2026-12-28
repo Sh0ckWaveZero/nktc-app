@@ -54,16 +54,30 @@ describe('AppDataGrid on a narrow screen', () => {
       </ThemeProvider>,
     );
 
-  it('shows every column and the row actions without a grid to scroll', () => {
+  it('keeps the card short and opens the details and row actions in a panel', () => {
     renderGrid();
 
     expect(screen.queryByRole('grid')).not.toBeInTheDocument();
     expect(screen.getByText('นักเรียน 1')).toBeInTheDocument();
     expect(screen.getByText('661')).toBeInTheDocument();
-    expect(screen.getAllByText('รหัสนักเรียน')).toHaveLength(10);
+    expect(screen.queryByText('รหัสนักเรียน')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'แก้ไข นักเรียน 3' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'นักเรียน 3' }));
+    const panel = within(screen.getByRole('dialog'));
+    expect(panel.getByText('รหัสนักเรียน')).toBeInTheDocument();
+    expect(panel.getByText('663')).toBeInTheDocument();
+
+    fireEvent.click(panel.getByRole('button', { name: 'แก้ไข นักเรียน 3' }));
+    expect(onEdit).toHaveBeenCalledWith(3);
+  });
+
+  it('puts the action on the card when the page asks for it', () => {
+    renderGrid({ card: { trailing: 'actions' } });
 
     fireEvent.click(screen.getByRole('button', { name: 'แก้ไข นักเรียน 3' }));
     expect(onEdit).toHaveBeenCalledWith(3);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('pages through the rest of the rows', () => {
@@ -136,8 +150,7 @@ describe('AppDataGrid on a narrow screen', () => {
     );
     const item = screen.getByRole('listitem');
 
-    expect(item.firstChild).toHaveTextContent('นายเก่ง ทดสอบ');
-    expect(within(item).getByText('ลำดับ')).toBeInTheDocument();
-    expect(within(item).getByText('ชั้นเรียน')).toBeInTheDocument();
+    expect(within(item).getByRole('button', { name: 'นายเก่ง ทดสอบ' })).toBeInTheDocument();
+    expect(within(item).getByText('ปวช.1/1')).toBeInTheDocument();
   });
 });
