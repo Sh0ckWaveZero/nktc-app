@@ -1,0 +1,111 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+import AttendanceReport from '../check-in/attendance-report';
+
+const { fetchActivity, exportReport } = vi.hoisted(() => ({ fetchActivity: vi.fn(), exportReport: vi.fn() }));
+vi.mock('@/store/index', () => ({
+  useActivityCheckInStore: () => fetchActivity,
+  useReportCheckInStore: () => fetchActivity,
+}));
+vi.mock('../activity-check-in/report-utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../activity-check-in/report-utils')>()),
+  exportAdminCheckInReport: exportReport,
+}));
+vi.mock('@/@core/components/mui/date-picker-thai', () => ({ default: () => null }));
+vi.mock('../check-in/CustomPickersDay', () => ({ default: () => null }));
+
+describe('admin activity reports', () => {
+  it.each(['daily', 'weekly', 'monthly'] as const)(
+    'loads, filters and exports the selected %s activity',
+    async (period) => {
+      const room = {
+        id: '1',
+        name: 'ปวช.1/1',
+        department: { id: 'd', name: 'การบัญชี' },
+        present: 8,
+        absent: 2,
+        total: 10,
+        checkInDate: '2026-12-28',
+        noteEntries: [{ date: '2026-12-28', note: 'ประชุมชมรม' }],
+      };
+      const report = {
+        students: 10,
+        checkIn: [
+          room,
+          { ...room, id: '2', name: 'ปวช.1/2', present: 0, absent: 0, total: 0, checkInDate: null, noteEntries: [] },
+        ],
+      };
+      fetchActivity.mockResolvedValue(report);
+      render(<AttendanceReport period={period} isActivity />);
+      await screen.findByRole('heading', { name: 'เข้าร่วม' });
+      expect(fetchActivity).toHaveBeenLastCalledWith(expect.objectContaining({ activityType: 'CLUB' }));
+      expect(screen.queryByRole('heading', { name: 'มาเรียน' })).toBeNull();
+      fireEvent.mouseDown(screen.getByRole('combobox', { name: /ประเภทกิจกรรม/ }));
+      fireEvent.click(await screen.findByRole('option', { name: 'กิจกรรมลูกเสือ' }));
+      await waitFor(() =>
+        expect(fetchActivity).toHaveBeenLastCalledWith(expect.objectContaining({ activityType: 'SCOUT' })),
+      );
+      fireEvent.click(await screen.findByRole('button', { name: 'ขยายทั้งหมด' }));
+      expect(screen.getByText(/ประชุมชมรม/)).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'แสดงเปอร์เซ็นต์' }));
+      expect(screen.getByRole('progressbar', { name: 'ปวช.1/1 เข้าร่วม' }).getAttribute('aria-valuenow')).toBe('80');
+      fireEvent.click(screen.getByRole('button', { name: 'เฉพาะห้องที่ยังไม่ได้เช็กชื่อ' }));
+      expect(screen.queryByText('ปวช.1/1')).toBeNull();
+      expect(screen.getByText('ปวช.1/2')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: /ดาวน์โหลด Excel/ }));
+      expect(exportReport).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          activityType: 'SCOUT',
+          report: { ...report, checkIn: [report.checkIn[1]] },
+          scopeLabel: 'ยังไม่ได้เช็กชื่อ',
+          filePrefix: 'admin_activity_checkin_' + period,
+        }),
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'ล้างตัวกรอง' }));
+      expect(screen.getByRole('status').textContent).toBe('2 ห้อง');
+      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'ไม่พบข้อมูล' } });
+      expect((await screen.findByRole('button', { name: /ดาวน์โหลด Excel/ })).hasAttribute('disabled')).toBe(true);
+    },
+  );
+});
+
+describe('admin attendance reports', () => {
+  it.each(['daily', 'weekly', 'monthly'] as const)(
+    'keeps the %s attendance summary and export in sync',
+    async (period) => {
+      const room = {
+        id: '1',
+        name: 'ปวช.1/1',
+        department: { id: 'd', name: 'การบัญชี' },
+        present: 8,
+        absent: 1,
+        late: 1,
+        leave: 0,
+        internship: 0,
+        total: 10,
+        checkInDate: '2026-12-28',
+      };
+      fetchActivity.mockResolvedValue({ students: 20, checkIn: [room, { ...room, id: '2', name: 'ปวช.1/2' }] });
+      render(<AttendanceReport period={period} />);
+      const heading = await screen.findByRole('heading', { name: 'มาเรียน' });
+      expect(heading.parentElement?.parentElement?.textContent).toContain('16');
+      fireEvent.change(screen.getByRole('searchbox'), { target: { value: '1/1' } });
+      expect(heading.parentElement?.parentElement?.textContent).toContain('8');
+      expect(screen.getByRole('status').textContent).toBe('1 ห้อง');
+      fireEvent.click(screen.getByRole('button', { name: /ดาวน์โหลด Excel/ }));
+      expect(exportReport).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          filePrefix: 'admin_checkin_' + period,
+          report: expect.objectContaining({ checkIn: [room] }),
+          scopeLabel: '1/1',
+          unit: period === 'daily' ? 'คน' : 'ครั้ง',
+        }),
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'ล้างตัวกรอง' }));
+      expect(screen.getByRole('status').textContent).toBe('2 ห้อง');
+      fireEvent.click(screen.getByRole('button', { name: 'เฉพาะห้องที่ยังไม่ได้เช็กชื่อ' }));
+      expect((await screen.findByRole('button', { name: /ดาวน์โหลด Excel/ })).hasAttribute('disabled')).toBe(true);
+    },
+  );
+});

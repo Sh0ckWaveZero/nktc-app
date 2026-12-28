@@ -1,4 +1,5 @@
-import { Elysia } from "elysia";
+import { ForbiddenError, BadRequestError } from "@/libs/errors";
+import { Elysia, t } from "elysia";
 import { ReportCheckInService } from "./service";
 import { ReportCheckInModel } from "./model";
 import { authGuard } from "@/middleware/auth";
@@ -12,6 +13,22 @@ export const reportCheckIn = new Elysia({ prefix: "/reportCheckIn" })
 		},
 	}, (app) =>
 		app
+			.get("/room-entries", async ({ user, query, set }) => {
+				if (user?.roles !== "Admin") throw new ForbiddenError();
+				const { startDate, endDate, classroomId, status, activityType } = query;
+				const span = Date.parse(endDate) - Date.parse(startDate);
+				if (!Number.isFinite(span) || span < 0 || span > 30 * 86400000) throw new BadRequestError("Invalid report period");
+				set.headers["cache-control"] = "private, no-store";
+				return ReportCheckInService.getRoomEntries(classroomId, startDate, endDate, status, activityType);
+			}, {
+				query: t.Object({
+					classroomId: t.String({ minLength: 1 }),
+					startDate: t.String({ format: "date" }),
+					endDate: t.String({ format: "date" }),
+					status: t.Union([t.Literal("present"), t.Literal("absent"), t.Literal("leave"), t.Literal("late"), t.Literal("internship")]),
+					activityType: t.Optional(t.Union([t.Literal("CLUB"), t.Literal("AST"), t.Literal("SCOUT")])),
+				}),
+			})
 			.post(
 				"/",
 				async ({ body, set }) => {

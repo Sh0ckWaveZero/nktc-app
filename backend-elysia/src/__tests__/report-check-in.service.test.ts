@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it, mock } from "bun:test";
 
 const mockPrisma = {
 	classroom: { findMany: mock() },
-	student: { count: mock() },
-	reportCheckIn: { findMany: mock() },
+	student: { count: mock(), findMany: mock() },
+	activityCheckInReport: { findMany: mock() },
+ reportCheckIn: { findMany: mock(), findFirst: mock() },
 	user: { findFirst: mock() },
 };
 
@@ -31,9 +32,10 @@ const reportFor = async (records: ReturnType<typeof record>[], start: string, en
 describe("ReportCheckInService.getByDateRange", () => {
 	beforeEach(() => {
 		mockPrisma.classroom.findMany.mockResolvedValue([
-			{ id: "room-1", name: "ปวช.1/1", level: null, department: null, program: null },
+			{ id: "room-1", _count: { student: 2 }, name: "ปวช.1/1", level: null, department: null, program: null },
 		]);
 		mockPrisma.student.count.mockResolvedValue(2);
+  mockPrisma.reportCheckIn.findFirst.mockResolvedValue(null);
 	});
 
 	it("counts every school day a student was checked in", async () => {
@@ -78,4 +80,21 @@ describe("ReportCheckInService.getByDateRange", () => {
 
 		expect(row).toMatchObject({ present: 1, presentPercent: 50, leave: 1, leavePercent: 50, total: 2 });
 	});
+});
+describe("ReportCheckInService.getRoomEntries", () => {
+ it("matches the newest daily status and preserves repeated dates", async () => {
+  mockPrisma.student.findMany.mockResolvedValue([{id:"s1", studentId:"100",user:null}]);
+  mockPrisma.reportCheckIn.findMany.mockResolvedValue([
+   record("2026-06-02",{present:["s1"]}),record("2026-06-02",{absent:["s1"]}),record("2026-06-01",{present:["s1"]})
+  ]);
+  const args=["room-1","2026-06-01","2026-06-02"] as const;
+  expect(await ReportCheckInService.getRoomEntries(...args,"absent")).toHaveLength(0);
+  expect((await ReportCheckInService.getRoomEntries(...args,"present")).map(row=>row.date)).toEqual(["2026-06-02","2026-06-01"]);
+ });
+ it("keeps activity entries separate by type",async()=>{
+  mockPrisma.student.findMany.mockResolvedValue([]);
+  mockPrisma.activityCheckInReport.findMany.mockResolvedValue([record("2026-06-01",{absent:["s1"]})]);
+  expect(await ReportCheckInService.getRoomEntries("room-1","2026-06-01","2026-06-01","absent","SCOUT")).toHaveLength(1);
+  expect(mockPrisma.activityCheckInReport.findMany.mock.lastCall?.[0].where.activityType).toBe("SCOUT");
+ });
 });

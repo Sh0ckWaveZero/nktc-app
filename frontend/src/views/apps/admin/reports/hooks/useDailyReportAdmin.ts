@@ -11,6 +11,7 @@ interface DailyReportAdminParams {
 type FindDailyReportAdmin = (params: DailyReportAdminParams) => Promise<ReportCheckIn>;
 
 interface LoadedReport {
+  updatedAt?: Date;
   params: DailyReportAdminParams | null;
   value: ReportCheckIn;
 }
@@ -33,7 +34,7 @@ export const useDailyReportAdmin = (
     const loadReport = async () => {
       const value = await findDailyReportAdmin(params);
       if (ignore) return;
-      setReport({ params, value: value ?? ({} as ReportCheckIn) });
+      setReport({ params, updatedAt:new Date(), value: value ?? ({} as ReportCheckIn) });
     };
 
     void loadReport();
@@ -43,5 +44,5 @@ export const useDailyReportAdmin = (
     };
   }, [findDailyReportAdmin, params]);
 
-  return { value: report.value, loading: params !== null && report.params !== params };
+  return { updatedAt: report.updatedAt, value: report.value, loading: params !== null && report.params !== params };
 };

@@ -30,6 +30,7 @@ export type CheckInNoteEntry = {
 };
 
 export type CheckInClassroom = {
+  studentCount?: number;
   id: string;
   name: string;
   level: CheckInLevel;
@@ -53,6 +54,7 @@ export type CheckInClassroom = {
 };
 
 export type ReportCheckIn = {
+  previous?: { date: string } & Pick<CheckInClassroom, 'present' | 'absent' | 'leave' | 'late' | 'internship'>;
   students: number;
   checkIn: CheckInClassroom[] | undefined;
 };

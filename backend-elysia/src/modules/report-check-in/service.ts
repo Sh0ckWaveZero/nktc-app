@@ -8,7 +8,7 @@ type AttendanceRecord = { checkInDate: Date | null } & Record<AttendanceStatus, 
 
 // Two teachers can each check the same classroom on one day, so a student counts
 // once per day. Records must be sorted newest first: the newest status wins.
-const countStudentDays = (records: AttendanceRecord[]) => {
+const countStudentDays = (records: AttendanceRecord[], onEntry?: (id: string, date: string, status: AttendanceStatus) => void) => {
 	const counts = { present: 0, absent: 0, late: 0, leave: 0, internship: 0 };
 	const counted = new Set<string>();
 	for (const record of records) {
@@ -20,6 +20,7 @@ const countStudentDays = (records: AttendanceRecord[]) => {
 				if (counted.has(studentDay)) continue;
 				counted.add(studentDay);
 				counts[status] += 1;
+				onEntry?.(studentId, day, status);
 			}
 		}
 	}
@@ -27,6 +28,42 @@ const countStudentDays = (records: AttendanceRecord[]) => {
 };
 
 export abstract class ReportCheckInService {
+	/** รายชื่อนักเรียนตามสถานะ ใช้เกณฑ์นับเดียวกับรายงาน admin */
+	static async getRoomEntries(classroomId: string, startDate: string, endDate: string, status: AttendanceStatus, activityType?: string) {
+		const where = { classroomId, checkInDate: { gte: getBangkokDayRange(startDate).start, lte: getBangkokDayRange(endDate).end } };
+		const entries: { id: string; date: string }[] = [];
+		if (activityType) {
+			if (status !== "present" && status !== "absent") return [];
+			const records = await prisma.activityCheckInReport.findMany({
+				where: { ...where, activityType },
+				select: { checkInDate: true, present: true, absent: true },
+				orderBy: { checkInDate: "desc" },
+			});
+			for (const record of records) {
+				if (!record.checkInDate) continue;
+				const date = getBangkokDatePart(record.checkInDate);
+				for (const id of record[status]) entries.push({ id, date });
+			}
+		} else {
+			const records = await prisma.reportCheckIn.findMany({
+				where, orderBy: [{ checkInDate: "desc" }, { updatedAt: "desc" }],
+			});
+			countStudentDays(records, (id, date, key) => {
+				if (key === status) entries.push({ id, date });
+			});
+		}
+		const students = await prisma.student.findMany({
+			where: { id: { in: [...new Set(entries.map(entry => entry.id))] } },
+			select: { id: true, studentId: true, user: { select: { account: { select: { avatar: true, title: true, firstName: true, lastName: true } } } } },
+		});
+		const names = new Map(students.map(student => [student.id, student]));
+		return entries.map(({ id, date }) => {
+			const student = names.get(id);
+			const account = student?.user?.account;
+			return { date, studentId: student?.id, avatar: account?.avatar, firstName: account?.firstName, lastName: account?.lastName, code: student?.studentId ?? "", name: [account?.title, account?.firstName, account?.lastName].filter(Boolean).join(" ") };
+		});
+	}
+
 	static async create(data: any) {
 		const { teacherId, classroomId, checkInDate, ...rest } = data;
 		const { start, end } = getBangkokDayRange(checkInDate);
@@ -142,6 +179,7 @@ export abstract class ReportCheckInService {
 
 		const classrooms = await prisma.classroom.findMany({
 			select: {
+				_count: { select: { student: true } },
 				id: true,
 				name: true,
 				level: {
@@ -223,6 +261,7 @@ export abstract class ReportCheckInService {
 
 				return {
 					...classroom,
+					studentCount: classroom._count.student,
 					present: counts.present,
 					presentPercent: pct(counts.present),
 					absent: counts.absent,
@@ -240,7 +279,31 @@ export abstract class ReportCheckInService {
 			}),
 		);
 
-		return { students: totalStudents, checkIn };
+		if (startDate !== endDate) return { students: totalStudents, checkIn };
+		const weekStart = new Date(start);
+		weekStart.setUTCDate(weekStart.getUTCDate() - 7);
+		const previous = await prisma.reportCheckIn.findFirst({
+			where: { checkInDate: { gte: weekStart, lt: start }, classroomId: { in: classrooms.map(room => room.id) } },
+			orderBy: { checkInDate: "desc" },
+			select: { checkInDate: true },
+		});
+		if (!previous?.checkInDate) return { students: totalStudents, checkIn };
+		const date = getBangkokDatePart(previous.checkInDate);
+		const range = getBangkokDayRange(date);
+		const records = await prisma.reportCheckIn.findMany({
+			where: {
+				checkInDate: { gte: range.start, lte: range.end },
+				classroomId: { in: classrooms.map(room => room.id) },
+			},
+			select: { classroomId: true, checkInDate: true, present: true, absent: true, late: true, leave: true, internship: true },
+			orderBy: [{ checkInDate: "desc" }, { updatedAt: "desc" }],
+		});
+		const counts = countStudentDays([]);
+		for (const group of Object.values(Object.groupBy(records, record => record.classroomId))) {
+			const subtotal = countStudentDays(group ?? []);
+			for (const key of ATTENDANCE_STATUSES) counts[key] += subtotal[key];
+		}
+		return { students: totalStudents, checkIn, previous: { date, ...counts } };
 	}
 
 	static async getSummary(teacherId: string, classroomId: string) {

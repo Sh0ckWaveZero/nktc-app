@@ -12,11 +12,13 @@ export const getActivityTypeLabel = (activityType?: string) => {
 };
 
 const sanitizeFileSegment = (value: string) => {
-  return value
-    .trim()
-    // eslint-disable-next-line no-control-regex
-    .replace(/[<>:"/\\|?*\u0000-\u001F]/g, '-')
-    .replace(/\s+/g, '_');
+  return (
+    value
+      .trim()
+      // eslint-disable-next-line no-control-regex
+      .replace(/[<>:"/\\|?*\u0000-\u001F]/g, '-')
+      .replace(/\s+/g, '_')
+  );
 };
 
 const getNoteEntriesForExport = (row: CheckInClassroom) => {
@@ -31,20 +33,6 @@ const getNoteEntriesForExport = (row: CheckInClassroom) => {
   return [];
 };
 
-const buildSummaryRows = (rows: CheckInClassroom[]) => {
-  return rows.map((row) => [
-    row.level?.levelName || '-',
-    row.name || '-',
-    row.department?.name || '-',
-    row.present ?? 0,
-    row.presentPercent ?? 0,
-    row.absent ?? 0,
-    row.absentPercent ?? 0,
-    row.total ?? 0,
-    row.checkInDate ? formatLongDateThai(row.checkInDate) : '-',
-  ]);
-};
-
 const buildNoteRows = (rows: CheckInClassroom[]) => {
   const noteRows = rows.flatMap((row) => {
     const noteEntries = getNoteEntriesForExport(row);
@@ -53,13 +41,15 @@ const buildNoteRows = (rows: CheckInClassroom[]) => {
       return [];
     }
 
-    return noteEntries.map((entry) => [
-      row.level?.levelName || '-',
-      row.name || '-',
-      row.department?.name || '-',
-      entry.date ? formatLongDateThai(entry.date) : '-',
-      entry.note?.trim() || '-',
-    ]);
+    return noteEntries
+      .filter((entry) => entry.note?.trim())
+      .map((entry) => [
+        row.level?.levelName || '-',
+        row.name || '-',
+        row.department?.name || '-',
+        entry.date ? formatLongDateThai(entry.date) : '-',
+        entry.note?.trim() || '-',
+      ]);
   });
 
   if (noteRows.length > 0) {
@@ -69,21 +59,27 @@ const buildNoteRows = (rows: CheckInClassroom[]) => {
   return [['-', '-', '-', '-', 'ไม่มีบันทึกหมายเหตุ']];
 };
 
-interface ExportAdminActivityCheckInReportParams {
+interface ExportAdminCheckInReportParams {
   report: ReportCheckIn;
-  activityType: string;
+  activityType?: string;
+  unit: string;
+  statuses: readonly (readonly ['present' | 'absent' | 'leave' | 'late' | 'internship', string])[];
   reportTitle: string;
   periodLabel: string;
   filePrefix: string;
+  scopeLabel?: string;
 }
 
-export const exportAdminActivityCheckInReport = async ({
+export const exportAdminCheckInReport = async ({
   report,
+  statuses,
+  unit,
   activityType,
   reportTitle,
   periodLabel,
   filePrefix,
-}: ExportAdminActivityCheckInReportParams) => {
+  scopeLabel,
+}: ExportAdminCheckInReportParams) => {
   const rows = report.checkIn ?? [];
 
   if (rows.length === 0) {
@@ -93,33 +89,53 @@ export const exportAdminActivityCheckInReport = async ({
   const XLSX = await import('xlsx');
   const workbook = XLSX.utils.book_new();
   const exportedAt = new Date();
-  const activityTypeLabel = getActivityTypeLabel(activityType);
-
-  const summarySheetData = [
+  const total = rows.reduce((sum, row) => sum + row.total, 0);
+  const counts = (group: CheckInClassroom[], denominator: number) =>
+    statuses.flatMap(([key]) => {
+      const count = group.reduce((sum, row) => sum + row[key], 0);
+      return [count, denominator ? Number(((100 * count) / denominator).toFixed(2)) : null];
+    });
+  const headers = [
+    [activityType ? 'ประเภทกิจกรรม: ' + getActivityTypeLabel(activityType) : 'หน่วย: ' + unit],
+    ['ช่วงรายงาน: ' + periodLabel],
+    ['วันที่ส่งออก: ' + formatDateThai(exportedAt, { day: '2-digit', month: 'short', year: 'numeric' })],
+    [scopeLabel ? 'ตัวกรอง: ' + scopeLabel : 'ทุกห้องเรียน', rows.length + ' ห้อง'],
+  ];
+  const labels = [
+    'ระดับชั้น',
+    'ห้องเรียน',
+    'แผนกวิชา',
+    ...statuses.flatMap(([, name]) => [name, name + ' (%)']),
+    'รวม (' + unit + ')',
+    'วันที่เช็กชื่อล่าสุด',
+  ];
+  const summary = XLSX.utils.aoa_to_sheet([
     [reportTitle],
-    [`ประเภทกิจกรรม: ${activityTypeLabel}`],
-    [`ช่วงรายงาน: ${periodLabel}`],
-    [`วันที่ส่งออก: ${formatDateThai(exportedAt, { day: '2-digit', month: 'short', year: 'numeric' })}`],
-    [],
-    ['ระดับชั้น', 'ห้องเรียน', 'แผนกวิชา', 'เข้าร่วม', 'เข้าร่วม(%)', 'ไม่เข้าร่วม', 'ไม่เข้าร่วม(%)', 'รวมทั้งหมด', 'วันที่เช็คชื่อล่าสุด'],
-    ...buildSummaryRows(rows),
-  ];
-
-  const noteSheetData = [
-    ['รายละเอียดหมายเหตุรายวัน'],
-    [`ประเภทกิจกรรม: ${activityTypeLabel}`],
-    [`ช่วงรายงาน: ${periodLabel}`],
-    [`วันที่ส่งออก: ${formatDateThai(exportedAt, { day: '2-digit', month: 'short', year: 'numeric' })}`],
-    [],
-    ['ระดับชั้น', 'ห้องเรียน', 'แผนกวิชา', 'วันที่', 'หมายเหตุ'],
-    ...buildNoteRows(rows),
-  ];
-
-  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(summarySheetData), 'สรุป');
-  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(noteSheetData), 'หมายเหตุรายวัน');
-
-  XLSX.writeFile(
-    workbook,
-    `${sanitizeFileSegment(filePrefix)}_${sanitizeFileSegment(activityType.toLowerCase())}_${new Date().toISOString().slice(0, 10)}.xlsx`,
-  );
+    ...headers,
+    labels,
+    ...rows.map((row) => [
+      row.level?.levelName || '',
+      row.name || '',
+      row.department?.name || '',
+      ...counts([row], row.total),
+      row.total,
+      row.checkInDate ? formatLongDateThai(row.checkInDate) : 'ยังไม่ได้เช็กชื่อ',
+    ]),
+    ['รวม', null, null, ...counts(rows, total), total],
+  ]);
+  summary['!cols'] = [16, 42, 32, ...statuses.flatMap(() => [16, 19]), 14, 26].map((wch) => ({ wch }));
+  summary['!autofilter'] = { ref: 'A6:' + XLSX.utils.encode_col(labels.length - 1) + (6 + rows.length) };
+  XLSX.utils.book_append_sheet(workbook, summary, 'สรุป');
+  if (activityType) {
+    const notes = XLSX.utils.aoa_to_sheet([
+      ['รายละเอียดหมายเหตุรายวัน'],
+      ...headers,
+      ['ระดับชั้น', 'ห้องเรียน', 'แผนกวิชา', 'วันที่', 'หมายเหตุ'],
+      ...buildNoteRows(rows),
+    ]);
+    notes['!cols'] = [16, 42, 32, 24, 64].map((wch) => ({ wch }));
+    XLSX.utils.book_append_sheet(workbook, notes, 'หมายเหตุรายวัน');
+  }
+  const prefix = activityType ? filePrefix + '_' + activityType.toLowerCase() : filePrefix;
+  XLSX.writeFile(workbook, sanitizeFileSegment(prefix) + '_' + new Date().toISOString().slice(0, 10) + '.xlsx');
 };

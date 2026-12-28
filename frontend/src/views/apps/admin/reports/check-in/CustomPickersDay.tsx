@@ -8,7 +8,7 @@ import { usePickerContext, useSplitFieldProps } from '@mui/x-date-pickers/hooks'
 import { useForkRef } from '@mui/material/utils';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
-import TextField from '@mui/material/TextField';
+import { AppTextField } from '@/@core/components/form';
 import { BUDDHIST_ERA_OFFSET } from '@/@core/utils/constants';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
@@ -47,13 +47,13 @@ const WeekRangePickerField = React.forwardRef<HTMLDivElement, WeekRangePickerFie
   const picker = usePickerContext();
   const { forwardedProps } = useSplitFieldProps(props, 'date');
   const pickerRef = useForkRef(picker.rootRef, forwardedRef);
-  const fieldProps = forwardedProps as React.ComponentProps<typeof TextField>;
+  const fieldProps = forwardedProps as React.ComponentProps<typeof AppTextField>;
   const openPicker = () => {
     if (picker.triggerStatus === 'enabled') picker.setOpen(true);
   };
 
   return (
-    <TextField
+    <AppTextField
       {...fieldProps}
       ref={pickerRef}
       inputRef={picker.triggerRef}
@@ -92,13 +92,11 @@ const WeekRangePickerField = React.forwardRef<HTMLDivElement, WeekRangePickerFie
           readOnly: true,
           'aria-label': `${String(picker.label)}: ${displayValue}`,
           'aria-haspopup': 'dialog',
-          'aria-expanded': picker.open,
         },
       }}
     />
   );
 });
-
 const CustomPickersDay = styled(PickersDay, {
   shouldForwardProp: (prop) => prop !== 'dayIsBetween' && prop !== 'isFirstDay' && prop !== 'isLastDay',
 })<CustomPickerDayProps>(({ theme, dayIsBetween, isFirstDay, isLastDay }) => ({
