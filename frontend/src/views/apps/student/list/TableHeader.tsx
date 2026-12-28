@@ -1,164 +1,118 @@
-import { FilterGrid } from '@/@core/components/filter-panel';
-import { AppFilterTextField, AppFilterFormControl, AppFilterSelect } from '@/@core/components/form';
-import Box from '@mui/material/Box';
-import IconButton from '@mui/material/IconButton';
-import InputAdornment from '@mui/material/InputAdornment';
-import InputLabel from '@mui/material/InputLabel';
-import MenuItem from '@mui/material/MenuItem';
-import OutlinedInput from '@mui/material/OutlinedInput';
-import Grid from '@mui/material/Grid';
-import { memo, type ComponentProps } from 'react';
-import StudentClassroomFilter from '@/views/apps/student/list/components/StudentClassroomFilter';
+import { memo, useMemo, useState, type SyntheticEvent } from 'react';
+import FacetFilter from '@/@core/components/list-page/FacetFilter';
+import ListSearchField from '@/@core/components/list-page/ListSearchField';
+import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
 import StudentListToolsMenu, {
   type StudentListToolbarProps,
 } from '@/views/apps/student/list/components/StudentListToolsMenu';
-import StudentNameFilter from '@/views/apps/student/list/components/StudentNameFilter';
-import { Close } from '@/@core/components/icon/lucide';
-
-type ClassroomFilterProps = ComponentProps<typeof StudentClassroomFilter>;
-type NameFilterProps = ComponentProps<typeof StudentNameFilter>;
-
-// เมื่อมีเครื่องมือให้วางท้ายแถวกรอง ช่องกรองทั้งสี่จึงแคบลงเหลือ 2.4 คอลัมน์จาก 12 ที่ lg เพื่อให้เครื่องมืออยู่แถวเดียวกัน
-const FILTER_SIZE_WITH_TOOLS = { xs: 12, md: 4, lg: 2.4 } as const;
-const FILTER_SIZE_WITHOUT_TOOLS = { xs: 12, md: 3 } as const;
+import type { ClassroomFilterOption } from '@/views/apps/student/list/types';
 
 interface TableHeaderProps extends Omit<StudentListToolbarProps, 'hasStudents'> {
-  classrooms: ClassroomFilterProps['classrooms'];
-  defaultClassroom: ClassroomFilterProps['value'];
-  fullName: NameFilterProps['value'];
+  classrooms: ClassroomFilterOption[];
+  defaultClassroom: ClassroomFilterOption | null;
   loading: boolean;
-  loadingStudents: boolean;
-  onHandleChange: ClassroomFilterProps['onChange'];
-  onHandleChangeStudent: NameFilterProps['onChange'];
+  onHandleChange: (event: SyntheticEvent | null, value: ClassroomFilterOption | null) => void;
   onHandleStudentId: (value: string) => void;
-  onSearchChange: NameFilterProps['onInputChange'];
+  onSearchChange: (event: SyntheticEvent | null, value: string, reason: string) => void;
   onStatusChange: (status: string) => void;
   studentStatus: string;
-  studentId: string;
-  students: NameFilterProps['students'];
+  hasStudents: boolean;
 }
+
+const STATUS_OPTIONS = [
+  { value: 'กำลังศึกษา', label: 'เรียนอยู่' },
+  { value: 'จบการศึกษา', label: 'จบการศึกษา' },
+  { value: 'ออกก่อนกำหนด', label: 'ไม่เรียนแล้ว' },
+];
+
+const STARTS_WITH_DIGIT = /^\d/;
 
 const TableHeader = memo(
   ({
     classrooms,
     defaultClassroom,
-    fullName,
     loading,
-    loadingStudents,
     onHandleChange,
-    onHandleChangeStudent,
     onHandleStudentId,
     onSearchChange,
     onStatusChange,
     studentStatus,
-    studentId,
-    students,
+    hasStudents,
     ...toolbarProps
   }: TableHeaderProps) => {
+    // เก็บข้อความตามที่พิมพ์ เพราะ onSearchChange ตัดคำนำหน้าชื่อออกก่อนค้น
+    const [searchText, setSearchText] = useState('');
     const hasTools = Boolean(
-      toolbarProps.onBulkPromote || toolbarProps.onBulkGraduate || toolbarProps.canImportStudents || toolbarProps.onDeleteAll,
+      toolbarProps.onBulkPromote ||
+      toolbarProps.onBulkGraduate ||
+      toolbarProps.canImportStudents ||
+      toolbarProps.onDeleteAll,
     );
-    const filterSize = hasTools ? FILTER_SIZE_WITH_TOOLS : FILTER_SIZE_WITHOUT_TOOLS;
+    const classroomOptions = useMemo(
+      () =>
+        classrooms
+          .toSorted((a, b) => (a.department?.name ?? '').localeCompare(b.department?.name ?? '', 'th'))
+          .map((classroom) => ({
+            value: classroom.id,
+            label: classroom.name ?? '',
+            group: classroom.department?.name ?? '',
+          })),
+      [classrooms],
+    );
+
+    // ช่องเดียวค้นได้ทั้งชื่อและรหัส โดยรหัสนักเรียนขึ้นต้นด้วยตัวเลขเสมอ
+    const handleSearch = (text: string) => {
+      const query = text.trim();
+      const isStudentId = STARTS_WITH_DIGIT.test(query);
+      setSearchText(text);
+      onHandleStudentId(isStudentId ? query : '');
+      onSearchChange(null, isStudentId ? '' : query, 'input');
+    };
+
+    // API รับหลายสถานะเป็นข้อความเดียวคั่นด้วยจุลภาค
+    const selectedStatuses = studentStatus ? studentStatus.split(',') : [];
+    const isFiltered = Boolean(searchText) || defaultClassroom !== null || selectedStatuses.length > 0;
+    const resetFilters = () => {
+      handleSearch('');
+      onHandleChange(null, null);
+      onStatusChange('');
+    };
 
     return (
-      <Grid
+      <ListFilterBar
         id='student-list-table-header'
-        container
-        spacing={3}
-        sx={{
-          px: { xs: 3, sm: 4, lg: 5 },
-          pt: { xs: 4, sm: 5 },
-          pb: { xs: 3, sm: 4 },
-        }}
+        onReset={isFiltered ? resetFilters : undefined}
+        tools={hasTools ? <StudentListToolsMenu {...toolbarProps} hasStudents={hasStudents} /> : undefined}
       >
-        <Grid size={12}>
-          <Box id='student-list-filter-surface'>
-            <Grid container spacing={{ xs: 1.5, sm: 2 }}>
-              <FilterGrid id='student-list-student-id-filter' size={filterSize}>
-                <AppFilterTextField
-                  id='studentId'
-                  fullWidth
-                  size='small'
-                  label='รหัสนักเรียน'
-                  placeholder='รหัสนักเรียน'
-                  value={studentId}
-                  onChange={(e) => onHandleStudentId(e.target.value)}
-                  slotProps={{
-                    input: {
-                      endAdornment: studentId && (
-                        <InputAdornment position='end'>
-                          <IconButton
-                            id='clear-student-id-button'
-                            size='small'
-                            edge='end'
-                            onClick={() => onHandleStudentId('')}
-                            aria-label='ล้างรหัสนักเรียน'
-                          >
-                            <Close fontSize='small' />
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                />
-              </FilterGrid>
-
-              <FilterGrid id='student-list-student-name-filter' size={filterSize}>
-                <StudentNameFilter
-                  value={fullName}
-                  students={students}
-                  loading={loadingStudents}
-                  onChange={onHandleChangeStudent}
-                  onInputChange={onSearchChange}
-                />
-              </FilterGrid>
-
-              <FilterGrid id='student-list-classroom-filter' size={filterSize}>
-                <StudentClassroomFilter
-                  value={defaultClassroom}
-                  classrooms={classrooms}
-                  loading={loading}
-                  onChange={onHandleChange}
-                />
-              </FilterGrid>
-
-              <FilterGrid id='student-list-status-filter' size={filterSize}>
-                <AppFilterFormControl fullWidth size='small'>
-                  <InputLabel id='student-status-label' shrink>
-                    สถานะนักเรียน
-                  </InputLabel>
-                  <AppFilterSelect
-                    id='student-status-select'
-                    labelId='student-status-label'
-                    placeholder='สถานะนักเรียน'
-                    value={studentStatus}
-                    onChange={(e) => onStatusChange(e.target.value as string)}
-                    displayEmpty
-                    input={<OutlinedInput size='small' label='สถานะนักเรียน' notched />}
-                  >
-                    <MenuItem value=''>ทุกสถานะ</MenuItem>
-                    <MenuItem value='กำลังศึกษา'>เรียนอยู่</MenuItem>
-                    <MenuItem value='จบการศึกษา'>จบการศึกษา</MenuItem>
-                    <MenuItem value='ออกก่อนกำหนด'>ไม่เรียนแล้ว</MenuItem>
-                  </AppFilterSelect>
-                </AppFilterFormControl>
-              </FilterGrid>
-
-              {hasTools && (
-                <FilterGrid
-                  id='student-list-tools-filter'
-                  size={FILTER_SIZE_WITH_TOOLS}
-                  sx={{ display: 'flex', alignItems: 'center', justifyContent: { xs: 'stretch', md: 'flex-end' } }}
-                >
-                  <StudentListToolsMenu {...toolbarProps} hasStudents={students.length > 0} />
-                </FilterGrid>
-              )}
-            </Grid>
-          </Box>
-        </Grid>
-      </Grid>
+        <ListSearchField
+          id='student-search-input'
+          label='ค้นหานักเรียน'
+          placeholder='ชื่อ นามสกุล หรือรหัสนักเรียน'
+          value={searchText}
+          onChange={handleSearch}
+        />
+        <FacetFilter
+          id='classroom'
+          label='ห้องเรียน'
+          options={classroomOptions}
+          // เลื่อนชั้น จบการศึกษา และลบทั้งห้อง ทำงานกับห้องที่เลือกอยู่ จึงต้องเลือกได้ทีละห้อง
+          single
+          value={defaultClassroom ? [defaultClassroom.id] : []}
+          loading={loading}
+          onChange={([id]) => onHandleChange(null, classrooms.find((classroom) => classroom.id === id) ?? null)}
+        />
+        <FacetFilter
+          id='student-status-select'
+          label='สถานะนักเรียน'
+          options={STATUS_OPTIONS}
+          value={selectedStatuses}
+          onChange={(statuses) => onStatusChange(statuses.join(','))}
+        />
+      </ListFilterBar>
     );
   },
 );
+
+TableHeader.displayName = 'StudentTableHeader';
 
 export default TableHeader;

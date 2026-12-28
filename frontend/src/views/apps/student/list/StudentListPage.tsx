@@ -6,8 +6,7 @@ import Grid from '@mui/material/Grid';
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import React, { useCallback, useMemo } from 'react';
-import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
-import AppListDataGrid from '@/@core/components/data-grid/AppListDataGrid';
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
 import { useStudentList } from '@/hooks/features/student';
 import { studentKeys } from '@/libs/react-query/queryKeys';
 import TableHeader from '@/views/apps/student/list/TableHeader';
@@ -17,7 +16,6 @@ import { getColumns } from '@/views/apps/student/list/utils/getColumns';
 import { getStudentSummaryItems } from '@/views/apps/student/list/utils/getStudentSummaryItems';
 import SecurityResetDialogs from '@/views/apps/user/view/components/SecurityResetDialogs';
 import { useSecurityReset } from '@/views/apps/user/view/hooks/useSecurityReset';
-import AppListCard from '@/@core/components/list-page/AppListCard';
 import { ListAddButton } from '@/@core/components/toolbar';
 import { AccountSchool } from '@/@core/components/icon/lucide';
 
@@ -93,53 +91,42 @@ const StudentListPage = () => {
           />
         </Grid>
         <Grid size={12}>
-          <AppListCard id='student-list-card'>
-            <TableHeader
-              classrooms={list.classrooms}
-              defaultClassroom={list.initClassroom}
-              fullName={list.currentStudent}
-              loading={list.loadingClassroom}
-              loadingStudents={list.loadingStudent}
-              onHandleChange={list.handleChangeClassroom}
-              onHandleChangeStudent={list.handleChangeFullName}
-              onHandleStudentId={list.handleStudentId}
-              onSearchChange={list.handleSearchChange}
-              onImportStudents={list.handleImportStudents}
-              onDownloadTemplate={list.handleDownloadTemplate}
-              onExportStudents={list.handleExportStudents}
-              onBulkGraduate={isAdmin ? list.handleBulkGraduationClick : undefined}
-              onBulkPromote={isAdmin ? list.handlePromoteClick : undefined}
-              onDeleteAll={isAdmin ? list.handleBulkDeleteClick : undefined}
-              onStatusChange={list.handleStatusChange}
-              studentStatus={list.searchValue.studentStatus}
-              studentId={list.searchValue.studentId}
-              students={students}
-              canImportStudents={isAdmin}
-              isImportingStudents={list.isImportingStudents}
-              isDownloadingTemplate={list.isDownloadingTemplate}
-              isExportingStudents={list.isExportingStudents}
-              isPromoting={list.isPromoting}
-              isDeleting={list.isDeletingAll}
+          <TableHeader
+            classrooms={list.classrooms}
+            defaultClassroom={list.initClassroom}
+            loading={list.loadingClassroom}
+            onHandleChange={list.handleChangeClassroom}
+            onHandleStudentId={list.handleStudentId}
+            onSearchChange={list.handleSearchChange}
+            onImportStudents={list.handleImportStudents}
+            onDownloadTemplate={list.handleDownloadTemplate}
+            onExportStudents={list.handleExportStudents}
+            onBulkGraduate={isAdmin ? list.handleBulkGraduationClick : undefined}
+            onBulkPromote={isAdmin ? list.handlePromoteClick : undefined}
+            onDeleteAll={isAdmin ? list.handleBulkDeleteClick : undefined}
+            onStatusChange={list.handleStatusChange}
+            studentStatus={list.searchValue.studentStatus}
+            hasStudents={students.length > 0}
+            canImportStudents={isAdmin}
+            isImportingStudents={list.isImportingStudents}
+            isDownloadingTemplate={list.isDownloadingTemplate}
+            isExportingStudents={list.isExportingStudents}
+            isPromoting={list.isPromoting}
+            isDeleting={list.isDeletingAll}
+          />
+          <Box id='student-list-data-grid'>
+            <AppDataGrid
+              rows={students}
+              columns={columns}
+              loading={list.loadingStudent}
+              initialState={{
+                pagination: {
+                  paginationModel: { pageSize, page: 0 },
+                },
+              }}
+              onPaginationModelChange={handlePaginationModelChange}
             />
-            <Box id='student-list-data-grid'>
-              <AppListDataGrid
-                rows={students}
-                columns={columns}
-                loading={list.loadingStudent}
-                disableRowSelectionOnClick
-                disableColumnMenu
-                getRowHeight={() => 'auto'}
-                initialState={{
-                  pagination: {
-                    paginationModel: { pageSize, page: 0 },
-                  },
-                }}
-                pageSizeOptions={[10, 25, 50]}
-                onPaginationModelChange={handlePaginationModelChange}
-                slots={{ noRowsOverlay: CustomNoRowsOverlay }}
-              />
-            </Box>
-          </AppListCard>
+          </Box>
         </Grid>
       </Grid>
       <StudentListDialogs list={list} />

@@ -35,7 +35,6 @@ interface UseStudentListReturn {
   // Student state
   students: any[];
   loadingStudent: boolean;
-  currentStudent: any | null;
   searchValue: SearchValue;
 
   // Delete dialog state
@@ -80,8 +79,7 @@ interface UseStudentListReturn {
   pageSize: number;
 
   // Handlers
-  handleChangeClassroom: (e: SyntheticEvent, value: ClassroomFilterOption | null) => void;
-  handleChangeFullName: (e: any, newValue: any) => void;
+  handleChangeClassroom: (e: SyntheticEvent | null, value: ClassroomFilterOption | null) => void;
   handleSearchChange: (event: any, value: any, reason: any) => void;
   handleStudentId: (value: any) => void;
   handleStatusChange: (status: string) => void;
@@ -169,7 +167,6 @@ export const useStudentList = (): UseStudentListReturn => {
   const [initClassroom, setInitClassroom] = useState<any | null>(null);
   const [currentClassroomId, setCurrentClassroomId] = useState<string | null>(null);
   const classroomInitialized = useRef(false);
-  const [currentStudent, setCurrentStudent] = useState<any | null>(null);
   const [searchValue, setSearchValue] = useState<SearchValue>({ fullName: '', studentId: '', studentStatus: '' });
   const deferredSearchValue = useDeferredValue(searchValue);
   const [openDeletedConfirm, setOpenDeletedConfirm] = useState(false);
@@ -242,8 +239,8 @@ export const useStudentList = (): UseStudentListReturn => {
   // ─── Handlers ────────────────────────────────────────────────────────────────
 
   const handleChangeClassroom = useCallback(
-    (e: SyntheticEvent, value: ClassroomFilterOption | null) => {
-      e.preventDefault();
+    (e: SyntheticEvent | null, value: ClassroomFilterOption | null) => {
+      e?.preventDefault();
       setCurrentClassroomId(value?.id ?? null);
       setInitClassroom(value);
       if (value?.id) {
@@ -254,18 +251,6 @@ export const useStudentList = (): UseStudentListReturn => {
     },
     [router],
   );
-
-  const handleChangeFullName = useCallback((e: any, newValue: any) => {
-    e.preventDefault();
-    setCurrentStudent(newValue || null);
-    const account = newValue?.user?.account || newValue?.account;
-    if (account) {
-      const { firstName = '', lastName = '' } = account;
-      setSearchValue((prev) => ({ ...prev, fullName: `${firstName} ${lastName}`.trim() }));
-    } else if (!newValue) {
-      setSearchValue((prev) => ({ ...prev, fullName: '' }));
-    }
-  }, []);
 
   const handleSearchChange = useCallback((_event: any, value: any, _reason: any) => {
     let cleanedValue = value;
@@ -661,7 +646,6 @@ export const useStudentList = (): UseStudentListReturn => {
     isAdmin,
     students,
     loadingStudent,
-    currentStudent,
     searchValue,
     openDeletedConfirm,
     deletedStudent,
@@ -689,7 +673,6 @@ export const useStudentList = (): UseStudentListReturn => {
     isExportingStudents,
     pageSize,
     handleChangeClassroom,
-    handleChangeFullName,
     handleSearchChange,
     handleStudentId,
     handleStatusChange,
