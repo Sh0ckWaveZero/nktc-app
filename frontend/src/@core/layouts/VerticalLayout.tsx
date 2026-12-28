@@ -15,7 +15,8 @@ import { ArrowUp } from '@/@core/components/icon/lucide';
 import { CONTENT_GUTTER, CONTENT_MAX_WIDTH } from '@/@core/theme/tokens';
 
 const VerticalLayoutWrapper = styled('div')(({ theme }) => ({
-  height: '100%',
+  // As tall as the page: the sticky app bar scrolls away once it passes the end of this element
+  flexShrink: 0,
   minHeight: '100vh',
   display: 'flex',
   backgroundColor: theme.palette.background.default,
