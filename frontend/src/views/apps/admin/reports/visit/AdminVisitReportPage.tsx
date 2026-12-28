@@ -2,59 +2,34 @@
 
 import PageHeader from '@/@core/components/page-header';
 import { useMemo, useState } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CircularProgress,
-  MenuItem,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Typography,
-} from '@mui/material';
-import Grid from '@mui/material/Grid';
-import { useTheme } from '@mui/material/styles';
-import useMediaQuery from '@mui/material/useMediaQuery';
-import * as XLSX from 'xlsx';
-import { AppTextField } from '@/@core/components/form';
+import { Alert, Box, Button } from '@mui/material';
+import { toast } from 'react-toastify';
+import FacetFilter from '@/@core/components/list-page/FacetFilter';
+import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
+import ListSearchField from '@/@core/components/list-page/ListSearchField';
 import { useClassrooms, useDepartments, useTeachers } from '@/hooks/queries';
 import { useAdminVisitSummaryReport, type AdminVisitSummaryRow } from '@/hooks/queries/useVisits';
 import { getAdvisorScopeStudentTotal } from './advisor-scope.utils';
-import { FileDownloadOutlined as FileDownloadOutlinedIcon, HomeHeart } from '@/@core/components/icon/lucide';
+import VisitSummaryTable from './components/VisitSummaryTable';
+import {
+  countVisitTeachers,
+  filterVisitRows,
+  formatStudentProgress,
+  formatVisitDate,
+  getRecordedAt,
+  isVisitComplete,
+  type VisitProgressFilter,
+} from './visit-report.utils';
+import {
+  AccountGroup,
+  CheckCircleOutline,
+  FileDownloadOutlined as FileDownloadOutlinedIcon,
+  HomeHeart,
+  HumanMaleBoard,
+} from '@/@core/components/icon/lucide';
 
 const ALL_DEPARTMENTS_VALUE = 'all';
-
-const getRecordedAt = (row: AdminVisitSummaryRow) => row.latestRecordedAt || row.visitDate;
-
-const visitDateFormatter = new Intl.DateTimeFormat('th-TH', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
-const formatVisitDate = (value: string) => {
-  const [year, month, day] = value.split('-').map(Number);
-
-  if (!year || !month || !day) {
-    return value;
-  }
-
-  return visitDateFormatter.format(new Date(Date.UTC(year, month - 1, day)));
-};
-
-const numberFormatter = new Intl.NumberFormat('th-TH');
-
-const formatStudentProgress = (recordedStudentCount: number, totalStudentCount: number) => {
-  return `${numberFormatter.format(recordedStudentCount)}/${numberFormatter.format(totalStudentCount)} คน`;
-};
+const EMPTY_ROWS: AdminVisitSummaryRow[] = [];
 
 const sanitizeFileSegment = (value: string) => {
   return (
@@ -65,79 +40,11 @@ const sanitizeFileSegment = (value: string) => {
   );
 };
 
-const MobileVisitSummaryCard = ({ row }: { row: AdminVisitSummaryRow }) => {
-  return (
-    <Card id={`admin-visit-report-mobile-card-${row.id}`} variant='outlined'>
-      <CardContent id={`admin-visit-report-mobile-card-content-${row.id}`} sx={{ p: 4 }}>
-        <Stack id={`admin-visit-report-mobile-card-stack-${row.id}`} spacing={2}>
-          <Box
-            id={`admin-visit-report-mobile-card-header-${row.id}`}
-            sx={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              gap: 2,
-            }}
-          >
-            <Box id={`admin-visit-report-mobile-card-teacher-section-${row.id}`}>
-              <Typography id={`admin-visit-report-mobile-card-teacher-${row.id}`} variant='h6'>
-                {row.teacherName}
-              </Typography>
-              <Typography
-                id={`admin-visit-report-mobile-card-department-${row.id}`}
-                variant='body2'
-                color='text.secondary'
-              >
-                {row.departmentName}
-              </Typography>
-            </Box>
-            <Typography
-              id={`admin-visit-report-mobile-card-count-${row.id}`}
-              variant='body1'
-              sx={{ flexShrink: 0, fontWeight: 500 }}
-            >
-              {formatStudentProgress(row.recordedStudentCount, row.studentCount)}
-            </Typography>
-          </Box>
-          <Box id={`admin-visit-report-mobile-card-date-section-${row.id}`}>
-            <Typography
-              id={`admin-visit-report-mobile-card-date-label-${row.id}`}
-              variant='caption'
-              color='text.secondary'
-            >
-              วันที่บันทึกล่าสุด
-            </Typography>
-            <Typography id={`admin-visit-report-mobile-card-date-${row.id}`} variant='body1' sx={{ fontWeight: 600 }}>
-              {formatVisitDate(getRecordedAt(row))}
-            </Typography>
-          </Box>
-          <Box id={`admin-visit-report-mobile-card-classroom-section-${row.id}`}>
-            <Typography
-              id={`admin-visit-report-mobile-card-classroom-label-${row.id}`}
-              variant='caption'
-              color='text.secondary'
-            >
-              ห้องเรียน
-            </Typography>
-            <Typography
-              id={`admin-visit-report-mobile-card-classroom-${row.id}`}
-              variant='body1'
-              sx={{ fontWeight: 600 }}
-            >
-              {row.classroomName}
-            </Typography>
-          </Box>
-        </Stack>
-      </CardContent>
-    </Card>
-  );
-};
-
 const AdminVisitReportPage = () => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [departmentFilter, setDepartmentFilter] = useState<string>(ALL_DEPARTMENTS_VALUE);
+  const [search, setSearch] = useState('');
+  const [progress, setProgress] = useState<VisitProgressFilter>([]);
+  const [isExporting, setIsExporting] = useState(false);
 
   const { data: departments = [], isLoading: isDepartmentsLoading } = useDepartments();
   const { data: teachers = [] } = useTeachers({ take: 1000 });
@@ -149,7 +56,7 @@ const AdminVisitReportPage = () => {
 
   const { data: classrooms = [] } = useClassrooms(reportQueryParams);
 
-  const { data = [], isLoading, isFetching, isError, error } = useAdminVisitSummaryReport(reportQueryParams);
+  const { data = EMPTY_ROWS, isLoading, isFetching, isError, error } = useAdminVisitSummaryReport(reportQueryParams);
 
   const selectedDepartmentName = useMemo(() => {
     if (departmentFilter === ALL_DEPARTMENTS_VALUE) {
@@ -161,41 +68,53 @@ const AdminVisitReportPage = () => {
 
   const totalStudents = useMemo(() => getAdvisorScopeStudentTotal(teachers, classrooms), [classrooms, teachers]);
 
+  const teacherCounts = useMemo(() => countVisitTeachers(data), [data]);
+  const completeRowCount = data.filter(isVisitComplete).length;
+  const visibleRows = useMemo(() => filterVisitRows(data, search, progress), [data, progress, search]);
+
   const errorMessage = error instanceof Error ? error.message : 'ไม่สามารถโหลดรายงานการเยี่ยมบ้านได้';
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     if (data.length === 0) {
       return;
     }
 
-    const workbook = XLSX.utils.book_new();
-    const exportedAt = new Date();
-    const sheetData = [
-      ['รายงานการเยี่ยมบ้าน'],
-      [`แผนกวิชา: ${selectedDepartmentName}`],
-      [
-        `วันที่ส่งออก: ${exportedAt.toLocaleDateString('th-TH', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric',
-        })}`,
-      ],
-      [],
-      ['ชื่อครู', 'วันที่บันทึกล่าสุด', 'แผนกวิชา', 'ห้องเรียน', 'จำนวนนักเรียนที่บันทึกแล้ว/ทั้งหมด'],
-      ...data.map((row) => [
-        row.teacherName,
-        formatVisitDate(getRecordedAt(row)),
-        row.departmentName,
-        row.classroomName,
-        formatStudentProgress(row.recordedStudentCount, row.studentCount),
-      ]),
-    ];
+    setIsExporting(true);
+    try {
+      const XLSX = await import('xlsx');
+      const workbook = XLSX.utils.book_new();
+      const exportedAt = new Date();
+      const sheetData = [
+        ['รายงานการเยี่ยมบ้าน'],
+        [`แผนกวิชา: ${selectedDepartmentName}`],
+        [
+          `วันที่ส่งออก: ${exportedAt.toLocaleDateString('th-TH', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+          })}`,
+        ],
+        [],
+        ['ชื่อครู', 'วันที่บันทึกล่าสุด', 'แผนกวิชา', 'ห้องเรียน', 'จำนวนนักเรียนที่บันทึกแล้ว/ทั้งหมด'],
+        ...data.map((row) => [
+          row.teacherName,
+          formatVisitDate(getRecordedAt(row)),
+          row.departmentName,
+          row.classroomName,
+          formatStudentProgress(row.recordedStudentCount, row.studentCount),
+        ]),
+      ];
 
-    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(sheetData), 'รายงานการเยี่ยมบ้าน');
-    XLSX.writeFile(
-      workbook,
-      `visit_report_${sanitizeFileSegment(selectedDepartmentName)}_${new Date().toISOString().slice(0, 10)}.xlsx`,
-    );
+      XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(sheetData), 'รายงานการเยี่ยมบ้าน');
+      XLSX.writeFile(
+        workbook,
+        `visit_report_${sanitizeFileSegment(selectedDepartmentName)}_${new Date().toISOString().slice(0, 10)}.xlsx`,
+      );
+    } catch {
+      toast.error('ดาวน์โหลดไฟล์ Excel ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   return (
@@ -204,129 +123,82 @@ const AdminVisitReportPage = () => {
         id='admin-visit-report-header'
         title='รายงานการเยี่ยมบ้าน'
         icon={<HomeHeart />}
-        facts={[totalStudents > 0 && `นักเรียนทั้งหมด ${numberFormatter.format(totalStudents)} คน`]}
+        facts={[selectedDepartmentName]}
+        stats={
+          data.length > 0
+            ? [
+                { label: 'ครูที่บันทึกแล้ว', value: teacherCounts.total, icon: <HumanMaleBoard />, color: 'primary' },
+                {
+                  label: 'ครูที่บันทึกครบทุกคน',
+                  value: teacherCounts.complete,
+                  icon: <CheckCircleOutline />,
+                  color: 'success',
+                },
+                { label: 'นักเรียนทั้งหมด', value: totalStudents, icon: <AccountGroup />, color: 'info' },
+              ]
+            : []
+        }
         actions={
           <Button
             id='admin-visit-report-export-button'
             variant='contained'
+            size='small'
             startIcon={<FileDownloadOutlinedIcon />}
             onClick={handleExportExcel}
-            disabled={isLoading || isFetching || data.length === 0}
+            disabled={isExporting || isLoading || isFetching || data.length === 0}
           >
             ดาวน์โหลด Excel
           </Button>
         }
       />
-      <Card id='admin-visit-report-filters-card'>
-        <CardContent id='admin-visit-report-filters-card-content'>
-          <Grid id='admin-visit-report-filters-grid' container spacing={3} sx={{ alignItems: 'center' }}>
-            <Grid id='admin-visit-report-department-filter-grid' size={{ xs: 12, md: 6, lg: 4 }}>
-              <AppTextField
-                id='admin-visit-report-department-filter'
-                select
-                size='small'
-                label='แผนกวิชา'
-                value={departmentFilter}
-                onChange={(event) => setDepartmentFilter(event.target.value)}
-                disabled={isDepartmentsLoading}
-              >
-                <MenuItem id='admin-visit-report-department-option-all' value={ALL_DEPARTMENTS_VALUE}>
-                  ทุกแผนก
-                </MenuItem>
-                {departments.map((department) => (
-                  <MenuItem
-                    id={`admin-visit-report-department-option-${department.id}`}
-                    key={department.id}
-                    value={department.id}
-                  >
-                    {department.name}
-                  </MenuItem>
-                ))}
-              </AppTextField>
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-
-      <Card id='admin-visit-report-table-card'>
-        <CardContent id='admin-visit-report-table-card-content' sx={{ p: { xs: 0, md: 0 } }}>
-          {isLoading ? (
-            <Box
-              id='admin-visit-report-loading-state'
-              sx={{
-                py: 10,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 2,
-              }}
-            >
-              <CircularProgress id='admin-visit-report-loading-indicator' size={28} />
-              <Typography id='admin-visit-report-loading-text' variant='body2' color='text.secondary'>
-                กำลังโหลดข้อมูลรายงานการเยี่ยมบ้าน...
-              </Typography>
-            </Box>
-          ) : isError ? (
-            <Alert id='admin-visit-report-error-alert' severity='error' sx={{ m: 4 }}>
-              {errorMessage}
-            </Alert>
-          ) : data.length === 0 ? (
-            <Alert id='admin-visit-report-empty-alert' severity='info' sx={{ m: 4 }}>
-              ยังไม่มีข้อมูลรายงานการเยี่ยมบ้าน
-            </Alert>
-          ) : isMobile ? (
-            <Stack id='admin-visit-report-mobile-list' spacing={2} sx={{ p: 3 }}>
-              {data.map((row) => (
-                <MobileVisitSummaryCard key={row.id} row={row} />
-              ))}
-            </Stack>
-          ) : (
-            <TableContainer id='admin-visit-report-table-container'>
-              <Table id='admin-visit-report-table'>
-                <TableHead id='admin-visit-report-table-head'>
-                  <TableRow id='admin-visit-report-table-head-row'>
-                    <TableCell id='admin-visit-report-table-head-teacher' sx={{ fontWeight: 600 }}>
-                      ชื่อครู
-                    </TableCell>
-                    <TableCell id='admin-visit-report-table-head-date' sx={{ fontWeight: 600 }}>
-                      วันที่บันทึกล่าสุด
-                    </TableCell>
-                    <TableCell id='admin-visit-report-table-head-department' sx={{ fontWeight: 600 }}>
-                      แผนกวิชา
-                    </TableCell>
-                    <TableCell id='admin-visit-report-table-head-classroom' sx={{ fontWeight: 600 }}>
-                      ห้องเรียน
-                    </TableCell>
-                    <TableCell id='admin-visit-report-table-head-count' align='right' sx={{ fontWeight: 600 }}>
-                      จำนวนนักเรียนที่บันทึกแล้ว/ทั้งหมด
-                    </TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody id='admin-visit-report-table-body'>
-                  {data.map((row) => (
-                    <TableRow id={`admin-visit-report-table-row-${row.id}`} key={row.id} hover>
-                      <TableCell id={`admin-visit-report-table-row-teacher-${row.id}`} sx={{ fontWeight: 600 }}>
-                        {row.teacherName}
-                      </TableCell>
-                      <TableCell id={`admin-visit-report-table-row-date-${row.id}`}>
-                        {formatVisitDate(getRecordedAt(row))}
-                      </TableCell>
-                      <TableCell id={`admin-visit-report-table-row-department-${row.id}`}>
-                        {row.departmentName}
-                      </TableCell>
-                      <TableCell id={`admin-visit-report-table-row-classroom-${row.id}`}>{row.classroomName}</TableCell>
-                      <TableCell id={`admin-visit-report-table-row-count-${row.id}`} align='right'>
-                        {formatStudentProgress(row.recordedStudentCount, row.studentCount)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          )}
-        </CardContent>
-      </Card>
+      <Box id='admin-visit-report-content'>
+        <ListFilterBar
+          id='admin-visit-report-filters'
+          onReset={
+            search || progress.length > 0 || departmentFilter !== ALL_DEPARTMENTS_VALUE
+              ? () => {
+                  setSearch('');
+                  setProgress([]);
+                  setDepartmentFilter(ALL_DEPARTMENTS_VALUE);
+                }
+              : undefined
+          }
+        >
+          <ListSearchField
+            id='admin-visit-report-search-input'
+            label='ค้นหาครูหรือห้องเรียน'
+            placeholder='ชื่อครูหรือห้องเรียน'
+            value={search}
+            onChange={setSearch}
+          />
+          <FacetFilter
+            id='admin-visit-report-department-filter'
+            label='แผนกวิชา'
+            single
+            loading={isDepartmentsLoading}
+            options={departments.map(({ id, name }) => ({ value: id, label: name }))}
+            value={departmentFilter === ALL_DEPARTMENTS_VALUE ? [] : [departmentFilter]}
+            onChange={([departmentId = ALL_DEPARTMENTS_VALUE]) => setDepartmentFilter(departmentId)}
+          />
+          <FacetFilter
+            id='admin-visit-report-progress-filter'
+            label='ความคืบหน้า'
+            options={[
+              { value: 'incomplete', label: `ยังไม่ครบ (${data.length - completeRowCount})` },
+              { value: 'complete', label: `ครบแล้ว (${completeRowCount})` },
+            ]}
+            value={progress}
+            onChange={(value) => setProgress(value as VisitProgressFilter)}
+          />
+        </ListFilterBar>
+        {isError ? (
+          <Alert id='admin-visit-report-error-alert' severity='error'>
+            {errorMessage}
+          </Alert>
+        ) : (
+          <VisitSummaryTable rows={visibleRows} hasRecords={data.length > 0} loading={isLoading} />
+        )}
+      </Box>
     </Box>
   );
 };
