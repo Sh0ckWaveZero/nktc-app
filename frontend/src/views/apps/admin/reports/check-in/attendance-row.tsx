@@ -156,7 +156,7 @@ const StatusBar = ({ status, title, count, total, label, unit }: StatusCellProps
   );
 };
 
-const StatusCell = (props: StatusCellProps) => (
+export const StatusCell = (props: StatusCellProps) => (
   <Box sx={{ textAlign: 'center' }}>
     <Typography aria-hidden='true' variant='caption' sx={{ display: { md: 'none' } }} color='text.secondary'>
       {props.title}
@@ -192,26 +192,20 @@ export const AttendanceRow = ({
         }}
       >
         {expandable && <ChevronDown fontSize='small' />}
-        <Box>
-          <Typography sx={{ fontWeight: expandable ? 600 : 500, overflowWrap: 'anywhere' }}>{label}</Typography>
-          {classroom ? (
-            <RoomStatus classroom={classroom} unit={unit} />
-          ) : (
-            <Typography variant='body2' color='text.secondary'>
-              เช็กชื่อแล้ว {rooms.filter((room) => room.checkInDate).length} จาก {rooms.length} ห้อง
-            </Typography>
-          )}
-          {isActivity && classroom && <RoomNotes classroom={classroom} />}
-        </Box>
+        <RowLabel
+          label={label}
+          rooms={rooms}
+          classroom={classroom}
+          unit={unit}
+          isActivity={isActivity}
+          isGroup={Boolean(expandable)}
+        />
         {totalText && (
-          <Typography variant='body2' sx={{ display: { md: 'none' }, ml: 'auto', whiteSpace: 'nowrap' }}>
+          <Typography variant='body2' sx={{ ml: 'auto', whiteSpace: 'nowrap' }}>
             รวม {totalText} {unit}
           </Typography>
         )}
       </Box>
-      <Typography align='center' sx={{ display: { xs: 'none', md: 'block' }, fontWeight: 600 }}>
-        {totalText}
-      </Typography>
       {getStatuses(isActivity).map(([key, title]) => (
         <StatusCell
           key={key}
@@ -229,6 +223,24 @@ export const AttendanceRow = ({
     </Box>
   );
 };
+
+interface RowLabelProps extends Pick<AttendanceRowProps, 'label' | 'rooms' | 'classroom' | 'unit' | 'isActivity'> {
+  isGroup: boolean;
+}
+
+export const RowLabel = ({ label, rooms, classroom, unit, isActivity, isGroup }: RowLabelProps) => (
+  <Box>
+    <Typography sx={{ fontWeight: isGroup ? 600 : 500, overflowWrap: 'anywhere' }}>{label}</Typography>
+    {classroom ? (
+      <RoomStatus classroom={classroom} unit={unit} />
+    ) : (
+      <Typography variant='body2' color='text.secondary'>
+        เช็กชื่อแล้ว {rooms.filter((room) => room.checkInDate).length} จาก {rooms.length} ห้อง
+      </Typography>
+    )}
+    {isActivity && classroom && <RoomNotes classroom={classroom} />}
+  </Box>
+);
 
 interface AttendanceGroupProps extends AttendanceRowProps {
   open: boolean;
