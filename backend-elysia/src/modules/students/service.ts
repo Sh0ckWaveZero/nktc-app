@@ -150,11 +150,15 @@ export abstract class StudentService {
       }
     }
 
-    const statusCondition = studentStatus
-      ? studentStatus === 'จบการศึกษา'
-        ? { OR: [{ studentStatus: 'จบการศึกษา' }, { isGraduation: true }] }
-        : { studentStatus }
+    // Several statuses arrive as one comma-separated string.
+    const statuses: string[] = studentStatus ? studentStatus.split(',').filter(Boolean) : [];
+    const statusCondition: any = statuses.length
+      ? { studentStatus: statuses.length === 1 ? statuses[0] : { in: statuses } }
       : {};
+    // A graduate is marked by either field
+    const statusAlternatives = statuses.includes('จบการศึกษา') ? [statusCondition, { isGraduation: true }] : [];
+    // Each group must match on its own, so two groups cannot share one OR
+    const alternatives = [statusAlternatives, searchConditions].filter((group) => group.length > 0);
 
     // Get userId list of users with Student role only
     const studentUserIds = await prisma.user.findMany({
@@ -167,8 +171,9 @@ export abstract class StudentService {
       ...(classroomId ? { classroomId } : {}),
       ...(departmentId ? { departmentId } : {}),
       ...(programId ? { programId } : {}),
-      ...statusCondition,
-      ...(searchConditions.length > 0 ? { OR: searchConditions } : {}),
+      ...(statusAlternatives.length > 0 ? {} : statusCondition),
+      ...(alternatives.length > 1 ? { AND: alternatives.map((group) => ({ OR: group })) } : {}),
+      ...(alternatives.length === 1 ? { OR: alternatives[0] } : {}),
     };
 
     const data = await prisma.student.findMany({

@@ -233,6 +233,19 @@ describe("StudentService.searchWithParams", () => {
     expect(callArg.where.studentStatus).toBe("active");
   });
 
+  it("keeps every status and the search when they are used together", async () => {
+    mockStudentFindMany.mockResolvedValueOnce([]);
+    mockStudentCount.mockResolvedValueOnce(0);
+
+    await StudentService.searchWithParams({ studentStatus: "จบการศึกษา,ลาออก", q: "John" } as any);
+    const callArg = mockStudentFindMany.mock.calls[0][0] as any;
+    expect(callArg.where.AND).toHaveLength(2);
+    expect(callArg.where.AND[0].OR).toEqual([
+      { studentStatus: { in: ["จบการศึกษา", "ลาออก"] } },
+      { isGraduation: true },
+    ]);
+  });
+
   it("handles multi-word search query", async () => {
     mockStudentFindMany.mockResolvedValueOnce([]);
     mockStudentCount.mockResolvedValueOnce(0);
