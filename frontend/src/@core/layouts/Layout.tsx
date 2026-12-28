@@ -19,6 +19,12 @@ const Layout = (props: LayoutProps) => {
   // Runs once: a small screen needs the expanded vertical menu, a large one goes back to the last chosen layout.
   useEffect(() => {
     if (isLayoutSaved.current) return;
+    // The first run still sees the default settings. Saving them unchanged would overwrite the stored ones
+    // before SettingsProvider reads them, so nothing is written until something has to change.
+    const needsChange = hidden
+      ? settings.navCollapsed || settings.layout !== 'vertical'
+      : settings.layout !== settings.lastLayout;
+    if (!needsChange) return;
     isLayoutSaved.current = true;
 
     saveSettings(

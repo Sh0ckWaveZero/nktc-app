@@ -48,3 +48,17 @@ it('restores the last layout and keeps the menu collapsed on a large screen', ()
 
   expect(saveSettings.mock.calls).toEqual([[{ ...settings, layout: 'horizontal' }]]);
 });
+
+it('does not write settings that are already right, which would replace the stored ones', () => {
+  render(
+    <Layout
+      hidden={false}
+      settings={{ ...settings, layout: 'horizontal', lastLayout: 'horizontal' }}
+      saveSettings={saveSettings}
+    >
+      {null}
+    </Layout>,
+  );
+
+  expect(saveSettings).not.toHaveBeenCalled();
+});
