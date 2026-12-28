@@ -19,9 +19,20 @@ const DEPARTMENT_BACKGROUNDS = [
   { id: "logistics", name: "โลจิสติกส์", src: "/images/pages/departments/logistics.png" },
   { id: "architecture", name: "สถาปัตยกรรม", src: "/images/pages/departments/architecture.png" },
 ];
+// Drawn by the frontend. Ids and names match branding-backgrounds.ts there.
+const ANIMATED_BACKGROUNDS = [
+  { id: "toolpath", name: "เส้นทางเดินเครื่อง", type: "preset", src: null },
+  { id: "gear-mesh", name: "เฟืองขบกัน", type: "preset", src: null },
+  { id: "dot-wave", name: "คลื่นจุด", type: "preset", src: null },
+  { id: "soft-light", name: "แสงนุ่ม", type: "preset", src: null },
+  { id: "circuit", name: "ลายวงจร", type: "preset", src: null },
+  { id: "floor-grid", name: "ตารางสามมิติ", type: "preset", src: null },
+  { id: "contour", name: "เส้นชั้นความสูง", type: "preset", src: null },
+];
 const BRANDING_PRESETS = [
   { id: "minimal", name: "Minimal", type: "preset", src: null },
   { id: "brand-artwork", name: "Brand Artwork", type: "preset", src: null },
+  ...ANIMATED_BACKGROUNDS,
   { id: "learning", name: "Learning", type: "preset", src: "/images/pages/login-learning-concept.png" },
   ...DEPARTMENT_BACKGROUNDS.map((background) => ({ ...background, type: "preset" })),
 ];

@@ -1,6 +1,8 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import BrandingSettingsPage from '../BrandingSettingsPage';
+import { LOGIN_BACKGROUNDS } from '@/views/pages/auth/components/login-backgrounds';
+import { BRANDING_PRESETS } from '../branding-backgrounds';
 import { DEFAULT_BRANDING, type SystemSettingsData } from '@/hooks/queries/useSystemSettings';
 
 const { testState } = vi.hoisted(() => ({
@@ -95,6 +97,22 @@ describe('BrandingSettingsPage', () => {
     expect(screen.getByRole('tabpanel', { name: 'Desktop' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'เลือกไฟล์โลโก้สำหรับพื้นสว่าง' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'เพิ่มภาพพื้นหลัง' })).toBeInTheDocument();
+  });
+
+  it('ให้เลือกพื้นหลังเคลื่อนไหวได้ทุกแบบ และทุกแบบมีภาพวาดจริง', () => {
+    render(<BrandingSettingsPage />);
+    const group = within(screen.getByRole('group', { name: 'พื้นหลังเคลื่อนไหว' }));
+    const animated = BRANDING_PRESETS.filter((preset) => !preset.src && preset.id !== 'minimal');
+
+    expect(animated).toHaveLength(8);
+    expect(animated.map(({ id }) => id).toSorted()).toEqual(Object.keys(LOGIN_BACKGROUNDS).toSorted());
+    for (const { name } of animated) {
+      fireEvent.click(group.getByRole('button', { name: `เลือกพื้นหลัง ${name}` }));
+      expect(screen.getByRole('status')).toHaveTextContent(`เลือกอยู่: ${name}`);
+    }
+    expect(screen.getByRole('combobox', { name: 'ตำแหน่ง' })).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'เลือกพื้นหลัง Learning' }));
+    expect(screen.getByRole('combobox', { name: 'ตำแหน่ง' })).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   it('shows all department artwork as selectable previews', async () => {

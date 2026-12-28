@@ -60,7 +60,7 @@ describe('useSystemSettings', () => {
     const { result } = renderSettingsHook({ id: 'admin-1' });
 
     await waitFor(() => expect(result.current.settings.branding.background.id).toBe('saved-upload'));
-    expect(result.current.settings.branding.backgrounds).toHaveLength(17);
+    expect(result.current.settings.branding.backgrounds).toHaveLength(24);
     expect(result.current.settings.branding.backgrounds.map((background) => background.id)).toContain('architecture');
   });
 });

@@ -3,8 +3,6 @@
 import { ReactNode, use, useState, useSyncExternalStore } from 'react';
 
 // ** Emotion Imports
-import { CacheProvider } from '@emotion/react';
-import type { EmotionCache } from '@emotion/cache';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
 
 // ** React Query Imports
@@ -25,9 +23,6 @@ import { useSystemSettings } from '@/hooks/queries/useSystemSettings';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { buildAbilityFor } from '@/configs/acl';
 
-// ** Utils Imports
-import { createEmotionCache } from '@/@core/utils/create-emotion-cache';
-
 // ** Axios Interceptor
 import { AxiosInterceptor } from '@/@core/utils/http';
 
@@ -40,8 +35,6 @@ import { useColorScheme } from '@mui/material/styles';
 
 // ** Perfect Scrollbar Style
 import 'react-perfect-scrollbar/dist/css/styles.css';
-
-const clientSideEmotionCache = createEmotionCache();
 
 const emptySubscribe = () => () => {};
 
@@ -57,7 +50,6 @@ const ClientOnlyDevTools = () => {
 
 interface ProvidersProps {
   children: ReactNode;
-  emotionCache?: EmotionCache;
 }
 
 // ** ACL Provider Component
@@ -130,7 +122,7 @@ const ToastContainerWrapper = ({ children }: { children: ReactNode }) => {
   );
 };
 
-export default function Providers({ children, emotionCache = clientSideEmotionCache }: ProvidersProps) {
+export default function Providers({ children }: ProvidersProps) {
   // Create QueryClient instance with optimized defaults
   const [queryClient] = useState(
     () =>
@@ -151,22 +143,21 @@ export default function Providers({ children, emotionCache = clientSideEmotionCa
   );
 
   return (
-    <AppRouterCacheProvider options={{ enableCssLayer: true }}>
-      <CacheProvider value={emotionCache}>
-        <QueryClientProvider client={queryClient}>
-          <AuthProvider>
-            <ACLProvider>
-              <AxiosInterceptor>
-                <UserScopedSettingsProvider>
-                  <SettingsInnerProvider>{children}</SettingsInnerProvider>
-                </UserScopedSettingsProvider>
-              </AxiosInterceptor>
-            </ACLProvider>
-          </AuthProvider>
-          {/* React Query DevTools - only in development */}
-          {process.env.NODE_ENV === 'development' && <ClientOnlyDevTools />}
-        </QueryClientProvider>
-      </CacheProvider>
+    // Nesting another Emotion CacheProvider here makes the server write <style> tags into the body, which breaks hydration.
+    <AppRouterCacheProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <ACLProvider>
+            <AxiosInterceptor>
+              <UserScopedSettingsProvider>
+                <SettingsInnerProvider>{children}</SettingsInnerProvider>
+              </UserScopedSettingsProvider>
+            </AxiosInterceptor>
+          </ACLProvider>
+        </AuthProvider>
+        {/* React Query DevTools - only in development */}
+        {process.env.NODE_ENV === 'development' && <ClientOnlyDevTools />}
+      </QueryClientProvider>
     </AppRouterCacheProvider>
   );
 }

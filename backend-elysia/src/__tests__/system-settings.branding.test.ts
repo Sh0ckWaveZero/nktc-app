@@ -66,7 +66,7 @@ describe('system settings branding routes', () => {
     const body = await response.json() as { data: { fontFamily: string; background: { id: string }; backgrounds: unknown[] } };
     expect(body.data.fontFamily).toBe('Kanit');
     expect(body.data.background.id).toBe('brand-artwork');
-    expect(body.data.backgrounds).toHaveLength(16);
+    expect(body.data.backgrounds).toHaveLength(23);
   });
 
   it('restores every preset when older branding has a saved upload gallery', async () => {
@@ -79,7 +79,7 @@ describe('system settings branding routes', () => {
     });
     const branding = await SystemSettingsService.getBranding();
     expect(branding.background.id).toBe('legacy-upload');
-    expect(branding.backgrounds).toHaveLength(17);
+    expect(branding.backgrounds).toHaveLength(24);
     expect(branding.backgrounds.find((item) => item.id === 'it')).toEqual({
       id: 'it', name: 'เทคโนโลยีสารสนเทศ', type: 'preset', src: '/images/pages/departments/it.png',
     });
@@ -159,6 +159,19 @@ describe('system settings branding routes', () => {
     const body = await response.json() as { data: { background: typeof galleryBackground } };
     expect(body.data.background).toEqual(galleryBackground);
     expect(mockSettingUpdate.mock.calls[0][0].data.branding.background).toEqual(galleryBackground);
+  });
+
+  it.each(['toolpath', 'gear-mesh', 'dot-wave', 'soft-light', 'circuit', 'floor-grid', 'contour'])('accepts the animated preset %s', async (id) => {
+    const token = await signToken('Admin');
+    mockUserFindUnique.mockResolvedValue({ id: 'user-Admin', username: 'Admin', role: 'Admin', status: 'active' });
+    mockSettingUpdate.mockImplementation(({ data }) => Promise.resolve({ branding: data.branding }));
+    const background = { id, name: id, type: 'preset', src: null };
+    const response = await app.handle(new Request('http://localhost/system-settings/branding', withToken(token, {
+      method: 'PUT',
+      body: JSON.stringify({ background, backgrounds: [background], opacity: 0.23, position: 'center', fit: 'cover', fontFamily: 'Kanit' }),
+    })));
+    expect(response.status).toBe(200);
+    expect(mockSettingUpdate.mock.calls.at(-1)?.[0].data.branding.background.id).toBe(id);
   });
 
   it('rejects department presets with a forged source path', async () => {

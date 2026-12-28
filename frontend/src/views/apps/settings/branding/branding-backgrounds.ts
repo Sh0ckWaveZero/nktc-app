@@ -16,11 +16,26 @@ const DEPARTMENT_BACKGROUNDS: BrandingBackground[] = [
   { id: 'architecture', name: 'สถาปัตยกรรม', type: 'preset', src: '/images/pages/departments/architecture.png' },
 ];
 
+/** พื้นหลังที่วาดด้วยโค้ด ต้องมีชื่อเดียวกันใน `backend-elysia/src/modules/system-settings/service.ts` ไม่เช่นนั้นจะบันทึกไม่ได้ */
+const ANIMATED_BACKGROUNDS: BrandingBackground[] = [
+  { id: 'toolpath', name: 'เส้นทางเดินเครื่อง', type: 'preset', src: null },
+  { id: 'gear-mesh', name: 'เฟืองขบกัน', type: 'preset', src: null },
+  { id: 'dot-wave', name: 'คลื่นจุด', type: 'preset', src: null },
+  { id: 'soft-light', name: 'แสงนุ่ม', type: 'preset', src: null },
+  { id: 'circuit', name: 'ลายวงจร', type: 'preset', src: null },
+  { id: 'floor-grid', name: 'ตารางสามมิติ', type: 'preset', src: null },
+  { id: 'contour', name: 'เส้นชั้นความสูง', type: 'preset', src: null },
+];
+
 export const BRANDING_PRESETS: BrandingBackground[] = [
   { id: 'minimal', name: 'Minimal', type: 'preset', src: null },
   { id: 'brand-artwork', name: 'Brand Artwork', type: 'preset', src: null },
+  ...ANIMATED_BACKGROUNDS,
   { id: 'learning', name: 'Learning', type: 'preset', src: '/images/pages/login-learning-concept.png' },
   ...DEPARTMENT_BACKGROUNDS,
 ];
 
 export const DEPARTMENT_ARTWORK_PRESETS = DEPARTMENT_BACKGROUNDS;
+
+/** ไม่มีไฟล์ภาพ จึงปรับตำแหน่งและการจัดวางไม่ได้ */
+export const isDrawnBackground = (background: BrandingBackground): boolean => background.type === 'preset' && !background.src;

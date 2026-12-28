@@ -20,7 +20,7 @@ import Icon from '@/@core/components/icon';
 import { useSystemSettings, type BrandingBackground, type BrandingSettings } from '@/hooks/queries/useSystemSettings';
 import LoginArtwork from '@/views/pages/auth/components/login-artwork';
 import BrandingBackgroundGallery from './BrandingBackgroundGallery';
-import { BRANDING_PRESETS } from './branding-backgrounds';
+import { BRANDING_PRESETS, isDrawnBackground } from './branding-backgrounds';
 import { FONT_WEIGHTS } from '@/@core/theme/tokens';
 
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
@@ -135,14 +135,15 @@ const BrandingSettingsPage = () => {
           <Card><CardContent component='section' aria-labelledby='branding-background-heading'>
             <Stack direction='row' sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 0.5 }}><Typography id='branding-background-heading' variant='h6' component='h2'>พื้นหลังหน้าเข้าสู่ระบบ</Typography><Button variant='outlined' size='small' disabled={draft.backgrounds.filter((item) => item.type === 'upload').length >= MAX_BACKGROUND_UPLOADS} startIcon={<Icon icon='tabler:upload' />} onClick={() => backgroundInputRef.current?.click()}>เพิ่มภาพพื้นหลัง<input ref={backgroundInputRef} hidden aria-hidden='true' tabIndex={-1} type='file' accept='image/png,image/jpeg,image/webp' onChange={(event) => void handleBackgroundUpload(event)} /></Button></Stack>
             <Typography color='text.secondary' variant='body2' sx={{ mb: 2 }}>เลือกภาพในแกลเลอรี ตั้งค่าการแสดงผล แล้วตรวจตัวอย่างก่อนเผยแพร่ · ภาพอัปโหลด {draft.backgrounds.filter((item) => item.type === 'upload').length}/{MAX_BACKGROUND_UPLOADS}</Typography>
-            <BrandingBackgroundGallery backgrounds={draft.backgrounds} selectedId={draft.background.id} onSelect={handleSelectBackground} onDelete={handleDeleteBackground} />
+            <BrandingBackgroundGallery settings={draft} backgrounds={draft.backgrounds} selectedId={draft.background.id} onSelect={handleSelectBackground} onDelete={handleDeleteBackground} />
             <Typography role='status' aria-live='polite' variant='caption' sx={{ display: 'block', mt: 1 }}>เลือกอยู่: {selectedBackground.name}</Typography>
             <Stack spacing={2} sx={{ mt: 3 }}>
               <Box><Typography id='branding-opacity-label' variant='body2'>ความเข้มภาพพื้นหลัง · {Math.round(draft.opacity * 100)}%</Typography><Slider value={draft.opacity} min={0} max={0.6} step={0.01} onChange={(_, value) => updateDraft({ opacity: value as number })} aria-labelledby='branding-opacity-label' getAriaValueText={(value) => `${Math.round((value / 0.6) * 60)} เปอร์เซ็นต์`} /></Box>
               <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
-                <FormControl size='small'><InputLabel id='branding-position-label'>ตำแหน่ง</InputLabel><Select labelId='branding-position-label' label='ตำแหน่ง' value={draft.position} onChange={(event) => updateDraft({ position: event.target.value as BrandingSettings['position'] })}><MenuItem value='center'>กึ่งกลาง</MenuItem><MenuItem value='top'>ด้านบน</MenuItem><MenuItem value='bottom'>ด้านล่าง</MenuItem><MenuItem value='left'>ด้านซ้าย</MenuItem><MenuItem value='right'>ด้านขวา</MenuItem></Select></FormControl>
-                <FormControl size='small'><InputLabel id='branding-fit-label'>การจัดวาง</InputLabel><Select labelId='branding-fit-label' label='การจัดวาง' value={draft.fit} onChange={(event) => updateDraft({ fit: event.target.value as BrandingSettings['fit'] })}><MenuItem value='cover'>เต็มพื้นที่</MenuItem><MenuItem value='contain'>แสดงภาพครบ</MenuItem><MenuItem value='auto'>ขนาดจริง</MenuItem></Select></FormControl>
+                <FormControl size='small' disabled={isDrawnBackground(selectedBackground)}><InputLabel id='branding-position-label'>ตำแหน่ง</InputLabel><Select labelId='branding-position-label' label='ตำแหน่ง' value={draft.position} onChange={(event) => updateDraft({ position: event.target.value as BrandingSettings['position'] })}><MenuItem value='center'>กึ่งกลาง</MenuItem><MenuItem value='top'>ด้านบน</MenuItem><MenuItem value='bottom'>ด้านล่าง</MenuItem><MenuItem value='left'>ด้านซ้าย</MenuItem><MenuItem value='right'>ด้านขวา</MenuItem></Select></FormControl>
+                <FormControl size='small' disabled={isDrawnBackground(selectedBackground)}><InputLabel id='branding-fit-label'>การจัดวาง</InputLabel><Select labelId='branding-fit-label' label='การจัดวาง' value={draft.fit} onChange={(event) => updateDraft({ fit: event.target.value as BrandingSettings['fit'] })}><MenuItem value='cover'>เต็มพื้นที่</MenuItem><MenuItem value='contain'>แสดงภาพครบ</MenuItem><MenuItem value='auto'>ขนาดจริง</MenuItem></Select></FormControl>
               </Box>
+              {isDrawnBackground(selectedBackground) && <Typography variant='caption' color='text.secondary'>ตำแหน่งและการจัดวางใช้กับพื้นหลังที่เป็นไฟล์ภาพเท่านั้น</Typography>}
             </Stack>
           </CardContent></Card>
 
