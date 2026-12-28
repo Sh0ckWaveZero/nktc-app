@@ -177,22 +177,17 @@ const RecordGoodnessGroupPage = () => {
             />
           </Grid>
           <Grid size={12}>
-            <Card>
-              <TableHeaderGroup
-                onOpenClassroom={onOpenSelectClassroom}
-                onOpenGoodnessDetail={onOpenGoodnessDetail}
-                onOpenSelectStudents={onOpenSelectStudents}
-                students={students}
-              />
-              <GroupStudentTable
-                students={students}
-                page={currentPage}
-                pageSize={pageSize}
-                onPageChange={setCurrentPage}
-                onPageSizeChange={handlePageSizeChange}
-                onRemoveStudent={handleDeleteStudent}
-              />
-            </Card>
+            <TableHeaderGroup
+              onOpenClassroom={onOpenSelectClassroom}
+              onOpenGoodnessDetail={onOpenGoodnessDetail}
+              onOpenSelectStudents={onOpenSelectStudents}
+              students={students}
+            />
+            <GroupStudentTable
+              idPrefix='record-goodness-group'
+              students={students}
+              onRemoveStudent={handleDeleteStudent}
+            />
           </Grid>
         </Grid>
 

@@ -1,22 +1,13 @@
+import Link from 'next/link';
 import Box from '@mui/material/Box';
-import Paper from '@mui/material/Paper';
-import FallbackSpinner from '@/@core/components/spinner';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
+import type { GridColDef, GridPaginationModel } from '@mui/x-data-grid';
+import RenderAvatar from '@/@core/components/avatar';
 import { TableEmptyState } from '@/@core/components/check-in/CustomNoRowsOverlay';
-import {
-  TableBodyCustom,
-  TableCellCustom,
-  TableContainerCustom,
-  TableCustom,
-  TableHeadCustom,
-  TableHeaderRowCustom,
-  TablePaginationCustom,
-  TableRowCustom,
-} from '@/@core/components/mui/table';
-import IndividualRecordRow from '@/views/apps/record-goodness/components/IndividualRecordRow';
-import RecordTableHeaderCell from '@/views/apps/record-goodness/components/RecordTableHeaderCell';
-import type { IndividualRecordStudent } from '@/views/apps/record-goodness/types';
-
-const PAGE_SIZE_OPTIONS = [10, 25, 50];
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
+import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
+import type { BehaviorRecordEntry, IndividualRecordStudent } from '@/views/apps/record-goodness/types';
 
 interface IndividualRecordTableProps {
   idPrefix: string;
@@ -25,12 +16,48 @@ interface IndividualRecordTableProps {
   actionLabel: string;
   students: IndividualRecordStudent[];
   loading: boolean;
-  page: number;
-  pageSize: number;
-  onPageChange: (page: number) => void;
-  onPageSizeChange: (pageSize: number) => void;
+  paginationModel: GridPaginationModel;
+  onPaginationModelChange: (model: GridPaginationModel) => void;
   onRecord: (row: IndividualRecordStudent) => void;
 }
+
+const COLUMN_BASE = { sortable: false, hideSortIcons: true } as const;
+
+const formatLatestRecord = (records?: BehaviorRecordEntry[] | null) => {
+  const createdAt = records?.[0]?.createdAt;
+  if (!createdAt) return '-';
+
+  return new Date(createdAt).toLocaleString('th-TH', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Asia/Bangkok',
+  });
+};
+
+const StudentCell = ({ row }: { row: IndividualRecordStudent }) => {
+  const account = row.user?.account;
+
+  return (
+    <Box
+      component={Link}
+      href={`/apps/student/view/${row.id}`}
+      sx={{ display: 'flex', alignItems: 'center', gap: 1.75, py: 1.5, color: 'inherit', textDecoration: 'none' }}
+    >
+      <RenderAvatar row={{ ...row, account }} />
+      <Box sx={{ minWidth: 0 }}>
+        <Typography sx={{ fontSize: TYPE_SCALE.body.size, fontWeight: FONT_WEIGHTS.medium }}>
+          {`${account?.title ?? ''}${account?.firstName ?? ''} ${account?.lastName ?? ''}`.trim()}
+        </Typography>
+        <Typography variant='caption'>@{row.user?.username}</Typography>
+      </Box>
+    </Box>
+  );
+};
+
+const NoStudents = () => <TableEmptyState text='ไม่พบข้อมูลนักเรียน' />;
 
 const IndividualRecordTable = ({
   idPrefix,
@@ -39,81 +66,67 @@ const IndividualRecordTable = ({
   actionLabel,
   students,
   loading,
-  page,
-  pageSize,
-  onPageChange,
-  onPageSizeChange,
+  paginationModel,
+  onPaginationModelChange,
   onRecord,
 }: IndividualRecordTableProps) => {
-  const isEmpty = students.length === 0;
-  const visibleStudents = students.slice(page * pageSize, (page + 1) * pageSize);
+  const columns: GridColDef<IndividualRecordStudent>[] = [
+    {
+      ...COLUMN_BASE,
+      field: 'fullName',
+      headerName: 'ชื่อ-นามสกุล',
+      flex: 1.2,
+      minWidth: 230,
+      renderCell: ({ row }) => <StudentCell row={row} />,
+    },
+    {
+      ...COLUMN_BASE,
+      field: 'classroom',
+      headerName: 'ชั้นเรียน',
+      flex: 1.2,
+      minWidth: 220,
+      valueGetter: (_value, row) => row.classroom?.name || '-',
+    },
+    {
+      ...COLUMN_BASE,
+      field: 'latest',
+      headerName: latestLabel,
+      flex: 1,
+      minWidth: 200,
+      valueGetter: (_value, row) => formatLatestRecord(row[recordKey]),
+    },
+    {
+      ...COLUMN_BASE,
+      field: 'actions',
+      headerName: 'ดำเนินการ',
+      width: 180,
+      align: 'right',
+      headerAlign: 'right',
+      renderCell: ({ row }) => (
+        <Button
+          id={`${idPrefix}-open-dialog-button-${row.id}`}
+          variant='outlined'
+          size='small'
+          sx={{ minHeight: { xs: 44, sm: 36 } }}
+          onClick={() => onRecord(row)}
+        >
+          {actionLabel}
+        </Button>
+      ),
+    },
+  ];
 
   return (
-    <Box
-      id={`${idPrefix}-datagrid`}
-      sx={{ width: '100%', height: '100%', minHeight: 400, display: 'flex', flexDirection: 'column' }}
-    >
-      <TableContainerCustom id={`${idPrefix}-table-container`} component={Paper}>
-        <TableCustom id={`${idPrefix}-table`} stickyHeader size='small'>
-          <TableHeadCustom id={`${idPrefix}-table-head`}>
-            <TableHeaderRowCustom id={`${idPrefix}-table-header-row`}>
-              <RecordTableHeaderCell id={`${idPrefix}-table-header-cell-fullname`} minWidth={230}>
-                ชื่อ-นามสกุล
-              </RecordTableHeaderCell>
-              <RecordTableHeaderCell id={`${idPrefix}-table-header-cell-classroom`} minWidth={300}>
-                ชั้นเรียน
-              </RecordTableHeaderCell>
-              <RecordTableHeaderCell id={`${idPrefix}-table-header-cell-latest`} minWidth={200}>
-                {latestLabel}
-              </RecordTableHeaderCell>
-              <RecordTableHeaderCell id={`${idPrefix}-table-header-cell-action`} minWidth={150} align='center'>
-                ดำเนินการ
-              </RecordTableHeaderCell>
-            </TableHeaderRowCustom>
-          </TableHeadCustom>
-          <TableBodyCustom id={`${idPrefix}-table-body`}>
-            {loading ? (
-              <TableRowCustom id={`${idPrefix}-table-loading-row`}>
-                <TableCellCustom id={`${idPrefix}-table-loading-cell`} colSpan={4} align='center' sx={{ height: 400 }}>
-                  <FallbackSpinner compact />
-                </TableCellCustom>
-              </TableRowCustom>
-            ) : visibleStudents.length === 0 ? (
-              <TableRowCustom id={`${idPrefix}-table-empty-row`}>
-                <TableCellCustom id={`${idPrefix}-table-empty-cell`} colSpan={4} align='center' sx={{ height: 400 }}>
-                  <TableEmptyState text='ไม่พบข้อมูลนักเรียน' />
-                </TableCellCustom>
-              </TableRowCustom>
-            ) : (
-              visibleStudents.map((row, index) => (
-                <IndividualRecordRow
-                  key={row.id}
-                  idPrefix={idPrefix}
-                  row={row}
-                  records={row[recordKey]}
-                  isLastRow={index === visibleStudents.length - 1}
-                  actionLabel={actionLabel}
-                  onRecord={onRecord}
-                />
-              ))
-            )}
-          </TableBodyCustom>
-        </TableCustom>
-      </TableContainerCustom>
-
-      <TablePaginationCustom
-        id={`${idPrefix}-table-pagination`}
-        component='div'
-        count={students.length}
-        page={page}
-        onPageChange={(_event: unknown, newPage: number) => onPageChange(newPage)}
-        rowsPerPage={pageSize}
-        onRowsPerPageChange={(event) => onPageSizeChange(parseInt(event.target.value, 10))}
-        rowsPerPageOptions={isEmpty ? [] : PAGE_SIZE_OPTIONS}
-        labelRowsPerPage={isEmpty ? '' : 'แสดง:'}
-        labelDisplayedRows={({ from, to, count }) => `${from}-${to} จากทั้งหมด ${count}`}
-      />
-    </Box>
+    <AppDataGrid
+      rows={students}
+      columns={columns as GridColDef[]}
+      loading={loading}
+      paginationModel={paginationModel}
+      onPaginationModelChange={onPaginationModelChange}
+      slots={{ noRowsOverlay: NoStudents }}
+      // บันทึกคือสิ่งที่มาทำในหน้านี้ ปุ่มจึงอยู่บนการ์ดเลย ไม่ต้องเปิดรายละเอียดก่อน
+      card={{ trailing: 'actions' }}
+    />
   );
 };
 

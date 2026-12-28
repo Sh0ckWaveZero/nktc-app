@@ -3,7 +3,6 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import type { GridColDef, GridRenderCellParams, GridRowSelectionModel } from '@mui/x-data-grid';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
-import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import { getStudentName } from '@/utils/student';
 
 const columns: GridColDef[] = [
@@ -131,23 +130,13 @@ const ClassroomStudentSelection = ({
       checkboxSelection
       columns={columns}
       rows={rows}
-      disableColumnMenu
       loading={loading}
       getRowId={(row) => String(row.id)}
-      getRowHeight={() => 'auto'}
       paginationModel={{ pageSize: pageSize, page: 0 }}
       pageSizeOptions={[10, 20, 50, 100]}
       onPaginationModelChange={(model) => onPageSizeChange(model.pageSize)}
       rowSelectionModel={{ type: 'include' as const, ids: new Set(selectedIds) }}
       onRowSelectionModelChange={onSelectionChange}
-      slots={{
-        noRowsOverlay: CustomNoRowsOverlay,
-      }}
-      slotProps={{
-        pagination: {
-          labelRowsPerPage: 'แสดง:',
-        },
-      }}
       sx={{ minHeight: 300, my: 2 }}
     />
   </Box>

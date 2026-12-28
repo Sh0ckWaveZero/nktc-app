@@ -2,7 +2,6 @@
 
 import PageHeader from '@/@core/components/page-header';
 import { useState } from 'react';
-import Card from '@mui/material/Card';
 import CardHeader from '@mui/material/CardHeader';
 import Grid from '@mui/material/Grid';
 import DialogAddCard from '@/views/apps/record-badness/DialogAddCard';
@@ -34,29 +33,25 @@ const RecordBadnessIndividualPage = () => {
           <PageHeader icon={<AlertCircle />} color='error' title='บันทึกพฤติกรรมที่ไม่เหมาะสม' />
         </Grid>
         <Grid size={12}>
-          <Card>
-            <TableHeader
-              fullName={search.fullName}
-              id={search.studentId}
-              onChangeFullName={(event) => search.setFullName(event.target.value)}
-              onChangeId={(event) => search.setStudentId(event.target.value)}
-              onSearch={search.handleSearch}
-              onClear={search.handleClear}
-            />
-            <IndividualRecordTable
-              idPrefix='record-badness-individual'
-              recordKey='badnessIndividual'
-              latestLabel='บันทึกพฤติกรรมที่ไม่เหมาะสมล่าสุด'
-              actionLabel='บันทึกพฤติกรรม'
-              students={search.students}
-              loading={search.isLoading}
-              page={search.currentPage}
-              pageSize={search.pageSize}
-              onPageChange={search.setCurrentPage}
-              onPageSizeChange={search.handlePageSizeChange}
-              onRecord={setSelectedStudent}
-            />
-          </Card>
+          <TableHeader
+            fullName={search.fullName}
+            studentId={search.studentId}
+            onFullNameChange={search.setFullName}
+            onStudentIdChange={search.setStudentId}
+            onSearch={search.handleSearch}
+            onClear={search.handleClear}
+          />
+          <IndividualRecordTable
+            idPrefix='record-badness-individual'
+            recordKey='badnessIndividual'
+            latestLabel='บันทึกพฤติกรรมที่ไม่เหมาะสมล่าสุด'
+            actionLabel='บันทึกพฤติกรรม'
+            students={search.students}
+            loading={search.isLoading}
+            paginationModel={{ page: search.currentPage, pageSize: search.pageSize }}
+            onPaginationModelChange={search.handlePaginationChange}
+            onRecord={setSelectedStudent}
+          />
         </Grid>
       </Grid>
       {selectedStudent && (

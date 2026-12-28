@@ -1,103 +1,63 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Grid from '@mui/material/Grid';
-import { ChangeEvent } from 'react';
-import { AppTextField } from '@/@core/components/form';
+import type { FormEvent } from 'react';
+import { Magnify } from '@/@core/components/icon/lucide';
+import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
+import ListSearchField from '@/@core/components/list-page/ListSearchField';
 
 interface TableHeaderProps {
   fullName: string;
-  id: string;
-  onChangeFullName: (event: ChangeEvent<HTMLInputElement>) => void;
-  onChangeId: (event: ChangeEvent<HTMLInputElement>) => void;
+  studentId: string;
+  onFullNameChange: (value: string) => void;
+  onStudentIdChange: (value: string) => void;
   onSearch: () => void;
   onClear: () => void;
 }
 
-const TableHeader = ({ fullName, id, onChangeFullName, onChangeId, onSearch, onClear }: TableHeaderProps) => {
-  const hasValue = !!(fullName || id);
+/** ช่องเดียวค้นได้ทั้งชื่อและรหัส คำที่ขึ้นต้นด้วยตัวเลขคือรหัสนักเรียน */
+const TableHeader = ({
+  fullName,
+  studentId,
+  onFullNameChange,
+  onStudentIdChange,
+  onSearch,
+  onClear,
+}: TableHeaderProps) => {
+  const searchText = studentId || fullName;
 
-  const handleSearch = (e: React.MouseEvent<HTMLButtonElement> | React.KeyboardEvent<HTMLInputElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (hasValue) onSearch();
+  const changeSearch = (value: string) => {
+    const isStudentId = /^\s*\d/.test(value);
+    onStudentIdChange(isStudentId ? value.trim() : '');
+    onFullNameChange(isStudentId ? '' : value);
   };
 
-  const handleClear = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onClear();
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    // keyCode 229: Safari fires the IME-confirming Enter after isComposing is already false
-    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      e.stopPropagation();
-      if (hasValue) onSearch();
-    }
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (searchText) onSearch();
   };
 
   return (
-    <Box
-      id='record-goodness-individual-filter-container-grid'
-      sx={{
-        p: { xs: 4, sm: 5 },
-        borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
-      }}
-    >
-      <Grid container spacing={2} sx={{ alignItems: 'center' }}>
-        <Grid id='record-goodness-individual-filter-fullname-grid' size={{ xs: 12, sm: 6, md: 4 }}>
-          <AppTextField
-            id='record-goodness-individual-filter-fullname-input'
-            size='small'
-            label='ชื่อ-สกุล นักเรียน'
-            value={fullName}
-            onChange={onChangeFullName}
-            onKeyDown={handleKeyDown}
-            placeholder='กรอกชื่อ-สกุล นักเรียน'
-            shrinkLabel
-          />
-        </Grid>
-
-        <Grid id='record-goodness-individual-filter-id-grid' size={{ xs: 12, sm: 6, md: 4 }}>
-          <AppTextField
-            id='record-goodness-individual-filter-id-input'
-            size='small'
-            label='รหัสนักเรียน'
-            value={id}
-            onChange={onChangeId}
-            onKeyDown={handleKeyDown}
-            placeholder='กรอกรหัสนักเรียน'
-            shrinkLabel
-          />
-        </Grid>
-
-        <Grid size={{ xs: 12, sm: 12, md: 4 }}>
-          <Box sx={{ display: 'flex', gap: 2 }}>
-            <Button
-              id='record-goodness-individual-filter-search-button'
-              fullWidth
-              variant='contained'
-              disableElevation
-              disabled={!hasValue}
-              onClick={handleSearch}
-            >
-              ค้นหา
-            </Button>
-            <Button
-              id='record-goodness-individual-filter-clear-button'
-              fullWidth
-              variant='outlined'
-              color='secondary'
-              disabled={!hasValue}
-              onClick={handleClear}
-            >
-              ล้างค่า
-            </Button>
-          </Box>
-        </Grid>
-      </Grid>
+    <Box component='form' onSubmit={submit}>
+      <ListFilterBar id='record-individual-filters' onReset={searchText ? onClear : undefined}>
+        <ListSearchField
+          id='record-individual-search-input'
+          label='ค้นหานักเรียน'
+          placeholder='ชื่อหรือรหัสนักเรียน'
+          value={searchText}
+          onChange={changeSearch}
+        />
+        <Button
+          id='record-individual-search-button'
+          type='submit'
+          variant='contained'
+          size='small'
+          disabled={!searchText}
+          startIcon={<Magnify />}
+          sx={{ minHeight: { xs: 44, sm: 36 } }}
+        >
+          ค้นหา
+        </Button>
+      </ListFilterBar>
     </Box>
   );
 };

@@ -73,9 +73,9 @@ export const useIndividualRecordSearch = () => {
     setCurrentPage(0);
   };
 
-  const handlePageSizeChange = (newPageSize: number) => {
-    setPageSize(newPageSize);
-    setCurrentPage(0);
+  const handlePaginationChange = (model: { page: number; pageSize: number }) => {
+    setPageSize(model.pageSize);
+    setCurrentPage(model.page);
   };
 
   return {
@@ -87,9 +87,8 @@ export const useIndividualRecordSearch = () => {
     studentId,
     setStudentId,
     currentPage,
-    setCurrentPage,
     pageSize,
-    handlePageSizeChange,
+    handlePaginationChange,
     handleSearch,
     handleClear,
   };
