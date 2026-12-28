@@ -55,6 +55,7 @@ vi.mock('@/@core/components/mui/date-picker-thai', () => ({
 
 interface TestColumn {
   field: string;
+  renderHeader?: () => ReactNode;
   renderCell?: (params: { row: { id: string } }) => ReactNode;
 }
 
@@ -62,6 +63,9 @@ vi.mock('@mui/x-data-grid', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@mui/x-data-grid')>()),
   DataGrid: ({ columns, rows }: { columns: TestColumn[]; rows: { id: string }[] }) => (
     <div>
+      {columns.map((column) => (
+        <span key={column.field}>{column.renderHeader?.()}</span>
+      ))}
       {rows.map((row) => (
         <div key={row.id} data-testid={`row-${row.id}`}>
           {columns.map((column) => (

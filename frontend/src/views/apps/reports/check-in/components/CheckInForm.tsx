@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Box } from '@mui/material';
+import { Box, Card } from '@mui/material';
 
 import type { useCheckInReport } from '@/hooks/features/check-in/useCheckInReport';
 
@@ -29,15 +29,7 @@ const CheckInForm = ({ report }: CheckInFormProps) => {
 
   return (
     <>
-      <Box
-        sx={{
-          flexShrink: 0,
-          px: responsiveConfig.cardPadding,
-          pt: 4,
-          pb: 3,
-          backgroundColor: 'action.hover',
-        }}
-      >
+      <Card id='checkin-main-container-box' sx={{ px: responsiveConfig.cardPadding, pt: 4, pb: 3, mb: 4 }}>
         <CheckInControls
           isMobile={responsiveConfig.isMobile}
           classrooms={report.classrooms}
@@ -59,7 +51,7 @@ const CheckInForm = ({ report }: CheckInFormProps) => {
           onDateChange={report.handleDateChange}
           onSaveCheckIn={report.handleSaveCheckIn}
         />
-      </Box>
+      </Card>
 
       <Box
         sx={{
@@ -67,7 +59,6 @@ const CheckInForm = ({ report }: CheckInFormProps) => {
           minWidth: 0,
           display: 'flex',
           flexDirection: 'column',
-          p: { xs: 2, md: 3 },
         }}
       >
         {responsiveConfig.isMobile && <CheckInViewToggle value={mobileViewMode} onChange={setMobileViewMode} />}

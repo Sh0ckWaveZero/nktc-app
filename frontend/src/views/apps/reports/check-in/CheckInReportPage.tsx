@@ -2,7 +2,6 @@
 
 import { Box, Card, Grid } from '@mui/material';
 
-import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 import { useCheckInReport } from '@/hooks/features/check-in/useCheckInReport';
 
 import CheckInForm from './components/CheckInForm';
@@ -21,31 +20,13 @@ const CheckInReportPage = () => {
           <CheckInPageHeader studentCount={report.currentStudents.length} date={report.selectedDate} />
         </Grid>
         <Grid size={12}>
-          <Card
-            id='checkin-main-container-box'
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              overflow: 'hidden',
-              borderRadius: SHAPE_TOKENS.surface,
-              backgroundColor: 'background.paper',
-            }}
-          >
-            <Box
-              id='checkin-content'
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                backgroundColor: 'background.paper',
-              }}
-            >
-              {canCheckIn ? (
-                <CheckInForm report={report} />
-              ) : (
-                <ClassroomNotice isLoading={classroomLoading} hasError={Boolean(classroomError)} />
-              )}
-            </Box>
-          </Card>
+          {canCheckIn ? (
+            <CheckInForm report={report} />
+          ) : (
+            <Card id='checkin-main-container-box'>
+              <ClassroomNotice isLoading={classroomLoading} hasError={Boolean(classroomError)} />
+            </Card>
+          )}
         </Grid>
       </Grid>
     </Box>

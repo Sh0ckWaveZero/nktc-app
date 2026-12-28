@@ -28,78 +28,58 @@ const ActivityCheckInEntry = () => {
           />
         </Grid>
         <Grid size={12}>
-          <Card
-            id='activity-checkin-main-container-box'
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              backgroundColor: 'background.paper',
-            }}
-          >
-            {/* Content Section */}
-            <Box
-              id='activity-checkin-content'
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                backgroundColor: 'background.paper',
-              }}
-            >
-              {isLoading && students.length === 0 && (
-                <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4 }}>
-                  <Typography>กำลังโหลดข้อมูล...</Typography>
-                </Box>
-              )}
+          <Card id='activity-checkin-main-container-box' sx={{ mb: 4 }}>
+            {isLoading && students.length === 0 && (
+              <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4 }}>
+                <Typography>กำลังโหลดข้อมูล...</Typography>
+              </Box>
+            )}
 
-              {!isLoading && classrooms.length === 0 && (
-                <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4 }}>
-                  <Typography sx={{ color: 'text.secondary' }}>ไม่พบข้อมูลห้องเรียน</Typography>
-                </Box>
-              )}
+            {!isLoading && classrooms.length === 0 && (
+              <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4 }}>
+                <Typography sx={{ color: 'text.secondary' }}>ไม่พบข้อมูลห้องเรียน</Typography>
+              </Box>
+            )}
 
-              {/* Stays visible while loading to prevent layout shift */}
-              {classrooms.length > 0 && (
-                <Box sx={{ flexShrink: 0, p: isMobile ? 3 : 4, pb: 2 }}>
-                  <CheckInControls
-                    isMobile={isMobile}
-                    classrooms={classrooms}
-                    defaultClassroom={classroom}
-                    currentStudentsCount={students.length}
-                    isComplete={entry.isComplete}
-                    loading={isLoading || entry.isSaving}
-                    hasSavedCheckIn={entry.hasSavedCheckIn}
-                    selectedDate={entry.selectedDate}
-                    onDateChange={entry.changeDate}
-                    formSize={isMobile ? 'small' : 'medium'}
-                    inputFontSize={isMobile ? '0.9rem' : '1rem'}
-                    buttonSize='small'
-                    onClassroomChange={entry.changeClassroom}
-                    onSaveCheckIn={entry.save}
-                    activityType={entry.activityType}
-                    onActivityTypeChange={entry.changeActivityType}
-                    activityTypes={ACTIVITY_TYPES}
-                    noteValue={entry.note}
-                    onNoteChange={entry.changeNote}
-                  />
-                </Box>
-              )}
-
-              <Box sx={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
-                <ActivityCheckInDataGrid
-                  students={students}
-                  loading={isLoading}
-                  pageSize={entry.pageSize}
-                  currentPage={entry.currentPage}
-                  presentIds={entry.present}
-                  absentIds={entry.absent}
+            {/* Stays visible while loading to prevent layout shift */}
+            {classrooms.length > 0 && (
+              <Box sx={{ flexShrink: 0, p: isMobile ? 3 : 4, pb: 2 }}>
+                <CheckInControls
+                  isMobile={isMobile}
+                  classrooms={classrooms}
+                  defaultClassroom={classroom}
+                  currentStudentsCount={students.length}
+                  isComplete={entry.isComplete}
+                  loading={isLoading || entry.isSaving}
                   hasSavedCheckIn={entry.hasSavedCheckIn}
-                  onPaginationModelChange={entry.changePagination}
-                  onCellClick={entry.toggleStatus}
-                  onColumnHeaderClick={entry.toggleEveryone}
+                  selectedDate={entry.selectedDate}
+                  onDateChange={entry.changeDate}
+                  formSize={isMobile ? 'small' : 'medium'}
+                  inputFontSize={isMobile ? '0.9rem' : '1rem'}
+                  buttonSize='small'
+                  onClassroomChange={entry.changeClassroom}
+                  onSaveCheckIn={entry.save}
+                  activityType={entry.activityType}
+                  onActivityTypeChange={entry.changeActivityType}
+                  activityTypes={ACTIVITY_TYPES}
+                  noteValue={entry.note}
+                  onNoteChange={entry.changeNote}
                 />
               </Box>
-            </Box>
+            )}
           </Card>
+          <ActivityCheckInDataGrid
+            students={students}
+            loading={isLoading}
+            pageSize={entry.pageSize}
+            currentPage={entry.currentPage}
+            presentIds={entry.present}
+            absentIds={entry.absent}
+            hasSavedCheckIn={entry.hasSavedCheckIn}
+            onPaginationModelChange={entry.changePagination}
+            onCellClick={entry.toggleStatus}
+            onColumnHeaderClick={entry.toggleEveryone}
+          />
         </Grid>
       </Grid>
     </div>
