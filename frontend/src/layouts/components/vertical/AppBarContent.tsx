@@ -1,11 +1,13 @@
 // ** MUI Imports
 import Box from '@mui/material/Box';
+import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import { Settings } from '@/@core/context/settingsContext';
 import ModeToggler from '@/@core/layouts/components/shared-components/ModeToggler';
 import Autocomplete from '@/layouts/components/Autocomplete';
 import { getAppBarTitle } from '@/layouts/components/vertical/app-bar-title';
 import { Menu as MenuIcon, PanelLeft } from '@/@core/components/icon/lucide';
+import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 import { usePathname } from 'next/navigation';
 import Typography from '@mui/material/Typography';
 
@@ -42,7 +44,7 @@ const AppBarContent = (props: Props) => {
             id='menu-toggle-button'
             color='inherit'
             aria-label='เปิดเมนู'
-            sx={{ ml: 1, mr: 1 }}
+            sx={{ ml: -2, mr: 1 }}
             onClick={toggleNavVisibility}
           >
             <MenuIcon />
@@ -53,22 +55,36 @@ const AppBarContent = (props: Props) => {
             color='inherit'
             aria-label={settings.navCollapsed ? 'ขยายเมนู' : 'ย่อเมนู'}
             aria-pressed={settings.navCollapsed}
-            sx={{ ml: 1, mr: 1 }}
+            sx={{ ml: -2, mr: 1 }}
             onClick={() => saveSettings({ ...settings, navCollapsed: !settings.navCollapsed })}
           >
             <PanelLeft />
           </IconButton>
         )}
         {pageTitle !== undefined && (
-          <Typography variant='body2' noWrap sx={{ fontWeight: 600, fontSize: 13, mr: 2 }}>
-            {pageTitle}
-          </Typography>
+          <>
+            <Divider orientation='vertical' flexItem sx={{ height: 16, alignSelf: 'center', ml: 1, mr: 3 }} />
+            <Typography
+              variant='body2'
+              noWrap
+              sx={{ fontWeight: FONT_WEIGHTS.medium, fontSize: TYPE_SCALE.body.size, color: 'text.primary', mr: 2 }}
+            >
+              {pageTitle}
+            </Typography>
+          </>
         )}
       </Box>
       <Box
         id='appbar-actions-right'
         className='actions-right'
-        sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1 }, flexShrink: 0 }}
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: { xs: 0.5, sm: 1 },
+          flexShrink: 0,
+          // ให้ตัวไอคอน ไม่ใช่กรอบปุ่ม ตรงกับขอบเนื้อหา
+          mr: { xs: -3, sm: -2.25 },
+        }}
       >
         <Autocomplete hidden={hidden} />
         <ModeToggler settings={settings} saveSettings={saveSettings} />

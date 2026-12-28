@@ -12,7 +12,7 @@ import { Settings } from '@/@core/context/settingsContext';
 
 // ** Footer Content Component
 import FooterContent from './FooterContent';
-import { CONTENT_MAX_WIDTH } from '@/@core/theme/tokens';
+import { CONTENT_GUTTER, CONTENT_MAX_WIDTH } from '@/@core/theme/tokens';
 
 interface Props {
   settings: Settings;
@@ -51,7 +51,7 @@ const Footer = ({ settings, footerContent: userFooterContent }: Props) => {
         className='footer-content-container'
         sx={{
           py: 4,
-          px: [4, 6],
+          px: [CONTENT_GUTTER.mobile, CONTENT_GUTTER.desktop],
           width: '100%',
           borderTopLeftRadius: 14,
           borderTopRightRadius: 14,

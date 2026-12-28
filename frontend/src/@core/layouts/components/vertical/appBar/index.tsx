@@ -14,7 +14,7 @@ import { Settings } from '@/@core/context/settingsContext';
 
 // ** Util Import
 import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
-import { APP_BAR_HEIGHT, CONTENT_MAX_WIDTH } from '@/@core/theme/tokens';
+import { APP_BAR_HEIGHT, CONTENT_GUTTER, CONTENT_MAX_WIDTH } from '@/@core/theme/tokens';
 
 interface Props {
   hidden: boolean;
@@ -24,24 +24,27 @@ interface Props {
   verticalAppBarContent?: (props?: any) => ReactNode;
 }
 
+// ช่องว่างข้างเมนูของ VerticalLayoutWrapper (หน่วย spacing) ที่แถบด้านบนยื่นออกไปทับ
+const LAYOUT_GAP = 2;
+
 const AppBar = styled(MuiAppBar)<AppBarProps>(({ theme }) => ({
   transition: 'none',
   alignItems: 'center',
   justifyContent: 'center',
-  padding: theme.spacing(0, 2),
+  padding: 0,
   backgroundColor: 'transparent',
   borderBottom: `1px solid ${theme.palette.divider}`,
   color: theme.palette.text.primary,
   minHeight: APP_BAR_HEIGHT.desktop,
   // กินช่องว่างรอบเนื้อหาของ VerticalLayoutWrapper เส้นขอบล่างจึงลากจากเมนูถึงขอบจอ
+  [theme.breakpoints.up('sm')]: { paddingInline: theme.spacing(CONTENT_GUTTER.desktop) },
   [theme.breakpoints.up('md')]: {
     width: 'auto',
-    marginInline: theme.spacing(-2),
-    paddingInline: theme.spacing(4),
+    marginInline: theme.spacing(-LAYOUT_GAP),
+    paddingInline: theme.spacing(CONTENT_GUTTER.desktop + LAYOUT_GAP),
   },
   [theme.breakpoints.down('sm')]: {
-    paddingLeft: theme.spacing(2),
-    paddingRight: theme.spacing(2),
+    paddingInline: theme.spacing(CONTENT_GUTTER.mobile),
     minHeight: APP_BAR_HEIGHT.mobile,
   },
 }));
@@ -91,9 +94,7 @@ const LayoutAppBar = (props: Props) => {
         className='navbar-content-container'
         sx={{
           ...(contentWidth === 'boxed' && {
-            [`@media (min-width:${CONTENT_MAX_WIDTH}px)`]: {
-              maxWidth: `calc(${CONTENT_MAX_WIDTH}px - ${theme.spacing(6)} * 2)`,
-            },
+            maxWidth: `calc(${CONTENT_MAX_WIDTH}px - ${theme.spacing(CONTENT_GUTTER.desktop)} * 2)`,
           }),
         }}
       >
