@@ -4,6 +4,16 @@ const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === 'false',
 });
 
+// Cross-origin origins allowed in development (comma-separated list from .env)
+const allowedDevOrigins = [
+  'localhost',
+  '127.0.0.1',
+  ...(process.env.DEV_ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+];
+
 const nextConfig = {
   // Basic Configuration
   trailingSlash: true,
@@ -11,12 +21,7 @@ const nextConfig = {
   output: process.env.NEXT_STANDALONE === 'false' ? undefined : 'standalone',
 
   // Cross-Origin Configuration for Development
-  allowedDevOrigins: [
-    'app-test.midseelee.com',
-    'localhost',
-    '127.0.0.1',
-    '192.168.100.197',
-  ],
+  allowedDevOrigins,
 
   // Performance & Optimization
   poweredByHeader: false,

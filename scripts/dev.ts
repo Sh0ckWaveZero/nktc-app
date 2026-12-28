@@ -342,11 +342,14 @@ const buildBackendEnv = (
     PORT: String(backendPort),
     HOST: "0.0.0.0",
     HOST_URL: `http://localhost:${backendPort}/api`,
-    DATABASE_URL: `postgresql://${postgresUser}:${postgresPassword}@localhost:${POSTGRES_DEFAULT_PORT}/${postgresDatabase}?schema=public`,
+    DATABASE_URL:
+      backendFileEnv.DATABASE_URL ||
+      `postgresql://${postgresUser}:${postgresPassword}@localhost:${POSTGRES_DEFAULT_PORT}/${postgresDatabase}?schema=public`,
     MINIO_ENDPOINT: "localhost",
     MINIO_PORT: String(SILO_DEFAULT_PORT),
     MINIO_USE_SSL: "false",
-    CORS_DEV_ORIGINS: `http://localhost:${frontendPort}`,
+    CORS_DEV_ORIGINS:
+      backendFileEnv.CORS_DEV_ORIGINS || `http://localhost:${frontendPort}`,
   };
 };
 
@@ -386,6 +389,30 @@ const spawnBunProcess = (
   return child;
 };
 
+/** Regenerates frontend/.env and backend-elysia/.env from the root .env so `bun run dev` is the only command needed after editing it. */
+const syncEnvironmentFiles = (environment: Environment | null): void => {
+  const selectedEnvironment = environment || "local";
+  log(`Syncing ${selectedEnvironment} env files from root .env ...`);
+
+  const result = spawnSync(
+    bunExecutablePath,
+    [
+      join(repoRoot, "scripts", "env.ts"),
+      "--env",
+      selectedEnvironment,
+      "--run",
+      "none",
+    ],
+    { cwd: repoRoot, stdio: "inherit" }
+  );
+
+  if (result.status !== 0) {
+    throw new Error(
+      "Failed to sync env files from root .env; fix the error above, then run `bun run dev` again."
+    );
+  }
+};
+
 const run = async (): Promise<void> => {
   const currentEnvironment = readCurrentEnvironment();
 
@@ -397,6 +424,8 @@ const run = async (): Promise<void> => {
       "Current environment is prod. Use `bun run env` and select local before running dev."
     );
   }
+
+  syncEnvironmentFiles(currentEnvironment);
 
   const frontendPort = await getPreferredFrontendPort();
   const backendPort = await getBackendPort();
