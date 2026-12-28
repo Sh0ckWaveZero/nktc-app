@@ -33,49 +33,24 @@ interface GoodnessSummary {
   rows: GoodnessSummaryRow[];
 }
 
-// Helper function to search students by full name using raw query
-async function findStudentsByFullName(
-  searchTerm: string,
-): Promise<{ id: string }[]> {
-  // Remove extra spaces and normalize
+/** หานักเรียนจากชื่อ ชื่อกับนามสกุล หรือรหัสนักเรียน */
+async function findStudentsByFullName(searchTerm: string): Promise<{ id: string }[]> {
   const normalized = searchTerm.trim().replace(/\s+/g, " ");
+  if (!normalized) return [];
 
-  // Split into terms: "ขุนแผน โพธิ์ใจยัง" → ["ขุนแผน", "โพธิ์ใจยัง"]
-  const terms = normalized.split(" ").filter((term) => term.length > 0);
+  const contains = (value: string) => ({ contains: value, mode: "insensitive" as const });
+  const [firstName, ...lastNameParts] = normalized.split(" ");
+  // คำเดียวอาจเป็นชื่อหรือนามสกุล หลายคำคือชื่อแล้วตามด้วยนามสกุล
+  const account: Prisma.AccountWhereInput =
+    lastNameParts.length === 0
+      ? { OR: [{ firstName: contains(normalized) }, { lastName: contains(normalized) }] }
+      : { firstName: contains(firstName), lastName: contains(lastNameParts.join(" ")) };
 
-  if (terms.length === 0) {
-    return [];
-  }
-
-  // Smart matching:
-  // - If 1 term: search in firstName OR lastName OR studentId
-  // - If 2+ terms: first term → firstName, remaining terms → lastName
-  let conditions: string;
-
-  if (terms.length === 1) {
-    // Single term: search anywhere
-    conditions = `(a."firstName" ILIKE '%${terms[0]}%' OR a."lastName" ILIKE '%${terms[0]}%' OR s."studentId" ILIKE '%${terms[0]}%')`;
-  } else {
-    const firstNameTerm = terms[0];
-    const lastNameTerms = terms.slice(1);
-
-    conditions = `(
-      a."firstName" ILIKE '%${firstNameTerm}%'
-      AND a."lastName" ILIKE '%${lastNameTerms}%'
-    ) OR (
-      s."studentId" ILIKE '%${normalized}%'
-    )`;
-  }
-
-  const result = await prisma.$queryRawUnsafe<Array<{ id: string }>>(
-    `SELECT DISTINCT s.id FROM student s
-     LEFT JOIN "user" u ON s."userId" = u.id
-     LEFT JOIN accounts a ON u.id = a."userId"
-     WHERE ${conditions}
-     LIMIT 50`,
-  );
-
-  return result;
+  return prisma.student.findMany({
+    where: { OR: [{ studentId: contains(normalized) }, { user: { account } }] },
+    select: { id: true },
+    take: 50,
+  });
 }
 
 export abstract class GoodnessService {
@@ -173,7 +148,7 @@ export abstract class GoodnessService {
       const students = await findStudentsByFullName(fullName);
 
       if (students.length > 0) {
-        whereClause.studentId = { in: students.map((s) => s.id) };
+        whereClause.studentKey = { in: students.map((s) => s.id) };
       } else {
         // If no students found, return empty result
         return [];
