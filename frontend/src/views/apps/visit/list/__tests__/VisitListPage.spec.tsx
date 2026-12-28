@@ -27,7 +27,7 @@ vi.mock('@/views/apps/visit/list/VisitDetailDialog', () => ({
   default: () => <div data-testid='visit-detail-dialog' />,
 }));
 vi.mock('@/views/apps/visit/list/VisitFormDialog', () => ({ default: () => <div data-testid='visit-form-dialog' /> }));
-vi.mock('@/@core/components/data-grid/AppListDataGrid', () => ({
+vi.mock('@/@core/components/data-grid/AppDataGrid', () => ({
   default: ({ rows }: { rows: Array<{ id: string; fullName: string }> }) => (
     <div data-testid='visit-list-grid'>
       {rows.map((row) => (

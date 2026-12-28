@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
 import Typography from '@mui/material/Typography';
+import { matchesFacet } from '@/@core/components/list-page/facet.utils';
 import type { PageStat } from '@/@core/components/page-header';
 import VisitImagePreviewCell from '@/views/apps/visit/list/components/visit-image-preview-cell';
 import VisitRowActions from '@/views/apps/visit/list/components/VisitRowActions';
@@ -10,7 +11,7 @@ import { type TeacherVisitStudentRow, useTeacherVisitStudents } from '@/hooks/qu
 import { sortStudentsByStudentId } from '@/utils/student-sort';
 import { AccountGroup, CheckCircleOutline, ClockOutline } from '@/@core/components/icon/lucide';
 
-export type VisitStatusFilter = 'all' | 'recorded' | 'pending';
+export type VisitStatusFilter = ('recorded' | 'pending')[];
 
 export interface ClassroomOption {
   id: string;
@@ -39,16 +40,16 @@ const formatVisitDate = (value: string | Date | null) => {
 export const useVisitList = () => {
   const { user, loading, isInitialized } = useAuth();
 
-  const [selectedClassroomId, setSelectedClassroomId] = useState<string | null>(null);
+  const [selectedClassroomIds, setSelectedClassroomIds] = useState<string[]>([]);
   const [searchValue, setSearchValue] = useState('');
-  const [visitStatusFilter, setVisitStatusFilter] = useState<VisitStatusFilter>('all');
+  const [visitStatusFilter, setVisitStatusFilter] = useState<VisitStatusFilter>([]);
   const [detailRow, setDetailRow] = useState<TeacherVisitStudentRow | null>(null);
   const [selectedRow, setSelectedRow] = useState<TeacherVisitStudentRow | null>(null);
   // Bumped on every open so the form starts fresh, but not on close so the exit transition still plays
   const [recordSession, setRecordSession] = useState(0);
 
-  const handleClassroomChange = useCallback((value: ClassroomOption | null) => {
-    setSelectedClassroomId(value?.id ?? null);
+  const handleClassroomChange = useCallback((value: string[]) => {
+    setSelectedClassroomIds(value);
   }, []);
 
   const handleSearchChange = useCallback((value: string) => {
@@ -108,19 +109,16 @@ export const useVisitList = () => {
   const filteredRows = useMemo(() => {
     const normalizedSearch = searchValue.trim().toLowerCase();
     return sortStudentsByStudentId(advisorStudents).filter((row) => {
-      const matchesClassroom = selectedClassroomId ? row.classroomId === selectedClassroomId : true;
+      const matchesClassroom = matchesFacet(selectedClassroomIds, row.classroomId);
       const matchesSearch =
         !normalizedSearch ||
         [row.studentId, row.fullName, row.classroomName].some((value) =>
           value?.toLowerCase().includes(normalizedSearch),
         );
-      const matchesStatus =
-        visitStatusFilter === 'all' ||
-        (visitStatusFilter === 'recorded' && row.visitStatus === 'recorded') ||
-        (visitStatusFilter === 'pending' && row.visitStatus !== 'recorded');
+      const matchesStatus = matchesFacet(visitStatusFilter, row.visitStatus === 'recorded' ? 'recorded' : 'pending');
       return matchesClassroom && matchesSearch && matchesStatus;
     });
-  }, [advisorStudents, searchValue, selectedClassroomId, visitStatusFilter]);
+  }, [advisorStudents, searchValue, selectedClassroomIds, visitStatusFilter]);
 
   const summaryItems = useMemo<PageStat[]>(() => {
     const recordedCount = filteredRows.filter((row) => row.visitStatus === 'recorded').length;
@@ -209,7 +207,7 @@ export const useVisitList = () => {
     summaryItems,
     columns,
     isGridLoading: loading || isStudentsLoading,
-    selectedClassroomId,
+    selectedClassroomIds,
     searchValue,
     visitStatusFilter,
     handleClassroomChange,

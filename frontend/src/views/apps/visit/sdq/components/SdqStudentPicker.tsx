@@ -1,15 +1,12 @@
 import { useMemo } from 'react';
-import Autocomplete from '@mui/material/Autocomplete';
-import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
-import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
-import { AppTextField } from '@/@core/components/form';
 import { THAI_GRID_PAGINATION } from '@/@core/theme/overrides/dataGrid';
-import AppListDataGrid from '@/@core/components/data-grid/AppListDataGrid';
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
+import FacetFilter from '@/@core/components/list-page/FacetFilter';
+import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
+import ListSearchField from '@/@core/components/list-page/ListSearchField';
 import type { TeacherVisitStudentRow } from '@/hooks/queries/useVisits';
 import ClassificationLabel from '@/views/apps/visit/sdq/components/ClassificationLabel';
 import SdqRowActions from '@/views/apps/visit/sdq/components/SdqRowActions';
@@ -34,8 +31,8 @@ interface SdqStudentPickerProps {
   rows: TeacherVisitStudentRow[];
   loading: boolean;
   classroomOptions: Array<{ id: string; name: string }>;
-  selectedClassroomId: string | null;
-  onClassroomChange: (classroomId: string | null) => void;
+  selectedClassroomIds: string[];
+  onClassroomChange: (classroomIds: string[]) => void;
   searchValue: string;
   onSearchChange: (value: string) => void;
   onAssess: (student: TeacherVisitStudentRow) => void;
@@ -46,7 +43,7 @@ const SdqStudentPicker = ({
   rows,
   loading,
   classroomOptions,
-  selectedClassroomId,
+  selectedClassroomIds,
   onClassroomChange,
   searchValue,
   onSearchChange,
@@ -104,76 +101,44 @@ const SdqStudentPicker = ({
     [onAssess, onShowHistory],
   );
 
-  return (
-    <Card>
-      <CardContent>
-        <Grid container spacing={2.5} sx={{ mb: 3 }}>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Autocomplete
-              id='sdq-classroom-filter'
-              options={classroomOptions}
-              value={classroomOptions.find((option) => option.id === selectedClassroomId) ?? null}
-              onChange={(_, newValue) => onClassroomChange(newValue?.id ?? null)}
-              getOptionLabel={(option) => option.name}
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              renderInput={(params) => (
-                <AppTextField
-                  {...params}
-                  id='sdq-classroom-input'
-                  label='กรองตามห้องเรียน'
-                  placeholder='เลือกห้องเรียน'
-                  size='small'
-                />
-              )}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, md: 8 }}>
-            <AppTextField
-              id='sdq-search-input'
-              label='ค้นหานักเรียน'
-              placeholder='ค้นหาจากรหัสนักเรียน หรือ ชื่อ-นามสกุล...'
-              size='small'
-              value={searchValue}
-              onChange={(event) => onSearchChange(event.target.value)}
-            />
-          </Grid>
-        </Grid>
+  const isFiltered = searchValue !== '' || selectedClassroomIds.length > 0;
 
-        <Box id='sdq-student-datagrid-container' sx={{ pb: 1 }}>
-          <AppListDataGrid
-            autoHeight
-            rows={rows}
-            columns={columns as GridColDef[]}
-            loading={loading}
-            disableRowSelectionOnClick
-            disableColumnMenu
-            getRowHeight={() => 'auto'}
-            pageSizeOptions={[10, 25, 50]}
-            initialState={{
-              pagination: {
-                paginationModel: { pageSize: 10, page: 0 },
-              },
-            }}
-            localeText={{
-              ...THAI_GRID_PAGINATION,
-              noRowsLabel: 'ไม่พบข้อมูลนักเรียน',
-            }}
-            sx={{
-              '& .MuiDataGrid-main': {
-                minHeight: 350,
-              },
-              '& .MuiDataGrid-cell': {
-                px: { xs: 1.5, md: 2.5 },
-                py: 1.5,
-              },
-              '& .MuiDataGrid-columnHeader': {
-                px: { xs: 1.5, md: 2.5 },
-              },
-            }}
-          />
-        </Box>
-      </CardContent>
-    </Card>
+  return (
+    <div>
+      <ListFilterBar
+        id='sdq-student-filters'
+        onReset={
+          isFiltered
+            ? () => {
+                onSearchChange('');
+                onClassroomChange([]);
+              }
+            : undefined
+        }
+      >
+        <ListSearchField
+          id='sdq-search-input'
+          label='ค้นหานักเรียน'
+          placeholder='รหัสนักเรียนหรือชื่อ-นามสกุล'
+          value={searchValue}
+          onChange={onSearchChange}
+        />
+        <FacetFilter
+          id='sdq-classroom-filter'
+          label='ห้องเรียน'
+          options={classroomOptions.map(({ id, name }) => ({ value: id, label: name }))}
+          value={selectedClassroomIds}
+          onChange={onClassroomChange}
+        />
+      </ListFilterBar>
+      <AppDataGrid
+        rows={rows}
+        columns={columns as GridColDef[]}
+        loading={loading}
+        initialState={{ pagination: { paginationModel: { pageSize: 10, page: 0 } } }}
+        localeText={{ ...THAI_GRID_PAGINATION, noRowsLabel: 'ไม่พบข้อมูลนักเรียน' }}
+      />
+    </div>
   );
 };
 

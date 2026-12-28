@@ -31,7 +31,7 @@ vi.mock('@/hooks/queries/useVisits', () => {
   const query = { data: [hoisted.student], isLoading: false, isFetching: false };
   return { useTeacherVisitStudents: () => query, useAddSdqAssessment: () => ({ mutateAsync: hoisted.save }) };
 });
-vi.mock('@/@core/components/data-grid/AppListDataGrid', () => ({
+vi.mock('@/@core/components/data-grid/AppDataGrid', () => ({
   default: ({
     rows,
     columns,

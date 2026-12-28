@@ -2,7 +2,6 @@
 
 import PageHeader from '@/@core/components/page-header';
 import Grid from '@mui/material/Grid';
-import AppListCard from '@/@core/components/list-page/AppListCard';
 import VisitDetailDialog from '@/views/apps/visit/list/VisitDetailDialog';
 import VisitFormDialog from '@/views/apps/visit/list/VisitFormDialog';
 import VisitListCardBody from '@/views/apps/visit/list/components/visit-list-card-body';
@@ -19,7 +18,7 @@ const VisitListPage = () => {
     filteredRows,
     columns,
     isGridLoading,
-    selectedClassroomId,
+    selectedClassroomIds,
     searchValue,
     visitStatusFilter,
     handleClassroomChange,
@@ -44,22 +43,20 @@ const VisitListPage = () => {
         />
       </Grid>
       <Grid size={12}>
-        <AppListCard id='visit-list-card'>
-          <VisitListCardBody
-            isTeacher={isTeacher}
-            hasAdvisorClassrooms={hasAdvisorClassrooms}
-            classroomOptions={classroomOptions}
-            selectedClassroomId={selectedClassroomId}
-            searchValue={searchValue}
-            visitStatusFilter={visitStatusFilter}
-            filteredRows={filteredRows}
-            columns={columns}
-            isGridLoading={isGridLoading}
-            onClassroomChange={handleClassroomChange}
-            onSearchChange={handleSearchChange}
-            onVisitStatusChange={handleVisitStatusChange}
-          />
-        </AppListCard>
+        <VisitListCardBody
+          isTeacher={isTeacher}
+          hasAdvisorClassrooms={hasAdvisorClassrooms}
+          classroomOptions={classroomOptions}
+          selectedClassroomIds={selectedClassroomIds}
+          searchValue={searchValue}
+          visitStatusFilter={visitStatusFilter}
+          filteredRows={filteredRows}
+          columns={columns}
+          isGridLoading={isGridLoading}
+          onClassroomChange={handleClassroomChange}
+          onSearchChange={handleSearchChange}
+          onVisitStatusChange={handleVisitStatusChange}
+        />
       </Grid>
 
       <VisitDetailDialog

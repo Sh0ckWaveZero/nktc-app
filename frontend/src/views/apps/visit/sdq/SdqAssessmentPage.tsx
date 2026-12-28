@@ -93,8 +93,8 @@ const SdqAssessmentPage = () => {
           rows={filters.filteredRows}
           loading={loading || isStudentsLoading}
           classroomOptions={filters.classroomOptions}
-          selectedClassroomId={filters.selectedClassroomId}
-          onClassroomChange={filters.setSelectedClassroomId}
+          selectedClassroomIds={filters.selectedClassroomIds}
+          onClassroomChange={filters.setSelectedClassroomIds}
           searchValue={filters.searchValue}
           onSearchChange={filters.setSearchValue}
           onAssess={assessment.selectStudent}

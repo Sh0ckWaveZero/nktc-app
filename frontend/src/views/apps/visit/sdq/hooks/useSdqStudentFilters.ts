@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
+import { matchesFacet } from '@/@core/components/list-page/facet.utils';
 import type { TeacherVisitStudentRow } from '@/hooks/queries/useVisits';
 import { sortStudentsByStudentId } from '@/utils/student-sort';
 
 export const useSdqStudentFilters = (students: TeacherVisitStudentRow[]) => {
-  const [selectedClassroomId, setSelectedClassroomId] = useState<string | null>(null);
+  const [selectedClassroomIds, setSelectedClassroomIds] = useState<string[]>([]);
   const [searchValue, setSearchValue] = useState('');
 
   const classroomOptions = useMemo(() => {
@@ -26,7 +27,7 @@ export const useSdqStudentFilters = (students: TeacherVisitStudentRow[]) => {
     const sorted = sortStudentsByStudentId(students);
 
     return sorted.filter((row) => {
-      const matchesClassroom = selectedClassroomId ? row.classroomId === selectedClassroomId : true;
+      const matchesClassroom = matchesFacet(selectedClassroomIds, row.classroomId ?? '');
       const matchesSearch =
         !normalizedSearch ||
         [row.studentId, row.fullName, row.classroomName].some((value) =>
@@ -35,13 +36,13 @@ export const useSdqStudentFilters = (students: TeacherVisitStudentRow[]) => {
 
       return matchesClassroom && matchesSearch;
     });
-  }, [students, searchValue, selectedClassroomId]);
+  }, [students, searchValue, selectedClassroomIds]);
 
   return {
     classroomOptions,
     filteredRows,
-    selectedClassroomId,
-    setSelectedClassroomId,
+    selectedClassroomIds,
+    setSelectedClassroomIds,
     searchValue,
     setSearchValue,
   };

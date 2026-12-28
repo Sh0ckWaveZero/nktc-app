@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -11,7 +11,6 @@ const classrooms = [
   { id: 'classroom-1', name: 'ปวช.1/1' },
   { id: 'classroom-2', name: 'ปวช.2/1' },
 ];
-const ALL_CLASSROOMS_NAME = 'ทุกห้องที่รับผิดชอบ';
 
 type TableHeaderProps = ComponentProps<typeof TableHeader>;
 
@@ -22,9 +21,9 @@ const renderHeader = (overrides: Partial<TableHeaderProps> = {}) => {
     <ThemeProvider theme={appTheme}>
       <TableHeader
         classroomOptions={classrooms}
-        selectedClassroomId={null}
+        selectedClassroomIds={[]}
         searchValue=''
-        visitStatusFilter='all'
+        visitStatusFilter={[]}
         onClassroomChange={onClassroomChange}
         onSearchChange={vi.fn()}
         onVisitStatusChange={onVisitStatusChange}
@@ -37,48 +36,33 @@ const renderHeader = (overrides: Partial<TableHeaderProps> = {}) => {
   return { ...view, onClassroomChange, onVisitStatusChange, buildHeader };
 };
 
-const openClassroomPicker = async () => {
-  fireEvent.keyDown(screen.getByRole('combobox', { name: 'ห้องเรียน' }), { key: 'ArrowDown' });
-  return screen.findByRole('option', { name: ALL_CLASSROOMS_NAME });
-};
-
 describe('VisitTableHeader', () => {
-  it('should show the classroom prompt while no classroom is selected', () => {
-    renderHeader();
+  it('should filter by the classroom picked from the menu', async () => {
+    const { onClassroomChange } = renderHeader();
 
-    expect(screen.getByRole('combobox', { name: 'ห้องเรียน' })).toHaveAttribute('placeholder', 'เลือกห้องที่รับผิดชอบ');
+    fireEvent.click(screen.getByRole('button', { name: 'ห้องเรียน' }));
+    fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'ปวช.2/1' }));
+
+    expect(onClassroomChange).toHaveBeenLastCalledWith(['classroom-2']);
   });
 
-  it('should reset the classroom filter from its "all classrooms" entry', async () => {
-    const { onClassroomChange, rerender, buildHeader } = renderHeader();
+  it('should show the selected classroom and go back to every classroom when it is cleared', () => {
+    const { onClassroomChange } = renderHeader({ selectedClassroomIds: ['classroom-1'] });
 
-    fireEvent.click(await openClassroomPicker());
-    expect(onClassroomChange).toHaveBeenLastCalledWith(null);
+    fireEvent.click(screen.getByRole('button', { name: /^ห้องเรียน\s*ปวช\.1\/1$/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'ล้างตัวกรอง' }));
 
-    rerender(buildHeader({ selectedClassroomId: 'classroom-1' }));
-    await openClassroomPicker();
-    fireEvent.click(await screen.findByRole('option', { name: 'ปวช.2/1' }));
-    expect(onClassroomChange).toHaveBeenLastCalledWith(classrooms[1]);
+    expect(onClassroomChange).toHaveBeenLastCalledWith([]);
   });
 
-  it('should keep a real classroom from taking the place of the "all classrooms" entry', async () => {
-    renderHeader({ classroomOptions: [...classrooms, { id: '__all__', name: 'ห้องปลอม' }] });
+  it('should offer a reset only while something is filtered, and clear everything with it', () => {
+    const { onClassroomChange, onVisitStatusChange, rerender, buildHeader } = renderHeader();
+    expect(screen.queryByRole('button', { name: 'รีเซ็ต' })).not.toBeInTheDocument();
 
-    await openClassroomPicker();
+    rerender(buildHeader({ visitStatusFilter: ['recorded'] }));
+    fireEvent.click(screen.getByRole('button', { name: 'รีเซ็ต' }));
 
-    expect(screen.getAllByRole('option', { name: ALL_CLASSROOMS_NAME })).toHaveLength(1);
-    expect(screen.queryByRole('option', { name: 'ห้องปลอม' })).not.toBeInTheDocument();
-  });
-
-  it('should reset the status filter through its "all" option and offer no clear button', () => {
-    const { onVisitStatusChange } = renderHeader({ visitStatusFilter: 'recorded' });
-    const statusBox = screen.getByRole('combobox', { name: 'สถานะบันทึก' }).closest('.MuiInputBase-root') as HTMLElement;
-
-    expect(within(statusBox).getByText('บันทึกแล้ว')).toBeInTheDocument();
-    expect(within(statusBox).queryAllByRole('button', { hidden: true })).toHaveLength(0);
-
-    fireEvent.mouseDown(screen.getByRole('combobox', { name: 'สถานะบันทึก' }));
-    fireEvent.click(screen.getByRole('option', { name: 'ทุกสถานะ' }));
-    expect(onVisitStatusChange).toHaveBeenCalledWith('all');
+    expect(onClassroomChange).toHaveBeenLastCalledWith([]);
+    expect(onVisitStatusChange).toHaveBeenLastCalledWith([]);
   });
 });
