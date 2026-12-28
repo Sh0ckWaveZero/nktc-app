@@ -41,8 +41,8 @@ describe('admin activity reports', () => {
       await screen.findByRole('heading', { name: 'เข้าร่วม' });
       expect(fetchActivity).toHaveBeenLastCalledWith(expect.objectContaining({ activityType: 'CLUB' }));
       expect(screen.queryByRole('heading', { name: 'มาเรียน' })).toBeNull();
-      fireEvent.mouseDown(screen.getByRole('combobox', { name: /ประเภทกิจกรรม/ }));
-      fireEvent.click(await screen.findByRole('option', { name: 'กิจกรรมลูกเสือ' }));
+      fireEvent.click(screen.getByRole('button', { name: /ประเภทกิจกรรม/ }));
+      fireEvent.click(await screen.findByRole('menuitemradio', { name: 'กิจกรรมลูกเสือ' }));
       await waitFor(() =>
         expect(fetchActivity).toHaveBeenLastCalledWith(expect.objectContaining({ activityType: 'SCOUT' })),
       );
@@ -62,9 +62,9 @@ describe('admin activity reports', () => {
           filePrefix: 'admin_activity_checkin_' + period,
         }),
       );
-      fireEvent.click(screen.getByRole('button', { name: 'ล้างตัวกรอง' }));
+      fireEvent.click(screen.getByRole('button', { name: 'รีเซ็ต' }));
       expect(screen.getByRole('status').textContent).toBe('2 ห้อง');
-      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'ไม่พบข้อมูล' } });
+      fireEvent.change(screen.getByRole('textbox', { name: 'ค้นหาห้องหรือแผนก' }), { target: { value: 'ไม่พบข้อมูล' } });
       expect((await screen.findByRole('button', { name: /ดาวน์โหลด Excel/ })).hasAttribute('disabled')).toBe(true);
     },
   );
@@ -90,7 +90,7 @@ describe('admin attendance reports', () => {
       render(<AttendanceReport period={period} />);
       const heading = await screen.findByRole('heading', { name: 'มาเรียน' });
       expect(heading.parentElement?.parentElement?.textContent).toContain('16');
-      fireEvent.change(screen.getByRole('searchbox'), { target: { value: '1/1' } });
+      fireEvent.change(screen.getByRole('textbox', { name: 'ค้นหาห้องหรือแผนก' }), { target: { value: '1/1' } });
       expect(heading.parentElement?.parentElement?.textContent).toContain('8');
       expect(screen.getByRole('status').textContent).toBe('1 ห้อง');
       fireEvent.click(screen.getByRole('button', { name: /ดาวน์โหลด Excel/ }));
@@ -102,7 +102,7 @@ describe('admin attendance reports', () => {
           unit: period === 'daily' ? 'คน' : 'ครั้ง',
         }),
       );
-      fireEvent.click(screen.getByRole('button', { name: 'ล้างตัวกรอง' }));
+      fireEvent.click(screen.getByRole('button', { name: 'รีเซ็ต' }));
       expect(screen.getByRole('status').textContent).toBe('2 ห้อง');
       fireEvent.click(screen.getByRole('button', { name: 'เฉพาะห้องที่ยังไม่ได้เช็กชื่อ' }));
       expect((await screen.findByRole('button', { name: /ดาวน์โหลด Excel/ })).hasAttribute('disabled')).toBe(true);

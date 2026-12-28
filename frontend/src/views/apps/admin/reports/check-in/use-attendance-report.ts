@@ -8,15 +8,17 @@ import { PERIODS, type ReportPeriod } from './report-period';
 import { useReportOutput } from './use-report-output';
 import { useReportPreference } from './use-report-preference';
 
+const NO_SELECTION: string[] = [];
+
 const useReportFilters = (prefix: string) => {
   const [status, setStatus] = useReportPreference<string>(prefix + 'status', '');
   const [sort, setSort] = useReportPreference<string>(prefix + 'sort', 'name');
   const [search, setSearch] = useReportPreference<string>(prefix + 'search', '');
   const [isPendingOnly, setIsPendingOnly] = useReportPreference<boolean>(prefix + 'isPendingOnly', false);
-  const [department, setDepartment] = useReportPreference<string>(prefix + 'department', '');
-  const [year, setYear] = useReportPreference<string>(prefix + 'year', '');
+  const [departments, setDepartments] = useReportPreference<string[]>(prefix + 'departments', NO_SELECTION);
+  const [years, setYears] = useReportPreference<string[]>(prefix + 'years', NO_SELECTION);
   const [expanded, setExpanded] = useReportPreference<string[] | null>(prefix + 'expanded', null);
-  const filters: ReportFilters = { status, sort, search, isPendingOnly, department, year, expanded };
+  const filters: ReportFilters = { status, sort, search, isPendingOnly, departments, years, expanded };
 
   /** เปลี่ยนตัวกรองแล้วให้ระบบเลือกกลุ่มที่ควรเปิดใหม่ */
   const withCollapse =
@@ -31,8 +33,8 @@ const useReportFilters = (prefix: string) => {
     setSort,
     setExpanded,
     setSearch: withCollapse(setSearch),
-    setYear: withCollapse(setYear),
-    setDepartment: withCollapse(setDepartment),
+    setYears: withCollapse(setYears),
+    setDepartments: withCollapse(setDepartments),
     toggleStatus: withCollapse((key: string) => {
       setStatus(status === key ? '' : key);
       setIsPendingOnly(false);
@@ -46,8 +48,8 @@ const useReportFilters = (prefix: string) => {
       setStatus('');
       setSort('name');
       setSearch('');
-      setYear('');
-      setDepartment('');
+      setYears(NO_SELECTION);
+      setDepartments(NO_SELECTION);
       setIsPendingOnly(false);
       setExpanded(null);
     },

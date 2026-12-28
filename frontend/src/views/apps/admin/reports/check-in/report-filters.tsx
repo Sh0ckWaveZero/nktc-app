@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { ArrowUpDown, ChevronsDownUp, ChevronsUpDown, Clock3, FilterX, Hash, Percent } from 'lucide-react';
-import { Badge, Box, IconButton, Menu, MenuItem, TextField, Tooltip, Typography } from '@mui/material';
+import { ArrowUpDown, ChevronsDownUp, ChevronsUpDown, Clock3, Hash, Percent } from 'lucide-react';
+import { Badge, Box, IconButton, Menu, MenuItem, Tooltip, Typography } from '@mui/material';
 
+import FacetFilter from '@/@core/components/list-page/FacetFilter';
+import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
+import ListSearchField from '@/@core/components/list-page/ListSearchField';
 import type { AttendanceReportState } from './use-attendance-report';
 
 const ATTENDANCE_SORTS = [
@@ -113,65 +116,47 @@ const DisplayToggles = ({ report }: { report: AttendanceReportState }) => {
 
 /** แถวค้นหา กรอง และเลือกการแสดงผล */
 const ReportFilters = ({ report }: { report: AttendanceReportState }) => {
-  const { search, year, department, sort } = report.filters;
+  const { search, years: selectedYears, departments: selectedDepartments, sort } = report.filters;
   const { years, departments, summaryRooms, hasFilters } = report.view;
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 3, p: 4 }}>
-      <TextField
-        type='search'
-        size='small'
+    <ListFilterBar
+      id='admin-report-filters'
+      onReset={hasFilters || sort !== 'name' ? report.reset : undefined}
+      tools={
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 3 }}>
+          <Typography role='status' variant='body2' color='text.secondary' sx={{ whiteSpace: 'nowrap' }}>
+            {summaryRooms.length + ' ห้อง'}
+          </Typography>
+          <Box role='group' aria-label='การแสดงผลรายงาน' sx={{ display: 'flex', gap: 1 }}>
+            <SortMenu report={report} />
+            <PendingToggle report={report} />
+            <DisplayToggles report={report} />
+          </Box>
+        </Box>
+      }
+    >
+      <ListSearchField
+        id='admin-report-search'
+        label='ค้นหาห้องหรือแผนก'
         placeholder='ค้นหาห้องหรือแผนก'
-        slotProps={{ htmlInput: { 'aria-label': 'ค้นหาห้องหรือแผนก' } }}
         value={search}
-        onChange={(event) => report.setSearch(event.target.value)}
-        sx={{ flex: { xs: '1 1 100%', sm: '0 1 280px' } }}
+        onChange={report.setSearch}
       />
-      <TextField
-        select
-        size='small'
-        value={year}
-        onChange={(event) => report.setYear(event.target.value)}
-        sx={{ minWidth: 130 }}
-        slotProps={{ select: { displayEmpty: true, SelectDisplayProps: { 'aria-label': 'ชั้นปี' } } }}
-      >
-        <MenuItem value=''>ทุกชั้นปี</MenuItem>
-        {years.map((item) => (
-          <MenuItem key={item} value={item}>
-            {item}
-          </MenuItem>
-        ))}
-      </TextField>
-      <TextField
-        select
-        size='small'
-        value={department}
-        onChange={(event) => report.setDepartment(event.target.value)}
-        sx={{ flex: { xs: '1 1 150px', sm: '0 1 240px' }, minWidth: 0 }}
-        slotProps={{ select: { displayEmpty: true, SelectDisplayProps: { 'aria-label': 'แผนก' } } }}
-      >
-        <MenuItem value=''>ทุกแผนก</MenuItem>
-        {departments.map(([id, name]) => (
-          <MenuItem key={id} value={id}>
-            {name}
-          </MenuItem>
-        ))}
-      </TextField>
-      {(hasFilters || sort !== 'name') && (
-        <Tooltip title='ล้างตัวกรอง' arrow>
-          <IconButton aria-label='ล้างตัวกรอง' onClick={report.reset}>
-            <FilterX size={20} aria-hidden />
-          </IconButton>
-        </Tooltip>
-      )}
-      <Typography role='status' variant='body2' color='text.secondary' sx={{ whiteSpace: 'nowrap', ml: 'auto' }}>
-        {summaryRooms.length + ' ห้อง'}
-      </Typography>
-      <Box role='group' aria-label='การแสดงผลรายงาน' sx={{ display: 'flex', gap: 1 }}>
-        <SortMenu report={report} />
-        <PendingToggle report={report} />
-        <DisplayToggles report={report} />
-      </Box>
-    </Box>
+      <FacetFilter
+        id='admin-report-year-filter'
+        label='ชั้นปี'
+        options={years.map((year) => ({ value: year, label: year }))}
+        value={selectedYears}
+        onChange={report.setYears}
+      />
+      <FacetFilter
+        id='admin-report-department-filter'
+        label='แผนก'
+        options={departments.map(([id, name]) => ({ value: id, label: name }))}
+        value={selectedDepartments}
+        onChange={report.setDepartments}
+      />
+    </ListFilterBar>
   );
 };
 

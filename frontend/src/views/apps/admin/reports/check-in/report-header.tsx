@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Download, Printer, RefreshCw } from 'lucide-react';
-import { Box, Button, IconButton, MenuItem, TextField, Tooltip, Typography } from '@mui/material';
+import { Box, Button, IconButton, Tooltip, Typography } from '@mui/material';
 
+import FacetFilter from '@/@core/components/list-page/FacetFilter';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import { ADMIN_ACTIVITY_TYPES } from '../activity-check-in/report-utils';
 import WeekPicker from './CustomPickersDay';
@@ -150,20 +151,14 @@ const ReportHeader = ({ report }: { report: AttendanceReportState }) => {
         }}
       >
         {isActivity && (
-          <TextField
-            select
-            size='small'
+          <FacetFilter
+            id='admin-report-activity-type'
             label='ประเภทกิจกรรม'
-            value={activityType}
-            sx={{ width: { xs: '100%', sm: 200 } }}
-            onChange={(event) => report.setActivityType(event.target.value)}
-          >
-            {ADMIN_ACTIVITY_TYPES.map((type) => (
-              <MenuItem key={type.value} value={type.value}>
-                {type.label}
-              </MenuItem>
-            ))}
-          </TextField>
+            required
+            options={ADMIN_ACTIVITY_TYPES}
+            value={activityType ? [activityType] : []}
+            onChange={([type]) => report.setActivityType(type)}
+          />
         )}
         <PeriodPicker report={report} />
         <ReportActions report={report} />

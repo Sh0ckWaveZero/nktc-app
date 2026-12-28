@@ -20,7 +20,12 @@ interface ReportContentProps {
 
 const ReportContent = ({ report, onSelect }: ReportContentProps) => {
   const { selectedDate, value, rooms, view, filters } = report;
-  if (!selectedDate) return <Typography sx={{ p: 6 }}>เลือกวันที่เพื่อดูรายงาน</Typography>;
+  if (!selectedDate)
+    return (
+      <Card>
+        <Typography sx={{ p: 6 }}>เลือกวันที่เพื่อดูรายงาน</Typography>
+      </Card>
+    );
   if (value instanceof Error || !value.checkIn) {
     return (
       <Alert
@@ -37,21 +42,25 @@ const ReportContent = ({ report, onSelect }: ReportContentProps) => {
   }
   if (!rooms.length) {
     return (
-      <Typography color='text.secondary' sx={{ p: 8, textAlign: 'center' }}>
-        {value.checkIn.length ? 'ไม่มีห้องที่มีนักเรียนในช่วงที่เลือก' : 'ไม่มีข้อมูลการเช็กชื่อในช่วงที่เลือก'}
-      </Typography>
+      <Card>
+        <Typography color='text.secondary' sx={{ p: 8, textAlign: 'center' }}>
+          {value.checkIn.length ? 'ไม่มีห้องที่มีนักเรียนในช่วงที่เลือก' : 'ไม่มีข้อมูลการเช็กชื่อในช่วงที่เลือก'}
+        </Typography>
+      </Card>
     );
   }
   return (
     <>
       <ReportFilters report={report} />
-      {view.visible.length ? (
-        <ReportTable report={report} onSelect={onSelect} />
-      ) : (
-        <Typography role='status' sx={{ p: 5 }} align='center'>
-          {filters.isPendingOnly ? 'ไม่พบห้องที่ยังไม่ได้เช็กชื่อตามตัวกรองที่เลือก' : 'ไม่พบห้องเรียนตามที่เลือก'}
-        </Typography>
-      )}
+      <Card sx={{ overflow: 'visible' }}>
+        {view.visible.length ? (
+          <ReportTable report={report} onSelect={onSelect} />
+        ) : (
+          <Typography role='status' sx={{ p: 5 }} align='center'>
+            {filters.isPendingOnly ? 'ไม่พบห้องที่ยังไม่ได้เช็กชื่อตามตัวกรองที่เลือก' : 'ไม่พบห้องเรียนตามที่เลือก'}
+          </Typography>
+        )}
+      </Card>
     </>
   );
 };
@@ -96,13 +105,7 @@ const AttendanceReport = ({ period, isActivity = false }: ReportProps) => {
         </Alert>
       )}
       {selectedDate && (loading || rooms.length > 0) && <ReportSummary report={report} />}
-      {loading ? (
-        <ReportSkeleton isActivity={isActivity} />
-      ) : (
-        <Card sx={{ overflow: 'visible' }}>
-          <ReportContent report={report} onSelect={setSelection} />
-        </Card>
-      )}
+      {loading ? <ReportSkeleton isActivity={isActivity} /> : <ReportContent report={report} onSelect={setSelection} />}
     </Box>
   );
 };

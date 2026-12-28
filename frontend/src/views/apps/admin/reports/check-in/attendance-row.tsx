@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Clock3 } from 'lucide-react';
 import { Box, Button, Chip, LinearProgress, Tooltip, Typography } from '@mui/material';
 import { alpha, darken } from '@mui/material/styles';
+import { visuallyHidden } from '@mui/utils';
 
 import { ChevronDown } from '@/@core/components/icon/lucide';
 import type { CheckInClassroom } from '@/types/apps/reportCheckIn';
@@ -121,10 +122,7 @@ const StatusValue = ({
       color={status === 'absent' && count ? 'error.dark' : 'text.primary'}
     >
       {!showPercent && (
-        <Box
-          component='span'
-          sx={{ position: 'absolute', clipPath: 'inset(50%)', width: 1, height: 1, overflow: 'hidden' }}
-        >
+        <Box component='span' sx={visuallyHidden}>
           {title}{' '}
         </Box>
       )}

@@ -1,5 +1,6 @@
 import { Box, Typography } from '@mui/material';
 
+import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 import { AttendanceGroup, AttendanceRow } from './attendance-row';
 import { rowStyle, type EntrySelection } from './report-config';
 import type { AttendanceReportState } from './use-attendance-report';
@@ -20,12 +21,18 @@ const ReportTable = ({ report, onSelect }: ReportTableProps) => {
           ...rowStyle(isActivity),
           display: { xs: 'none', md: 'grid' },
           py: 3,
-          bgcolor: 'background.paper',
+          bgcolor: 'customColors.tableHeaderBg',
+          borderRadius: 'var(--shape-surface, 8px) var(--shape-surface, 8px) 0 0',
           position: 'sticky',
           top: 'var(--navbar-height, 64px)',
           zIndex: 2,
-          borderBlock: 1,
+          borderBottom: 1,
           borderColor: 'divider',
+          '& .MuiTypography-root': {
+            color: 'text.primary',
+            fontSize: TYPE_SCALE.label.size,
+            fontWeight: FONT_WEIGHTS.medium,
+          },
         }}
       >
         <Typography variant='body2' sx={{ pl: 1 }}>

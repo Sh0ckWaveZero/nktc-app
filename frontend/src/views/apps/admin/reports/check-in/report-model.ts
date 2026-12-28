@@ -1,10 +1,13 @@
+import { matchesFacet } from '@/@core/components/list-page/facet.utils';
 import type { CheckInClassroom } from '@/types/apps/reportCheckIn';
 import type { ReportStatuses } from './report-config';
 
 export interface ReportFilters {
   search: string;
-  year: string;
-  department: string;
+  /** รายการว่างคือทุกชั้นปี */
+  years: string[];
+  /** รายการว่างคือทุกแผนก */
+  departments: string[];
   status: string;
   sort: string;
   isPendingOnly: boolean;
@@ -48,7 +51,7 @@ export const getReportRooms = (rooms: CheckInClassroom[] = []): CheckInClassroom
 
 /** จัดกลุ่ม กรอง และเรียงห้อง ให้การ์ด ตาราง และไฟล์ส่งออกใช้ห้องชุดเดียวกัน */
 export const buildReportView = (rooms: CheckInClassroom[], filters: ReportFilters, statuses: ReportStatuses) => {
-  const { year, department, isPendingOnly, expanded } = filters;
+  const { isPendingOnly, expanded } = filters;
   const query = normalize(filters.search);
   const selectedStatus = statuses.find(([key]) => key === filters.status);
   const groups = groupRooms(rooms, levelOf);
@@ -59,11 +62,11 @@ export const buildReportView = (rooms: CheckInClassroom[], filters: ReportFilter
   const matches = (room: CheckInClassroom): boolean =>
     (!isPendingOnly || !room.checkInDate) &&
     (!selectedStatus || room[selectedStatus[0]] > 0) &&
-    (!department || departmentKey(room) === department) &&
+    matchesFacet(filters.departments, departmentKey(room)) &&
     normalize((room.name ?? '') + departmentName(room)).includes(query);
 
   const visible = years.flatMap((level) => {
-    if (year && year !== level) return [];
+    if (!matchesFacet(filters.years, level)) return [];
     const group = (groups.get(level) ?? []).filter(matches).sort(compareRooms(filters.sort));
     if (!group.length) return [];
     const byDepartment = groupRooms(group, departmentKey);
@@ -76,8 +79,8 @@ export const buildReportView = (rooms: CheckInClassroom[], filters: ReportFilter
 
   const summaryRooms = visible.flatMap(({ sections }) => sections.flatMap((section) => section.rooms));
   const levels = visible.flatMap(({ level, sections }) => [level, ...sections.map((section) => section.key)]);
-  const isNarrowed = Boolean(query || department || isPendingOnly || selectedStatus);
-  const defaultOpen = isNarrowed ? levels : [year].filter(Boolean);
+  const isNarrowed = Boolean(query || filters.departments.length || isPendingOnly || selectedStatus);
+  const defaultOpen = isNarrowed ? levels : filters.years;
   const openLevels: ReadonlySet<string> = new Set(expanded ?? defaultOpen);
 
   return {
@@ -90,10 +93,13 @@ export const buildReportView = (rooms: CheckInClassroom[], filters: ReportFilter
     allOpen: levels.length > 0 && levels.every((key) => openLevels.has(key)),
     total: summaryRooms.reduce((sum, room) => sum + room.total, 0),
     checkedCount: summaryRooms.filter((room) => room.checkInDate).length,
-    hasFilters: isNarrowed || Boolean(year),
+    hasFilters: isNarrowed || filters.years.length > 0,
     scopeLabel: [
-      year,
-      departments.find(([id]) => id === department)?.[1],
+      filters.years.join(', '),
+      departments
+        .filter(([id]) => filters.departments.includes(id))
+        .map(([, name]) => name)
+        .join(', '),
       filters.search.trim(),
       selectedStatus?.[1],
       isPendingOnly && 'ยังไม่ได้เช็กชื่อ',

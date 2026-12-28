@@ -37,7 +37,7 @@ const parse = <T extends Preference>(raw: string | null, initial: T): T => {
   try {
     const saved: unknown = JSON.parse(raw ?? 'null');
     const isValid =
-      initial === null
+      initial === null || Array.isArray(initial)
         ? Array.isArray(saved) && saved.every((item) => typeof item === 'string')
         : typeof saved === typeof initial;
     return isValid ? (saved as T) : initial;
