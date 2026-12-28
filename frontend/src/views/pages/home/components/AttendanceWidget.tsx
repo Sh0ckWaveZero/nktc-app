@@ -7,16 +7,13 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import { FlagOutline } from '@/@core/components/icon/lucide';
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
 import DashboardWidget from '@/@core/components/dashboard/DashboardWidget';
 import PeriodHeader from '@/@core/components/dashboard/PeriodHeader';
 import SegmentedControl from '@/@core/components/dashboard/SegmentedControl';
+import { CONTROL_DENSITY } from '@/@core/theme/tokens';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 import WidgetHeader from '@/@core/components/dashboard/WidgetHeader';
 import WidgetMessage from '@/@core/components/dashboard/WidgetMessage';
@@ -28,12 +25,51 @@ import {
   getStatusRows,
   getStatusShares,
 } from '../admin-home.utils';
+import type { GridColDef } from '@mui/x-data-grid';
 import type { TermStatisticsResponse } from '@/hooks/queries/useStatistics';
 
 const PillBarsChart = dynamic(() => import('@/@core/components/dashboard/PillBarsChart'), {
   ssr: false,
   loading: () => <Skeleton variant='rounded' sx={{ height: { xs: 224, sm: 256 } }} />,
 });
+
+const STATUS_COLUMNS: GridColDef<ReturnType<typeof getStatusShares>[number]>[] = [
+  {
+    field: 'label',
+    headerName: 'สถานะ',
+    flex: 1,
+    minWidth: 96,
+    sortable: false,
+    renderCell: ({ row }) => (
+      <>
+        <Box
+          component='span'
+          aria-hidden
+          sx={{ width: 8, height: 8, borderRadius: SHAPE_TOKENS.circle, bgcolor: `${row.color}.main`, mr: 1.5 }}
+        />
+        {row.label}
+      </>
+    ),
+  },
+  {
+    field: 'value',
+    headerName: 'จำนวน',
+    width: 96,
+    align: 'right',
+    headerAlign: 'right',
+    sortable: false,
+    valueFormatter: (value: number) => formatCount(value),
+  },
+  {
+    field: 'share',
+    headerName: 'สัดส่วน',
+    width: 96,
+    align: 'right',
+    headerAlign: 'right',
+    sortable: false,
+    valueFormatter: (value: number) => `${value.toFixed(1)}%`,
+  },
+];
 
 interface AttendanceWidgetProps {
   statistics?: TermStatisticsResponse;
@@ -113,7 +149,7 @@ const AttendanceWidget = ({ statistics, showReportLink }: AttendanceWidgetProps)
           ]}
         />
       </Stack>
-      <Box sx={{ height: { xs: 224, sm: 256 } }}>
+      <Box sx={view === 'daily' ? { height: { xs: 224, sm: 256 } } : undefined}>
         {view === 'daily' ? (
           dailyBars.length > 0 ? (
             <PillBarsChart
@@ -140,61 +176,16 @@ const AttendanceWidget = ({ statistics, showReportLink }: AttendanceWidgetProps)
                 <Box key={row.id} sx={{ width: `${row.share}%`, bgcolor: `${row.color}.main` }} />
               ))}
             </Box>
-            <Box sx={{ overflowX: 'auto' }}>
-              <Table size='small'>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>
-                      <Typography component='span' variant='caption'>
-                        สถานะ
-                      </Typography>
-                    </TableCell>
-                    <TableCell align='right'>
-                      <Typography component='span' variant='caption'>
-                        จำนวน
-                      </Typography>
-                    </TableCell>
-                    <TableCell align='right'>
-                      <Typography component='span' variant='caption'>
-                        สัดส่วน
-                      </Typography>
-                    </TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {statusShares.map((row) => (
-                    <TableRow key={row.id}>
-                      <TableCell>
-                        <Typography component='span' variant='body2'>
-                          <Box
-                            component='span'
-                            aria-hidden
-                            sx={{
-                              width: 8,
-                              height: 8,
-                              borderRadius: SHAPE_TOKENS.circle,
-                              bgcolor: `${row.color}.main`,
-                              mr: 1.5,
-                              display: 'inline-block',
-                            }}
-                          />
-                          {row.label}
-                        </Typography>
-                      </TableCell>
-                      <TableCell align='right'>
-                        <Typography component='span' variant='body2' sx={{ fontVariantNumeric: 'tabular-nums' }}>
-                          {formatCount(row.value)}
-                        </Typography>
-                      </TableCell>
-                      <TableCell align='right'>
-                        <Typography component='span' variant='body2' sx={{ fontVariantNumeric: 'tabular-nums' }}>
-                          {`${row.share.toFixed(1)}%`}
-                        </Typography>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+            {/* The grid measures itself wrong, and leaves an empty strip, unless its parent is a flex column */}
+            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+              <AppDataGrid
+                rows={statusShares}
+                columns={STATUS_COLUMNS}
+                disableCards
+                hideFooter
+                rowHeight={CONTROL_DENSITY.table.row}
+                getRowHeight={() => null}
+              />
             </Box>
           </>
         )}
