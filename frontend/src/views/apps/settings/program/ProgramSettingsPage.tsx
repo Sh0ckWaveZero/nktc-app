@@ -2,10 +2,9 @@
 
 import { useMemo, useState } from 'react';
 
-import Grid from '@mui/material/Grid';
-import MenuItem from '@mui/material/MenuItem';
-
-import { AppFilterTextField } from '@/@core/components/form';
+import { matchesFacet } from '@/@core/components/list-page/facet.utils';
+import FacetFilter from '@/@core/components/list-page/FacetFilter';
+import ListSearchField from '@/@core/components/list-page/ListSearchField';
 import ProgramDeleteDialog from '@/components/dialogs/ProgramDeleteDialog';
 import { authConfig } from '@/configs/auth';
 import {
@@ -40,8 +39,8 @@ const toExportRow = (program: ProgramItem) => ({
 
 const ProgramSettingsPage = () => {
   const [searchText, setSearchText] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [departmentFilter, setDepartmentFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>([]);
+  const [departmentFilter, setDepartmentFilter] = useState<string[]>([]);
 
   const { data: programs = [], isLoading } = usePrograms();
   const { data: departments = [] } = useDepartments();
@@ -66,47 +65,39 @@ const ProgramSettingsPage = () => {
       (program) =>
         matchesSearchText(normalizedSearch, [program.name, program.programId, program.description]) &&
         matchesStatusFilter(program.status, statusFilter) &&
-        (departmentFilter === 'all' || program.departmentId === departmentFilter),
+        matchesFacet(departmentFilter, program.departmentId),
     );
   }, [departmentFilter, programs, searchText, statusFilter]);
+
+  const isFiltered = Boolean(searchText) || statusFilter.length > 0 || departmentFilter.length > 0;
+  const resetFilters = () => {
+    setSearchText('');
+    setStatusFilter([]);
+    setDepartmentFilter([]);
+  };
 
   return (
     <>
       <SettingsListCard
         entity={PROGRAM_ENTITY}
+        onResetFilters={isFiltered ? resetFilters : undefined}
         filters={
           <>
-            <Grid size={{ xs: 12, md: 5, lg: 3.6 }}>
-              <AppFilterTextField
-                id='program-search'
-                fullWidth
-                label='ค้นหาสาขา'
-                placeholder='พิมพ์ชื่อสาขาหรือรหัส'
-                value={searchText}
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 3.5, lg: 3 }}>
-              <AppFilterTextField
-                id='program-department-filter'
-                select
-                fullWidth
-                label='แผนก'
-                placeholder='แผนก'
-                value={departmentFilter}
-                onChange={(event) => setDepartmentFilter(event.target.value)}
-              >
-                <MenuItem value='all'>ทุกแผนก</MenuItem>
-                {departments.map((department) => (
-                  <MenuItem key={department.id} value={department.id}>
-                    {department.name}
-                  </MenuItem>
-                ))}
-              </AppFilterTextField>
-            </Grid>
-            <Grid size={{ xs: 12, md: 3.5, lg: 3 }}>
-              <StatusFilterField id='program-status-filter' value={statusFilter} onChange={setStatusFilter} />
-            </Grid>
+            <ListSearchField
+              id='program-search'
+              label='ค้นหาสาขา'
+              placeholder='พิมพ์ชื่อสาขาหรือรหัส'
+              value={searchText}
+              onChange={setSearchText}
+            />
+            <FacetFilter
+              id='program-department-filter'
+              label='แผนก'
+              options={departments.map(({ id, name }) => ({ value: id, label: name }))}
+              value={departmentFilter}
+              onChange={setDepartmentFilter}
+            />
+            <StatusFilterField id='program-status-filter' value={statusFilter} onChange={setStatusFilter} />
           </>
         }
         tools={

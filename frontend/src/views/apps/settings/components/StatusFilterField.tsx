@@ -1,8 +1,6 @@
 'use client';
 
-import MenuItem from '@mui/material/MenuItem';
-
-import { AppFilterTextField } from '@/@core/components/form';
+import FacetFilter from '@/@core/components/list-page/FacetFilter';
 
 import { STATUS_OPTIONS, type StatusFilter } from '../settings.utils';
 
@@ -13,21 +11,13 @@ interface StatusFilterFieldProps {
 }
 
 const StatusFilterField = ({ id, value, onChange }: StatusFilterFieldProps) => (
-  <AppFilterTextField
+  <FacetFilter
     id={id}
-    select
-    fullWidth
     label='สถานะ'
-    placeholder='สถานะ'
+    options={STATUS_OPTIONS}
     value={value}
-    onChange={(event) => onChange(event.target.value as StatusFilter)}
-  >
-    {STATUS_OPTIONS.map((option) => (
-      <MenuItem key={option.value} value={option.value}>
-        {option.label}
-      </MenuItem>
-    ))}
-  </AppFilterTextField>
+    onChange={(next) => onChange(next as StatusFilter)}
+  />
 );
 
 export default StatusFilterField;

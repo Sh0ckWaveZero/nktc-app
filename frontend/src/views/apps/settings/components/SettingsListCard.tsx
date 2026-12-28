@@ -2,13 +2,10 @@
 
 import PageHeader from '@/@core/components/page-header';
 import type { ReactNode } from 'react';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
 import Grid from '@mui/material/Grid';
-import Typography from '@mui/material/Typography';
 import type { GridColDef, GridValidRowModel } from '@mui/x-data-grid';
-import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
-import { AppSettingsDataGrid } from '@/@core/components/data-grid/AppListDataGrid';
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
+import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
 import { ListAddButton } from '@/@core/components/toolbar';
 import type { SettingsEntity } from '../settings.utils';
 import { OfficeBuilding, BookOpenVariant, GoogleClassroom } from '@/@core/components/icon/lucide';
@@ -21,9 +18,11 @@ const ENTITY_ICONS: Record<SettingsEntity['key'], ReactNode> = {
 
 interface SettingsListCardProps {
   entity: SettingsEntity;
-  /** Grid items holding the filter fields. */
+  /** ListSearchField and FacetFilter items for the filter bar. */
   filters: ReactNode;
-  /** The page's tools unit (a ListToolsMenu with its hidden file input) placed in the last filter cell. */
+  /** Clears every filter. Pass it only while something is filtered. */
+  onResetFilters?: () => void;
+  /** The page's tools unit (a ListToolsMenu with its hidden file input) placed at the end of the filter bar. */
   tools?: ReactNode;
   rows: GridValidRowModel[];
   totalCount: number;
@@ -32,12 +31,10 @@ interface SettingsListCardProps {
   onAdd: () => void;
 }
 
-// แถวเครื่องมือบนจอกลางจะอยู่แถวของตัวเอง จึงประหยัดพื้นที่ และแถวเดียวกับช่องกรองตั้งแต่ lg (จอ 1200 ขึ้นไป)
-const TOOLS_CELL_SIZE = { xs: 12, md: 12, lg: 2.4 } as const;
-
 const SettingsListCard = ({
   entity,
   filters,
+  onResetFilters,
   tools,
   rows,
   totalCount,
@@ -60,45 +57,22 @@ const SettingsListCard = ({
       />
     </Grid>
     <Grid size={12}>
-      <Card>
-        <CardContent>
-          <Grid container spacing={3} sx={{ mb: 5 }}>
-            {filters}
-            {tools && (
-              <Grid
-                id={`${entity.key}-tools-filter`}
-                size={TOOLS_CELL_SIZE}
-                sx={{ display: 'flex', alignItems: 'center', justifyContent: { xs: 'stretch', md: 'flex-end' } }}
-              >
-                {tools}
-              </Grid>
-            )}
-          </Grid>
-
-          <Typography variant='body2' sx={{ mb: 2 }}>
-            แสดง {rows.length} จาก {totalCount} รายการ
-          </Typography>
-          <AppSettingsDataGrid
-            autoHeight
-            rows={rows}
-            columns={columns}
-            loading={loading}
-            getRowHeight={() => 'auto'}
-            disableRowSelectionOnClick
-            disableColumnMenu
-            hideFooterSelectedRowCount
-            slots={{
-              noRowsOverlay: CustomNoRowsOverlay,
-            }}
-            initialState={{
-              pagination: {
-                paginationModel: { page: 0, pageSize: 10 },
-              },
-            }}
-            pageSizeOptions={[10, 25, 50]}
-          />
-        </CardContent>
-      </Card>
+      <ListFilterBar id={`${entity.key}-filter-bar`} onReset={onResetFilters} tools={tools}>
+        {filters}
+      </ListFilterBar>
+      <AppDataGrid
+        autoHeight
+        rows={rows}
+        columns={columns}
+        loading={loading}
+        hideFooterSelectedRowCount
+        card={{ subtitle: [] }}
+        initialState={{
+          pagination: {
+            paginationModel: { page: 0, pageSize: 10 },
+          },
+        }}
+      />
     </Grid>
   </Grid>
 );

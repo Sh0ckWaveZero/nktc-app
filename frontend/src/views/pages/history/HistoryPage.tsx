@@ -4,8 +4,7 @@ import PageHeader from '@/@core/components/page-header';
 import React, { useCallback, useState } from 'react';
 import { Box, Card, CardHeader, Skeleton, Tooltip, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid';
-import { DataGrid, GridColDef } from '@mui/x-data-grid';
-import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
+import { GridColDef } from '@mui/x-data-grid';
 import { useAuth } from '@/hooks/useAuth';
 import { useAuditLogs } from '@/hooks/queries/useUser';
 import type { AuditLog } from '@/types/apps/userTypes';
@@ -165,38 +164,23 @@ const HistoryPage = () => {
         <PageHeader icon={<History />} color='secondary' title='ประวัติการใช้งาน' />
       </Grid>
       <Grid size={12}>
-        <Card>
-          {isLoading ? (
+        {isLoading ? (
+          <Card>
             <TableSkeleton />
-          ) : (
-            <AppDataGrid
-              columns={columns}
-              rows={auditLogs}
-              getRowId={(row) => row.id}
-              autoHeight
-              disableColumnMenu
-              disableRowSelectionOnClick
-              paginationMode='server'
-              rowCount={total}
-              paginationModel={{ page, pageSize }}
-              onPaginationModelChange={handlePaginationChange}
-              pageSizeOptions={[5, 10, 20, 50]}
-              rowHeight={56}
-              slots={{
-                noRowsOverlay: CustomNoRowsOverlay,
-              }}
-              sx={{
-                border: 'none',
-                '& .MuiDataGrid-row:hover': {
-                  bgcolor: 'action.hover',
-                },
-                '& .MuiDataGrid-cell': {
-                  alignItems: 'center',
-                },
-              }}
-            />
-          )}
-        </Card>
+          </Card>
+        ) : (
+          <AppDataGrid
+            columns={columns}
+            rows={auditLogs}
+            getRowId={(row) => row.id}
+            autoHeight
+            paginationMode='server'
+            rowCount={total}
+            paginationModel={{ page, pageSize }}
+            onPaginationModelChange={handlePaginationChange}
+            pageSizeOptions={[5, 10, 20, 50]}
+          />
+        )}
       </Grid>
     </Grid>
   );

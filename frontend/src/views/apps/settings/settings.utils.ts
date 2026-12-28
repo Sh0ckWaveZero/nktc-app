@@ -1,3 +1,5 @@
+import { matchesFacet } from '@/@core/components/list-page/facet.utils';
+
 export interface SettingsEntity {
   /** Used in element ids and file names. */
   key: 'classroom' | 'department' | 'program';
@@ -5,10 +7,9 @@ export interface SettingsEntity {
   fullLabel: string;
 }
 
-export type StatusFilter = 'all' | 'active' | 'inactive';
+export type StatusFilter = ('active' | 'inactive')[];
 
-export const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
-  { value: 'all', label: 'ทุกสถานะ' },
+export const STATUS_OPTIONS: { value: StatusFilter[number]; label: string }[] = [
   { value: 'active', label: 'เปิดใช้งาน' },
   { value: 'inactive', label: 'ปิดใช้งาน' },
 ];
@@ -32,7 +33,7 @@ export const isActiveStatus = (status?: string | null) => status !== 'inactive';
 export const getStatusLabel = (status?: string | null) => (isActiveStatus(status) ? 'เปิดใช้งาน' : 'ปิดใช้งาน');
 
 export const matchesStatusFilter = (status: string | null | undefined, filter: StatusFilter) =>
-  filter === 'all' || isActiveStatus(status) === (filter === 'active');
+  matchesFacet(filter, isActiveStatus(status) ? 'active' : 'inactive');
 
 /** `normalizedSearch` must already be trimmed and lower-cased. An empty search matches everything. */
 export const matchesSearchText = (normalizedSearch: string, fields: readonly (string | null | undefined)[]) =>

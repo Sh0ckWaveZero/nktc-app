@@ -1,3 +1,4 @@
+import { matchesFacet } from '@/@core/components/list-page/facet.utils';
 import type { ClassroomItem } from '@/hooks/queries/useClassrooms';
 
 import { matchesSearchText, matchesStatusFilter, type StatusFilter } from '../settings.utils';
@@ -5,24 +6,23 @@ import { matchesSearchText, matchesStatusFilter, type StatusFilter } from '../se
 export interface ClassroomFilterValues {
   searchText: string;
   status: StatusFilter;
-  departmentId: string;
-  programId: string;
-  levelId: string;
+  departmentIds: string[];
+  programIds: string[];
+  levelIds: string[];
 }
 
 export const DEFAULT_CLASSROOM_FILTERS: ClassroomFilterValues = {
   searchText: '',
-  status: 'all',
-  departmentId: 'all',
-  programId: 'all',
-  levelId: 'all',
+  status: [],
+  departmentIds: [],
+  programIds: [],
+  levelIds: [],
 };
 
 /** A classroom belongs to a program or level directly or through its level-classroom links. */
-const matchesLinkedId = (classroom: ClassroomItem, key: 'programId' | 'levelId', filter: string) =>
-  filter === 'all' ||
-  classroom[key] === filter ||
-  classroom.levelClassrooms?.some((levelClassroom) => levelClassroom[key] === filter) === true;
+const matchesLinkedId = (classroom: ClassroomItem, key: 'programId' | 'levelId', selected: string[]) =>
+  matchesFacet(selected, classroom[key]) ||
+  classroom.levelClassrooms?.some((levelClassroom) => matchesFacet(selected, levelClassroom[key])) === true;
 
 export const filterClassrooms = (classrooms: readonly ClassroomItem[], filters: ClassroomFilterValues) => {
   const normalizedSearch = filters.searchText.trim().toLowerCase();
@@ -38,8 +38,8 @@ export const filterClassrooms = (classrooms: readonly ClassroomItem[], filters: 
         classroom.level?.levelName,
       ]) &&
       matchesStatusFilter(classroom.status, filters.status) &&
-      (filters.departmentId === 'all' || classroom.departmentId === filters.departmentId) &&
-      matchesLinkedId(classroom, 'programId', filters.programId) &&
-      matchesLinkedId(classroom, 'levelId', filters.levelId),
+      matchesFacet(filters.departmentIds, classroom.departmentId) &&
+      matchesLinkedId(classroom, 'programId', filters.programIds) &&
+      matchesLinkedId(classroom, 'levelId', filters.levelIds),
   );
 };

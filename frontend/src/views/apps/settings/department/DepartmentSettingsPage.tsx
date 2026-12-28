@@ -2,9 +2,7 @@
 
 import { useMemo, useState } from 'react';
 
-import Grid from '@mui/material/Grid';
-
-import { AppFilterTextField } from '@/@core/components/form';
+import ListSearchField from '@/@core/components/list-page/ListSearchField';
 import DepartmentDeleteDialog from '@/components/dialogs/DepartmentDeleteDialog';
 import { authConfig } from '@/configs/auth';
 import {
@@ -35,7 +33,7 @@ const toExportRow = (department: DepartmentItem) => ({
 
 const DepartmentSettingsPage = () => {
   const [searchText, setSearchText] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>([]);
 
   const { data: departments = [], isLoading } = useDepartments();
 
@@ -61,25 +59,27 @@ const DepartmentSettingsPage = () => {
     );
   }, [departments, searchText, statusFilter]);
 
+  const isFiltered = Boolean(searchText) || statusFilter.length > 0;
+  const resetFilters = () => {
+    setSearchText('');
+    setStatusFilter([]);
+  };
+
   return (
     <>
       <SettingsListCard
         entity={DEPARTMENT_ENTITY}
+        onResetFilters={isFiltered ? resetFilters : undefined}
         filters={
           <>
-            <Grid size={{ xs: 12, md: 8, lg: 6 }}>
-              <AppFilterTextField
-                id='department-search'
-                fullWidth
-                label='ค้นหาแผนก'
-                placeholder='พิมพ์ชื่อแผนกหรือรหัส'
-                value={searchText}
-                onChange={(event) => setSearchText(event.target.value)}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 4, lg: 3.6 }}>
-              <StatusFilterField id='department-status-filter' value={statusFilter} onChange={setStatusFilter} />
-            </Grid>
+            <ListSearchField
+              id='department-search'
+              label='ค้นหาแผนก'
+              placeholder='พิมพ์ชื่อแผนกหรือรหัส'
+              value={searchText}
+              onChange={setSearchText}
+            />
+            <StatusFilterField id='department-status-filter' value={statusFilter} onChange={setStatusFilter} />
           </>
         }
         tools={

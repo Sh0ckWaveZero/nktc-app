@@ -61,12 +61,14 @@ const ClassroomSettingsPage = () => {
   });
   const promotion = useClassroomPromotion();
 
+  const isFiltered = Object.values(filters).some((value) => value.length > 0);
   const filteredClassrooms = useMemo(() => filterClassrooms(classrooms, filters), [classrooms, filters]);
 
   return (
     <>
       <SettingsListCard
         entity={CLASSROOM_ENTITY}
+        onResetFilters={isFiltered ? () => setFilters(DEFAULT_CLASSROOM_FILTERS) : undefined}
         filters={
           <ClassroomFilters
             filters={filters}
