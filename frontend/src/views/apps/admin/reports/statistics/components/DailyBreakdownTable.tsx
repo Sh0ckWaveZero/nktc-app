@@ -1,127 +1,79 @@
 'use client';
 
-import { useMemo, useState, type ChangeEvent } from 'react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  Chip,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TablePagination,
-  TableRow,
-  Typography,
-} from '@mui/material';
+import { useMemo } from 'react';
+import { Box, Stack, Typography } from '@mui/material';
+import type { GridColDef } from '@mui/x-data-grid';
 
+import { TableEmptyState } from '@/@core/components/check-in/CustomNoRowsOverlay';
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
+import { FONT_WEIGHTS } from '@/@core/theme/tokens';
 import type { DailyBreakdownDatum } from '@/hooks/queries/useStatistics';
 
 import { formatThaiShortDate, formatThaiWeekday } from '../statistics-format.utils';
+import { FOLLOW_UP_BELOW_RATE } from '../statistics-page.utils';
 
-const FOLLOW_UP_BELOW_RATE = 75;
+const COUNT_COLUMNS = [
+  { field: 'present', headerName: 'มา' },
+  { field: 'late', headerName: 'สาย' },
+  { field: 'leave', headerName: 'ลา' },
+  { field: 'absent', headerName: 'ขาด' },
+  { field: 'internship', headerName: 'ฝึกงาน' },
+  { field: 'checkedRecords', headerName: 'เช็คชื่อรวม' },
+];
 
-interface DailyBreakdownTableProps {
-  dailyData: DailyBreakdownDatum[];
-}
+const columns: GridColDef<DailyBreakdownDatum>[] = [
+  {
+    field: 'date',
+    headerName: 'วันที่',
+    flex: 1.2,
+    minWidth: 150,
+    renderCell: ({ row }) => (
+      <Box sx={{ py: 1.5 }}>
+        <Typography sx={{ fontWeight: FONT_WEIGHTS.medium }}>{formatThaiShortDate(row.date)}</Typography>
+        <Typography variant='caption'>{formatThaiWeekday(row.date)}</Typography>
+      </Box>
+    ),
+  },
+  ...COUNT_COLUMNS.map((column): GridColDef<DailyBreakdownDatum> => ({
+    ...column,
+    flex: 0.7,
+    minWidth: 90,
+    align: 'right',
+    headerAlign: 'right',
+    valueFormatter: (value: number) => value.toLocaleString('th-TH'),
+  })),
+  {
+    field: 'attendanceRate',
+    headerName: 'อัตราเข้าแถว',
+    flex: 1.4,
+    minWidth: 200,
+    align: 'right',
+    headerAlign: 'right',
+    renderCell: ({ row }) => (
+      <Stack direction='row' sx={{ flexWrap: 'wrap', gap: 2, alignItems: 'center' }}>
+        {row.attendanceRate < FOLLOW_UP_BELOW_RATE && <StatusBadge tone='error' label='ต้องติดตาม' />}
+        <span>{row.attendanceRate.toFixed(2)}%</span>
+      </Stack>
+    ),
+  },
+];
 
-const DailyBreakdownTable = ({ dailyData }: DailyBreakdownTableProps) => {
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+const NoCheckIns = () => <TableEmptyState text='ยังไม่มีการเช็คชื่อในช่วงวันที่นี้' />;
 
-  const currentRows = useMemo(
-    () => dailyData.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
-    [dailyData, page, rowsPerPage],
-  );
-
-  const handleChangePage = (_event: unknown, nextPage: number) => {
-    setPage(nextPage);
-  };
-
-  const handleChangeRowsPerPage = (event: ChangeEvent<HTMLInputElement>) => {
-    setRowsPerPage(Number(event.target.value));
-    setPage(0);
-  };
+const DailyBreakdownTable = ({ dailyData }: { dailyData: DailyBreakdownDatum[] }) => {
+  const newestFirst = useMemo(() => dailyData.toReversed(), [dailyData]);
 
   return (
-    <Card>
-      <CardHeader title='สถิติรายวัน' />
-      <CardContent sx={{ pt: 0 }}>
-        <TableContainer>
-          <Table sx={{ minWidth: 980 }}>
-            <TableHead>
-              <TableRow>
-                <TableCell>วันที่</TableCell>
-                <TableCell align='center'>มาเข้าแถว</TableCell>
-                <TableCell align='center'>ขาด</TableCell>
-                <TableCell align='center'>สาย</TableCell>
-                <TableCell align='center'>ลา</TableCell>
-                <TableCell align='center'>ฝึกงาน</TableCell>
-                <TableCell align='center'>เช็คชื่อรวม</TableCell>
-                <TableCell align='center'>อัตราเข้าแถว</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {currentRows.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={8} align='center' sx={{ py: 8 }}>
-                    <Typography
-                      sx={{
-                        color: 'text.secondary',
-                      }}
-                    >
-                      ไม่พบข้อมูลรายวันในช่วงวันที่นี้
-                    </Typography>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                currentRows.map((row) => (
-                  <TableRow key={row.date} hover>
-                    <TableCell>
-                      <Typography sx={{ fontWeight: 500 }}>{formatThaiShortDate(row.date)}</Typography>
-                      <Typography variant='caption' sx={{ color: 'text.secondary' }}>
-                        {formatThaiWeekday(row.date)}
-                      </Typography>
-                    </TableCell>
-                    <TableCell align='center'>{row.present.toLocaleString()}</TableCell>
-                    <TableCell align='center'>{row.absent.toLocaleString()}</TableCell>
-                    <TableCell align='center'>{row.late.toLocaleString()}</TableCell>
-                    <TableCell align='center'>{row.leave.toLocaleString()}</TableCell>
-                    <TableCell align='center'>{row.internship.toLocaleString()}</TableCell>
-                    <TableCell align='center'>
-                      {row.checkedRecords.toLocaleString()} จาก {row.totalStudents.toLocaleString()} คน
-                    </TableCell>
-                    <TableCell align='center'>
-                      <Stack direction='row' spacing={2} sx={{ alignItems: 'center', justifyContent: 'center' }}>
-                        <span>{row.attendanceRate.toFixed(2)}%</span>
-                        {row.attendanceRate < FOLLOW_UP_BELOW_RATE ? (
-                          <Chip label='ต้องติดตาม' color='error' size='small' />
-                        ) : null}
-                      </Stack>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
-
-        <TablePagination
-          rowsPerPageOptions={dailyData.length === 0 ? [] : [10, 25, 50]}
-          component='div'
-          count={dailyData.length}
-          rowsPerPage={rowsPerPage}
-          page={page}
-          onPageChange={handleChangePage}
-          onRowsPerPageChange={handleChangeRowsPerPage}
-          labelRowsPerPage={dailyData.length === 0 ? '' : 'แสดง'}
-          labelDisplayedRows={({ from, to, count }) => `${from}-${to} จาก ${count}`}
-          sx={{ mt: 1 }}
-        />
-      </CardContent>
-    </Card>
+    <AppDataGrid
+      aria-label='สถิติการเช็คชื่อรายวัน'
+      rows={newestFirst}
+      columns={columns as GridColDef[]}
+      getRowId={(row) => row.date}
+      initialState={{ pagination: { paginationModel: { page: 0, pageSize: 10 } } }}
+      slots={{ noRowsOverlay: NoCheckIns }}
+      card={{ title: 'date', subtitle: [], trailing: 'attendanceRate' }}
+    />
   );
 };
 
