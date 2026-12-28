@@ -1,4 +1,7 @@
-import type { DailyBreakdownDatum, TeacherActivityDetail } from '@/hooks/queries/useStatistics';
+import { formatThaiDate } from '@/@core/components/mui/date-picker-thai/utils';
+import type { PillBarDatum } from '@/@core/components/dashboard/PillBarsChart';
+import type { LabelledBarTone } from '@/@core/components/dashboard/LabelledBars';
+import type { DailyBreakdownDatum, StudentCheckInTotals, TeacherActivityDetail } from '@/hooks/queries/useStatistics';
 import type { AdminVisitSummaryRow } from '@/hooks/queries/useVisits';
 
 const HIGHLIGHT_LIMIT = 5;
@@ -74,3 +77,44 @@ export const getRecentVisitRows = (visitRows: readonly AdminVisitSummaryRow[]) =
         new Date(getAdminVisitRecordedAt(right)).getTime() - new Date(getAdminVisitRecordedAt(left)).getTime(),
     )
     .slice(0, HIGHLIGHT_LIMIT);
+
+export interface StudentStatusRow {
+  id: keyof StudentCheckInTotals;
+  label: string;
+  value: number;
+  color: LabelledBarTone;
+}
+
+export interface StudentStatusShareRow extends StudentStatusRow {
+  share: number;
+}
+
+const STUDENT_STATUSES: { id: keyof StudentCheckInTotals; label: string; color: LabelledBarTone }[] = [
+  { id: 'present', label: 'มา', color: 'success' },
+  { id: 'late', label: 'สาย', color: 'warning' },
+  { id: 'leave', label: 'ลา', color: 'info' },
+  { id: 'absent', label: 'ขาด', color: 'error' },
+  { id: 'internship', label: 'ฝึกงาน', color: 'secondary' },
+];
+
+export const getStatusRows = (totals?: StudentCheckInTotals): StudentStatusRow[] =>
+  STUDENT_STATUSES.map(({ id, label, color }) => ({ id, label, color, value: totals?.[id] ?? 0 }));
+
+export const getStatusShares = (totals?: StudentCheckInTotals): StudentStatusShareRow[] => {
+  const rows = getStatusRows(totals);
+  const total = rows.reduce((sum, row) => sum + row.value, 0);
+
+  return rows.map((row) => ({ ...row, share: total > 0 ? Math.round((row.value / total) * 10000) / 100 : 0 }));
+};
+
+export const getInactiveTeachers = (teachers: readonly TeacherActivityDetail[], limit: number): TeacherActivityDetail[] =>
+  teachers.filter((teacher) => !teacher.isActive).slice(0, limit);
+
+export const getNameInitial = (name: string): string => Array.from(name.trim())[0] ?? '';
+
+export const getDailyBars = (dailyBreakdown: readonly DailyBreakdownDatum[]): PillBarDatum[] =>
+  dailyBreakdown.map((datum) => {
+    const day = new Date(`${datum.date}T00:00:00`);
+
+    return { label: String(day.getDate()), title: formatThaiDate(day), value: datum.attendanceRate };
+  });

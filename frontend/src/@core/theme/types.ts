@@ -1,6 +1,12 @@
-import type { PaletteColor, PaletteColorOptions } from '@mui/material/styles';
+import type { CSSProperties, PaletteColor, PaletteColorOptions } from '@mui/material/styles';
 
 declare module '@mui/material/styles' {
+  interface TypographyVariants {
+    metric: CSSProperties;
+  }
+  interface TypographyVariantsOptions {
+    metric?: CSSProperties;
+  }
   interface Palette {
     customColors: {
       dark: string;
@@ -28,6 +34,12 @@ declare module '@mui/material/styles' {
       headerText?: string;
     };
     other?: PaletteColorOptions;
+  }
+}
+
+declare module '@mui/material/Typography' {
+  interface TypographyPropsVariantOverrides {
+    metric: true;
   }
 }
 

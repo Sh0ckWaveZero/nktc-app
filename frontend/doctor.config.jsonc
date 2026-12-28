@@ -2,9 +2,10 @@
   "ignore": {
     "overrides": [
       {
-        // TermStatisticsPage loads both files through next/dynamic, so recharts is already
+        // TermStatisticsPage and AttendanceWidget load these files through next/dynamic, so recharts is already
         // split out of the page bundle. The rule only looks at the import statement.
         "files": [
+          "src/@core/components/dashboard/PillBarsChart.tsx",
           "src/views/apps/admin/reports/statistics/components/DailyAttendanceChart.tsx",
           "src/views/apps/admin/reports/statistics/components/SharePieChart.tsx"
         ],

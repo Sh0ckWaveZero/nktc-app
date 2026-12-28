@@ -4,33 +4,52 @@ import type { ReactNode } from 'react';
 import { useContext, useMemo } from 'react';
 import NextLink from 'next/link';
 import Alert from '@mui/material/Alert';
-import Grid from '@mui/material/Grid';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Skeleton from '@mui/material/Skeleton';
-import Typography from '@mui/material/Typography';
+import Stack from '@mui/material/Stack';
+import DashboardHeader from '@/@core/components/dashboard/DashboardHeader';
 import { formatDateForAPI, formatThaiDate, getStartOfMonth } from '@/@core/components/mui/date-picker-thai/utils';
+import {
+  AccountSchool,
+  ChartBar,
+  ClipboardCheckOutline,
+  FlagOutline,
+  GoogleClassroom,
+  HumanMaleBoard,
+} from '@/@core/components/icon/lucide';
+import { formatFullDateThai } from '@/utils/datetime';
 import { apiConfig } from '@/configs/api';
 import { useAuth } from '@/hooks/useAuth';
 import { useTermStatistics } from '@/hooks/queries/useStatistics';
 import { useAdminVisitSummaryReport } from '@/hooks/queries/useVisits';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
-import { getErrorMessage, getRecentVisitRows, getTeacherHighlights } from './admin-home.utils';
-import AdminOverviewCard from './components/AdminOverviewCard';
-import RecentVisitsCard from './components/RecentVisitsCard';
-import TeacherHighlightsCard from './components/TeacherHighlightsCard';
-import PageHeader from '@/@core/components/page-header';
-import CustomAvatar from '@/@core/components/mui/avatar';
-import Card from '@mui/material/Card';
-import CardActionArea from '@mui/material/CardActionArea';
-import Box from '@mui/material/Box';
-import { FlagOutline, ClipboardCheckOutline, GoogleClassroom, AccountSchool, HumanMaleBoard, ViewDashboardOutline, ChartBar } from '@/@core/components/icon/lucide';
+import { getErrorMessage, getInactiveTeachers, getRecentVisitRows, getTeacherHighlights } from './admin-home.utils';
+import { getGreeting } from './greeting.utils';
+import AttendanceWidget from './components/AttendanceWidget';
+import HomeVisitsWidget from './components/HomeVisitsWidget';
+import QuickActionTiles from './components/QuickActionTiles';
+import TeacherCheckInWidget from './components/TeacherCheckInWidget';
+import TeachersToFollowUpWidget from './components/TeachersToFollowUpWidget';
+import TopTeachersWidget from './components/TopTeachersWidget';
 
 interface AdminQuickAction {
   id: string;
+  title: string;
   path: string;
   subject: string;
-  title: string;
   icon: ReactNode;
+  placement: 'header' | 'tiles';
+  variant?: 'outlined' | 'contained';
 }
+
+const FOLLOW_UP_LIMIT = 6;
+
+const GRID_SX = {
+  display: 'grid',
+  gap: { xs: 3, md: 4 },
+  gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(3, minmax(0, 1fr))' },
+} as const;
 
 const QUICK_ACTIONS: AdminQuickAction[] = [
   {
@@ -39,6 +58,8 @@ const QUICK_ACTIONS: AdminQuickAction[] = [
     title: 'สถิติการใช้งานระบบ',
     path: '/apps/admin/reports/statistics',
     subject: 'admin-statistics-page',
+    placement: 'header',
+    variant: 'outlined',
   },
   {
     id: 'check-in-daily',
@@ -46,6 +67,8 @@ const QUICK_ACTIONS: AdminQuickAction[] = [
     title: 'รายงานเสาธงรายวัน',
     path: '/apps/admin/reports/check-in/daily',
     subject: 'admin-report-check-in-page',
+    placement: 'header',
+    variant: 'contained',
   },
   {
     id: 'activity-daily',
@@ -53,6 +76,7 @@ const QUICK_ACTIONS: AdminQuickAction[] = [
     title: 'รายงานกิจกรรมรายวัน',
     path: '/apps/admin/reports/activity-check-in/daily',
     subject: 'admin-activity-check-in-page',
+    placement: 'tiles',
   },
   {
     id: 'classroom-settings',
@@ -60,6 +84,7 @@ const QUICK_ACTIONS: AdminQuickAction[] = [
     title: 'จัดการห้องเรียน',
     path: '/apps/settings/classroom',
     subject: 'setting-system-page',
+    placement: 'tiles',
   },
   {
     id: 'student-list',
@@ -67,6 +92,7 @@ const QUICK_ACTIONS: AdminQuickAction[] = [
     title: 'ข้อมูลนักเรียน',
     path: '/apps/student/list',
     subject: 'student-page',
+    placement: 'tiles',
   },
   {
     id: 'teacher-list',
@@ -74,24 +100,18 @@ const QUICK_ACTIONS: AdminQuickAction[] = [
     title: 'ข้อมูลครูและบุคลากร',
     path: '/apps/teacher/list',
     subject: 'teacher-page',
+    placement: 'tiles',
   },
 ];
 
 const AdminHomeSkeleton = () => (
-  <Grid container spacing={{ xs: 4, md: 6 }}>
-    <Grid size={12}>
-      <Skeleton variant='rounded' height={64} />
-    </Grid>
-    <Grid size={12}>
-      <Skeleton variant='rounded' height={210} />
-    </Grid>
-    <Grid size={{ xs: 12, lg: 6 }}>
-      <Skeleton variant='rounded' height={360} />
-    </Grid>
-    <Grid size={{ xs: 12, lg: 6 }}>
-      <Skeleton variant='rounded' height={360} />
-    </Grid>
-  </Grid>
+  <Stack sx={{ gap: { xs: 4, md: 6 } }}>
+    <Skeleton variant='rounded' height={48} />
+    <Skeleton variant='rounded' height={36} />
+    <Skeleton variant='rounded' height={440} />
+    <Skeleton variant='rounded' height={320} />
+    <Skeleton variant='rounded' height={88} />
+  </Stack>
 );
 
 const AdminHomePage = () => {
@@ -130,7 +150,15 @@ const AdminHomePage = () => {
   );
   const recentVisitRows = useMemo(() => getRecentVisitRows(visitRows), [visitRows]);
 
-  const quickActions = QUICK_ACTIONS.filter((item) => ability.can('read', item.subject));
+  const greeting = getGreeting(endDate);
+  const todayLabel = formatFullDateThai(endDate);
+  const fullName = `${user?.account?.firstName ?? ''} ${user?.account?.lastName ?? ''}`.trim();
+
+  const allowedActions = QUICK_ACTIONS.filter((item) => ability.can('read', item.subject));
+  const headerActions = allowedActions.filter((item) => item.placement === 'header');
+  const tileActions = allowedActions
+    .filter((item) => item.placement === 'tiles')
+    .map(({ id, title, path, icon }) => ({ id, title, path, icon }));
 
   const statisticsErrorMessage = statisticsError
     ? getErrorMessage(statisticsError, 'ไม่สามารถโหลดสถิติการใช้งานระบบได้')
@@ -142,93 +170,74 @@ const AdminHomePage = () => {
   }
 
   return (
-    <Grid container spacing={{ xs: 4, md: 6 }} id='admin-home-page'>
-      <Grid size={12}>
-        <PageHeader
-          title={`สวัสดี${user?.account?.firstName ? ` ${user.account.firstName}` : ''}`}
-          icon={<ViewDashboardOutline />}
-          facts={[
-            'ภาพรวมวิทยาลัย',
-            `${formatThaiDate(startDate)} ถึง ${formatThaiDate(endDate)}`,
-            apiConfig.educationYears && `ปีการศึกษา ${apiConfig.educationYears}`,
-          ]}
-        />
-      </Grid>
-
-      {statisticsErrorMessage && (
-        <Grid size={12}>
-          <Alert severity='error'>{statisticsErrorMessage}</Alert>
-        </Grid>
-      )}
-
-      {visitErrorMessage && (
-        <Grid size={12}>
-          <Alert severity='warning'>{visitErrorMessage}</Alert>
-        </Grid>
-      )}
-
-      <Grid size={12}>
-        <AdminOverviewCard
-          statistics={statistics}
-          visitTeacherCount={visitError || isLoadingVisits ? null : visitTeacherCount}
-        />
-      </Grid>
-
-      {quickActions.length > 0 && (
-        <Grid size={12}>
-          <Box
-            component='nav'
-            aria-label='เมนูลัด'
-            sx={{
-              display: 'grid',
-              gap: { xs: 3, md: 4 },
-              gridTemplateColumns: {
-                xs: 'repeat(2, minmax(0, 1fr))',
-                sm: 'repeat(3, minmax(0, 1fr))',
-                xl: 'repeat(3, minmax(0, 1fr))',
-              },
-            }}
+    <Box id='admin-home-page' sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 4, md: 6 } }}>
+      <DashboardHeader
+        id='admin-home-header'
+        title={`${greeting} ${fullName}`.trim()}
+        description={[
+          todayLabel,
+          `${formatThaiDate(startDate)} ถึง ${formatThaiDate(endDate)}`,
+          apiConfig.educationYears && `ปีการศึกษา ${apiConfig.educationYears}`,
+        ]}
+        actions={headerActions.map((item) => (
+          <Button
+            key={item.id}
+            id={`admin-home-header-action-${item.id}`}
+            component={NextLink}
+            href={item.path}
+            variant={item.variant}
+            size='small'
+            startIcon={item.icon}
           >
-            {quickActions.map((item) => (
-              <Card key={item.id}>
-                <CardActionArea
-                  id={`admin-home-quick-action-${item.id}`}
-                  component={NextLink}
-                  href={item.path}
-                  sx={{
-                    height: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'flex-start',
-                    gap: 3,
-                    p: 4,
-                  }}
-                >
-                  <CustomAvatar
-                    aria-hidden
-                    skin='light'
-                    variant='rounded'
-                    color='primary'
-                    sx={{ width: 40, height: 40 }}
-                  >
-                    {item.icon}
-                  </CustomAvatar>
-                  <Typography sx={{ fontWeight: 500, lineHeight: 1.4 }}>{item.title}</Typography>
-                </CardActionArea>
-              </Card>
-            ))}
-          </Box>
-        </Grid>
-      )}
+            {item.title}
+          </Button>
+        ))}
+      />
 
-      <Grid size={{ xs: 12, lg: 6 }}>
-        <TeacherHighlightsCard teachers={teacherHighlights} />
-      </Grid>
+      {statisticsErrorMessage && <Alert severity='error'>{statisticsErrorMessage}</Alert>}
 
-      <Grid size={{ xs: 12, lg: 6 }}>
-        <RecentVisitsCard rows={recentVisitRows} isLoading={isLoadingVisits} isError={Boolean(visitErrorMessage)} />
-      </Grid>
-    </Grid>
+      {visitErrorMessage && <Alert severity='warning'>{visitErrorMessage}</Alert>}
+
+      <Box sx={GRID_SX}>
+        <Box sx={{ gridColumn: { lg: 'span 2', xl: 'span 2' }, minWidth: 0 }}>
+          <AttendanceWidget
+            statistics={statistics}
+            showReportLink={ability.can('read', 'admin-report-check-in-page')}
+          />
+        </Box>
+        <Box
+          sx={{
+            display: 'grid',
+            gap: { xs: 3, md: 4 },
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))', xl: 'minmax(0, 1fr)' },
+            minWidth: 0,
+          }}
+        >
+          <TeacherCheckInWidget teacherStats={statistics?.teacherUsageStats} />
+          <HomeVisitsWidget
+            rows={recentVisitRows}
+            visitTeacherCount={visitError || isLoadingVisits ? null : visitTeacherCount}
+            isLoading={isLoadingVisits}
+            isError={Boolean(visitErrorMessage)}
+            showReportLink={ability.can('read', 'admin-visit-report-page')}
+          />
+        </Box>
+      </Box>
+
+      <Box sx={GRID_SX}>
+        <Box sx={{ gridColumn: { lg: 'span 2', xl: 'span 2' }, minWidth: 0 }}>
+          <TeachersToFollowUpWidget
+            teachers={getInactiveTeachers(statistics?.teacherUsageStats.teacherActivityDetails ?? [], FOLLOW_UP_LIMIT)}
+            count={statistics?.teacherUsageStats.inactiveTeachers ?? 0}
+            dateRangeText={`${formatThaiDate(startDate)} ถึง ${formatThaiDate(endDate)}`}
+            showStatisticsLink={ability.can('read', 'admin-statistics-page')}
+          />
+        </Box>
+        <TopTeachersWidget teachers={teacherHighlights} />
+      </Box>
+
+      {tileActions.length > 0 && <QuickActionTiles actions={tileActions} />}
+    </Box>
   );
 };
 

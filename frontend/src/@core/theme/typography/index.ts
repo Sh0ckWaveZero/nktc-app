@@ -15,6 +15,8 @@ const Typography = (theme: Theme) => {
     fontWeightRegular: FONT_WEIGHTS.regular,
     fontWeightMedium: FONT_WEIGHTS.medium,
     fontWeightBold: FONT_WEIGHTS.bold,
+    // metric ไม่อยู่ในชุด variant ดีฟอลต์ของ MUI จึงต้องตั้ง fontFamily เอง
+    metric: { ...heading('metric'), fontFamily: FONT_STACKS.default, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' },
     h1: { ...heading('display'), letterSpacing: '-0.035em' },
     h2: { ...heading('display'), letterSpacing: '-0.025em' },
     h3: { ...heading('pageTitle'), letterSpacing: '-0.02em' },

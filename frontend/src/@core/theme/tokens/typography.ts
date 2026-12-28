@@ -32,6 +32,7 @@ export const isFontFamilyPreference = (value: unknown): value is FontFamilyPrefe
 export const FONT_WEIGHTS = { regular: 400, medium: 500, semibold: 600, bold: 700 } as const;
 
 export const TYPE_SCALE = {
+  metric: { size: '1.75rem', weight: FONT_WEIGHTS.semibold, lineHeight: 1.2 },
   display: { size: '1.375rem', weight: FONT_WEIGHTS.semibold, lineHeight: 1.25 },
   pageTitle: { size: '1.25rem', weight: FONT_WEIGHTS.semibold, lineHeight: 1.35 },
   sectionTitle: { size: '1.125rem', weight: FONT_WEIGHTS.semibold, lineHeight: 1.45 },
