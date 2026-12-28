@@ -6,6 +6,11 @@ import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 const OUTLINE_ALPHA = { light: 0.6, dark: 0.45 } as const;
 const OUTLINE_HOVER_ALPHA_BUMP = 0.1;
 
+// MUI places the resting label for its own 56px/40px fields, so it has to be re-centred for the CONTROL_DENSITY heights.
+const restingLabelTransform = (fieldHeight: number) => `translate(14px, calc((${fieldHeight}px - 1lh) / 2)) scale(1)`;
+// A multiline label lines up with the first row of text, which keeps MUI's padding.
+const RESTING_LABEL = '&.MuiInputLabel-outlined:not(.MuiInputLabel-shrink):not(:has(+ .MuiInputBase-multiline))';
+
 const input = (theme: Theme) => {
   const outlineAlpha = OUTLINE_ALPHA[theme.palette.mode];
   const outlineHoverAlpha = outlineAlpha + OUTLINE_HOVER_ALPHA_BUMP;
@@ -28,6 +33,13 @@ const input = (theme: Theme) => {
           fontFamily: theme.typography.fontFamily,
           fontSize: TYPE_SCALE.label.size,
           lineHeight: TYPE_SCALE.label.lineHeight,
+          [RESTING_LABEL]: {
+            transform: restingLabelTransform(CONTROL_DENSITY.field.regular),
+            '&.MuiInputLabel-sizeSmall': { transform: restingLabelTransform(CONTROL_DENSITY.field.compact) },
+            [theme.breakpoints.down('sm')]: {
+              '&, &.MuiInputLabel-sizeSmall': { transform: restingLabelTransform(CONTROL_DENSITY.field.mobile) },
+            },
+          },
         },
       },
     },

@@ -4,8 +4,9 @@ import { alpha, styled } from '@mui/material/styles';
 import { CONTROL_DENSITY } from '@/@core/theme/tokens';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
-// The filter fields need JSX for their wrappers, so they live in a .tsx file and are re-exported here.
+// The filter fields and the text field need JSX for their wrappers, so they live in .tsx files and are re-exported here.
 export { AppFilterAutocomplete, AppFilterFormControl, AppFilterSelect, AppFilterTextField } from './filter-fields';
+export { default as AppTextField } from './text-field';
 
 // ─── Style helpers ─────────────────────────────────────────────────────────────
 

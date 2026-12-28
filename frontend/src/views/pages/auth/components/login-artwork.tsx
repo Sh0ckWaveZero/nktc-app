@@ -34,7 +34,7 @@ const LoginArtwork = ({ settings: draftSettings, preview = false }: LoginArtwork
           position: 'absolute',
           [corner]: 0,
           [corner === 'top' ? 'left' : 'right']: 0,
-          width: preview ? '48%' : { xs: 'min(42vw, 21dvh)', sm: 'min(43vw, 70vh)' },
+          width: preview ? '48%' : { xs: 'min(42vw, 21dvh)', sm: 'min(43vw, 70vh, 640px)' },
           transform: corner === 'bottom' ? 'rotate(180deg)' : undefined,
           opacity: { xs: 0.55, sm: 1 },
         }}

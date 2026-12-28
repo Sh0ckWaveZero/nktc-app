@@ -16,7 +16,6 @@
 | Route | กลุ่ม/สิทธิ์ | Implementation | Tests | Visual desktop / mobile |
 |---|---|---|---|---|
 | `/login` | guest | shared + page | — | screenshot captured / screenshot captured |
-| `/forgot-password` | guest | shared + page | — | not run / not run |
 | `/register` | guest | shared + page | — | not run / not run |
 | `/acl` | ACL `acl-page` | shared | — | not run / not run |
 | `/apps/admin/reports/activity-check-in/daily` | admin report ACL | shared + page | `admin/reports` unit specs only | not run / not run |

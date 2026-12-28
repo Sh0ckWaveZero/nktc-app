@@ -1,12 +1,11 @@
 'use client';
 
 // ** React Imports
-import { useState, type MouseEvent, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import { useState, type MouseEvent, useCallback, useSyncExternalStore } from 'react';
 
 // ** MUI Components
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import CardContent from '@mui/material/CardContent';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -15,6 +14,7 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { styled, useTheme } from '@mui/material/styles';
 import MuiCard, { type CardProps } from '@mui/material/Card';
+import { AppTextField } from '@/@core/components/form';
 
 // ** Form & Validation
 import { useForm } from 'react-hook-form';
@@ -32,13 +32,13 @@ import { authConfig } from '@/configs/auth';
 import OtpInput from '@/@core/components/otp-input/otp-input';
 import { authClient } from '@/libs/better-auth/client';
 import { exchangeBetterAuthSession } from '@/libs/better-auth/exchange-session';
-import { toast } from 'react-toastify';
 
 // ** Components
 import CredentialsForm from './components/CredentialsForm';
 import LoginArtwork from './components/login-artwork';
 import LoginGlobalStyles from './components/LoginGlobalStyles';
 import { VALIDATION_SCHEMA, type LoginFormData } from './utils/loginSchema';
+import { resolveReturnUrl } from './utils/resolve-return-url';
 
 // ** Constants
 const DEFAULT_VALUES: LoginFormData = {
@@ -46,21 +46,10 @@ const DEFAULT_VALUES: LoginFormData = {
   password: '',
 };
 
-const TOAST_MESSAGES = {
-  loading: 'กำลังเข้าสู่ระบบ\u2026',
-  success: 'เข้าสู่ระบบสำเร็จ',
-  error: 'เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบชื่อผู้ใช้และรหัสผ่าน',
-  mfaError: 'รหัสยืนยันไม่ถูกต้องหรือหมดอายุ',
-  passkeyError: 'ไม่สามารถเข้าสู่ระบบด้วย Passkey ได้',
-} as const;
-
-const TOAST_OPTIONS = {
-  position: 'top-right' as const,
-  autoClose: 3000,
-  hideProgressBar: false,
-  closeOnClick: true,
-  pauseOnHover: true,
-  draggable: true,
+const ERROR_MESSAGES = {
+  credentials: 'เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบชื่อผู้ใช้งานและรหัสผ่าน',
+  mfa: 'รหัสยืนยันไม่ถูกต้องหรือหมดอายุ',
+  passkey: 'ไม่สามารถเข้าสู่ระบบด้วย Passkey ได้',
 } as const;
 
 const emptySubscribe = () => () => {};
@@ -184,10 +173,9 @@ const MfaForm = ({
       {isBackupCode ? 'กรอกรหัสสำรองหนึ่งรหัส' : 'กรอกรหัส 6 หลักจากแอปยืนยันตัวตน'}
     </Typography>
     {isBackupCode ? (
-      <TextField
+      <AppTextField
         id='login-mfa-code'
         autoFocus
-        fullWidth
         required
         label='รหัสสำรอง'
         value={code}
@@ -259,14 +247,12 @@ const LoginPage = () => {
   // ** State
   const [showPassword, setShowPassword] = useState(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [loginError, setLoginError] = useState<string>();
   const [isBackupCode, setIsBackupCode] = useState(false);
   const [isMfaStep, setIsMfaStep] = useState(false);
   const [mfaCode, setMfaCode] = useState('');
   const [mfaError, setMfaError] = useState<string>();
   const [trustDevice, setTrustDevice] = useState(false);
-
-  // ** Refs
-  const usernameRef = useRef<HTMLInputElement>(null);
 
   // ** Hooks
   const searchParams = useSearchParams();
@@ -281,21 +267,12 @@ const LoginPage = () => {
   const {
     control,
     handleSubmit,
-    setFocus,
     formState: { errors },
   } = useForm<LoginFormData>({
     defaultValues: DEFAULT_VALUES,
-    mode: 'onBlur',
+    mode: 'onSubmit',
     resolver: zodResolver(VALIDATION_SCHEMA),
   });
-
-  // Focus first error field on validation failure
-  useEffect(() => {
-    const firstErrorField = Object.keys(errors)[0] as keyof LoginFormData | undefined;
-    if (firstErrorField) {
-      setFocus(firstErrorField);
-    }
-  }, [errors, setFocus]);
 
   // ** Handlers
   const handleTogglePassword = useCallback(() => {
@@ -308,14 +285,12 @@ const LoginPage = () => {
 
   const completeLogin = useCallback(async () => {
     await exchangeBetterAuthSession();
-    const returnUrl = searchParams.get('returnUrl');
-    const isSafeUrl = returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//') && returnUrl !== '/';
-    window.location.href = isSafeUrl ? returnUrl : '/home';
+    window.location.href = resolveReturnUrl(searchParams.get('returnUrl'), window.location.origin);
   }, [searchParams]);
 
   const onSubmit = useCallback(
     async (data: LoginFormData) => {
-      const toastId = toast.loading(TOAST_MESSAGES.loading, TOAST_OPTIONS);
+      setLoginError(undefined);
       setIsAuthenticating(true);
       try {
         await httpClient.post(authConfig.prepareBetterAuthEndpoint as string, data);
@@ -330,7 +305,6 @@ const LoginPage = () => {
 
         const authData = result.data as { twoFactorRedirect?: boolean } | null;
         if (authData?.twoFactorRedirect) {
-          toast.dismiss(toastId);
           setMfaCode('');
           setMfaError(undefined);
           setIsMfaStep(true);
@@ -338,14 +312,8 @@ const LoginPage = () => {
         }
 
         await completeLogin();
-        toast.dismiss(toastId);
       } catch {
-        toast.update(toastId, {
-          render: TOAST_MESSAGES.error,
-          type: 'error',
-          isLoading: false,
-          autoClose: TOAST_OPTIONS.autoClose,
-        });
+        setLoginError(ERROR_MESSAGES.credentials);
       } finally {
         setIsAuthenticating(false);
       }
@@ -374,7 +342,7 @@ const LoginPage = () => {
 
         await completeLogin();
       } catch {
-        setMfaError(TOAST_MESSAGES.mfaError);
+        setMfaError(ERROR_MESSAGES.mfa);
       } finally {
         setIsAuthenticating(false);
       }
@@ -383,6 +351,7 @@ const LoginPage = () => {
   );
 
   const handlePasskeyLogin = useCallback(async () => {
+    setLoginError(undefined);
     setIsAuthenticating(true);
     try {
       const result = await authClient.signIn.passkey();
@@ -392,7 +361,7 @@ const LoginPage = () => {
       }
       await completeLogin();
     } catch {
-      toast.error(TOAST_MESSAGES.passkeyError, TOAST_OPTIONS);
+      setLoginError(ERROR_MESSAGES.passkey);
     } finally {
       setIsAuthenticating(false);
     }
@@ -500,7 +469,7 @@ const LoginPage = () => {
                 <CredentialsForm
                   control={control}
                   errors={errors}
-                  usernameRef={usernameRef}
+                  loginError={loginError}
                   shouldAutoFocus={isDesktop}
                   showPassword={showPassword}
                   isLoading={isAuthenticating}

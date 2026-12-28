@@ -10,7 +10,7 @@ export const getHomeRoute = (role: string): string => {
  * Check if route requires authentication
  */
 export const isProtectedRoute = (pathname: string): boolean => {
-  const publicRoutes = ['/login', '/register', '/forgot-password', '/404', '/500'];
+  const publicRoutes = ['/login', '/register', '/404', '/500'];
   return !publicRoutes.some((route) => pathname.startsWith(route));
 };
 
@@ -18,6 +18,6 @@ export const isProtectedRoute = (pathname: string): boolean => {
  * Check if route is for guests only (redirect if authenticated)
  */
 export const isGuestOnlyRoute = (pathname: string): boolean => {
-  const guestRoutes = ['/login', '/register', '/forgot-password'];
+  const guestRoutes = ['/login', '/register'];
   return guestRoutes.some((route) => pathname.startsWith(route));
 };

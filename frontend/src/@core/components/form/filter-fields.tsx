@@ -12,6 +12,7 @@ import type { TextFieldOwnerState, TextFieldProps } from '@mui/material/TextFiel
 import type { JSX } from 'react';
 import { CONTROL_DENSITY, FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import { withShrunkInputLabel } from './slot-props';
 
 // ─── Style helpers ─────────────────────────────────────────────────────────────
 
@@ -86,18 +87,7 @@ const withSelectPlaceholder = (
   }),
 });
 
-// MUI ซ่อน placeholder ขณะ label ยังไม่ย่อ (unshrunk) จึงบังคับ `shrink: true` ทุกกรณี เพื่อให้ prompt แสดงเสมอ
-const withShrunkInputLabel = (slotProps: TextFieldProps['slotProps']): TextFieldProps['slotProps'] => {
-  const inputLabel = slotProps?.inputLabel;
-  if (!inputLabel) return { ...slotProps, inputLabel: { shrink: true } };
-  if (typeof inputLabel === 'function') {
-    return {
-      ...slotProps,
-      inputLabel: (ownerState: TextFieldOwnerState) => ({ ...inputLabel(ownerState), shrink: true }),
-    };
-  }
-  return { ...slotProps, inputLabel: { ...inputLabel, shrink: true } };
-};
+// MUI ซ่อน placeholder ขณะ label ยังไม่ย่อ (unshrunk) จึงบังคับ `shrink: true` ผ่าน `withShrunkInputLabel` จาก slot-props ทุกกรณี
 
 const withPopupButtonId = (
   slotProps: FilterAutocompleteProps['slotProps'],

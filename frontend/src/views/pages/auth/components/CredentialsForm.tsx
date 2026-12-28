@@ -1,38 +1,34 @@
-import type { FormEventHandler, MouseEvent, RefObject } from 'react';
+import type { FormEventHandler, MouseEvent } from 'react';
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import Divider from '@mui/material/Divider';
-import FormControl from '@mui/material/FormControl';
-import FormHelperText from '@mui/material/FormHelperText';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
-import InputLabel from '@mui/material/InputLabel';
-import OutlinedInput from '@mui/material/OutlinedInput';
-import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { Controller, type Control, type FieldErrors } from 'react-hook-form';
 import type { LoginFormData } from '../utils/loginSchema';
-import { EyeOffOutline, EyeOutline } from '@/@core/components/icon/lucide';
+import { AppTextField } from '@/@core/components/form';
+import { EyeOffOutline, EyeOutline, Fingerprint } from '@/@core/components/icon/lucide';
 
 interface UsernameFieldProps {
   control: Control<LoginFormData>;
   errors: FieldErrors<LoginFormData>;
-  inputRef: RefObject<HTMLInputElement | null>;
   shouldAutoFocus: boolean;
 }
 
-const UsernameField = ({ control, errors, inputRef, shouldAutoFocus }: UsernameFieldProps) => (
+const UsernameField = ({ control, errors, shouldAutoFocus }: UsernameFieldProps) => (
   <Controller
     name='username'
     control={control}
-    render={({ field }) => (
-      <TextField
+    render={({ field: { ref, ...field } }) => (
+      <AppTextField
         {...field}
-        inputRef={inputRef}
+        inputRef={ref}
         id='login-username'
         name='username'
         autoFocus={shouldAutoFocus}
-        fullWidth
         label='ชื่อผู้ใช้งาน'
         autoComplete='username webauthn'
         spellCheck={false}
@@ -74,58 +70,50 @@ const PasswordField = ({
   <Controller
     name='password'
     control={control}
-    render={({ field }) => (
-      <FormControl
-        id='login-password-form-control'
-        fullWidth
+    render={({ field: { ref, ...field } }) => (
+      <AppTextField
+        {...field}
+        inputRef={ref}
+        id='login-password'
+        name='password'
+        label='รหัสผ่าน'
+        type={showPassword ? 'text' : 'password'}
+        autoComplete='current-password'
+        error={Boolean(errors.password)}
+        helperText={errors.password?.message}
         sx={{
           mb: { xs: 1.5, sm: 2.5, md: 3, lg: 3.5 },
         }}
-        error={Boolean(errors.password)}
-      >
-        <InputLabel id='login-password-label' htmlFor='login-password'>
-          รหัสผ่าน
-        </InputLabel>
-        <OutlinedInput
-          {...field}
-          id='login-password'
-          name='password'
-          label='รหัสผ่าน'
-          type={showPassword ? 'text' : 'password'}
-          autoComplete='current-password'
-          aria-describedby={errors.password ? 'login-password-error' : undefined}
-          aria-invalid={errors.password ? true : undefined}
-          slotProps={{
-            input: {
-              spellCheck: false,
-            },
-          }}
-          endAdornment={
-            <InputAdornment position='end'>
-              <IconButton
-                id='login-password-toggle'
-                edge='end'
-                onClick={onTogglePassword}
-                onMouseDown={onMouseDownPassword}
-                aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
-                size='small'
-                sx={{ '& svg': { fontSize: 20 } }}
-              >
-                {showPassword ? <EyeOutline aria-hidden='true' /> : <EyeOffOutline aria-hidden='true' />}
-              </IconButton>
-            </InputAdornment>
-          }
-        />
-        {errors.password ? (
-          <FormHelperText
-            id='login-password-error'
-            role='alert'
-            sx={{ mt: 0.5 }}
-          >
-            {errors.password.message}
-          </FormHelperText>
-        ) : null}
-      </FormControl>
+        slotProps={{
+          input: {
+            spellCheck: false,
+            endAdornment: (
+              <InputAdornment position='end'>
+                <IconButton
+                  id='login-password-toggle'
+                  edge='end'
+                  onClick={onTogglePassword}
+                  onMouseDown={onMouseDownPassword}
+                  aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
+                  size='small'
+                  sx={{ '& svg': { fontSize: 20 } }}
+                >
+                  {showPassword ? <EyeOutline aria-hidden='true' /> : <EyeOffOutline aria-hidden='true' />}
+                </IconButton>
+              </InputAdornment>
+            ),
+          },
+          htmlInput: {
+            'aria-describedby': errors.password ? 'login-password-error' : undefined,
+            'aria-invalid': errors.password ? true : undefined,
+          },
+          formHelperText: {
+            id: 'login-password-error',
+            role: 'alert',
+            sx: { mt: 0.5 },
+          },
+        }}
+      />
     )}
   />
 );
@@ -145,7 +133,7 @@ const SubmitButton = ({ isLoading }: SubmitButtonProps) => (
     aria-busy={isLoading}
     sx={{
       marginTop: { xs: 0.5, sm: 0 },
-      minHeight: { xs: 44, sm: 40 },
+      minHeight: 44,
       textTransform: 'none',
       flexShrink: 0,
       touchAction: 'manipulation',
@@ -166,7 +154,7 @@ const SubmitButton = ({ isLoading }: SubmitButtonProps) => (
 interface CredentialsFormProps {
   control: Control<LoginFormData>;
   errors: FieldErrors<LoginFormData>;
-  usernameRef: RefObject<HTMLInputElement | null>;
+  loginError?: string;
   shouldAutoFocus: boolean;
   showPassword: boolean;
   isLoading: boolean;
@@ -180,7 +168,7 @@ interface CredentialsFormProps {
 const CredentialsForm = ({
   control,
   errors,
-  usernameRef,
+  loginError,
   shouldAutoFocus,
   showPassword,
   isLoading,
@@ -201,7 +189,12 @@ const CredentialsForm = ({
       flexDirection: 'column',
     }}
   >
-    <UsernameField control={control} errors={errors} inputRef={usernameRef} shouldAutoFocus={shouldAutoFocus} />
+    {loginError ? (
+      <Alert id='login-error-alert' severity='error' sx={{ mb: { xs: 2, sm: 3 } }}>
+        {loginError}
+      </Alert>
+    ) : null}
+    <UsernameField control={control} errors={errors} shouldAutoFocus={shouldAutoFocus} />
     <PasswordField
       control={control}
       errors={errors}
@@ -221,12 +214,20 @@ const CredentialsForm = ({
           variant='outlined'
           disabled={isLoading}
           onClick={onPasskeyLogin}
-          sx={{ minHeight: { xs: 44, sm: 48 }, textTransform: 'none' }}
+          startIcon={<Fingerprint aria-hidden='true' />}
+          sx={{ minHeight: 44, textTransform: 'none' }}
         >
           เข้าสู่ระบบด้วย Passkey
         </Button>
       </>
     ) : null}
+    <Typography
+      id='login-forgot-password-help'
+      variant='body2'
+      sx={{ mt: 3, color: 'text.secondary', textAlign: 'center', textWrap: 'balance' }}
+    >
+      ลืมรหัสผ่าน? ติดต่อครูที่ปรึกษาหรือผู้ดูแลระบบ
+    </Typography>
   </Box>
 );
 
