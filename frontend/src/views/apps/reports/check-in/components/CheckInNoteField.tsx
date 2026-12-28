@@ -1,6 +1,5 @@
-import { Box, TextField } from '@mui/material';
-
-import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import Box from '@mui/material/Box';
+import { AppTextField } from '@/@core/components/form';
 
 interface CheckInNoteFieldProps {
   value: string;
@@ -12,9 +11,8 @@ interface CheckInNoteFieldProps {
 
 const CheckInNoteField = ({ value, size, fontSize, disabled, onChange }: CheckInNoteFieldProps) => (
   <Box id='checkin-note-controls' sx={{ width: '100%' }}>
-    <TextField
+    <AppTextField
       id='checkin-note-input'
-      fullWidth
       multiline
       minRows={2}
       maxRows={4}
@@ -25,9 +23,6 @@ const CheckInNoteField = ({ value, size, fontSize, disabled, onChange }: CheckIn
       onChange={(event) => onChange(event.target.value)}
       disabled={disabled}
       sx={{
-        '& .MuiInputBase-root': {
-          borderRadius: SHAPE_TOKENS.control,
-        },
         '& .MuiInputBase-input': {
           fontSize: fontSize,
         },

@@ -3,9 +3,9 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
+import { AppTextField } from '@/@core/components/form';
 import type { AuthenticationMethodsState } from '../hooks/useAuthenticationMethods';
 import PasskeyList from './PasskeyList';
 
@@ -46,7 +46,7 @@ const PasskeySection = ({ methods }: { methods: AuthenticationMethodsState }) =>
       ) : (
         <>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mt: 3, alignItems: { sm: 'center' } }}>
-            <TextField
+            <AppTextField
               id='passkey-name'
               size='small'
               label='ชื่ออุปกรณ์ (ไม่บังคับ)'

@@ -1,6 +1,8 @@
-import { Box, Button, TextField } from '@mui/material';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Grid from '@mui/material/Grid';
 import { ChangeEvent } from 'react';
+import { AppTextField } from '@/@core/components/form';
 
 interface TableHeaderProps {
   fullName: string;
@@ -46,30 +48,28 @@ const TableHeader = ({ fullName, id, onChangeFullName, onChangeId, onSearch, onC
     >
       <Grid container spacing={2} sx={{ alignItems: 'center' }}>
         <Grid id='record-goodness-individual-filter-fullname-grid' size={{ xs: 12, sm: 6, md: 4 }}>
-          <TextField
+          <AppTextField
             id='record-goodness-individual-filter-fullname-input'
-            fullWidth
             size='small'
             label='ชื่อ-สกุล นักเรียน'
             value={fullName}
             onChange={onChangeFullName}
             onKeyDown={handleKeyDown}
             placeholder='กรอกชื่อ-สกุล นักเรียน'
-            slotProps={{ inputLabel: { shrink: true } }}
+            shrinkLabel
           />
         </Grid>
 
         <Grid id='record-goodness-individual-filter-id-grid' size={{ xs: 12, sm: 6, md: 4 }}>
-          <TextField
+          <AppTextField
             id='record-goodness-individual-filter-id-input'
-            fullWidth
             size='small'
             label='รหัสนักเรียน'
             value={id}
             onChange={onChangeId}
             onKeyDown={handleKeyDown}
             placeholder='กรอกรหัสนักเรียน'
-            slotProps={{ inputLabel: { shrink: true } }}
+            shrinkLabel
           />
         </Grid>
 

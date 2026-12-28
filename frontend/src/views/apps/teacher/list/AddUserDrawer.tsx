@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Box, Button, Drawer, FormControl, IconButton, TextField, Typography } from '@mui/material';
+import { Box, Button, Drawer, FormControl, IconButton, Typography } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import React, { useState } from 'react';
 import { BoxProps } from '@mui/material/Box';
@@ -7,6 +7,7 @@ import PasswordStrengthBar from 'react-password-strength-bar';
 import { PatternFormat } from 'react-number-format';
 import { styled } from '@mui/material/styles';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { AppTextField } from '@/@core/components/form';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import JobTitleSelect from './components/JobTitleSelect';
 import PasswordVisibilityAdornment from '@/@core/components/form/PasswordVisibilityAdornment';
@@ -29,21 +30,6 @@ interface UserData {
   birthDate: Date | null;
   jobTitle: string;
 }
-
-const CustomTextField = styled(TextField)(({ theme }) => ({
-  '& label': {
-    display: 'flex',
-  },
-  '& label .MuiInputLabel-asterisk': {
-    color: theme.palette.error.main,
-  },
-  '& label .MuiInputLabel-asterisk:after': {
-    content: "'\\2009'",
-  },
-  '& .Mui-disabled': {
-    backgroundColor: theme.palette.background.default,
-  },
-}));
 
 const Header = styled(Box)<BoxProps>(({ theme }) => ({
   display: 'flex',
@@ -149,7 +135,7 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
               control={control}
               rules={{ required: true }}
               render={({ field: { value, onChange } }) => (
-                <CustomTextField
+                <AppTextField
                   id='fullName'
                   value={value}
                   label='ชื่อ-นามสกุล'
@@ -168,7 +154,7 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
               control={control}
               rules={{ required: true }}
               render={({ field: { value, onChange } }) => (
-                <CustomTextField
+                <AppTextField
                   id='username'
                   value={value}
                   label='ชื่อเข้าใช้งานระบบ'
@@ -188,7 +174,7 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
               rules={{ required: true }}
               render={({ field: { value, onChange } }) => (
                 <React.Fragment>
-                  <CustomTextField
+                  <AppTextField
                     value={value}
                     type={showPassword ? 'text' : 'password'}
                     onChange={onChange}
@@ -227,12 +213,7 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
                   format='# #### ##### ## #'
                   allowEmptyFormatting
                   mask='x'
-                  customInput={TextField}
-                  sx={{
-                    '& .MuiFormLabel-asterisk': {
-                      color: (theme: any) => theme.palette.error.main,
-                    },
-                  }}
+                  customInput={AppTextField}
                 />
               )}
             />

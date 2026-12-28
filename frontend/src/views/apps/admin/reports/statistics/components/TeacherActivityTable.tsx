@@ -6,10 +6,7 @@ import {
   CardContent,
   CardHeader,
   Chip,
-  FormControl,
-  InputLabel,
   MenuItem,
-  Select,
   Table,
   TableBody,
   TableCell,
@@ -17,11 +14,11 @@ import {
   TableHead,
   TablePagination,
   TableRow,
-  TextField,
   Typography,
 } from '@mui/material';
 import Grid from '@mui/material/Grid';
 
+import { AppTextField } from '@/@core/components/form';
 import type { TeacherActivityDetail } from '@/hooks/queries/useStatistics';
 
 import { formatThaiDateTime } from '../statistics-format.utils';
@@ -82,9 +79,8 @@ const TeacherActivityTable = ({ teachers }: TeacherActivityTableProps) => {
       <CardContent sx={{ pt: 0 }}>
         <Grid container spacing={2} sx={{ mb: 2.5 }}>
           <Grid size={{ xs: 12, md: 4 }}>
-            <TextField
+            <AppTextField
               id='teacher-activity-search-input'
-              fullWidth
               label='ค้นหาครู'
               placeholder='รหัสหรือชื่อครู'
               value={search}
@@ -93,58 +89,31 @@ const TeacherActivityTable = ({ teachers }: TeacherActivityTableProps) => {
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 4, md: 2.66 }}>
-            <FormControl fullWidth size='small'>
-              <InputLabel id='teacher-activity-department-label'>แผนก</InputLabel>
-              <Select
-                id='teacher-activity-department-select'
-                labelId='teacher-activity-department-label'
-                value={department}
-                label='แผนก'
-                onChange={(event) => setDepartment(event.target.value)}
-              >
-                <MenuItem value='all'>ทุกแผนก</MenuItem>
-                {departments.map((item) => (
-                  <MenuItem key={item} value={item}>
-                    {item}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <AppTextField select id='teacher-activity-department-select' label='แผนก' value={department} onChange={(event) => setDepartment(event.target.value)} size='small'>
+              <MenuItem value='all'>ทุกแผนก</MenuItem>
+              {departments.map((item) => (
+                <MenuItem key={item} value={item}>
+                  {item}
+                </MenuItem>
+              ))}
+            </AppTextField>
           </Grid>
           <Grid size={{ xs: 12, sm: 4, md: 2.66 }}>
-            <FormControl fullWidth size='small'>
-              <InputLabel id='teacher-activity-program-label'>สาขา</InputLabel>
-              <Select
-                id='teacher-activity-program-select'
-                labelId='teacher-activity-program-label'
-                value={program}
-                label='สาขา'
-                onChange={(event) => setProgram(event.target.value)}
-              >
-                <MenuItem value='all'>ทุกสาขา</MenuItem>
-                {programs.map((item) => (
-                  <MenuItem key={item} value={item}>
-                    {item}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <AppTextField select id='teacher-activity-program-select' label='สาขา' value={program} onChange={(event) => setProgram(event.target.value)} size='small'>
+              <MenuItem value='all'>ทุกสาขา</MenuItem>
+              {programs.map((item) => (
+                <MenuItem key={item} value={item}>
+                  {item}
+                </MenuItem>
+              ))}
+            </AppTextField>
           </Grid>
           <Grid size={{ xs: 12, sm: 4, md: 2.66 }}>
-            <FormControl fullWidth size='small'>
-              <InputLabel id='teacher-activity-status-label'>สถานะ</InputLabel>
-              <Select
-                id='teacher-activity-status-select'
-                labelId='teacher-activity-status-label'
-                value={status}
-                label='สถานะ'
-                onChange={(event) => setStatus(event.target.value)}
-              >
-                <MenuItem value='all'>ทั้งหมด</MenuItem>
-                <MenuItem value='active'>มีการใช้งาน</MenuItem>
-                <MenuItem value='inactive'>ยังไม่ใช้งาน</MenuItem>
-              </Select>
-            </FormControl>
+            <AppTextField select id='teacher-activity-status-select' label='สถานะ' value={status} onChange={(event) => setStatus(event.target.value)} size='small'>
+              <MenuItem value='all'>ทั้งหมด</MenuItem>
+              <MenuItem value='active'>มีการใช้งาน</MenuItem>
+              <MenuItem value='inactive'>ยังไม่ใช้งาน</MenuItem>
+            </AppTextField>
           </Grid>
         </Grid>
 

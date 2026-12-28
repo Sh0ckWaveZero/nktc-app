@@ -5,20 +5,17 @@ import { useState, ReactNode, MouseEvent } from 'react';
 import Link from 'next/link';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import TextField from '@mui/material/TextField';
-import InputLabel from '@mui/material/InputLabel';
 import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
 import CardContent from '@mui/material/CardContent';
-import FormControl from '@mui/material/FormControl';
-import OutlinedInput from '@mui/material/OutlinedInput';
+import InputAdornment from '@mui/material/InputAdornment';
 import { styled } from '@mui/material/styles';
 import MuiCard, { CardProps } from '@mui/material/Card';
-import InputAdornment from '@mui/material/InputAdornment';
 import themeConfig from '@/configs/themeConfig';
 import { useSystemSettings } from '@/hooks/queries';
 import BlankLayout from '@/@core/layouts/BlankLayout';
 import CollegeLogo from '@/@core/components/college-logo';
+import { AppTextField } from '@/@core/components/form';
 import { EyeOutline, EyeOffOutline } from '@/@core/components/icon/lucide';
 
 interface State {
@@ -84,31 +81,32 @@ const RegisterPage = () => {
             สมัครสมาชิก
           </Typography>
           <form noValidate autoComplete='off' onSubmit={(e) => e.preventDefault()}>
-            <TextField autoFocus fullWidth id='username' label='ชื่อผู้ใช้' sx={{ marginBottom: 4 }} />
-            <TextField fullWidth id='auth-register-email' type='email' label='อีเมล' sx={{ marginBottom: 4 }} />
-            <FormControl fullWidth>
-              <InputLabel htmlFor='auth-register-password'>รหัสผ่าน</InputLabel>
-              <OutlinedInput
-                label='รหัสผ่าน'
-                value={values.password}
-                id='auth-register-password'
-                onChange={handleChange('password')}
-                type={values.showPassword ? 'text' : 'password'}
-                endAdornment={
-                  <InputAdornment position='end'>
-                    <IconButton
-                      edge='end'
-                      onClick={handleClickShowPassword}
-                      onMouseDown={handleMouseDownPassword}
-                      id='auth-register-password-toggle'
-                      aria-label={values.showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
-                    >
-                      {values.showPassword ? <EyeOutline fontSize='small' /> : <EyeOffOutline fontSize='small' />}
-                    </IconButton>
-                  </InputAdornment>
-                }
-              />
-            </FormControl>
+            <AppTextField autoFocus id='username' label='ชื่อผู้ใช้' sx={{ marginBottom: 4 }} />
+            <AppTextField id='auth-register-email' type='email' label='อีเมล' sx={{ marginBottom: 4 }} />
+            <AppTextField
+              id='auth-register-password'
+              label='รหัสผ่าน'
+              value={values.password}
+              onChange={handleChange('password')}
+              type={values.showPassword ? 'text' : 'password'}
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position='end'>
+                      <IconButton
+                        edge='end'
+                        onClick={handleClickShowPassword}
+                        onMouseDown={handleMouseDownPassword}
+                        id='auth-register-password-toggle'
+                        aria-label={values.showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
+                      >
+                        {values.showPassword ? <EyeOutline fontSize='small' /> : <EyeOffOutline fontSize='small' />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
             <Button
               id='auth-register-submit'
               fullWidth

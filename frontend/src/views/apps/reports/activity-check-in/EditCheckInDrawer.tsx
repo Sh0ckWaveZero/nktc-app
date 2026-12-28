@@ -4,7 +4,6 @@ import {
   Drawer,
   Typography,
   FormControl,
-  TextField,
   Button,
   Box,
   Stack,
@@ -15,6 +14,7 @@ import {
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { BoxProps } from '@mui/material/Box';
+import { AppTextField } from '@/@core/components/form';
 import { formatThaiFullDate } from '../utils/format-thai-full-date';
 import { Close } from '@/@core/components/icon/lucide';
 
@@ -65,33 +65,30 @@ const SidebarEditCheckInDrawer = (props: SidebarAddClassroomType) => {
           <Typography variant='subtitle1' component='h2'>
             {formatThaiFullDate(selectedDate)}
           </Typography>
-          <TextField
-            fullWidth
+          <AppTextField
             id='รหัสนักเรียน'
             label='รหัสนักเรียน'
             value={data?.student?.studentId || ''}
+            shrinkLabel
             slotProps={{
-              inputLabel: { shrink: true },
               input: { readOnly: true },
             }}
           />
-          <TextField
-            fullWidth
+          <AppTextField
             id='ชื่อ-นามสกุล'
             label='ชื่อ-นามสกุล'
             value={data?.account?.title + data?.account?.firstName + ' ' + data?.account?.lastName || ''}
+            shrinkLabel
             slotProps={{
-              inputLabel: { shrink: true },
               input: { readOnly: true },
             }}
           />
-          <TextField
-            fullWidth
+          <AppTextField
             id='ชั้น'
             label='ชั้น'
             value={data?.classroomName?.name || ''}
+            shrinkLabel
             slotProps={{
-              inputLabel: { shrink: true },
               input: { readOnly: true },
             }}
           />

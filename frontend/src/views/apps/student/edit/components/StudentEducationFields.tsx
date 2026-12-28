@@ -1,17 +1,13 @@
 import { useMemo } from 'react';
 import Autocomplete from '@mui/material/Autocomplete';
-import FormControl from '@mui/material/FormControl';
-import FormHelperText from '@mui/material/FormHelperText';
 import Grid from '@mui/material/Grid';
-import InputLabel from '@mui/material/InputLabel';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
 import MenuItem from '@mui/material/MenuItem';
-import Select from '@mui/material/Select';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Controller } from 'react-hook-form';
 
+import { AppTextField } from '@/@core/components/form';
 import { useClassrooms, type ClassroomItem } from '@/hooks/queries/useClassrooms';
 import type { StudentEditFieldsProps } from '../utils/studentEditForm';
 
@@ -48,7 +44,7 @@ const StudentEducationFields = ({ control, errors }: StudentEditFieldsProps) => 
               isOptionEqualToValue={(option, val) => option.id === val.id}
               groupBy={(option: ClassroomItem) => option.department?.name || ''}
               renderInput={(params) => (
-                <TextField
+                <AppTextField
                   {...params}
                   label='ชั้นเรียน'
                   error={Boolean(errors.classroom)}
@@ -70,15 +66,18 @@ const StudentEducationFields = ({ control, errors }: StudentEditFieldsProps) => 
           name='status'
           control={control}
           render={({ field }) => (
-            <FormControl fullWidth error={Boolean(errors.status)}>
-              <InputLabel id='student-edit-status-label'>สถานะ</InputLabel>
-              <Select {...field} id='student-edit-status-select' labelId='student-edit-status-label' label='สถานะ'>
-                <MenuItem value='normal'>เรียนอยู่</MenuItem>
-                <MenuItem value='dropout'>ไม่เรียนแล้ว</MenuItem>
-                <MenuItem value='graduated'>จบการศึกษา</MenuItem>
-              </Select>
-              {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
-            </FormControl>
+            <AppTextField
+              {...field}
+              select
+              id='student-edit-status-select'
+              label='สถานะ'
+              error={Boolean(errors.status)}
+              helperText={errors.status?.message}
+            >
+              <MenuItem value='normal'>เรียนอยู่</MenuItem>
+              <MenuItem value='dropout'>ไม่เรียนแล้ว</MenuItem>
+              <MenuItem value='graduated'>จบการศึกษา</MenuItem>
+            </AppTextField>
           )}
         />
       </Grid>

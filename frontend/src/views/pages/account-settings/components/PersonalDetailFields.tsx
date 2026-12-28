@@ -2,8 +2,8 @@ import type { SyntheticEvent } from 'react';
 import Autocomplete from '@mui/material/Autocomplete';
 import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
-import TextField from '@mui/material/TextField';
 import { Controller, type Control } from 'react-hook-form';
+import { AppTextField } from '@/@core/components/form';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import type { ClassroomOption, ProfileFormData } from '../hooks/useProfileForm';
 import { FcCalendar } from '@/@core/components/icon/lucide';
@@ -31,23 +31,20 @@ const PersonalDetailFields = ({
 }: PersonalDetailFieldsProps) => (
   <>
     <Grid size={{ xs: 12, sm: 6 }}>
-      <FormControl fullWidth>
-        <Controller
-          name='idCard'
-          control={control}
-          render={({ field: { value, onChange } }) => (
-            <TextField
-              fullWidth
-              value={value}
-              onChange={onChange}
-              type={'number'}
-              id='idCard'
-              label='รหัสบัตรประจำตัวประชาชน'
-              placeholder='รหัสบัตรประจำตัวประชาชน'
-            />
-          )}
-        />
-      </FormControl>
+      <Controller
+        name='idCard'
+        control={control}
+        render={({ field: { value, onChange } }) => (
+          <AppTextField
+            value={value}
+            onChange={onChange}
+            type={'number'}
+            id='idCard'
+            label='รหัสบัตรประจำตัวประชาชน'
+            placeholder='รหัสบัตรประจำตัวประชาชน'
+          />
+        )}
+      />
     </Grid>
     <Grid size={{ xs: 12, sm: 6 }}>
       <Autocomplete
@@ -66,16 +63,7 @@ const PersonalDetailFields = ({
           </li>
         )}
         renderInput={(params) => (
-          <TextField
-            {...params}
-            id={classroomInputId ?? params.id}
-            label='ครูที่ปรึกษาระดับชั้น'
-            placeholder='เลือกห้องเรียน'
-            slotProps={{
-              ...params.slotProps,
-              inputLabel: { ...params.slotProps?.inputLabel, shrink: true },
-            }}
-          />
+          <AppTextField {...params} id={classroomInputId ?? params.id} label='ครูที่ปรึกษาระดับชั้น' placeholder='เลือกห้องเรียน' shrinkLabel />
         )}
         slotProps={{ paper: { sx: { maxHeight: 200 } } }}
         groupBy={(option) => option.department?.name ?? ''}

@@ -1,7 +1,7 @@
 import Grid from '@mui/material/Grid';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Controller } from 'react-hook-form';
+import { AppTextField } from '@/@core/components/form';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import type { StudentEditFieldsProps } from '../utils/studentEditForm';
 import { FcCalendar } from '@/@core/components/icon/lucide';
@@ -19,10 +19,9 @@ const StudentContactFields = ({ control, errors }: StudentEditFieldsProps) => (
         name='idCard'
         control={control}
         render={({ field }) => (
-          <TextField
+          <AppTextField
             {...field}
             id='student-edit-id-card-field'
-            fullWidth
             label='เลขประจำตัวประชาชน'
             placeholder='กรอกเลขประจำตัวประชาชน'
             error={Boolean(errors.idCard)}
@@ -62,10 +61,9 @@ const StudentContactFields = ({ control, errors }: StudentEditFieldsProps) => (
         name='phone'
         control={control}
         render={({ field }) => (
-          <TextField
+          <AppTextField
             {...field}
             id='student-edit-phone-field'
-            fullWidth
             label='เบอร์โทรศัพท์'
             placeholder='กรอกเบอร์โทรศัพท์'
             error={Boolean(errors.phone)}
@@ -80,10 +78,9 @@ const StudentContactFields = ({ control, errors }: StudentEditFieldsProps) => (
         name='addressLine1'
         control={control}
         render={({ field }) => (
-          <TextField
+          <AppTextField
             {...field}
             id='student-edit-address-field'
-            fullWidth
             label='ที่อยู่'
             placeholder='บ้านเลขที่, หมู่, ซอย, ถนน'
             error={Boolean(errors.addressLine1)}

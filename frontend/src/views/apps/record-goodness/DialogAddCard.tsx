@@ -6,14 +6,9 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  FormControl,
-  FormHelperText,
   Grid,
   IconButton,
-  InputLabel,
   MenuItem,
-  Select,
-  TextField,
   Typography,
   styled,
 } from '@mui/material';
@@ -22,6 +17,7 @@ import { MouseEvent, ReactElement, Ref, forwardRef, useCallback, useEffect, useS
 
 import CustomAvatar from '@/@core/components/mui/avatar';
 import Icon from '@/@core/components/icon';
+import { AppTextField } from '@/@core/components/form';
 import { generateErrorMessages } from '@/utils/event';
 import { getInitials } from '@/@core/utils/get-initials';
 import { goodnessIndividualStore } from '@/store/apps/goodness-individual';
@@ -198,14 +194,14 @@ const DialogAddCard = (props: DialogAddCardProps) => {
                   sm: 6,
                 }}
               >
-                <TextField
-                  fullWidth
+                <AppTextField
                   name='fullName'
                   value={fullName}
                   autoComplete='off'
                   label='ชื่อ-นามสกุล'
                   onChange={handleInputChange}
                   placeholder='ชื่อ-นามสกุล'
+                  shrinkLabel
                   slotProps={{
                     input: { readOnly: true },
                   }}
@@ -217,13 +213,13 @@ const DialogAddCard = (props: DialogAddCardProps) => {
                   sm: 6,
                 }}
               >
-                <TextField
-                  fullWidth
+                <AppTextField
                   name='classroom'
                   value={classroom}
                   autoComplete='off'
                   label='ระดับชั้น'
                   placeholder='ระดับชั้น'
+                  shrinkLabel
                   slotProps={{
                     input: { readOnly: true },
                   }}
@@ -244,23 +240,22 @@ const DialogAddCard = (props: DialogAddCardProps) => {
                   sm: 6,
                 }}
               >
-                <FormControl required fullWidth error={onSubmit && !goodTypeScore}>
-                  <InputLabel id='goodTypeScore-label'>คะแนนความดี</InputLabel>
-                  <Select
-                    labelId='goodTypeScore-label'
-                    id='goodTypeScore'
-                    name='goodTypeScore'
-                    value={goodTypeScore}
-                    label='คะแนนความดี'
-                    onChange={handleInputChange}
-                  >
-                    <MenuItem value=''>
-                      <em>คะแนนความดี</em>
-                    </MenuItem>
-                    <MenuItem value={5}>5</MenuItem>
-                  </Select>
-                  {onSubmit && !goodTypeScore && <FormHelperText>กรุณากรอกคะแนนความดี</FormHelperText>}
-                </FormControl>
+                <AppTextField
+                  select
+                  required
+                  name='goodTypeScore'
+                  id='goodTypeScore'
+                  value={goodTypeScore}
+                  label='คะแนนความดี'
+                  onChange={handleInputChange}
+                  error={Boolean(onSubmit && !goodTypeScore)}
+                  helperText={onSubmit && !goodTypeScore ? 'กรุณากรอกคะแนนความดี' : undefined}
+                >
+                  <MenuItem value=''>
+                    <em>คะแนนความดี</em>
+                  </MenuItem>
+                  <MenuItem value={5}>5</MenuItem>
+                </AppTextField>
               </Grid>
               <Grid
                 size={{
@@ -268,8 +263,7 @@ const DialogAddCard = (props: DialogAddCardProps) => {
                   sm: 6,
                 }}
               >
-                <TextField
-                  fullWidth
+                <AppTextField
                   multiline
                   minRows={1}
                   maxRows={5}

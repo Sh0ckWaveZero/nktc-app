@@ -8,18 +8,14 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  FormControl,
-  FormHelperText,
   Grid,
-  InputLabel,
   MenuItem,
-  Select,
-  TextField,
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useEffect } from 'react';
 import { z } from 'zod';
 
+import { AppTextField } from '@/@core/components/form';
 import type { DepartmentItem, DepartmentPayload } from '@/hooks/queries/useDepartments';
 
 interface DepartmentFormDialogProps {
@@ -104,10 +100,9 @@ const DepartmentFormDialog = ({
               control={control}
               render={({ field }) => (
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <TextField
+                  <AppTextField
                     {...field}
                     id='department-form-code'
-                    fullWidth
                     label='รหัสแผนก'
                     placeholder='เช่น D011'
                     disabled={mode === 'edit'}
@@ -125,10 +120,9 @@ const DepartmentFormDialog = ({
               control={control}
               render={({ field }) => (
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <TextField
+                  <AppTextField
                     {...field}
                     id='department-form-name'
-                    fullWidth
                     label='ชื่อแผนก'
                     placeholder='เช่น แผนกวิชาเทคโนโลยีสารสนเทศ'
                     error={Boolean(errors.name)}
@@ -143,10 +137,9 @@ const DepartmentFormDialog = ({
               control={control}
               render={({ field }) => (
                 <Grid size={12}>
-                  <TextField
+                  <AppTextField
                     {...field}
                     id='department-form-description'
-                    fullWidth
                     multiline
                     minRows={3}
                     label='คำอธิบาย'
@@ -163,17 +156,13 @@ const DepartmentFormDialog = ({
               control={control}
               render={({ field }) => (
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <FormControl fullWidth error={Boolean(errors.status)}>
-                    <InputLabel id='department-status-label'>สถานะ</InputLabel>
-                    <Select {...field} id='department-form-status' labelId='department-status-label' label='สถานะ'>
-                      {STATUS_OPTIONS.map((option) => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                    {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
-                  </FormControl>
+                  <AppTextField {...field} id='department-form-status' select label='สถานะ' error={Boolean(errors.status)} helperText={errors.status?.message}>
+                    {STATUS_OPTIONS.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </AppTextField>
                 </Grid>
               )}
             />

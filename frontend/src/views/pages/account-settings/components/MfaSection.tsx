@@ -2,10 +2,10 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import QRCode from 'react-qr-code';
 
+import { AppTextField } from '@/@core/components/form';
 import BackupCodesRecovery from '@/@core/components/backup-codes/backup-codes-recovery';
 import OtpInput from '@/@core/components/otp-input/otp-input';
 import type { AuthenticationMethodsState } from '../hooks/useAuthenticationMethods';
@@ -50,7 +50,7 @@ const MfaSection = ({ isMfaEnabled, methods }: MfaSectionProps) => {
       </Typography>
 
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mt: 3, alignItems: { sm: 'center' } }}>
-        <TextField
+        <AppTextField
           id='mfa-security-password'
           type='password'
           size='small'

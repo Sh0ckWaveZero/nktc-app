@@ -7,11 +7,11 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import InputAdornment from '@mui/material/InputAdornment';
 import List from '@mui/material/List';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { visuallyHidden } from '@mui/utils';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { AppTextField } from '@/@core/components/form';
 import { Magnify } from '@/@core/components/icon/lucide';
 import VerticalNavItems from '@/navigation/vertical';
 import { filterNavigationForAbility } from '@/navigation/vertical/filterNavigation';
@@ -209,10 +209,9 @@ const AutocompleteComponent = ({ hidden }: Props) => {
         {/* MUI ผูก aria-labelledby ของ dialog ให้เสมอ แต่จะไม่มี element ใดถือ id นั้นถ้าไม่มี DialogTitle ชื่อจึงต้องมาจากหัวข้อนี้ */}
         <DialogTitle sx={visuallyHidden}>ค้นหาเมนู</DialogTitle>
         <DialogContent sx={{ p: 0 }}>
-          <TextField
+          <AppTextField
             id='menu-search-input'
             autoFocus
-            fullWidth
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleInputKeyDown}

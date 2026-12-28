@@ -8,10 +8,10 @@ import {
   DialogTitle,
   FormControl,
   IconButton,
-  TextField,
   styled,
 } from '@mui/material';
 import React, { ChangeEvent } from 'react';
+import { AppTextField } from '@/@core/components/form';
 import { MdCheckBox, MdCheckBoxOutlineBlank, Close as CloseIcon } from '@/@core/components/icon/lucide';
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
@@ -146,21 +146,7 @@ function DialogStudentGroup({
               );
             }}
             renderInput={(params: any) => (
-              <TextField
-                {...params}
-                label='รายชื่อนักเรียน'
-                placeholder='เพิ่มรายชื่อนักเรียน'
-                slotProps={{
-                  ...params.slotProps,
-                  input: {
-                    ...(params.slotProps?.input ?? {}),
-                  },
-                  inputLabel: {
-                    ...(params.slotProps?.inputLabel ?? {}),
-                    shrink: true,
-                  },
-                }}
-              />
+              <AppTextField {...params} label='รายชื่อนักเรียน' placeholder='เพิ่มรายชื่อนักเรียน' shrinkLabel />
             )}
             noOptionsText='ไม่พบข้อมูล'
           />

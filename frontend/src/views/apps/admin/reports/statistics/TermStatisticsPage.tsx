@@ -7,8 +7,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Alert, Box, Button, Card, CardContent, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import MenuItem from '@mui/material/MenuItem';
-import TextField from '@mui/material/TextField';
 import * as XLSX from 'xlsx';
+import { AppTextField } from '@/@core/components/form';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import { formatDateForAPI, formatThaiDate } from '@/@core/components/mui/date-picker-thai/utils';
 import { useDepartments, usePrograms, useTermStatistics } from '@/hooks/queries';
@@ -243,10 +243,9 @@ const TermStatisticsPage = () => {
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-                <TextField
+                <AppTextField
                   id='term-statistics-department-select'
                   select
-                  fullWidth
                   label='แผนก'
                   value={departmentFilter}
                   onChange={(event) => setDepartmentFilter(event.target.value)}
@@ -257,13 +256,12 @@ const TermStatisticsPage = () => {
                       {department.name}
                     </MenuItem>
                   ))}
-                </TextField>
+                </AppTextField>
               </Grid>
               <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-                <TextField
+                <AppTextField
                   id='term-statistics-program-select'
                   select
-                  fullWidth
                   label='สาขา'
                   value={programFilter}
                   onChange={(event) => setProgramFilter(event.target.value)}
@@ -274,7 +272,7 @@ const TermStatisticsPage = () => {
                       {program.name}
                     </MenuItem>
                   ))}
-                </TextField>
+                </AppTextField>
               </Grid>
             </Grid>
           </CardContent>

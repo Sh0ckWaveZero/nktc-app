@@ -9,14 +9,10 @@ import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
 import FormControl from '@mui/material/FormControl';
-import FormHelperText from '@mui/material/FormHelperText';
 import Grid from '@mui/material/Grid';
-import InputLabel from '@mui/material/InputLabel';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
 import MenuItem from '@mui/material/MenuItem';
-import Select from '@mui/material/Select';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Controller } from 'react-hook-form';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -28,13 +24,14 @@ import {
 import { useCreateStudent } from '@/hooks/queries/useStudents';
 import { useClassrooms } from '@/hooks/queries/useClassrooms';
 import type { FieldError } from 'react-hook-form';
+import { AppTextField } from '@/@core/components/form';
 import httpClient from '@/@core/utils/http';
 import { authConfig } from '@/configs/auth';
 import Icon from '@/@core/components/icon';
 import Link from 'next/link';
 import { handleKeyDown } from '@/utils/event';
 import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
-import { alpha, styled, useTheme } from '@mui/material/styles';
+import { alpha, useTheme } from '@mui/material/styles';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/hooks/useAuth';
 import useImageCompression from '@/hooks/useImageCompression';
@@ -57,12 +54,6 @@ interface ClassroomOption {
 }
 
 const DEFAULT_IMG = '/images/avatars/1.png';
-
-const RequiredTextField = styled(TextField)(({ theme }) => ({
-  '& .MuiInputLabel-asterisk': {
-    color: theme.palette.error.main,
-  },
-}));
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
 
@@ -138,10 +129,9 @@ const StudentPersonalInfoSection = ({
           name='studentId'
           control={control}
           render={({ field }) => (
-            <RequiredTextField
+            <AppTextField
               {...field}
               id='student-add-id-field'
-              fullWidth
               required
               label='รหัสนักเรียน'
               placeholder='รหัสนักศึกษา 10-11 หลัก'
@@ -156,24 +146,24 @@ const StudentPersonalInfoSection = ({
     </Grid>
 
     <Grid size={{ xs: 12, sm: 6 }}>
-      <FormControl fullWidth error={!!errors.title}>
-        <Controller
-          name='title'
-          control={control}
-          render={({ field }) => (
-            <>
-              <InputLabel id='student-add-title-label' required>
-                คำนำหน้า
-              </InputLabel>
-              <Select {...field} id='student-add-title-select' labelId='student-add-title-label' label='คำนำหน้า'>
-                <MenuItem value='นาย'>นาย</MenuItem>
-                <MenuItem value='น.ส.'>นางสาว</MenuItem>
-              </Select>
-              {!!errors.title && <FormHelperText>{errors.title.message}</FormHelperText>}
-            </>
-          )}
-        />
-      </FormControl>
+      <Controller
+        name='title'
+        control={control}
+        render={({ field }) => (
+          <AppTextField
+            {...field}
+            select
+            id='student-add-title-select'
+            label='คำนำหน้า'
+            required
+            error={!!errors.title}
+            helperText={errors.title?.message}
+          >
+            <MenuItem value='นาย'>นาย</MenuItem>
+            <MenuItem value='น.ส.'>นางสาว</MenuItem>
+          </AppTextField>
+        )}
+      />
     </Grid>
 
     <Grid size={{ xs: 12, sm: 6 }}>
@@ -182,10 +172,9 @@ const StudentPersonalInfoSection = ({
           name='firstName'
           control={control}
           render={({ field }) => (
-            <RequiredTextField
+            <AppTextField
               {...field}
               id='student-add-first-name-field'
-              fullWidth
               required
               label='ชื่อ'
               placeholder='กรอกชื่อภาษาไทย'
@@ -203,10 +192,9 @@ const StudentPersonalInfoSection = ({
           name='lastName'
           control={control}
           render={({ field }) => (
-            <RequiredTextField
+            <AppTextField
               {...field}
               id='student-add-last-name-field'
-              fullWidth
               required
               label='นามสกุล'
               placeholder='กรอกนามสกุลภาษาไทย'
@@ -240,7 +228,7 @@ const StudentPersonalInfoSection = ({
               isOptionEqualToValue={(option, val) => option.id === val.id}
               groupBy={(option) => option.department?.name || ''}
               renderInput={(params) => (
-                <RequiredTextField
+                <AppTextField
                   {...params}
                   required
                   label='ชั้นเรียน'
@@ -265,10 +253,9 @@ const StudentPersonalInfoSection = ({
           name='idCard'
           control={control}
           render={({ field }) => (
-            <TextField
+            <AppTextField
               {...field}
               id='student-add-id-card-field'
-              fullWidth
               label='เลขประจำตัวประชาชน'
               placeholder='กรอกเลข 13 หลัก'
               error={!!errors.idCard}
@@ -313,10 +300,9 @@ const StudentPersonalInfoSection = ({
           name='phone'
           control={control}
           render={({ field }) => (
-            <TextField
+            <AppTextField
               {...field}
               id='student-add-phone-field'
-              fullWidth
               label='เบอร์โทรศัพท์'
               placeholder='0XXXXXXXXX'
               error={!!errors.phone}
@@ -329,25 +315,26 @@ const StudentPersonalInfoSection = ({
     </Grid>
 
     <Grid size={{ xs: 12, sm: 6 }}>
-      <FormControl fullWidth error={!!errors.studentStatus}>
-        <Controller
-          name='studentStatus'
-          control={control}
-          render={({ field }) => (
-            <>
-              <InputLabel id='student-add-status-label'>สถานะนักเรียน</InputLabel>
-              <Select {...field} id='student-add-status-select' labelId='student-add-status-label' label='สถานะนักเรียน'>
-                {STUDENT_STATUS_OPTIONS.map((opt) => (
-                  <MenuItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </MenuItem>
-                ))}
-              </Select>
-              {!!errors.studentStatus && <FormHelperText>{errors.studentStatus.message}</FormHelperText>}
-            </>
-          )}
-        />
-      </FormControl>
+      <Controller
+        name='studentStatus'
+        control={control}
+        render={({ field }) => (
+          <AppTextField
+            {...field}
+            select
+            id='student-add-status-select'
+            label='สถานะนักเรียน'
+            error={!!errors.studentStatus}
+            helperText={errors.studentStatus?.message}
+          >
+            {STUDENT_STATUS_OPTIONS.map((opt) => (
+              <MenuItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </MenuItem>
+            ))}
+          </AppTextField>
+        )}
+      />
     </Grid>
   </>
 );
@@ -388,10 +375,9 @@ const StudentAddressSection = ({ control, errors, currentAddress, onAddressChang
           name='addressLine1'
           control={control}
           render={({ field }) => (
-            <TextField
+            <AppTextField
               {...field}
               id='student-add-address-field'
-              fullWidth
               label='ที่อยู่ (บ้านเลขที่, หมู่, ซอย, ถนน)'
               placeholder='กรอกที่อยู่'
               error={!!errors.addressLine1}

@@ -7,11 +7,11 @@ import {
   FormLabel,
   Radio,
   RadioGroup,
-  TextField,
 } from '@mui/material';
 
 import React, { SyntheticEvent } from 'react';
 
+import { AppTextField } from '@/@core/components/form';
 import { Controller } from 'react-hook-form';
 
 interface SurveyFormProps {
@@ -62,10 +62,9 @@ const SurveyForm = ({ list, control }: SurveyFormProps) => {
                               );
                             })}
                           {isCheckedLastItem && (
-                            <TextField
+                            <AppTextField
                               size='small'
-                              id='outlined-basic'
-                              variant='outlined'
+                              fullWidth={false}
                               placeholder={item?.otherPlaceholder}
                               onChange={(e) => {
                                 // add to new state to display in textfield
@@ -110,12 +109,7 @@ const SurveyForm = ({ list, control }: SurveyFormProps) => {
                   {item?.showOtherItem && (
                     <React.Fragment>
                       <FormControlLabel value={item?.otherText} control={<Checkbox />} label={item?.otherText} />
-                      <TextField
-                        size='small'
-                        id='outlined-basic'
-                        variant='outlined'
-                        placeholder={item?.otherPlaceholder}
-                      />
+                      <AppTextField size='small' fullWidth={false} placeholder={item?.otherPlaceholder} />
                     </React.Fragment>
                   )}
                 </FormGroup>

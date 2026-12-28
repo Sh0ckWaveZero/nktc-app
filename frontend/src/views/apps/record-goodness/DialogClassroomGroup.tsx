@@ -7,11 +7,11 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import FormControl from '@mui/material/FormControl';
 import IconButton from '@mui/material/IconButton';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { createFilterOptions } from '@mui/material';
 import React, { ChangeEvent, startTransition, useCallback, useMemo, useState } from 'react';
 import { ViewTransition } from 'react';
+import { AppTextField } from '@/@core/components/form';
 import { isEmpty } from '@/@core/utils/utils';
 import ClassroomStudentSelection from '@/views/apps/record-goodness/components/ClassroomStudentSelection';
 import { StyledClassroomDialog } from './DialogClassroomGroup.styles';
@@ -209,7 +209,7 @@ export default function DialogClassroomGoodnessGroup({
               );
             }}
             renderInput={(params) => (
-              <TextField
+              <AppTextField
                 {...params}
                 error={isEmpty(classrooms) && classroomLoading}
                 label='ค้นหาห้องเรียน'

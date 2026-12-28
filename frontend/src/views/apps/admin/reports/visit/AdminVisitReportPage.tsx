@@ -17,13 +17,13 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  TextField,
   Typography,
 } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import * as XLSX from 'xlsx';
+import { AppTextField } from '@/@core/components/form';
 import { useClassrooms, useDepartments, useTeachers } from '@/hooks/queries';
 import { useAdminVisitSummaryReport, type AdminVisitSummaryRow } from '@/hooks/queries/useVisits';
 import { getAdvisorScopeStudentTotal } from './advisor-scope.utils';
@@ -221,10 +221,9 @@ const AdminVisitReportPage = () => {
         <CardContent id='admin-visit-report-filters-card-content'>
           <Grid id='admin-visit-report-filters-grid' container spacing={3} sx={{ alignItems: 'center' }}>
             <Grid id='admin-visit-report-department-filter-grid' size={{ xs: 12, md: 6, lg: 4 }}>
-              <TextField
+              <AppTextField
                 id='admin-visit-report-department-filter'
                 select
-                fullWidth
                 size='small'
                 label='แผนกวิชา'
                 value={departmentFilter}
@@ -243,7 +242,7 @@ const AdminVisitReportPage = () => {
                     {department.name}
                   </MenuItem>
                 ))}
-              </TextField>
+              </AppTextField>
             </Grid>
           </Grid>
         </CardContent>

@@ -5,15 +5,12 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Collapse from '@mui/material/Collapse';
 import Grid from '@mui/material/Grid';
-import IconButton from '@mui/material/IconButton';
-import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import type { VisitMapData } from '@/hooks/queries/useVisits';
+import { AppTextField } from '@/@core/components/form';
 import VisitSectionTitle from '@/views/apps/visit/list/components/VisitSectionTitle';
 import type { VisitFormValues } from '@/views/apps/visit/list/visit-form';
 import { buildGoogleMapsEmbedUrl, buildVisitMapPayload, GOOGLE_MAPS_URL } from '@/views/apps/visit/list/visit-map';
-import { Close } from '@/@core/components/icon/lucide';
 
 type ParsedMap = NonNullable<ReturnType<typeof buildVisitMapPayload>>;
 
@@ -66,9 +63,8 @@ const VisitMapFields = ({ form, initialMapData, mapError, onMapErrorChange }: Vi
       <VisitSectionTitle>พิกัดบ้าน</VisitSectionTitle>
 
       {/* Input */}
-      <TextField
+      <AppTextField
         id='visit-map-input'
-        fullWidth
         label='ลิงก์ Google Maps หรือพิกัดบ้าน'
         placeholder='เช่น https://maps.google.com/... หรือ 13.756331,100.501762'
         {...mapInputReg}
@@ -86,25 +82,11 @@ const VisitMapFields = ({ form, initialMapData, mapError, onMapErrorChange }: Vi
           const parsedMap = parseMapInput(e.target.value);
           if (parsedMap) applyParsedMap(parsedMap);
         }}
-        slotProps={{
-          input: {
-            endAdornment: mapInput ? (
-              <InputAdornment position='end'>
-                <IconButton
-                  id='visit-map-input-clear-button'
-                  aria-label='ล้างพิกัดบ้าน'
-                  size='small'
-                  edge='end'
-                  onClick={() => {
-                    form.setValue('mapInput', '');
-                    clearPreview();
-                  }}
-                >
-                  <Close fontSize='small' />
-                </IconButton>
-              </InputAdornment>
-            ) : null,
-          },
+        clearable
+        clearLabel='ล้างพิกัดบ้าน'
+        onClear={() => {
+          form.setValue('mapInput', '');
+          clearPreview();
         }}
       />
 
@@ -142,27 +124,25 @@ const VisitMapFields = ({ form, initialMapData, mapError, onMapErrorChange }: Vi
 
       <Grid container spacing={2.5}>
         <Grid size={{ xs: 12, md: 6 }}>
-          <TextField
+          <AppTextField
             id='visit-map-place-label'
-            fullWidth
             label='ชื่อจุดบ้านหรือชื่อหมุด'
             placeholder='เช่น บ้านน้องต้น ซอย 3'
             {...form.register('mapPlaceLabel')}
           />
         </Grid>
         <Grid size={{ xs: 12, md: 6 }}>
-          <TextField
+          <AppTextField
             id='visit-map-coordinates'
-            fullWidth
             label='พิกัดที่อ่านได้'
             value={mapPreview?.coordinates ?? '-'}
+            shrinkLabel
             slotProps={{ input: { readOnly: true } }}
           />
         </Grid>
         <Grid size={{ xs: 12, md: 6 }}>
-          <TextField
+          <AppTextField
             id='visit-map-landmark'
-            fullWidth
             multiline
             minRows={2}
             label='จุดสังเกตใกล้บ้าน'
@@ -171,9 +151,8 @@ const VisitMapFields = ({ form, initialMapData, mapError, onMapErrorChange }: Vi
           />
         </Grid>
         <Grid size={{ xs: 12, md: 6 }}>
-          <TextField
+          <AppTextField
             id='visit-map-travel-note'
-            fullWidth
             multiline
             minRows={2}
             label='หมายเหตุการเดินทาง'

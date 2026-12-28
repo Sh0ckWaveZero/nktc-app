@@ -8,10 +8,10 @@ import ListItemText from '@mui/material/ListItemText';
 import MenuItem from '@mui/material/MenuItem';
 import type { ReactNode } from 'react';
 import { Suspense } from 'react';
-import TextField from '@mui/material/TextField';
 import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
 import { lazy, SyntheticEvent, useState } from 'react';
+import { AppTextField } from '@/@core/components/form';
 import Card from '@mui/material/Card';
 import List from '@mui/material/List';
 import TabList from '@mui/lab/TabList';
@@ -70,10 +70,9 @@ const AccountSettings = () => {
         <PageHeader title='ตั้งค่าบัญชี' icon={<CogOutline />} />
       </Grid>
       <Grid size={{ xs: 12, md: 4, lg: 3 }}>
-        <TextField
+        <AppTextField
           id='account-settings-section-select'
           select
-          fullWidth
           label='หัวข้อ'
           value={activeId}
           onChange={(event) => router.replace(getSectionHref(event.target.value as SectionId), { scroll: false })}
@@ -84,7 +83,7 @@ const AccountSettings = () => {
               {section.label}
             </MenuItem>
           ))}
-        </TextField>
+        </AppTextField>
         <Card component='nav' aria-label='หัวข้อการตั้งค่า' sx={{ display: { xs: 'none', md: 'block' }, p: 2 }}>
           <List disablePadding>
             {SECTIONS.map((section) => (

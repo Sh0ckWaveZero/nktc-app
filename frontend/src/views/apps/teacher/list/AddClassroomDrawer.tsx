@@ -4,7 +4,6 @@ import {
   Drawer,
   Typography,
   FormControl,
-  TextField,
   Box,
   Autocomplete,
   Checkbox,
@@ -14,6 +13,7 @@ import {
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { BoxProps } from '@mui/material/Box';
+import { AppTextField } from '@/@core/components/form';
 import { isEmpty } from '@/@core/utils/utils';
 import { Classroom } from '@/types/apps/teacherTypes';
 import { useClassrooms } from '@/hooks/queries/useClassrooms';
@@ -160,7 +160,7 @@ const AddClassroomForm = memo(
     // Memoize render input function
     const renderInput = useCallback(
       (params: any) => (
-        <TextField
+        <AppTextField
           {...params}
           id='classroom-autocomplete-input'
           error={isEmpty(values)}

@@ -7,7 +7,6 @@ import {
   DialogContent,
   Grid,
   IconButton,
-  TextField,
   Typography,
   styled,
 } from '@mui/material';
@@ -15,6 +14,7 @@ import { MouseEvent, ReactElement, Ref, forwardRef, useEffect, useState, useCall
 import Fade, { FadeProps } from '@mui/material/Fade';
 
 import Icon from '@/@core/components/icon';
+import { AppTextField } from '@/@core/components/form';
 import { generateErrorMessages } from '@/utils/event';
 import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
@@ -198,8 +198,7 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
                 />
               </Grid>
               <Grid size={12}>
-                <TextField
-                  fullWidth
+                <AppTextField
                   multiline
                   minRows={2}
                   maxRows={5}

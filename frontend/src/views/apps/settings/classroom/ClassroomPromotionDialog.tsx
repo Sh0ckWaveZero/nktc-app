@@ -13,9 +13,10 @@ import {
   List,
   ListItem,
   ListItemText,
-  TextField,
   Typography,
 } from '@mui/material';
+
+import { AppTextField } from '@/@core/components/form';
 
 interface StudentPromotionDialogProps {
   open: boolean;
@@ -60,7 +61,7 @@ const ClassroomPromotionDialog = ({
               value={promoteSource}
               onChange={(_, value) => onSourceChange(value)}
               disabled={isPromoting}
-              renderInput={(params) => <TextField {...params} label='ห้องเรียนต้นทาง' placeholder='พิมพ์เพื่อค้นหา...' />}
+              renderInput={(params) => <AppTextField {...params} label='ห้องเรียนต้นทาง' placeholder='พิมพ์เพื่อค้นหา...' />}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               noOptionsText='ไม่พบห้องเรียน'
             />
@@ -126,7 +127,7 @@ const ClassroomPromotionDialog = ({
             value={promoteTarget}
             onChange={(_, value) => onTargetChange(value)}
             disabled={isPromoting || !promoteSource || promotePreview?.total === 0}
-            renderInput={(params) => <TextField {...params} label='ห้องเรียนปลายทาง' placeholder='พิมพ์เพื่อค้นหา...' />}
+            renderInput={(params) => <AppTextField {...params} label='ห้องเรียนปลายทาง' placeholder='พิมพ์เพื่อค้นหา...' />}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             noOptionsText='ไม่พบห้องเรียน'
           />

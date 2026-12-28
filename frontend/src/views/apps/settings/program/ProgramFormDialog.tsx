@@ -8,18 +8,14 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  FormControl,
-  FormHelperText,
   Grid,
-  InputLabel,
   MenuItem,
-  Select,
-  TextField,
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useEffect } from 'react';
 import { z } from 'zod';
 
+import { AppTextField } from '@/@core/components/form';
 import type { DepartmentItem, LevelItem, ProgramItem, ProgramPayload } from '@/hooks/queries/useDepartments';
 
 interface ProgramFormDialogProps {
@@ -111,10 +107,9 @@ const ProgramFormDialog = ({
               control={control}
               render={({ field }) => (
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <TextField
+                  <AppTextField
                     {...field}
                     id='program-form-code'
-                    fullWidth
                     label='รหัสสาขา'
                     placeholder='เช่น P001'
                     disabled={mode === 'edit'}
@@ -132,10 +127,9 @@ const ProgramFormDialog = ({
               control={control}
               render={({ field }) => (
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <TextField
+                  <AppTextField
                     {...field}
                     id='program-form-name'
-                    fullWidth
                     label='ชื่อสาขา'
                     placeholder='เช่น เทคโนโลยีสารสนเทศ'
                     error={Boolean(errors.name)}
@@ -150,10 +144,9 @@ const ProgramFormDialog = ({
               control={control}
               render={({ field }) => (
                 <Grid size={12}>
-                  <TextField
+                  <AppTextField
                     {...field}
                     id='program-form-description'
-                    fullWidth
                     multiline
                     minRows={3}
                     label='คำอธิบาย'
@@ -170,18 +163,14 @@ const ProgramFormDialog = ({
               control={control}
               render={({ field }) => (
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <FormControl fullWidth error={Boolean(errors.departmentId)}>
-                    <InputLabel id='program-department-label'>แผนก</InputLabel>
-                    <Select {...field} id='program-form-department-id' labelId='program-department-label' label='แผนก'>
-                      <MenuItem value=''>ไม่ระบุแผนก</MenuItem>
-                      {departments.map((department) => (
-                        <MenuItem key={department.id} value={department.id}>
-                          {department.name}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                    {errors.departmentId && <FormHelperText>{errors.departmentId.message}</FormHelperText>}
-                  </FormControl>
+                  <AppTextField {...field} id='program-form-department-id' select label='แผนก' error={Boolean(errors.departmentId)} helperText={errors.departmentId?.message}>
+                    <MenuItem value=''>ไม่ระบุแผนก</MenuItem>
+                    {departments.map((department) => (
+                      <MenuItem key={department.id} value={department.id}>
+                        {department.name}
+                      </MenuItem>
+                    ))}
+                  </AppTextField>
                 </Grid>
               )}
             />
@@ -191,18 +180,14 @@ const ProgramFormDialog = ({
               control={control}
               render={({ field }) => (
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <FormControl fullWidth error={Boolean(errors.levelId)}>
-                    <InputLabel id='program-level-label'>ระดับชั้น</InputLabel>
-                    <Select {...field} id='program-form-level-id' labelId='program-level-label' label='ระดับชั้น'>
-                      <MenuItem value=''>ไม่ระบุระดับชั้น</MenuItem>
-                      {levels.map((level) => (
-                        <MenuItem key={level.id} value={level.id}>
-                          {level.levelName}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                    {errors.levelId && <FormHelperText>{errors.levelId.message}</FormHelperText>}
-                  </FormControl>
+                  <AppTextField {...field} id='program-form-level-id' select label='ระดับชั้น' error={Boolean(errors.levelId)} helperText={errors.levelId?.message}>
+                    <MenuItem value=''>ไม่ระบุระดับชั้น</MenuItem>
+                    {levels.map((level) => (
+                      <MenuItem key={level.id} value={level.id}>
+                        {level.levelName}
+                      </MenuItem>
+                    ))}
+                  </AppTextField>
                 </Grid>
               )}
             />
@@ -212,17 +197,13 @@ const ProgramFormDialog = ({
               control={control}
               render={({ field }) => (
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <FormControl fullWidth error={Boolean(errors.status)}>
-                    <InputLabel id='program-status-label'>สถานะ</InputLabel>
-                    <Select {...field} id='program-form-status' labelId='program-status-label' label='สถานะ'>
-                      {STATUS_OPTIONS.map((option) => (
-                        <MenuItem key={option.value} value={option.value}>
-                          {option.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                    {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
-                  </FormControl>
+                  <AppTextField {...field} id='program-form-status' select label='สถานะ' error={Boolean(errors.status)} helperText={errors.status?.message}>
+                    {STATUS_OPTIONS.map((option) => (
+                      <MenuItem key={option.value} value={option.value}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </AppTextField>
                 </Grid>
               )}
             />

@@ -9,13 +9,13 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
 // ** Icon Imports
 import Icon from '@/@core/components/icon';
 
 // ** Custom Components Imports
+import { AppTextField } from '@/@core/components/form';
 import { Controller } from 'react-hook-form';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
@@ -137,10 +137,11 @@ const StudentAutocomplete = React.memo(({ value, onChange, students, loadingStud
         const startAdornment = params.slotProps?.input?.startAdornment;
 
         return (
-          <TextField
+          <AppTextField
             {...params}
             label='ค้นหารายชื่อนักเรียน'
             placeholder='ระบุชื่อ หรือ รหัสประจำตัว'
+            shrinkLabel
             slotProps={{
               ...params.slotProps,
               input: {
@@ -158,8 +159,6 @@ const StudentAutocomplete = React.memo(({ value, onChange, students, loadingStud
                 sx: { height: { xs: 44, sm: 48 }, borderRadius: SHAPE_TOKENS.control, bgcolor: 'background.paper' },
               },
               inputLabel: {
-                ...(params.slotProps?.inputLabel ?? {}),
-                shrink: true,
                 sx: { transform: 'translate(14px, -9px) scale(0.75)' },
               },
             }}
@@ -233,10 +232,11 @@ const TableHeader = (props: TableHeaderProps) => {
                     const startAdornment = params.slotProps?.input?.startAdornment;
 
                     return (
-                      <TextField
+                      <AppTextField
                         {...params}
                         label='ชั้นเรียน'
                         placeholder='เลือกชั้นเรียน'
+                        shrinkLabel
                         slotProps={{
                           ...params.slotProps,
                           input: {
@@ -254,8 +254,6 @@ const TableHeader = (props: TableHeaderProps) => {
                             sx: { height: { xs: 44, sm: 48 }, borderRadius: SHAPE_TOKENS.control, bgcolor: 'background.paper' },
                           },
                           inputLabel: {
-                            ...(params.slotProps?.inputLabel ?? {}),
-                            shrink: true,
                             sx: { transform: 'translate(14px, -9px) scale(0.75)' },
                           },
                         }}

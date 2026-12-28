@@ -8,7 +8,6 @@ import {
   DialogContent,
   Grid,
   IconButton,
-  TextField,
   Typography,
   styled,
 } from '@mui/material';
@@ -17,6 +16,7 @@ import { MouseEvent, ReactElement, Ref, forwardRef, useCallback, useEffect, useS
 
 import CustomAvatar from '@/@core/components/mui/avatar';
 import Icon from '@/@core/components/icon';
+import { AppTextField } from '@/@core/components/form';
 import { badnessIndividualStore } from '@/store/apps/badness-individual';
 import { generateErrorMessages } from '@/utils/event';
 import { getInitials } from '@/@core/utils/get-initials';
@@ -196,14 +196,14 @@ const DialogAddCard = (props: DialogAddCardProps) => {
                   sm: 6,
                 }}
               >
-                <TextField
-                  fullWidth
+                <AppTextField
                   name='fullName'
                   value={fullName}
                   autoComplete='off'
                   label='ชื่อ-นามสกุล'
                   onChange={handleInputChange}
                   placeholder='ชื่อ-นามสกุล'
+                  shrinkLabel
                   slotProps={{
                     input: { readOnly: true },
                   }}
@@ -215,13 +215,13 @@ const DialogAddCard = (props: DialogAddCardProps) => {
                   sm: 6,
                 }}
               >
-                <TextField
-                  fullWidth
+                <AppTextField
                   name='classroom'
                   value={classroom}
                   autoComplete='off'
                   label='ระดับชั้น'
                   placeholder='ระดับชั้น'
+                  shrinkLabel
                   slotProps={{
                     input: { readOnly: true },
                   }}
@@ -254,8 +254,7 @@ const DialogAddCard = (props: DialogAddCardProps) => {
                   sm: 6,
                 }}
               >
-                <TextField
-                  fullWidth
+                <AppTextField
                   multiline
                   minRows={1}
                   maxRows={5}

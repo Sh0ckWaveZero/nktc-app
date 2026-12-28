@@ -2,7 +2,8 @@
 
 import { memo } from 'react';
 import { Box } from '@mui/material';
-import { Autocomplete, Button, Dialog, DialogActions, DialogContent, TextField, Typography } from '@mui/material';
+import { Autocomplete, Button, Dialog, DialogActions, DialogContent, Typography } from '@mui/material';
+import { AppTextField } from '@/@core/components/form';
 
 interface ClassroomOption {
   id: string;
@@ -97,7 +98,7 @@ const StudentIndividualPromotionDialog = memo(
             value={targetClassroom}
             onChange={(_, value) => onTargetChange(value)}
             disabled={isPromoting}
-            renderInput={(params) => <TextField {...params} label='ห้องเรียนปลายทาง' placeholder='เลือกห้องเรียน...' />}
+            renderInput={(params) => <AppTextField {...params} label='ห้องเรียนปลายทาง' placeholder='เลือกห้องเรียน...' />}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             noOptionsText='ไม่พบห้องเรียน'
             sx={{ mt: 3 }}

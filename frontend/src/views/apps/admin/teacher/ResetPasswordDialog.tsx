@@ -7,12 +7,9 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  FormControl,
   Grid,
   IconButton,
-  TextField,
   Typography,
-  styled,
 } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import Fade, { FadeProps } from '@mui/material/Fade';
@@ -20,6 +17,7 @@ import Fade, { FadeProps } from '@mui/material/Fade';
 import React, { Fragment, ReactElement, Ref, forwardRef, useState } from 'react';
 
 import IconifyIcon from '@/@core/components/icon';
+import { AppTextField } from '@/@core/components/form';
 import PasswordVisibilityAdornment from '@/@core/components/form/PasswordVisibilityAdornment';
 import PasswordStrengthBar from 'react-password-strength-bar';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -41,16 +39,6 @@ interface DialogEditUserInfoType {
 interface FormData {
   password: string;
 }
-
-const CustomTextField = styled(TextField)(({ theme }) => ({
-  '& .MuiFormLabel-asterisk': {
-    color: theme.palette.error.main,
-  },
-  // when disable background color grey
-  '& .Mui-disabled': {
-    backgroundColor: theme.palette.background.default,
-  },
-}));
 
 const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUserInfoType) => {
   const defaultValues = {
@@ -121,41 +109,37 @@ const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUs
 
           <Grid container spacing={{ xs: 2.5, sm: 3 }}>
             <Grid size={12}>
-              <FormControl fullWidth>
-                <Controller
-                  name='password'
-                  control={control}
-                  rules={{ required: true }}
-                  render={({ field: { value, onChange } }) => (
-                    <>
-                      <CustomTextField
-                        value={value}
-                        type={showPassword ? 'text' : 'password'}
-                        onChange={onChange}
-                        id='password'
-                        label='รหัสผ่าน'
-                        placeholder='รหัสผ่าน'
-                        error={Boolean(errors.password)}
-                        helperText={errors.password?.message as string}
-                        slotProps={{
-                          inputLabel: {
-                            required: true,
-                          },
-                          input: {
-                            endAdornment: (
-                              <PasswordVisibilityAdornment
-                                showPassword={showPassword}
-                                onToggle={() => setShowPassword(!showPassword)}
-                              />
-                            ),
-                          },
-                        }}
-                      />
-                      <PasswordStrengthBar scoreWords={scoreWords} shortScoreWord={scoreWords[0]} password={value} />
-                    </>
-                  )}
-                />
-              </FormControl>
+              <Controller
+                name='password'
+                control={control}
+                rules={{ required: true }}
+                render={({ field: { value, onChange } }) => (
+                  <>
+                    <AppTextField
+                      value={value}
+                      type={showPassword ? 'text' : 'password'}
+                      onChange={onChange}
+                      id='password'
+                      label='รหัสผ่าน'
+                      placeholder='รหัสผ่าน'
+                      error={Boolean(errors.password)}
+                      helperText={errors.password?.message as string}
+                      required
+                      slotProps={{
+                        input: {
+                          endAdornment: (
+                            <PasswordVisibilityAdornment
+                              showPassword={showPassword}
+                              onToggle={() => setShowPassword(!showPassword)}
+                            />
+                          ),
+                        },
+                      }}
+                    />
+                    <PasswordStrengthBar scoreWords={scoreWords} shortScoreWord={scoreWords[0]} password={value} />
+                  </>
+                )}
+              />
             </Grid>
           </Grid>
         </DialogContent>

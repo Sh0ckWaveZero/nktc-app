@@ -5,9 +5,9 @@ import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
+import { AppTextField } from '@/@core/components/form';
 import { THAI_GRID_PAGINATION } from '@/@core/theme/overrides/dataGrid';
 import AppListDataGrid from '@/@core/components/data-grid/AppListDataGrid';
 import type { TeacherVisitStudentRow } from '@/hooks/queries/useVisits';
@@ -117,7 +117,7 @@ const SdqStudentPicker = ({
               getOptionLabel={(option) => option.name}
               isOptionEqualToValue={(option, value) => option.id === value.id}
               renderInput={(params) => (
-                <TextField
+                <AppTextField
                   {...params}
                   id='sdq-classroom-input'
                   label='กรองตามห้องเรียน'
@@ -128,9 +128,8 @@ const SdqStudentPicker = ({
             />
           </Grid>
           <Grid size={{ xs: 12, md: 8 }}>
-            <TextField
+            <AppTextField
               id='sdq-search-input'
-              fullWidth
               label='ค้นหานักเรียน'
               placeholder='ค้นหาจากรหัสนักเรียน หรือ ชื่อ-นามสกุล...'
               size='small'

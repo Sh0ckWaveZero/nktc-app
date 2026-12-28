@@ -7,19 +7,15 @@ import {
   DialogContent,
   Grid,
   IconButton,
-  TextField,
+  MenuItem,
   Typography,
   styled,
-  Select,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  FormHelperText,
 } from '@mui/material';
 import { MouseEvent, ReactElement, Ref, forwardRef } from 'react';
 import Fade, { FadeProps } from '@mui/material/Fade';
 
 import Icon from '@/@core/components/icon';
+import { AppTextField } from '@/@core/components/form';
 import RecordDatePicker from '@/views/apps/record-goodness/components/RecordDatePicker';
 import { useGoodnessGroupForm } from '@/hooks/features/goodness';
 
@@ -105,27 +101,25 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
                   sm: 6,
                 }}
               >
-                <FormControl required fullWidth error={form.onSubmit && !form.goodTypeScore}>
-                  <InputLabel id='goodTypeScore-label'>คะแนนความดี</InputLabel>
-                  <Select
-                    labelId='goodTypeScore-label'
-                    id='goodTypeScore'
-                    name='goodTypeScore'
-                    value={form.goodTypeScore}
-                    label='คะแนนความดี'
-                    onChange={form.handleInputChange}
-                  >
-                    <MenuItem value=''>
-                      <em>คะแนนความดี</em>
-                    </MenuItem>
-                    <MenuItem value={5}>5</MenuItem>
-                  </Select>
-                  {form.onSubmit && !form.goodTypeScore && <FormHelperText>กรุณากรอกคะแนนความดี</FormHelperText>}
-                </FormControl>
+                <AppTextField
+                  select
+                  required
+                  name='goodTypeScore'
+                  id='goodTypeScore'
+                  value={form.goodTypeScore}
+                  label='คะแนนความดี'
+                  onChange={form.handleInputChange}
+                  error={Boolean(form.onSubmit && !form.goodTypeScore)}
+                  helperText={form.onSubmit && !form.goodTypeScore ? 'กรุณากรอกคะแนนความดี' : undefined}
+                >
+                  <MenuItem value=''>
+                    <em>คะแนนความดี</em>
+                  </MenuItem>
+                  <MenuItem value={5}>5</MenuItem>
+                </AppTextField>
               </Grid>
               <Grid size={12}>
-                <TextField
-                  fullWidth
+                <AppTextField
                   multiline
                   minRows={2}
                   maxRows={5}
