@@ -12,17 +12,17 @@ One accent (primary blue) ≤10% of surface. Neutrals tinted toward cool purple-
 
 ### Palette
 
-| Role | Light | Dark | Usage |
-|---|---|---|---|
-| primary | `#0A6DB9` | `#16B1FF` | CTAs, active states, focus rings, links |
-| primary.light | `#0F73C0` | `#32BAFF` | Hover highlights, info chips |
-| primary.dark | `#08599A` | `#139CE0` | Pressed state |
-| primary.contrastText | `#FFF` | `#1a1625` | Text and icons on primary fills |
-| secondary | `#8A8D93` | `#8A8D93` | Muted actions, secondary buttons |
-| success | `#56CA00` | `#56CA00` | Present/check-in, positive status |
-| error | `#FF4C51` | `#FF4C51` | Validation errors, absent/alert status |
-| warning | `#FFB400` | `#FFB400` | Late/partial attendance |
-| purple (other) | `#9155FD` | `#9155FD` | Used sparingly for special roles |
+| Role                 | Light     | Dark      | Usage                                   |
+| -------------------- | --------- | --------- | --------------------------------------- |
+| primary              | `#0A6DB9` | `#16B1FF` | CTAs, active states, focus rings, links |
+| primary.light        | `#0F73C0` | `#32BAFF` | Hover highlights, info chips            |
+| primary.dark         | `#08599A` | `#139CE0` | Pressed state                           |
+| primary.contrastText | `#FFF`    | `#1a1625` | Text and icons on primary fills         |
+| secondary            | `#8A8D93` | `#8A8D93` | Muted actions, secondary buttons        |
+| success              | `#56CA00` | `#56CA00` | Present/check-in, positive status       |
+| error                | `#FF4C51` | `#FF4C51` | Validation errors, absent/alert status  |
+| warning              | `#FFB400` | `#FFB400` | Late/partial attendance                 |
+| purple (other)       | `#9155FD` | `#9155FD` | Used sparingly for special roles        |
 
 The light-mode primary is dark enough to work as text on `background.paper`, `background.default` and the bordered skin, and under white text (≥ 4.5:1 on each). Dark mode keeps the bright blue because it is used as text on dark surfaces; anything drawn on a primary fill (contained buttons, the active menu item) uses `primary.contrastText`, never hard-coded white.
 
@@ -36,22 +36,22 @@ Under ตั้งค่าบัญชี → รูปลักษณ์ each 
 
 ### Surfaces
 
-| Token | Light | Dark |
-|---|---|---|
+| Token              | Light     | Dark      |
+| ------------------ | --------- | --------- |
 | background.default | `#ECEEF6` | `#1a1625` |
-| background.paper | `#F7F8FD` | `#2a1f3d` |
-| tableHeaderBg | `#E8EAF4` | `#2a1f3d` |
-| darkBg (fixed) | — | `#1a1625` |
+| background.paper   | `#F7F8FD` | `#2a1f3d` |
+| tableHeaderBg      | `#E8EAF4` | `#2a1f3d` |
+| darkBg (fixed)     | —         | `#1a1625` |
 
 ### Text
 
-| Role | Light | Dark |
-|---|---|---|
-| text.primary | `rgba(58,53,65, 0.98)` | `rgba(231,227,252, 0.98)` |
+| Role           | Light                  | Dark                      |
+| -------------- | ---------------------- | ------------------------- |
+| text.primary   | `rgba(58,53,65, 0.98)` | `rgba(231,227,252, 0.98)` |
 | text.secondary | `rgba(58,53,65, 0.85)` | `rgba(231,227,252, 0.85)` |
-| text.disabled | `rgba(58,53,65, 0.50)` | `rgba(231,227,252, 0.50)` |
-| divider | `rgba(main, 0.12)` | same formula |
-| headerText | `#637381` | — |
+| text.disabled  | `rgba(58,53,65, 0.50)` | `rgba(231,227,252, 0.50)` |
+| divider        | `rgba(main, 0.12)`     | same formula              |
+| headerText     | `#637381`              | —                         |
 
 ### Border on inputs (OutlinedInput)
 
@@ -77,21 +77,21 @@ Users may switch the Thai family under Appearance → แบบอักษร�
 
 ### Scale
 
-| Variant | Weight | Letter Spacing | Notes |
-|---|---|---|---|
-| h1 | 500 | -1.5px | |
-| h2 | 500 | -0.5px | |
-| h3 | 500 | 0 | |
-| h4 | 500 | 0.25px | |
-| h5 | 500 | 0 | |
-| h6 | 400 | 0.15px | |
-| subtitle1 | — | 0.15px | color: text.primary |
-| subtitle2 | — | 0.1px | color: text.secondary — section labels |
-| body1 | — | 0.15px | color: text.primary |
-| body2 | — | 0.15px | lineHeight 1.5, color: text.secondary |
-| caption | — | 0.4px | color: text.secondary — metadata, dates |
-| button | 500 | 0.3px | |
-| overline | — | 1px | color: text.secondary |
+| Variant   | Weight | Letter Spacing | Notes                                   |
+| --------- | ------ | -------------- | --------------------------------------- |
+| h1        | 500    | -1.5px         |                                         |
+| h2        | 500    | -0.5px         |                                         |
+| h3        | 500    | 0              |                                         |
+| h4        | 500    | 0.25px         |                                         |
+| h5        | 500    | 0              |                                         |
+| h6        | 400    | 0.15px         |                                         |
+| subtitle1 | —      | 0.15px         | color: text.primary                     |
+| subtitle2 | —      | 0.1px          | color: text.secondary — section labels  |
+| body1     | —      | 0.15px         | color: text.primary                     |
+| body2     | —      | 0.15px         | lineHeight 1.5, color: text.secondary   |
+| caption   | —      | 0.4px          | color: text.secondary — metadata, dates |
+| button    | 500    | 0.3px          |                                         |
+| overline  | —      | 1px            | color: text.secondary                   |
 
 ### Patterns in use
 
@@ -106,16 +106,16 @@ Users may switch the Thai family under Appearance → แบบอักษร�
 
 Base unit: `0.25rem` (4px). All spacing uses MUI's `theme.spacing(n)` = `n × 0.25rem`.
 
-| Factor | Value | Usage |
-|---|---|---|
-| 0.5 | 2px | Icon gaps, tight inline |
-| 1 | 4px | Small gaps |
-| 2 | 8px | Compact padding |
-| 2.5 | 10px | Inner Grid spacing, dense sections |
-| 3 | 12px | Section Grid spacing |
-| 4 | 16px | Standard padding |
-| 5 | 20px | Card/CardContent/CardHeader/Dialog padding |
-| 6 | 24px | Section gaps |
+| Factor | Value | Usage                                      |
+| ------ | ----- | ------------------------------------------ |
+| 0.5    | 2px   | Icon gaps, tight inline                    |
+| 1      | 4px   | Small gaps                                 |
+| 2      | 8px   | Compact padding                            |
+| 2.5    | 10px  | Inner Grid spacing, dense sections         |
+| 3      | 12px  | Section Grid spacing                       |
+| 4      | 16px  | Standard padding                           |
+| 5      | 20px  | Card/CardContent/CardHeader/Dialog padding |
+| 6      | 24px  | Section gaps                               |
 
 ### Rhythm rule
 
@@ -125,14 +125,14 @@ Vary spacing between sections for visual rhythm. Never uniform padding top-to-bo
 
 Phones (`xs`) use one step less than larger screens, so a page keeps its proportions at every width.
 
-| Element | Phone | `sm` and up |
-|---|---|---|
-| Page container | `spacing={{ xs: 4, md: 6 }}`: 16px between the header and its blocks | 24px from `md` (992px) |
-| `PageHeader` | 16px between the title row and its stats | 20px |
-| Stats card, card list rows and filter rows inside a card: `p: { xs: 4, sm: 5 }` | 16px | 20px |
-| `CardContent` | 16px | 20px |
-| `CardActions` | 12px 16px | 16px 20px |
-| Toolbar directly above a grid (list pages) | `px: 12px`, `pt: 16px`, `pb: 12px` | `px: 16px` (20px from `lg`), `pt: 20px`, `pb: 16px` |
+| Element                                                                         | Phone                                                                | `sm` and up                                         |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------- |
+| Page container                                                                  | `spacing={{ xs: 4, md: 6 }}`: 16px between the header and its blocks | 24px from `md` (992px)                              |
+| `PageHeader`                                                                    | 16px between the title row and its stats                             | 20px                                                |
+| Stats card, card list rows and filter rows inside a card: `p: { xs: 4, sm: 5 }` | 16px                                                                 | 20px                                                |
+| `CardContent`                                                                   | 16px                                                                 | 20px                                                |
+| `CardActions`                                                                   | 12px 16px                                                            | 16px 20px                                           |
+| Toolbar directly above a grid (list pages)                                      | `px: 12px`, `pt: 16px`, `pb: 12px`                                   | `px: 16px` (20px from `lg`), `pt: 20px`, `pb: 16px` |
 
 A page container never uses a fixed `spacing={6}`: on a phone that leaves 24px gutters where every other page has 16px.
 
@@ -142,14 +142,14 @@ A page container never uses a fixed `spacing={6}`: on a phone that leaves 24px g
 
 Source of truth: `src/@core/theme/tokens/shape.ts`.
 
-| Token     |  Value | Usage                                          |
-| --------- | -----: | ---------------------------------------------- |
-| `compact` |    4px | Nested controls and dense menu items           |
-| `control` |    6px | Button, Input, Select and pagination controls (list filters take `surface`)  |
-| `surface` |    8px | Card, Dialog, Alert, summary and data surfaces |
-| `inset`   |    4px | Standard inset used by segmented controls      |
-| `full`    | 9999px | Status chips and pill controls                 |
-| `circle`  |    50% | Avatar, status dot and circular progress       |
+| Token     |  Value | Usage                                                                       |
+| --------- | -----: | --------------------------------------------------------------------------- |
+| `compact` |    4px | Nested controls and dense menu items                                        |
+| `control` |    6px | Button, Input, Select and pagination controls (list filters take `surface`) |
+| `surface` |    8px | Card, Dialog, Alert, summary and data surfaces                              |
+| `inset`   |    4px | Standard inset used by segmented controls                                   |
+| `full`    | 9999px | Status chips and pill controls                                              |
+| `circle`  |    50% | Avatar, status dot and circular progress                                    |
 
 For concentric nested rectangles, calculate the inner radius from `R_inner = R_outer - inset`. Do not assign an unrelated radius to the inner element.
 
@@ -163,11 +163,11 @@ For concentric nested rectangles, calculate the inner radius from `R_inner = R_o
 
 Source: `src/@core/theme/shadows/index.ts`. Shadow color: `rgba(58,53,65, …)` light / `rgba(19,17,32, …)` dark.
 
-| Level | Usage |
-|---|---|
-| 0 | Bordered skin, flat |
-| 3 | Contained buttons |
-| 6 | Cards, Dialogs (`0px 2px 10px 0px rgba(58,53,65, 0.1)`) |
+| Level | Usage                                                   |
+| ----- | ------------------------------------------------------- |
+| 0     | Bordered skin, flat                                     |
+| 3     | Contained buttons                                       |
+| 6     | Cards, Dialogs (`0px 2px 10px 0px rgba(58,53,65, 0.1)`) |
 
 Dialogs do **not** have extra border in `default` skin — box-shadow only.
 
@@ -178,8 +178,26 @@ Dialogs do **not** have extra border in `default` skin — box-shadow only.
 View transitions: `200ms cubic-bezier(0.4, 0, 0.2, 1)`.
 
 ```css
-@keyframes fade-in  { from { opacity:0; transform: translateY(10px) } to { opacity:1; transform: translateY(0) } }
-@keyframes fade-out { from { opacity:1; transform: translateY(0) } to { opacity:0; transform: translateY(-10px) } }
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fade-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
 ```
 
 `prefers-reduced-motion`: collapses all animations to `0.01ms`.
@@ -234,7 +252,7 @@ Secondary text actions (map, preview): `variant='text'` `size='small'` `color='s
 
 Always use `AppDataGrid` (`src/@core/components/data-grid/AppDataGrid.tsx`), never `DataGrid` directly. It owns the frame, header, rows, sort icons, empty state and pager, so do not wrap it in a `Card`. Pass only what differs: any DataGrid prop, `slots` (merged with the defaults) or `sx` (applied on top). Search and filters go above it in `ListFilterBar` with `ListSearchField` and `FacetFilter`. `FacetFilter` picks several values by default, `single` allows one, and `required` is a single choice that cannot be cleared. Pass `onReset` to the bar only while a filter is active. Text sizes come from `TYPE_SCALE`, never from literals.
 
-Every grid goes through `AppDataGrid` (`src/@core/components/data-grid/AppDataGrid.tsx`). Below the `md` breakpoint every row is its own card (`DataGridCards`): the name column is the title, one grey line under it holds up to two identifying columns, and the status sits on the right. Tapping a card opens `DetailPanel` from the right with every column as a labelled value and the `action`/`actions` column pinned at the bottom. Choose the fields with `card={{ title, subtitle, leading, trailing }}`; use `card={{ trailing: 'actions' }}` when the row action is the reason the user came to the page. Ticked rows get a checkbox per card. No column is ever hidden off screen on a phone, so a grid must not be wrapped in its own horizontal scroll.
+Every grid goes through `AppDataGrid` (`src/@core/components/data-grid/AppDataGrid.tsx`). Below the `md` breakpoint every row is its own card (`DataGridCards`): the name column is the title, one grey line under it holds up to two identifying columns, and the status sits on the right. Tapping a card opens `DetailPanel` from the right with every column as a labelled value and the `action`/`actions` column pinned at the bottom. Choose the fields with `card={{ title, subtitle, leading, trailing }}`; use `card={{ trailing: 'actions' }}` when the row action is the reason the user came to the page, and `card={{ inline: [...] }}` for columns that are worked with directly, such as the status checkboxes of a check-in: they stay on the card under a sticky header. `disableCards` keeps the table on a phone and is only for one that fits it, such as the status table of the home page. Ticked rows get a checkbox per card. No column is ever hidden off screen on a phone, so a grid must not be wrapped in its own horizontal scroll.
 
 **Row actions.** A list row keeps its frequent actions as labelled buttons — the primary one `variant='outlined' size='small'`, the next `variant='text' size='small'` — and puts everything else in the shared `⋮` menu (`src/@core/components/data-grid/row-actions`: `RowActionsMenu` + `RowActionMenuItem`). Rare, admin-only and destructive actions live in the menu: groups are separated by a `Divider`, the destructive option comes last with `destructive`, and a disabled option always passes `disabledReason`, which shows as a tooltip and is read by screen readers. Icon-only row buttons without a visible label are not used. The `actions` column is a fixed width aligned right (236px on the student list), never a `flex` share, so the name columns keep the room. On a phone the same cell renders in the card with 44px targets.
 
@@ -242,7 +260,7 @@ Every grid goes through `AppDataGrid` (`src/@core/components/data-grid/AppDataGr
 
 **Filter fields.** The filters above a list grid use the shared components in `src/@core/components/form/filter-fields.tsx` (`AppFilterTextField`, `AppFilterSelect`, `AppFilterFormControl`, `AppFilterAutocomplete`). A filter is 44px tall at every breakpoint with 16px text, and it is the one field that takes the `surface` corner radius instead of `control` (the corner-radius contract spec encodes that exception). It has no floating label: the prompt sits inside the box in the secondary grey (a real `text.secondary` colour, never opacity) and the label is visually hidden but stays the field's accessible name. The border is the regular input border (at least 3:1 on paper) — a thin line that darkens on hover and turns primary on focus — and the outline notch is closed so the top border is never broken. A Select or Autocomplete shows a solid chevron and no ×: reset it by choosing its "ทุก…" option (give a picker that has no "all" option a synthetic one); Escape also clears an Autocomplete. A text filter keeps its clear button. A Select with an empty value shows its `placeholder` in the secondary grey. The prompt is always visible while the field is empty — the hidden label is kept shrunk, because MUI blanks the placeholder while a label is unshrunk — and it names the field ("รหัสนักเรียน", "ห้องเรียน/แผนก/ภาค"), short enough to fit the narrowest layout of that row.
 
-Plain `Table` report tables that cannot use `AppDataGrid` stack their rows with the container rules in `src/@core/components/mui/table/` (`stackedReportTable`, `TableContainerCustom`).
+Plain `Table` report tables that cannot use `AppDataGrid` stack their rows with the container rules in `src/@core/components/mui/table/` (`stackedReportTable`).
 
 ---
 
@@ -297,6 +315,7 @@ DialogActions
 ```
 
 Section label pattern:
+
 ```tsx
 <Typography variant='subtitle2' color='text.secondary' sx={{ fontWeight: 500, mb: 1 }}>
   ชื่อ Section
@@ -308,6 +327,7 @@ Section label pattern:
 ## Accessibility
 
 WCAG 2.1 AA:
+
 - Body text contrast ≥ 4.5:1
 - UI components / large text ≥ 3:1
 - Text on primary fills uses `primary.contrastText` (white text on `#16B1FF` is only 2.4:1)

@@ -1,13 +1,13 @@
 'use client';
 
-import type { ComponentProps } from 'react';
+import type { ComponentProps, CSSProperties } from 'react';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { styled, type Theme } from '@mui/material/styles';
 import { DataGrid, type DataGridProps } from '@mui/x-data-grid';
 
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import { ArrowDown, ArrowUp, ChevronsUpDown } from '@/@core/components/icon/lucide';
-import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
+import { CONTROL_DENSITY, FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 import DataGridCards, { type CardLayout } from './DataGridCards';
 import { DEFAULT_PAGE_SIZE_OPTIONS, GridPager } from './TablePager';
 
@@ -24,6 +24,12 @@ const StyledDataGrid = styled(DataGrid)(({ theme }) => ({
   },
   '& .MuiDataGrid-columnHeaders, & .MuiDataGrid-columnHeader, & .MuiDataGrid-columnHeaders .MuiDataGrid-filler, & .MuiDataGrid-row--borderBottom':
     { backgroundColor: theme.palette.customColors.tableHeaderBg },
+  // The theme fixes the header height, so a page that asks for a taller header needs this to get it
+  '&& .MuiDataGrid-columnHeaders': {
+    minHeight: 'var(--app-grid-header-height) !important',
+    maxHeight: 'var(--app-grid-header-height) !important',
+  },
+  '&& .MuiDataGrid-columnHeader': { height: 'var(--app-grid-header-height)' },
   '& .MuiDataGrid-columnSeparator': { visibility: 'hidden' },
   '& .MuiDataGrid-columnHeaderTitle': {
     fontWeight: FONT_WEIGHTS.medium,
@@ -84,9 +90,16 @@ const DEFAULT_SLOTS: DataGridProps['slots'] = {
 
 const getAutoRowHeight = () => 'auto' as const;
 
+// Space moves the grid down a page, which would stop it from pressing the checkbox or button that has the focus
+const keepSpaceForControls: DataGridProps['onCellKeyDown'] = (_params, event) => {
+  if (event.key === ' ' && event.target !== event.currentTarget) event.defaultMuiPrevented = true;
+};
+
 export type AppDataGridProps = DataGridProps & {
   /** Which columns a narrow-screen card shows. The rest are in the panel that opens on tap. */
   card?: CardLayout;
+  /** Keeps the table on narrow screens. Only for a table small enough to fit a phone. */
+  disableCards?: boolean;
 };
 
 /**
@@ -98,18 +111,24 @@ export type AppDataGridProps = DataGridProps & {
  * `slots` are merged with the defaults, and `sx` is applied on top of the shared style:
  *   <AppDataGrid rows={rows} columns={columns} sx={{ '& .MuiDataGrid-cell': { py: 1 } }} />
  */
-const AppDataGrid = ({ slots, card, ...props }: AppDataGridProps) => {
+const AppDataGrid = ({ slots, card, disableCards = false, ...props }: AppDataGridProps) => {
   const isCompact = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'), { noSsr: true });
   const gridProps: DataGridProps = {
     disableColumnMenu: true,
     disableRowSelectionOnClick: !props.checkboxSelection,
     getRowHeight: getAutoRowHeight,
+    columnHeaderHeight: CONTROL_DENSITY.table.header,
+    onCellKeyDown: keepSpaceForControls,
     pageSizeOptions: DEFAULT_PAGE_SIZE_OPTIONS,
     ...props,
     slots: { ...DEFAULT_SLOTS, ...slots },
   };
 
-  return isCompact ? <DataGridCards {...gridProps} card={card} /> : <StyledDataGrid {...gridProps} />;
+  if (isCompact && !disableCards) return <DataGridCards {...gridProps} card={card} />;
+
+  const headerHeight = { '--app-grid-header-height': `${gridProps.columnHeaderHeight}px` } as CSSProperties;
+
+  return <StyledDataGrid {...gridProps} style={{ ...headerHeight, ...gridProps.style }} />;
 };
 
 export default AppDataGrid;

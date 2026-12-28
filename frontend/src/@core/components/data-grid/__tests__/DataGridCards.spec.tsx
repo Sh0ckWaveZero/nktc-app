@@ -153,4 +153,36 @@ describe('AppDataGrid on a narrow screen', () => {
     expect(within(item).getByRole('button', { name: 'นายเก่ง ทดสอบ' })).toBeInTheDocument();
     expect(within(item).getByText('ปวช.1/1')).toBeInTheDocument();
   });
+
+  it('keeps inline columns on the card and leaves out the panel they make redundant', () => {
+    const onTick = vi.fn();
+    render(
+      <ThemeProvider theme={appTheme}>
+        <AppDataGrid
+          rows={[{ id: 1, fullName: 'นักเรียน 1' }]}
+          columns={[
+            { field: 'fullName', headerName: 'ชื่อ' },
+            {
+              field: 'present',
+              headerName: 'มาเรียน',
+              renderHeader: () => <button>เลือกทั้งหมด</button>,
+              renderCell: () => <button onClick={onTick}>ติ๊ก</button>,
+            },
+          ]}
+          card={{ subtitle: [], inline: ['present'] }}
+        />
+      </ThemeProvider>,
+    );
+    fireEvent.click(within(screen.getByRole('listitem')).getByRole('button', { name: 'ติ๊ก' }));
+
+    expect(onTick).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: 'เลือกทั้งหมด' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'นักเรียน 1' })).toBeNull();
+  });
+
+  it('stays a table when cards are turned off', () => {
+    renderGrid({ disableCards: true });
+    expect(screen.getByRole('grid')).toBeInTheDocument();
+    expect(screen.queryByRole('listitem')).toBeNull();
+  });
 });

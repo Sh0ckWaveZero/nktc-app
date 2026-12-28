@@ -11,13 +11,14 @@ import Typography from '@mui/material/Typography';
 import type {
   DataGridProps,
   GridColDef,
+  GridColumnHeaderParams,
   GridPaginationModel,
   GridRenderCellParams,
   GridRowId,
   GridValidRowModel,
 } from '@mui/x-data-grid';
 
-import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
+import { APP_BAR_HEIGHT, FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 import DetailPanel from './DetailPanel';
 import TablePager from './TablePager';
 
@@ -30,6 +31,8 @@ export interface CardLayout {
   leading?: string;
   /** At the end of the card, such as a status. Use the action column when the action is the point of the page. */
   trailing?: string;
+  /** Always in reach on the card, side by side under the title, for controls a page is worked with */
+  inline?: string[];
 }
 
 const frameSx = {
@@ -41,6 +44,12 @@ const frameSx = {
 
 // The whole card is one button behind its content, so the content lets the tap through
 const tapThroughSx = { position: 'relative', pointerEvents: 'none' } as const;
+
+const inlineGridSx = (count: number) => ({
+  display: 'grid',
+  gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))`,
+  alignItems: 'center',
+});
 
 const NO_SELECTION: ReadonlySet<GridRowId> = new Set();
 
@@ -154,6 +163,7 @@ const getCardColumns = (columns: GridColDef[], card: CardLayout = {}) => {
   const trailing = columns.find((column) =>
     card.trailing === undefined ? /status$/i.test(column.field) : column.field === card.trailing,
   );
+  const inline = pickColumns(columns, card.inline ?? []);
   const details = columns.filter((column) => column !== action && column !== title);
   const candidates = details.filter((column) => column !== leading && column !== trailing);
   const identifying = candidates.filter((column) => /studentId|classroom/i.test(column.field)).slice(0, SUBTITLE_LIMIT);
@@ -162,7 +172,7 @@ const getCardColumns = (columns: GridColDef[], card: CardLayout = {}) => {
     : identifying.length > 0
       ? identifying
       : candidates.slice(0, 1);
-  const shown = new Set([title, leading, trailing, ...subtitle]);
+  const shown = new Set([title, leading, trailing, ...subtitle, ...inline]);
 
   return {
     action,
@@ -171,6 +181,7 @@ const getCardColumns = (columns: GridColDef[], card: CardLayout = {}) => {
     trailing,
     details,
     subtitle,
+    inline,
     hasMore: details.some((column) => !shown.has(column)) || Boolean(action && action !== trailing),
   };
 };
@@ -197,6 +208,29 @@ const PageSelection = ({ selection }: { selection: CardSelection }) => {
   );
 };
 
+/** The headers of the inline columns, which stay in view while the cards scroll. */
+const InlineHeader = ({ columns }: { columns: GridColDef[] }) => (
+  <Box
+    sx={{
+      ...frameSx,
+      ...inlineGridSx(columns.length),
+      position: 'sticky',
+      top: APP_BAR_HEIGHT.mobile,
+      zIndex: 2,
+      px: 2,
+      mb: 3,
+      bgcolor: 'customColors.tableHeaderBg',
+      fontSize: TYPE_SCALE.label.size,
+    }}
+  >
+    {columns.map((column) => (
+      <Box key={column.field} sx={{ minWidth: 0, textAlign: 'center' }}>
+        {column.renderHeader?.({ field: column.field, colDef: column } as GridColumnHeaderParams) ?? column.headerName}
+      </Box>
+    ))}
+  </Box>
+);
+
 interface RowCardProps {
   id: GridRowId;
   row: GridValidRowModel;
@@ -207,7 +241,7 @@ interface RowCardProps {
 }
 
 const RowCard = ({ id, row, titleId, layout, selection, onOpen }: RowCardProps) => {
-  const { title, subtitle, leading, trailing, action, hasMore } = layout;
+  const { title, subtitle, inline, leading, trailing, action, hasMore } = layout;
 
   return (
     <Box
@@ -217,6 +251,7 @@ const RowCard = ({ id, row, titleId, layout, selection, onOpen }: RowCardProps) 
         ...frameSx,
         position: 'relative',
         display: 'flex',
+        flexWrap: inline.length > 0 ? 'wrap' : 'nowrap',
         alignItems: 'center',
         gap: 3,
         px: 4,
@@ -289,6 +324,23 @@ const RowCard = ({ id, row, titleId, layout, selection, onOpen }: RowCardProps) 
       {trailing && (
         <Box sx={{ ...(trailing !== action && tapThroughSx), position: 'relative', flexShrink: 0, maxWidth: '50%' }}>
           {renderCell(trailing, row, id)}
+        </Box>
+      )}
+      {inline.length > 0 && (
+        <Box
+          sx={{
+            ...inlineGridSx(inline.length),
+            position: 'relative',
+            width: (theme) => `calc(100% + ${theme.spacing(4)})`,
+            flexShrink: 0,
+            mx: -2,
+          }}
+        >
+          {inline.map((column) => (
+            <Box key={column.field} sx={{ minWidth: 0 }}>
+              {renderCell(column, row, id)}
+            </Box>
+          ))}
         </Box>
       )}
     </Box>
@@ -386,6 +438,7 @@ const DataGridCards = ({ card, ...props }: DataGridProps & { card?: CardLayout }
   return (
     <Box aria-busy={loading || undefined} sx={{ opacity: loading ? 0.6 : 1 }}>
       {selection && <PageSelection selection={selection} />}
+      {layout.inline.length > 0 && <InlineHeader columns={layout.inline} />}
       <Box component='ul' sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gap: 3 }}>
         {visibleRows.map((row) => {
           const id = idOf(row);
