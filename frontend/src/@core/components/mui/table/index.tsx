@@ -1,5 +1,5 @@
 import { styled } from '@mui/material/styles';
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TablePagination } from '@mui/material';
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 
 /**
@@ -105,7 +105,7 @@ export const TableBodyCustom = styled(TableBody)(() => ({
 
 // Styled TableRow (Header)
 export const TableHeaderRowCustom = styled(TableRow)(({ theme }) => ({
-  backgroundColor: theme.palette.background.paper,
+  backgroundColor: theme.palette.customColors.tableHeaderBg,
 }));
 
 // Styled TableRow (Data)
@@ -127,9 +127,9 @@ export const TableRowCustom = styled(TableRow, {
 
 // Styled TableCell (Header)
 export const TableCellHeaderCustom = styled(TableCell)(({ theme }) => ({
-  backgroundColor: theme.palette.background.paper,
-  fontWeight: FONT_WEIGHTS.semibold,
-  fontSize: TYPE_SCALE.tableHeader.size,
+  backgroundColor: theme.palette.customColors.tableHeaderBg,
+  fontWeight: FONT_WEIGHTS.medium,
+  fontSize: TYPE_SCALE.label.size,
   color: theme.palette.text.primary,
   borderBottom: `1px solid ${theme.palette.divider}`,
   height: '54px',
@@ -144,7 +144,7 @@ export const TableCellCustom = styled(TableCell, {
   borderTop: 'none',
   borderLeft: 'none',
   borderRight: 'none',
-  borderBottom: `1px dashed ${theme.palette.divider}`,
+  borderBottom: `1px solid ${theme.palette.divider}`,
   padding: '4px 16px',
   fontSize: TYPE_SCALE.body.size,
   fontWeight: FONT_WEIGHTS.regular,
@@ -152,33 +152,4 @@ export const TableCellCustom = styled(TableCell, {
   ...(isLastRow && {
     borderBottom: 'none',
   }),
-}));
-
-// Styled TablePagination
-export const TablePaginationCustom = styled(TablePagination)<{ component?: React.ElementType }>(({ theme }) => ({
-  borderTop: 'none',
-  borderTopColor: 'transparent',
-  backgroundColor: theme.palette.background.paper,
-  minHeight: '64px',
-  width: '100%',
-  overflow: 'auto',
-  boxSizing: 'inherit',
-  color: theme.palette.text.primary,
-  fontSize: TYPE_SCALE.body.size,
-  '& .MuiTablePagination-root': {
-    fontSize: TYPE_SCALE.body.size,
-    width: '100%',
-    overflow: 'auto',
-    boxSizing: 'inherit',
-    color: theme.palette.text.primary,
-  },
-  '& .MuiTablePagination-selectLabel': {
-    fontSize: TYPE_SCALE.body.size,
-  },
-  '& .MuiTablePagination-displayedRows': {
-    fontSize: TYPE_SCALE.body.size,
-  },
-  '& .MuiTablePagination-select': {
-    fontSize: TYPE_SCALE.body.size,
-  },
 }));
