@@ -1,7 +1,7 @@
 'use client';
 
-import { Box, Dialog, Grid, IconButton, styled, useMediaQuery, useTheme } from '@mui/material';
-import React, { useContext, useMemo } from 'react';
+import { Box, Dialog, Grid, IconButton, styled } from '@mui/material';
+import React, { useContext } from 'react';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import TableHeader from '@/views/apps/reports/goodness/TableHeader';
 import { useAuth } from '@/hooks/useAuth';
@@ -10,9 +10,7 @@ import TimelineGoodness from '@/views/apps/student/view/TimelineGoodness';
 import { useGoodnessReport } from './hooks/useGoodnessReport';
 import { useGoodnessReportColumns } from './components/GoodnessReportColumns';
 import { GoodnessReportHeader } from './components/GoodnessReportHeader';
-import { GoodnessReportDataGrid } from './components/GoodnessReportDataGrid';
-import { GoodnessReportMobileView } from './components/GoodnessReportMobileView';
-import Card from '@mui/material/Card';
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
 import { Close as CloseIcon } from '@/@core/components/icon/lucide';
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
@@ -48,9 +46,6 @@ const GoodnessAllReportPage = () => {
   const auth = useAuth();
   const { isAdmin } = useRole();
   const ability = useContext(AbilityContext);
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('lg'));
-  const isTablet = useMediaQuery(theme.breakpoints.between('lg', 'xl'));
 
   // Business logic hook
   const {
@@ -58,47 +53,30 @@ const GoodnessAllReportPage = () => {
     watch,
     classrooms,
     classroomLoading,
-    studentsListData,
-    loadingStudents,
     currentStudents,
     loadingGoodnessSearch,
     isPending,
     pageSize,
-    mobilePage,
-    mobilePageSize,
+    inputValue,
     open,
     info,
     handleClickOpen,
     handleClose,
-    handleSearchChange,
+    setInputValue,
     handleSearchClick,
     handleClearClick,
-    getPaginatedStudents,
-    getTotalMobilePages,
-    handleMobilePageChange,
-    handleMobilePageSizeChange,
   } = useGoodnessReport();
 
   // Columns configuration
   const columns = useGoodnessReportColumns({
-    isMobile,
     onDetailClick: handleClickOpen,
   });
-
-  // Memoize responsive values
-  const responsiveConfig = useMemo(
-    () => ({
-      isMobile,
-      isTablet,
-      cardPadding: isMobile ? 2 : 3,
-      containerSpacing: isMobile ? 4 : 6,
-    }),
-    [isMobile, isTablet],
-  );
 
   // Get selected values for display
   const selectedClassroomName = watch('classroom')?.name || null;
   const selectedDate = watch('goodDate') || null;
+
+  const hasSearch = Boolean(inputValue || selectedClassroomName || currentStudents.length > 0);
 
   // Get row ID helper
   const getRowId = (row: any) => row.id || row.studentId || `${row.studentId}-${Math.random()}`;
@@ -108,7 +86,7 @@ const GoodnessAllReportPage = () => {
     !isAdmin && (
       <React.Fragment>
         <Box id='goodness-report-page'>
-          <Grid id='goodness-report-grid-container' container spacing={responsiveConfig.containerSpacing}>
+          <Grid id='goodness-report-grid-container' container spacing={{ xs: 4, md: 6 }}>
             <Grid size={12}>
               <GoodnessReportHeader
                 selectedClassroomName={selectedClassroomName}
@@ -117,80 +95,24 @@ const GoodnessAllReportPage = () => {
               />
             </Grid>
             <Grid id='goodness-report-grid-item' size={12}>
-              <Card
-                id='goodness-report-main-container'
-                sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  height: '100%',
-                }}
-              >
-                {/* Content Section */}
-                <Box
-                  id='goodness-report-content'
-                  sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    backgroundColor: 'background.paper',
-                    position: 'relative',
-                    flex: 1,
-                    height: '100%',
-                  }}
-                >
-                  {/* Controls Section */}
-                  <Box
-                    id='goodness-report-controls-section'
-                    sx={{
-                      flexShrink: 0,
-                      px: { xs: 4, sm: 6 },
-                      py: { xs: 4, sm: 6 },
-                      borderBottom: 0,
-                      borderRadius: 'var(--shape-surface, 8px)',
-                    }}
-                  >
-                    <TableHeader
-                      control={control}
-                      classroomLoading={classroomLoading as boolean}
-                      classrooms={classrooms}
-                      datePickLabel='วันที่บันทึกความดี'
-                      loadingStudents={loadingStudents}
-                      isPending={isPending}
-                      onClear={handleClearClick}
-                      onSubmit={handleSearchClick}
-                      onSearchChange={handleSearchChange}
-                      students={studentsListData}
-                      showDatePicker={false}
-                    />
-                  </Box>
-
-                  {/* Mobile Card View */}
-                  {isMobile ? (
-                    <Box id='goodness-report-mobile-view-container'>
-                      <GoodnessReportMobileView
-                        students={getPaginatedStudents()}
-                        currentPage={mobilePage}
-                        totalPages={getTotalMobilePages()}
-                        pageSize={mobilePageSize}
-                        totalItems={currentStudents?.length ?? 0}
-                        onDetailClick={handleClickOpen}
-                        onPageChange={handleMobilePageChange}
-                        onPageSizeChange={handleMobilePageSizeChange}
-                      />
-                    </Box>
-                  ) : (
-                    <Box id='goodness-report-desktop-view-container'>
-                      <GoodnessReportDataGrid
-                        columns={columns}
-                        rows={currentStudents}
-                        loading={loadingGoodnessSearch}
-                        pageSize={pageSize}
-                        isTablet={isTablet}
-                        getRowId={getRowId}
-                      />
-                    </Box>
-                  )}
-                </Box>
-              </Card>
+              <TableHeader
+                control={control}
+                classrooms={classrooms}
+                classroomLoading={classroomLoading}
+                searchText={inputValue}
+                onSearchTextChange={setInputValue}
+                isPending={isPending}
+                onSubmit={handleSearchClick}
+                onClear={hasSearch ? handleClearClick : undefined}
+              />
+              <AppDataGrid
+                columns={columns}
+                rows={currentStudents}
+                loading={loadingGoodnessSearch || isPending}
+                getRowId={getRowId}
+                initialState={{ pagination: { paginationModel: { page: 0, pageSize } } }}
+                card={{ subtitle: ['studentId', 'classroomName'] }}
+              />
             </Grid>
           </Grid>
         </Box>
@@ -217,7 +139,10 @@ const GoodnessAllReportPage = () => {
             },
           }}
         >
-          <Box id='goodness-report-detail-dialog-content'>
+          <Box
+            id='goodness-report-detail-dialog-content'
+            sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}
+          >
             {handleClose && <DialogCloseButton onClose={handleClose} />}
             <TimelineGoodness info={info} user={auth.user} />
           </Box>

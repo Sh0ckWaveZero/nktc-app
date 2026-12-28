@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 
 import { badnessIndividualStore } from '@/store/index';
 
-import { summarizeBadnessByStudent, type BadnessSummaryRow } from '../badness-summary.utils';
+import { summarizeBadnessByStudent, type RankedBadnessRow } from '../badness-summary.utils';
 
 interface SummaryRequest extends GridPaginationModel {
   refreshCount: number;
@@ -12,8 +12,10 @@ interface SummaryRequest extends GridPaginationModel {
 
 interface LoadedSummary {
   request: SummaryRequest | null;
-  rows: (BadnessSummaryRow & { runningNumber: number })[];
+  rows: RankedBadnessRow[];
   total: number;
+  recordCount: number;
+  maxScore: number;
 }
 
 const getErrorMessage = (error: unknown) => (error instanceof Error ? error.message : undefined);
@@ -23,7 +25,13 @@ export const useBadnessSummary = () => {
   const summary = badnessIndividualStore((state) => state.summary);
   const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({ page: 0, pageSize: 10 });
   const [refreshCount, setRefreshCount] = useState(0);
-  const [loaded, setLoaded] = useState<LoadedSummary>({ request: null, rows: [], total: 0 });
+  const [loaded, setLoaded] = useState<LoadedSummary>({
+    request: null,
+    rows: [],
+    total: 0,
+    recordCount: 0,
+    maxScore: 0,
+  });
 
   const { page, pageSize } = paginationModel;
   const request = useMemo<SummaryRequest>(() => ({ page, pageSize, refreshCount }), [page, pageSize, refreshCount]);
@@ -38,17 +46,22 @@ export const useBadnessSummary = () => {
       try {
         const response = await summary({ skip, take });
         if (ignore) return;
-        const students = summarizeBadnessByStudent(response?.records ?? []);
+        // The store returns a failed request instead of throwing it.
+        if (response instanceof Error) throw response;
+        const records = response?.records ?? [];
+        const students = summarizeBadnessByStudent(records);
         setLoaded({
           request,
           rows: students
             .slice(skip, skip + take)
             .map((student, index) => ({ ...student, runningNumber: skip + index + 1 })),
           total: students.length,
+          recordCount: records.length,
+          maxScore: students[0]?.badnessScore ?? 0,
         });
       } catch (error) {
         if (ignore) return;
-        toast.error(getErrorMessage(error));
+        toast.error(getErrorMessage(error) ?? 'โหลดข้อมูลสรุปความประพฤติไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
         setLoaded((previous) => ({ ...previous, request }));
       }
     };
@@ -65,6 +78,8 @@ export const useBadnessSummary = () => {
   return {
     rows: loaded.rows,
     total: loaded.total,
+    recordCount: loaded.recordCount,
+    maxScore: loaded.maxScore,
     loading: loaded.request !== request,
     paginationModel,
     setPaginationModel,

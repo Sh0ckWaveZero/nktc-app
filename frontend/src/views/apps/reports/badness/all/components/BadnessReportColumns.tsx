@@ -2,11 +2,10 @@ import { GridColDef } from '@mui/x-data-grid';
 import { Button, Tooltip, Typography } from '@mui/material';
 
 interface UseBadnessReportColumnsProps {
-  isMobile: boolean;
   onDetailClick: (info: any) => void;
 }
 
-export const useBadnessReportColumns = ({ isMobile, onDetailClick }: UseBadnessReportColumnsProps): GridColDef[] => {
+export const useBadnessReportColumns = ({ onDetailClick }: UseBadnessReportColumnsProps): GridColDef[] => {
   const columns: GridColDef[] = [
     {
       flex: 0.13,
@@ -84,7 +83,7 @@ export const useBadnessReportColumns = ({ isMobile, onDetailClick }: UseBadnessR
     {
       flex: 0.15,
       minWidth: 160,
-      field: 'detail',
+      field: 'actions',
       headerName: 'รายละเอียด',
       editable: false,
       sortable: false,
@@ -95,7 +94,7 @@ export const useBadnessReportColumns = ({ isMobile, onDetailClick }: UseBadnessR
           <Button
             id={`badness-report-detail-button-${row.id || row.studentId}`}
             variant='text'
-            size={isMobile ? 'small' : 'medium'}
+            size='small'
             onClick={() => onDetailClick(info)}
           >
             ดูรายละเอียด

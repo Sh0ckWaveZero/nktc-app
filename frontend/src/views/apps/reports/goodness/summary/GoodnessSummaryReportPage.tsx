@@ -3,7 +3,6 @@
 import PageHeader from '@/@core/components/page-header';
 import {
   Card,
-  CardHeader,
   Dialog,
   IconButton,
   styled,
@@ -13,7 +12,6 @@ import {
   DialogContentText,
   DialogActions,
 } from '@mui/material';
-import { DataGrid } from '@mui/x-data-grid';
 import type { DataGridProps, GridPaginationModel, GridRowId } from '@mui/x-data-grid';
 import { useQueryClient } from '@tanstack/react-query';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -34,7 +32,9 @@ import {
 import { queryKeys } from '@/libs/react-query/queryKeys';
 import TimelineGoodness from '@/views/apps/student/view/TimelineGoodness';
 import ConfirmDialog, { type ConfirmDialogOptions } from '@/@core/components/dialogs/ConfirmDialog';
-import { useGoodnessSummaryColumns } from './components/GoodnessSummaryColumns';
+import { getScoreSummaryColumns } from '../../components/score-summary-columns';
+import GoodnessLeaders from './components/GoodnessLeaders';
+import { getGoodnessFullName } from './goodness-summary.utils';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
 import { Close as CloseIcon, Trophy } from '@/@core/components/icon/lucide';
 
@@ -53,26 +53,7 @@ const EMPTY_SUMMARY_ROWS: GoodnessSummaryRow[] = [];
 
 // ค่าคงที่ของ DataGrid ยกขึ้น module scope แทนการสร้างใหม่ทุก render
 const DATA_GRID_SLOTS: NonNullable<DataGridProps['slots']> = { noRowsOverlay: CustomNoRowsOverlay };
-const DATA_GRID_SX = {
-  '& .MuiDataGrid-row': {
-    '&:hover': {
-      backgroundColor: 'action.hover',
-    },
-    maxHeight: 'none !important',
-  },
-  '& .MuiDataGrid-cell': {
-    display: 'flex',
-    alignItems: 'center',
-    lineHeight: 'unset !important',
-    maxHeight: 'none !important',
-    overflow: 'visible',
-    whiteSpace: 'normal',
-    wordWrap: 'break-word',
-  },
-  '& .MuiDataGrid-renderingZone': {
-    maxHeight: 'none !important',
-  },
-} as const;
+const LEADER_COUNT = 3;
 
 /** ใช้ studentKey เป็น id ของแถว ไม่ต้องให้ server ส่ง field id เพิ่ม */
 const getRowId = (row: GoodnessSummaryRow): GridRowId => row.studentKey;
@@ -101,6 +82,7 @@ const GoodnessSummaryReportPage = () => {
     pageSize: DEFAULT_PAGE_SIZE,
   });
   const [info, setInfo] = useState<GoodnessSummaryRecord[]>([]);
+  const [studentLabel, setStudentLabel] = useState('');
   const [openConfirm, setOpenConfirm] = useState(false);
   const [openResetConfirm, setOpenResetConfirm] = useState(false);
   const [isResettingAll, setIsResettingAll] = useState(false);
@@ -111,8 +93,11 @@ const GoodnessSummaryReportPage = () => {
     () => ({ skip: paginationModel.page * paginationModel.pageSize, take: paginationModel.pageSize }),
     [paginationModel.page, paginationModel.pageSize],
   );
+  // หน้าแรกใช้ cache เดียวกับตาราง จึงมีผู้นำอันดับให้แสดงทุกหน้าโดยไม่ยิง request เพิ่ม
+  const { data: firstPage } = useGoodnessSummary({ skip: 0, take: paginationModel.pageSize });
   const { data, isFetching, error } = useGoodnessSummary(summaryParams);
   const total = data?.total ?? 0;
+  const leaders = firstPage?.rows.slice(0, LEADER_COUNT) ?? [];
 
   // เดิม error ถูกกลืนจนเห็นเป็นตารางว่างโดยไม่มีสัญญาณ
   useEffect(() => {
@@ -126,9 +111,10 @@ const GoodnessSummaryReportPage = () => {
     [queryClient],
   );
 
-  const handleClickOpen = useCallback((records: GoodnessSummaryRecord[]) => {
+  const handleClickOpen = useCallback((row: GoodnessSummaryRow) => {
     setOpen(true);
-    setInfo(records);
+    setInfo(row.records);
+    setStudentLabel([getGoodnessFullName(row), row.classroomName].filter(Boolean).join(' · '));
   }, []);
 
   const handleClose = () => {
@@ -218,7 +204,24 @@ const GoodnessSummaryReportPage = () => {
     [],
   );
 
-  const columns = useGoodnessSummaryColumns({ onOpenRecords: handleClickOpen });
+  const columns = useMemo(
+    () =>
+      getScoreSummaryColumns<GoodnessSummaryRow>({
+        idPrefix: 'goodness-summary',
+        tone: 'success',
+        toItem: (row) => ({
+          id: row.studentKey,
+          rank: row.runningNumber,
+          studentCode: row.studentCode,
+          fullName: getGoodnessFullName(row),
+          classroomName: row.classroomName,
+          recordCount: row.records.length,
+          score: row.goodnessScore,
+        }),
+        onOpenDetail: handleClickOpen,
+      }),
+    [handleClickOpen],
+  );
 
   return (
     ability?.can('read', 'student-goodness-summary-report') && (
@@ -228,13 +231,15 @@ const GoodnessSummaryReportPage = () => {
             <PageHeader
               icon={<Trophy />}
               color='success'
-              title='สรุปคะแนนความดี'
+              title='ลำดับคะแนนความดี'
+              facts={[total > 0 && `นักเรียนที่มีบันทึกความดี ${total.toLocaleString('th-TH')} คน`]}
               actions={
                 isAdmin && (
                   <Button
                     id='reset-all-goodness-summary-button'
                     variant='outlined'
                     color='error'
+                    size='small'
                     disabled={isResettingAll || total === 0}
                     onClick={handleOpenResetConfirm}
                   >
@@ -244,24 +249,26 @@ const GoodnessSummaryReportPage = () => {
               }
             />
           </Grid>
+          {leaders.length > 0 && (
+            <Grid size={12}>
+              <GoodnessLeaders leaders={leaders} />
+            </Grid>
+          )}
           <Grid size={12}>
-            <Card>
-              <AppDataGrid
-                columns={columns}
-                rows={data?.rows ?? EMPTY_SUMMARY_ROWS}
-                getRowId={getRowId}
-                disableColumnMenu
-                loading={isFetching}
-                slots={DATA_GRID_SLOTS}
-                paginationMode='server'
-                paginationModel={paginationModel}
-                pageSizeOptions={PAGE_SIZE_OPTIONS}
-                onPaginationModelChange={setPaginationModel}
-                rowCount={total}
-                getRowHeight={getRowHeight}
-                sx={DATA_GRID_SX}
-              />
-            </Card>
+            <AppDataGrid
+              columns={columns}
+              rows={data?.rows ?? EMPTY_SUMMARY_ROWS}
+              getRowId={getRowId}
+              loading={isFetching}
+              slots={DATA_GRID_SLOTS}
+              paginationMode='server'
+              paginationModel={paginationModel}
+              pageSizeOptions={PAGE_SIZE_OPTIONS}
+              onPaginationModelChange={setPaginationModel}
+              rowCount={total}
+              getRowHeight={getRowHeight}
+              card={{ leading: 'rank', subtitle: ['classroomName'], trailing: 'score' }}
+            />
           </Grid>
         </Grid>
         <BootstrapDialog
@@ -285,7 +292,7 @@ const GoodnessSummaryReportPage = () => {
               <CloseIcon />
             </IconButton>
           ) : null}
-          <TimelineGoodness info={info} user={user} onDeleted={onDeletedGoodness} />
+          <TimelineGoodness info={info} user={user} studentLabel={studentLabel} onDeleted={onDeletedGoodness} />
         </BootstrapDialog>
         <BootstrapDialog
           fullWidth

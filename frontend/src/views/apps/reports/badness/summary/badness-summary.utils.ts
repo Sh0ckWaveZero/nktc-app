@@ -24,6 +24,8 @@ export interface BadnessSummaryRow {
   info: BadnessDetail[];
 }
 
+export type RankedBadnessRow = BadnessSummaryRow & { runningNumber: number };
+
 /** One row per student with the summed score, highest score first. */
 export const summarizeBadnessByStudent = (records: BadnessSummaryRecord[]): BadnessSummaryRow[] => {
   const rowsByStudentId: Record<string, BadnessSummaryRow> = {};

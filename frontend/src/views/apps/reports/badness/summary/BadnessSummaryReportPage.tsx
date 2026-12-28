@@ -2,24 +2,22 @@
 
 import PageHeader from '@/@core/components/page-header';
 import React, { useContext, useMemo, useRef, useState } from 'react';
-import { Button, Card, CardHeader, Grid } from '@mui/material';
-import { DataGrid } from '@mui/x-data-grid';
+import { Button, Card, Grid } from '@mui/material';
 import { toast } from 'react-toastify';
 import { shallow } from 'zustand/shallow';
-import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import ConfirmDialog, { type ConfirmDialogOptions } from '@/@core/components/dialogs/ConfirmDialog';
 import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { badnessIndividualStore } from '@/store/index';
 import TimelineBadness from '@/views/apps/student/view/TimelineBadness';
-import type { BadnessDetail } from './badness-summary.utils';
+import type { BadnessDetail, RankedBadnessRow } from './badness-summary.utils';
 import BadnessDialog from './components/BadnessDialog';
-import { getBadnessSummaryColumns } from './components/BadnessSummaryColumns';
+import { getScoreSummaryColumns } from '../../components/score-summary-columns';
 import DeleteBadnessDialog from './components/DeleteBadnessDialog';
 import { useBadnessSummary } from './hooks/useBadnessSummary';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
-import { AlertCircle } from '@/@core/components/icon/lucide';
+import { AccountGroup, AlertCircle, ClipboardCheckOutline } from '@/@core/components/icon/lucide';
 
 const RESET_CONFIRM_OPTIONS: ConfirmDialogOptions = {
   title: 'ยืนยันการรีเซตข้อมูลความประพฤติทั้งหมด',
@@ -45,9 +43,11 @@ const BadnessSummaryReportPage = () => {
     shallow,
   );
 
-  const { rows, total, loading, paginationModel, setPaginationModel, refresh } = useBadnessSummary();
+  const { rows, total, recordCount, maxScore, loading, paginationModel, setPaginationModel, refresh } =
+    useBadnessSummary();
   const [open, setOpen] = useState(false);
   const [info, setInfo] = useState<BadnessDetail[]>([]);
+  const [studentLabel, setStudentLabel] = useState('');
   const [openConfirm, setOpenConfirm] = useState(false);
   const [openResetConfirm, setOpenResetConfirm] = useState(false);
   const [isResettingAll, setIsResettingAll] = useState(false);
@@ -129,9 +129,23 @@ const BadnessSummaryReportPage = () => {
 
   const columns = useMemo(
     () =>
-      getBadnessSummaryColumns((details) => {
-        setInfo(details);
-        setOpen(true);
+      getScoreSummaryColumns<RankedBadnessRow>({
+        idPrefix: 'badness-summary',
+        tone: 'error',
+        toItem: (row) => ({
+          id: row.id,
+          rank: row.runningNumber,
+          studentCode: row.studentId,
+          fullName: row.firstName,
+          classroomName: row.name,
+          recordCount: row.info.length,
+          score: row.badnessScore,
+        }),
+        onOpenDetail: (row) => {
+          setInfo(row.info);
+          setStudentLabel([row.firstName, row.name].filter(Boolean).join(' · '));
+          setOpen(true);
+        },
       }),
     [],
   );
@@ -145,12 +159,22 @@ const BadnessSummaryReportPage = () => {
               icon={<AlertCircle />}
               color='error'
               title='สรุปคะแนนความประพฤติ'
+              stats={
+                total > 0
+                  ? [
+                      { label: 'นักเรียนที่มีบันทึก', value: total, icon: <AccountGroup />, color: 'primary' },
+                      { label: 'บันทึกทั้งหมด', value: recordCount, icon: <ClipboardCheckOutline />, color: 'info' },
+                      { label: 'คะแนนรวมสูงสุด', value: maxScore, icon: <AlertCircle />, color: 'error' },
+                    ]
+                  : []
+              }
               actions={
                 isAdmin && (
                   <Button
                     id='reset-all-badness-summary-button'
                     variant='outlined'
                     color='error'
+                    size='small'
                     disabled={isResettingAll || total === 0}
                     onClick={handleOpenResetConfirm}
                   >
@@ -161,51 +185,20 @@ const BadnessSummaryReportPage = () => {
             />
           </Grid>
           <Grid size={12}>
-            <Card>
-              <AppDataGrid
-                columns={columns}
-                rows={rows}
-                disableColumnMenu
-                loading={loading}
-                slots={{
-                  noRowsOverlay: CustomNoRowsOverlay,
-                }}
-                paginationMode='server'
-                initialState={{
-                  pagination: {
-                    paginationModel: paginationModel,
-                  },
-                }}
-                pageSizeOptions={[10, 20, 50, 100]}
-                onPaginationModelChange={setPaginationModel}
-                rowCount={total}
-                getRowHeight={() => 'auto'}
-                sx={{
-                  '& .MuiDataGrid-row': {
-                    '&:hover': {
-                      backgroundColor: 'action.hover',
-                    },
-                    maxHeight: 'none !important',
-                  },
-                  '& .MuiDataGrid-cell': {
-                    display: 'flex',
-                    alignItems: 'center',
-                    lineHeight: 'unset !important',
-                    maxHeight: 'none !important',
-                    overflow: 'visible',
-                    whiteSpace: 'normal',
-                    wordWrap: 'break-word',
-                  },
-                  '& .MuiDataGrid-renderingZone': {
-                    maxHeight: 'none !important',
-                  },
-                }}
-              />
-            </Card>
+            <AppDataGrid
+              columns={columns}
+              rows={rows}
+              loading={loading}
+              paginationMode='server'
+              paginationModel={paginationModel}
+              pageSizeOptions={[10, 20, 50, 100]}
+              onPaginationModelChange={setPaginationModel}
+              rowCount={total}
+            />
           </Grid>
         </Grid>
         <BadnessDialog id='badness-timeline' open={open} label='บันทึกความประพฤติ' onClose={handleClose}>
-          <TimelineBadness info={info} user={user} onDeleted={onDeletedBadness} />
+          <TimelineBadness info={info} user={user} studentLabel={studentLabel} onDeleted={onDeletedBadness} />
         </BadnessDialog>
         <DeleteBadnessDialog open={openConfirm} onClose={handleCloseConfirm} onConfirm={handleConfirm} />
         {isAdmin && (

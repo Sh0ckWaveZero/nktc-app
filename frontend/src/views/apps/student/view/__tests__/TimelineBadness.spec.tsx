@@ -63,4 +63,34 @@ describe('TimelineBadness', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(document.getElementById('badness-delete-button-badness-1')).toBeNull();
   });
+
+  it('says so when the image fails to load instead of showing the stock avatar', () => {
+    vi.mocked(useImageQuery).mockReturnValue({
+      isLoading: false,
+      image: '/images/avatars/1.png',
+      error: new Error('404'),
+    });
+    render(<TimelineBadness info={[{ ...record, image: '/statics/a.webp' }]} user={{ role: 'Teacher' }} />);
+
+    expect(screen.getByText('โหลดรูปไม่สำเร็จ')).toBeInTheDocument();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('lists the newest record first with the student and the total on top', () => {
+    render(
+      <TimelineBadness
+        info={[
+          record,
+          { ...record, id: 'badness-2', badnessDetail: 'แต่งกายผิดระเบียบ', badDate: '2026-02-01T09:00:00.000Z' },
+        ]}
+        user={{ role: 'Teacher' }}
+        studentLabel='นายตัวอย่าง ทดสอบ'
+      />,
+    );
+
+    expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('แต่งกายผิดระเบียบ');
+    expect(screen.getByText('นายตัวอย่าง ทดสอบ')).toBeInTheDocument();
+    expect(screen.getByText('2 ครั้ง รวม 10 คะแนน')).toBeInTheDocument();
+    expect(screen.getByText(/ · 16:00 น\.$/, { selector: 'li:first-of-type p' })).toBeInTheDocument();
+  });
 });

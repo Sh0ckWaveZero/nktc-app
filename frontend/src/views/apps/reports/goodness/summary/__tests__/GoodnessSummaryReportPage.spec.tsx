@@ -184,7 +184,7 @@ describe('GoodnessSummaryReportPage', () => {
     const grid = await findRenderedGrid();
 
     // ปุ่ม pagination อยู่ที่ footer ซึ่งอยู่นอก element role="grid"
-    fireEvent.click(screen.getByRole('button', { name: 'Go to next page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'ไปหน้าถัดไป' }));
 
     await waitFor(() => expect(hoisted.useGoodnessSummary).toHaveBeenLastCalledWith({ skip: 10, take: 10 }));
 

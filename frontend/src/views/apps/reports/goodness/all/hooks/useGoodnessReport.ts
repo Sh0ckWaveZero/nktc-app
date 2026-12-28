@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 
-import { useClassrooms, useStudentsSearch } from '@/hooks/queries';
+import { useClassrooms } from '@/hooks/queries';
 import { useGoodnessSearch } from '@/hooks/queries/useGoodness';
 import { queryKeys } from '@/libs/react-query/queryKeys';
 import { authConfig } from '@/configs/auth';
@@ -14,7 +14,6 @@ import { use } from 'react';
 
 // Form schema
 const searchFormSchema = z.object({
-  student: z.any().nullable().optional(),
   classroom: z.any().nullable().optional(),
   goodDate: z.any().nullable().optional(),
 });
@@ -35,14 +34,10 @@ export const useGoodnessReport = () => {
   } = useForm<SearchFormData>({
     resolver: zodResolver(searchFormSchema),
     defaultValues: {
-      student: null,
       classroom: null,
       goodDate: null,
     },
   });
-
-  // Watch form values for student search
-  const watchedStudent = watch('student');
 
   // Local State
   const [searchParams, setSearchParams] = useState<any>(null);
@@ -51,46 +46,9 @@ export const useGoodnessReport = () => {
   const [inputValue, setInputValue] = useState<string>('');
   const [open, setOpen] = useState(false);
   const [info, setInfo] = useState<any>(null);
-  const [mobilePage, setMobilePage] = useState<number>(0);
-  const [mobilePageSize, setMobilePageSize] = useState<number>(5);
 
   // React Query hooks - Get all classrooms
   const { data: classrooms = [], isLoading: classroomLoading, error: classroomError } = useClassrooms();
-
-  // Transform inputValue to proper format for useStudentsSearch
-  // Compute watchedInputValue inline where it's actually used
-  const getWatchedInputValue = useCallback(() => {
-    if (!watchedStudent) return '';
-    const account = watchedStudent.user?.account || watchedStudent.account;
-    if (account) {
-      const { title = '', firstName = '', lastName = '' } = account;
-      return `${title}${firstName} ${lastName}`.trim();
-    }
-    if (watchedStudent.fullName) {
-      return `${watchedStudent.title || ''}${watchedStudent.fullName}`;
-    }
-    return watchedStudent.studentId || watchedStudent.id || '';
-  }, [watchedStudent]);
-
-  const watchedInputValue = getWatchedInputValue();
-
-  const studentSearchParams = useMemo(() => {
-    const inputValue = getWatchedInputValue();
-    if (!inputValue || !inputValue.trim()) {
-      return undefined;
-    }
-    return {
-      fullName: inputValue,
-    };
-  }, [getWatchedInputValue]);
-
-  const {
-    data: studentsListData = [],
-    isLoading: loadingStudents,
-    error: studentsError,
-  } = useStudentsSearch(studentSearchParams, {
-    enabled: !!studentSearchParams?.fullName && watchedInputValue.trim().length > 0,
-  });
 
   // Create a Promise for goodness search
   const goodnessSearchPromise = useMemo(() => {
@@ -172,12 +130,6 @@ export const useGoodnessReport = () => {
     }
   }, [errors]);
 
-  useEffect(() => {
-    if (studentsError) {
-      toast.error((studentsError as any)?.message || 'เกิดข้อผิดพลาดในการค้นหานักเรียน');
-    }
-  }, [studentsError]);
-
   // Update currentStudents when search data changes
   useEffect(() => {
     if (finalGoodnessSearchData) {
@@ -213,39 +165,11 @@ export const useGoodnessReport = () => {
     (data: SearchFormData) => {
       const requestBody: any = {};
 
-      // Build student filters from student object structure or inputValue
-      if (data.student) {
-        // 1. ดึง studentId / id
-        if (data.student.studentId) {
-          requestBody.studentId = data.student.studentId;
-        } else if (data.student.id) {
-          requestBody.studentId = data.student.id;
-        }
-
-        // 2. ดึง fullName
-        if (data.student.fullName && typeof data.student.fullName === 'string') {
-          requestBody.fullName = data.student.fullName.trim();
-        } else {
-          const account = data.student.user?.account || data.student.account;
-          if (account) {
-            const { firstName = '', lastName = '' } = account;
-            const fullName = `${firstName} ${lastName}`.trim();
-            if (fullName) {
-              requestBody.fullName = fullName;
-            }
-          }
-        }
-      } else {
-        const typedName = inputValue?.trim() || watchedInputValue?.trim() || '';
-        if (typedName) {
-          // ตรวจสอบว่าถ้าเป็นตัวเลขล้วน ให้ถือว่าเป็นรหัสนักเรียน (studentId)
-          const isNumeric = /^\d+$/.test(typedName);
-          if (isNumeric) {
-            requestBody.studentId = typedName;
-          } else {
-            requestBody.fullName = typedName;
-          }
-        }
+      const typedText = inputValue.trim();
+      if (typedText) {
+        // ตัวเลขล้วนคือรหัสนักเรียน
+        if (/^\d+$/.test(typedText)) requestBody.studentId = typedText;
+        else requestBody.fullName = typedText;
       }
 
       // Add classroomId if selected
@@ -269,7 +193,6 @@ export const useGoodnessReport = () => {
 
       startTransition(() => {
         setSearchParams(requestBody);
-        setMobilePage((prev) => 0);
 
         if (searchParams) {
           queryClient.invalidateQueries({
@@ -278,7 +201,7 @@ export const useGoodnessReport = () => {
         }
       });
     },
-    [inputValue, watchedInputValue, searchParams, queryClient, startTransition],
+    [inputValue, searchParams, queryClient, startTransition],
   );
 
   const onClear = useCallback(() => {
@@ -286,7 +209,6 @@ export const useGoodnessReport = () => {
     setInfo(null);
     setSearchParams(null);
     setInputValue('');
-    setMobilePage(0);
     reset();
   }, [reset]);
 
@@ -298,41 +220,6 @@ export const useGoodnessReport = () => {
   const handleClose = () => {
     setOpen(false);
   };
-
-  // Mobile pagination helpers
-  const getPaginatedStudents = () => {
-    const startIndex = mobilePage * mobilePageSize;
-    const endIndex = startIndex + mobilePageSize;
-    return currentStudents.slice(startIndex, endIndex);
-  };
-
-  const getTotalMobilePages = () => {
-    return Math.ceil((currentStudents?.length ?? 0) / mobilePageSize);
-  };
-
-  const handleMobilePageChange = (newPage: number) => {
-    setMobilePage(newPage);
-  };
-
-  const handleMobilePageSizeChange = (newPageSize: number) => {
-    setMobilePageSize(newPageSize);
-    setMobilePage((prev) => 0);
-  };
-
-  const handleSearchChange = (event: any, value: any, reason: any) => {
-    if (reason !== 'blur' && reason !== 'reset') {
-      setInputValue(value || '');
-    }
-  };
-
-  const handleFormSubmit = useCallback(
-    (e: React.FormEvent<HTMLFormElement>) => {
-      e.preventDefault();
-      e.stopPropagation();
-      handleSubmit(onSubmit)();
-    },
-    [handleSubmit, onSubmit],
-  );
 
   const handleSearchClick = useCallback(() => {
     handleSubmit(onSubmit)();
@@ -351,8 +238,6 @@ export const useGoodnessReport = () => {
     // Data
     classrooms,
     classroomLoading,
-    studentsListData,
-    loadingStudents,
     currentStudents,
     loadingGoodnessSearch,
 
@@ -360,23 +245,15 @@ export const useGoodnessReport = () => {
     isPending,
     pageSize,
     setPageSize,
-    mobilePage,
-    mobilePageSize,
+    inputValue,
     open,
     info,
 
     // Handlers
     handleClickOpen,
     handleClose,
-    handleSearchChange,
-    handleFormSubmit,
+    setInputValue,
     handleSearchClick,
     handleClearClick,
-
-    // Mobile pagination
-    getPaginatedStudents,
-    getTotalMobilePages,
-    handleMobilePageChange,
-    handleMobilePageSizeChange,
   };
 };

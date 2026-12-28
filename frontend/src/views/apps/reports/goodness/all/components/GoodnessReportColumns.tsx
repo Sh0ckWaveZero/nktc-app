@@ -2,22 +2,22 @@ import { useMemo } from 'react';
 import { GridColDef } from '@mui/x-data-grid';
 import { Typography, Button } from '@mui/material';
 import { getStudentName } from '@/utils/student';
+import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 
 interface CellType {
   row: any;
 }
 
 interface UseGoodnessReportColumnsProps {
-  isMobile: boolean;
   onDetailClick: (info: any) => void;
 }
 
-export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnessReportColumnsProps): GridColDef[] => {
+export const useGoodnessReportColumns = ({ onDetailClick }: UseGoodnessReportColumnsProps): GridColDef[] => {
   return useMemo(
     () => [
       {
         flex: 0.15,
-        minWidth: isMobile ? 120 : 180,
+        minWidth: 180,
         field: 'studentId',
         headerName: 'รหัสนักเรียน',
         editable: false,
@@ -32,10 +32,10 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
               variant='subtitle2'
               component='span'
               sx={{
-                fontWeight: 500,
+                fontWeight: FONT_WEIGHTS.medium,
                 color: 'text.primary',
                 textDecoration: 'none',
-                fontSize: { xs: '0.8125rem', sm: '0.9375rem' },
+                fontSize: TYPE_SCALE.body.size,
                 whiteSpace: 'normal',
                 wordBreak: 'break-word',
               }}
@@ -47,7 +47,7 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
       },
       {
         flex: 0.25,
-        minWidth: isMobile ? 150 : 220,
+        minWidth: 220,
         field: 'fullName',
         headerName: 'ชื่อ-นามสกุล',
         editable: false,
@@ -61,10 +61,10 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
               variant='subtitle2'
               component='span'
               sx={{
-                fontWeight: 500,
+                fontWeight: FONT_WEIGHTS.medium,
                 color: 'text.primary',
                 textDecoration: 'none',
-                fontSize: { xs: '0.8125rem', sm: '0.9375rem' },
+                fontSize: TYPE_SCALE.body.size,
                 whiteSpace: 'normal',
                 wordBreak: 'break-word',
               }}
@@ -76,7 +76,7 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
       },
       {
         flex: 0.25,
-        minWidth: isMobile ? 150 : 220,
+        minWidth: 220,
         field: 'classroomName',
         headerName: 'ชั้นเรียน',
         editable: false,
@@ -90,10 +90,10 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
               variant='subtitle2'
               component='span'
               sx={{
-                fontWeight: 500,
+                fontWeight: FONT_WEIGHTS.medium,
                 color: 'text.primary',
                 textDecoration: 'none',
-                fontSize: { xs: '0.8125rem', sm: '0.9375rem' },
+                fontSize: TYPE_SCALE.body.size,
                 whiteSpace: 'normal',
                 wordBreak: 'break-word',
               }}
@@ -105,8 +105,8 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
       },
       {
         flex: 0.2,
-        minWidth: isMobile ? 120 : 180,
-        field: 'detail',
+        minWidth: 180,
+        field: 'actions',
         headerName: 'รายละเอียด',
         editable: false,
         sortable: false,
@@ -118,7 +118,7 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
             <Button
               id={`goodness-report-detail-button-${row.id || row.studentId}`}
               variant='text'
-              size={isMobile ? 'small' : 'medium'}
+              size='small'
               onClick={() => {
                 // Pass the entire row object as it contains the goodness record with student data
                 onDetailClick(row);
@@ -131,7 +131,7 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
       },
       {
         flex: 0.15,
-        minWidth: isMobile ? 80 : 100,
+        minWidth: 100,
         field: 'score',
         headerName: 'คะแนน',
         editable: false,
@@ -146,10 +146,10 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
               variant='subtitle2'
               component='span'
               sx={{
-                fontWeight: 600,
+                fontWeight: FONT_WEIGHTS.semibold,
                 color: 'text.primary',
                 textDecoration: 'none',
-                fontSize: { xs: '0.875rem', sm: '1rem' },
+                fontSize: { xs: TYPE_SCALE.body.size, sm: TYPE_SCALE.bodyLarge.size },
               }}
             >
               {goodnessScore}
@@ -158,6 +158,6 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
         },
       },
     ],
-    [isMobile, onDetailClick],
+    [onDetailClick],
   );
 };
