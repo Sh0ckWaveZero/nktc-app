@@ -37,13 +37,7 @@ const TeacherGrid = ({ list, onResetMfa, onResetPasskey }: TeacherGridProps) => 
   );
 
   return (
-    <Box
-      id='teacher-data-grid-container'
-      aria-busy={list.isLoadingTeachers}
-      sx={{
-        '& .MuiDataGrid-root': { minHeight: 440 },
-      }}
-    >
+    <Box id='teacher-data-grid-container' aria-busy={list.isLoadingTeachers}>
       <ListStatus message={list.isLoadingTeachers ? 'กำลังโหลดรายชื่อครู' : ''} />
       <AppDataGrid
         aria-labelledby='teacher-list-header-title'
