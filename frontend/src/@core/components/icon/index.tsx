@@ -64,6 +64,7 @@ const ICONS = {
   'line-md:account': UserRound,
   'material-symbols:room-preferences-outline-rounded': DoorOpen,
   'material-symbols:school-outline': School,
+  'mdi:account-group-outline': UsersRound,
   'mdi:account-search-outline': AccountSearchOutline,
   'mdi:arrow-left': ArrowLeft,
   'mdi:calendar-blank-outline': CalendarBlankOutline,

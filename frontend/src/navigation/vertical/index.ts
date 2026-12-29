@@ -326,6 +326,7 @@ const navigation = (): VerticalNavItemsType => {
       ],
     },
     { title: 'อัตลักษณ์เว็บไซต์', icon: 'tabler:palette', path: '/apps/settings/branding', action: 'manage', subject: 'settings-branding-page' },
+    { title: 'จัดการผู้ใช้งาน', icon: 'mdi:account-group-outline', path: '/apps/user/list', action: 'manage', subject: 'user-list-page' },
     { title: 'สิทธิ์การใช้งาน', icon: 'mdi:lock-reset', path: '/apps/settings/permissions', action: 'manage', subject: 'settings-permissions-page' },
     { title: 'ประวัติทั้งระบบ', icon: 'mdi:history', path: '/apps/settings/activity-log', action: 'read', subject: 'system-history-page' },
     {

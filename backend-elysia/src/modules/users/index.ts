@@ -1,4 +1,4 @@
-import { Elysia } from "elysia";
+import { Elysia, t } from "elysia";
 import { UserService } from "./service";
 import { AuditLogService } from "@/modules/audit-log/service";
 import { UserModel } from "./model";
@@ -13,6 +13,15 @@ export const users = new Elysia({ prefix: "/users" })
 		},
 	}, (app) =>
 		app
+			.get("/", ({ query }) => UserService.listUsers(query.q ?? "", query.skip ?? 0, query.take ?? 25, query.role), {
+				query: t.Object({
+					q: t.Optional(t.String({maxLength: 100})),
+					role: t.Optional(t.Union([t.Literal("Admin"), t.Literal("Teacher"), t.Literal("Student"), t.Literal("Parent"), t.Literal("User")])),
+					skip: t.Optional(t.Integer({minimum: 0, maximum: 10000000})),
+					take: t.Optional(t.Integer({minimum: 1, maximum: 100})),
+				}),
+				detail: { summary: "List user accounts" },
+			})
 			.get("/me", async ({ user }) => {
 				return UserService.getUserById((user as any).sub);
 			}, {
@@ -43,9 +52,14 @@ export const users = new Elysia({ prefix: "/users" })
 			.put(
 				"/update/password/:id",
 				async ({ params: { id }, body, user }) => {
-					requireUser(user);
-					await UserService.updatePasswordByAdmin(id, body.newPassword);
-					return { message: "password_update_success" };
+					const payload = requireUser(user);
+					const result = await UserService.updatePasswordByAdmin(
+						id,
+						body.newPassword,
+						payload.username,
+						body.confirmPassword,
+					);
+					return { message: "password_update_success", ...result };
 				},
 				{
 					body: UserModel.updatePasswordById,

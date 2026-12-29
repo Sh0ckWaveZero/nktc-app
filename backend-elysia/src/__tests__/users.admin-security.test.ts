@@ -6,6 +6,9 @@ process.env.JWT_SECRET = "test-jwt-secret-minimum-32-chars!!";
 const mockUserFindUnique = mock();
 const mockUserFindFirst = mock();
 const mockUserFindMany = mock();
+const mockUserUpdate = mock();
+const mockAuthAccountFindFirst = mock();
+const mockAuthAccountUpdate = mock();
 const mockAuthUserFindUnique = mock();
 const mockAuthTwoFactorCount = mock();
 const mockAuthPasskeyCount = mock();
@@ -22,6 +25,8 @@ const mockStudentFindUnique = mock();
 
 // Transaction callback receives a client-like object; reuse the same mocks
 const txMock = {
+	user: { update: mockUserUpdate },
+	authAccount: { findFirst: mockAuthAccountFindFirst, update: mockAuthAccountUpdate },
 	authTwoFactor: { deleteMany: mockAuthTwoFactorDeleteMany },
 	authPasskey: { deleteMany: mockAuthPasskeyDeleteMany },
 	authSession: { deleteMany: mockAuthSessionDeleteMany },
@@ -35,11 +40,18 @@ const mockTransaction = mock(async (cb: (tx: typeof txMock) => Promise<unknown>)
 mock.module("@/libs/prisma", () => ({
 	prisma: {
 		rolePermisssion: { findUnique: async () => null },
-		user: { findUnique: mockUserFindUnique, findFirst: mockUserFindFirst, findMany: mockUserFindMany },
+		user: {
+			count: async () => 1,
+			findUnique: mockUserFindUnique,
+			findFirst: mockUserFindFirst,
+			findMany: mockUserFindMany,
+			update: mockUserUpdate,
+		},
 		account: { findMany: async () => [{ title: "นาย" }, { title: null }] },
 		teacher: { findUnique: mockTeacherFindUnique },
 		student: { findUnique: mockStudentFindUnique },
 		authUser: { findUnique: mockAuthUserFindUnique },
+		authAccount: { findFirst: mockAuthAccountFindFirst, update: mockAuthAccountUpdate },
 		authTwoFactor: { count: mockAuthTwoFactorCount, deleteMany: mockAuthTwoFactorDeleteMany },
 		authPasskey: { count: mockAuthPasskeyCount, deleteMany: mockAuthPasskeyDeleteMany },
 		authSession: { count: mockAuthSessionCount, deleteMany: mockAuthSessionDeleteMany },
@@ -84,6 +96,9 @@ describe("users admin security routes", () => {
 	beforeEach(() => {
 		mockUserFindUnique.mockReset();
 		mockUserFindFirst.mockReset();
+		mockUserUpdate.mockReset();
+		mockAuthAccountFindFirst.mockReset();
+		mockAuthAccountUpdate.mockReset();
 		mockAuthUserFindUnique.mockReset();
 		mockAuthTwoFactorCount.mockReset();
 		mockAuthPasskeyCount.mockReset();
@@ -100,6 +115,130 @@ describe("users admin security routes", () => {
 		mockTransaction.mockImplementation(async (cb: (tx: typeof txMock) => Promise<unknown>) =>
 			cb(txMock),
 		);
+	});
+
+	describe("GET /users", () => {
+		it("rejects users without accounts.read", async () => {
+			const token = await signToken({ sub: "t1", username: "teacher", roles: "Teacher" });
+			mockAuthUser("t1", "teacher", "Teacher");
+			const res = await testApp.handle(new Request("http://localhost/users", { headers: { Authorization: `Bearer ${token}` } }));
+			expect(res.status).toBe(403);
+		});
+
+		it("lists standalone users and selects only directory fields", async () => {
+			const token = await signToken({ sub: "a1", username: "admin", roles: "Admin" });
+			mockAuthUser("a1", "admin", "Admin");
+			const row = {
+				id: "a1",
+				username: "admin",
+				role: "Admin",
+				account: null,
+				authUser: { twoFactorEnabled: true, _count: { passkeys: 1 } },
+			};
+			mockUserFindMany.mockResolvedValueOnce([row]);
+			const res = await testApp.handle(new Request("http://localhost/users?q=admin&skip=0&take=25&role=Admin", { headers: { Authorization: `Bearer ${token}` } }));
+			expect(res.status).toBe(200);
+			expect(await res.json()).toEqual({ rows: [row], total: 1 });
+			expect(mockUserFindMany.mock.calls.at(-1)?.[0].where.role).toBe("Admin");
+			expect(mockUserFindMany.mock.calls.at(-1)?.[0].select).toEqual({
+				id: true,
+				username: true,
+				role: true,
+				account: { select: { firstName: true, lastName: true } },
+				authUser: { select: { twoFactorEnabled: true, _count: { select: { passkeys: true } } } },
+			});
+		});
+	});
+
+	describe("PUT /users/update/password/:id", () => {
+		it("returns 401 when no Authorization header", async () => {
+			const res = await testApp.handle(
+				new Request("http://localhost/users/update/password/u-1", {
+					method: "PUT",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ newPassword: "NewPassword123!" }),
+				}),
+			);
+			expect(res.status).toBe(401);
+		});
+
+		it("returns 403 when user lacks accounts.update", async () => {
+			const token = await signToken({ sub: "t-1", username: "teacher", roles: "Teacher" });
+			mockAuthUser("t-1", "teacher", "Teacher");
+			const res = await testApp.handle(
+				new Request("http://localhost/users/update/password/u-1", {
+					method: "PUT",
+					headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+					body: JSON.stringify({ newPassword: "NewPassword123!" }),
+				}),
+			);
+			expect(res.status).toBe(403);
+		});
+
+		it("rejects passwords shorter than 8 characters", async () => {
+			const token = await signToken({ sub: "a-1", username: "admin", roles: "Admin" });
+			mockAuthUser("a-1", "admin", "Admin");
+			const res = await testApp.handle(
+				new Request("http://localhost/users/update/password/u-1", {
+					method: "PUT",
+					headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+					body: JSON.stringify({ newPassword: "short" }),
+				}),
+			);
+			expect(res.status).toBe(400);
+			expect(mockUserUpdate).not.toHaveBeenCalled();
+		});
+
+		it("rejects mismatched confirmPassword", async () => {
+			const token = await signToken({ sub: "a-1", username: "admin", roles: "Admin" });
+			mockAuthUser("a-1", "admin", "Admin");
+			const res = await testApp.handle(
+				new Request("http://localhost/users/update/password/u-1", {
+					method: "PUT",
+					headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+					body: JSON.stringify({ newPassword: "NewPassword123!", confirmPassword: "DifferentPassword!" }),
+				}),
+			);
+			expect(res.status).toBe(400);
+			expect(mockUserUpdate).not.toHaveBeenCalled();
+		});
+
+		it("updates legacy and Better Auth password hashes, revokes sessions, and audits without plaintext", async () => {
+			const secret = "NewPassword123!";
+			const token = await signToken({ sub: "a-1", username: "admin", roles: "Admin" });
+			mockAuthUser("a-1", "admin", "Admin");
+			mockUserFindFirst.mockResolvedValueOnce({ id: "u-1", username: "target" });
+			mockAuthAccountFindFirst.mockResolvedValueOnce({ id: "acc-1" });
+			mockAuthSessionDeleteMany.mockResolvedValueOnce({ count: 2 });
+
+			const res = await testApp.handle(
+				new Request("http://localhost/users/update/password/u-1", {
+					method: "PUT",
+					headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+					body: JSON.stringify({ newPassword: secret, confirmPassword: secret }),
+				}),
+			);
+			expect(res.status).toBe(200);
+			expect(await res.json()).toEqual({ message: "password_update_success", revokedSessions: 2 });
+
+			const userUpdateArg = mockUserUpdate.mock.calls.at(-1)?.[0];
+			expect(userUpdateArg.where).toEqual({ id: "u-1" });
+			expect(userUpdateArg.data.refreshToken).toBeNull();
+			expect(userUpdateArg.data.password).not.toBe(secret);
+			expect(await Bun.password.verify(secret, userUpdateArg.data.password)).toBe(true);
+
+			expect(mockAuthAccountUpdate).toHaveBeenCalledWith({
+				where: { id: "acc-1" },
+				data: { password: userUpdateArg.data.password },
+			});
+			expect(mockAuthSessionDeleteMany).toHaveBeenCalledWith({ where: { userId: "u-1" } });
+
+			const auditArg = mockAuditLogCreate.mock.calls.at(-1)?.[0];
+			expect(auditArg.data.action).toBe("ResetPassword");
+			expect(auditArg.data.recordId).toBe("u-1");
+			expect(auditArg.data.createdBy).toBe("admin");
+			expect(auditArg.data.detail).not.toContain(secret);
+		});
 	});
 
 	describe("POST /users/:id/reset-mfa", () => {

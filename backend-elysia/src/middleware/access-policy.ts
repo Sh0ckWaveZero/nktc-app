@@ -176,6 +176,7 @@ export const ACCESS_POLICY: Record<string, Rule> = {
 	"POST /auth/logout": "signed-in",
 	"PUT /auth/update/password": "signed-in",
 
+	"GET /users": "accounts.read",
 	"GET /users/me": "signed-in",
 	"GET /users/:id": schoolOrOwnUser,
 	"PUT /users/update/password": "signed-in",

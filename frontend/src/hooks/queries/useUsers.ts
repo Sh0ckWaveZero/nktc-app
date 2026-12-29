@@ -24,6 +24,27 @@ export const useUserSecurityStatus = (id: string) => {
   });
 };
 
+// Admin reset password for a user
+export const useResetPasswordForAdmin = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      newPassword,
+      confirmPassword,
+    }: {
+      id: string;
+      newPassword: string;
+      confirmPassword: string;
+    }) => apiService.put(`/users/update/password/${encodeURIComponent(id)}`, { newPassword, confirmPassword }),
+    onSuccess: (_data, { id }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.security(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.detail(id) });
+    },
+  });
+};
+
 // Admin reset MFA for a user
 export const useResetMfaForAdmin = () => {
   const queryClient = useQueryClient();
@@ -33,6 +54,7 @@ export const useResetMfaForAdmin = () => {
     onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users.security(id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.users.detail(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.lists() });
     },
   });
 };
@@ -46,6 +68,7 @@ export const useResetPasskeyForAdmin = () => {
     onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users.security(id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.users.detail(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.lists() });
     },
   });
 };

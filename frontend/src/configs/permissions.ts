@@ -112,7 +112,6 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { id: 'students', title: 'นักเรียน', note: 'ดูข้อมูลของทุกคน แก้ไขรวมการบันทึกว่าจบการศึกษา' },
       { id: 'studentImport', title: 'นำเข้ารายชื่อนักเรียนจากไฟล์' },
       { id: 'teachers', title: 'ครู / บุคลากร', note: 'รวมห้องที่ปรึกษาและการนำเข้าจากไฟล์' },
-      { id: 'accounts', title: 'บัญชีผู้ใช้', note: 'แก้ไขรวมการเปลี่ยนรหัสผ่านและรีเซ็ต MFA, Passkey' },
     ],
   },
   {
@@ -138,6 +137,11 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { id: 'calendar', title: 'ปฏิทิน', note: 'แก้ไขรวมการตั้งค่าภาคเรียน' },
       { id: 'branding', title: 'อัตลักษณ์เว็บไซต์' },
       { id: 'settings', title: 'ค่ากลางของระบบ' },
+      {
+        id: 'accounts',
+        title: 'จัดการผู้ใช้งาน',
+        note: 'ดูรายชื่อและสถานะความปลอดภัยของทุกบัญชี สิทธิ์แก้ไขรวมการเปลี่ยนรหัสผ่านและรีเซ็ต MFA หรือ Passkey',
+      },
       { id: 'history', title: 'ประวัติทั้งระบบ' },
     ],
   },

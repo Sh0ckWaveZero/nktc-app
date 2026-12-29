@@ -1,52 +1,135 @@
-import { useMay } from '@/hooks/useMay';
-import Typography from '@mui/material/Typography';
+'use client';
 
+import { useState } from 'react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import Divider from '@mui/material/Divider';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { Fingerprint, KeyRound, RotateCcw, ShieldCheck } from 'lucide-react';
+
+import type { StatusTone } from '@/@core/components/dashboard/StatusBadge';
+import { useMay } from '@/hooks/useMay';
 import { useUserSecurityStatus } from '@/hooks/queries';
 import { useSecurityReset } from '../hooks/useSecurityReset';
+import ResetPasswordDialog from './reset-password-dialog';
 import SecurityMethodCard from './SecurityMethodCard';
 import SecurityResetDialogs from './SecurityResetDialogs';
 
-const getMfaStatus = (security?: { twoFactorEnabled?: boolean; twoFactorCount?: number }): string => {
-  if (security?.twoFactorEnabled) return 'เปิดใช้งาน';
+interface UserSecuritySectionProps {
+  userId: string;
+  username?: string;
+}
 
-  return security?.twoFactorCount ? 'ปิดใช้งาน' : 'ยังไม่ได้ตั้งค่า';
+const getMfaStatus = (security?: { twoFactorEnabled?: boolean; twoFactorCount?: number }): {
+  label: string;
+  tone: StatusTone;
+} => {
+  if (security?.twoFactorEnabled) return { label: 'เปิดใช้งาน', tone: 'success' };
+  if (security?.twoFactorCount) return { label: 'ปิดใช้งาน', tone: 'warning' };
+  return { label: 'ยังไม่ได้ตั้งค่า', tone: 'neutral' };
 };
 
-const UserSecuritySection = ({ userId }: { userId: string }) => {
+const UserSecuritySection = ({ userId, username }: UserSecuritySectionProps) => {
   const mayRead = useMay('accounts.read');
   const mayReset = useMay('accounts.update');
-  const { data: securityRes, isLoading } = useUserSecurityStatus(mayRead ? userId : '');
+  const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
+  const { data: securityRes, isLoading, isError, refetch } = useUserSecurityStatus(mayRead ? userId : '');
   const security = securityRes?.data;
   const { resetTarget, openMfaReset, openPasskeyReset, closeReset, confirmReset, isResettingMfa, isResettingPasskey } =
     useSecurityReset();
 
-  const passkeyStatus = security?.passkeyCount ? `ลงทะเบียนแล้ว ${security.passkeyCount} รายการ` : 'ยังไม่ได้ลงทะเบียน';
+  if (!mayRead) return <Alert severity='info'>ไม่มีสิทธิ์ดูข้อมูลความปลอดภัยของบัญชีนี้</Alert>;
+  if (isError) {
+    return (
+      <Alert severity='error' action={<Button onClick={() => void refetch()}>ลองอีกครั้ง</Button>}>
+        โหลดข้อมูลความปลอดภัยไม่สำเร็จ
+      </Alert>
+    );
+  }
+
+  const mfaStatus = getMfaStatus(security);
+  const hasPasskeys = Boolean(security?.passkeyCount);
+  const passkeyStatus = hasPasskeys ? `ลงทะเบียนแล้ว ${security?.passkeyCount} รายการ` : 'ยังไม่ได้ลงทะเบียน';
 
   return (
     <>
-      <SecurityMethodCard
-        method='mfa'
+      <Card>
+        <Box sx={{ px: { xs: 4, sm: 5 }, py: 3.5 }}>
+          <Typography component='h2' variant='subtitle1' sx={{ fontWeight: 600 }}>
+            ความปลอดภัยและการเข้าสู่ระบบ
+          </Typography>
+          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
+            จัดการรหัสผ่านและการยืนยันตัวตนของบัญชีนี้
+          </Typography>
+        </Box>
+        <Stack divider={<Divider flexItem />} sx={{ borderTop: 1, borderColor: 'divider' }}>
+          <SecurityMethodCard
+            method='password'
+            userId={userId}
+            icon={<KeyRound />}
+            iconTone='primary'
+            title='รหัสผ่าน'
+            description='ตั้งรหัสผ่านใหม่แทนรหัสเดิม เซสชันที่ใช้งานอยู่จะถูกออกจากระบบทันที'
+            isLoading={false}
+            resetLabel='รีเซ็ตรหัสผ่าน'
+            resetColor='inherit'
+            resetIcon={<KeyRound size={15} />}
+            canReset={mayReset}
+            isResetDisabled={false}
+            onReset={() => setIsPasswordDialogOpen(true)}
+          />
+          <SecurityMethodCard
+            method='mfa'
+            userId={userId}
+            icon={<ShieldCheck />}
+            iconTone={security?.twoFactorEnabled ? 'success' : 'neutral'}
+            title='การยืนยันตัวตนสองขั้นตอน (MFA)'
+            description='ใช้รหัส TOTP 6 หลักและรหัสสำรองจากแอปยืนยันตัวตน'
+            status={mfaStatus.label}
+            statusTone={mfaStatus.tone}
+            isLoading={isLoading}
+            resetLabel='รีเซ็ต MFA'
+            resetColor='error'
+            resetIcon={<RotateCcw size={15} />}
+            canReset={mayReset}
+            isResetDisabled={!security?.twoFactorEnabled || isResettingMfa}
+            onReset={() => openMfaReset({ id: userId })}
+          />
+          <SecurityMethodCard
+            method='passkey'
+            userId={userId}
+            icon={<Fingerprint />}
+            iconTone={hasPasskeys ? 'success' : 'neutral'}
+            title='Passkey'
+            description='เข้าสู่ระบบด้วยลายนิ้วมือ ใบหน้า หรืออุปกรณ์ที่เชื่อถือได้'
+            status={passkeyStatus}
+            statusTone={hasPasskeys ? 'success' : 'neutral'}
+            isLoading={isLoading}
+            resetLabel='รีเซ็ต Passkey'
+            resetColor='error'
+            resetIcon={<RotateCcw size={15} />}
+            canReset={mayReset}
+            isResetDisabled={!hasPasskeys || isResettingPasskey}
+            onReset={() => openPasskeyReset({ id: userId })}
+          />
+        </Stack>
+        {!mayReset && (
+          <Box sx={{ px: { xs: 4, sm: 5 }, py: 2.5, borderTop: 1, borderColor: 'divider', bgcolor: 'action.hover' }}>
+            <Typography variant='caption' color='text.secondary'>
+              เฉพาะผู้ที่มีสิทธิ์แก้ไขบัญชีผู้ใช้จึงรีเซ็ตรหัสผ่าน MFA และ Passkey ได้
+            </Typography>
+          </Box>
+        )}
+      </Card>
+      <ResetPasswordDialog
+        open={isPasswordDialogOpen}
         userId={userId}
-        title='การยืนยันตัวตนสองขั้นตอน (MFA)'
-        status={getMfaStatus(security)}
-        isLoading={isLoading}
-        resetLabel='รีเซ็ต MFA'
-        canReset={mayReset}
-        isResetDisabled={!security?.twoFactorEnabled || isResettingMfa}
-        onReset={() => openMfaReset({ id: userId })}
+        username={username}
+        onClose={() => setIsPasswordDialogOpen(false)}
       />
-      <SecurityMethodCard
-        method='passkey'
-        userId={userId}
-        title='Passkey'
-        status={passkeyStatus}
-        isLoading={isLoading}
-        resetLabel='รีเซ็ต Passkey'
-        canReset={mayReset}
-        isResetDisabled={!security?.passkeyCount || isResettingPasskey}
-        onReset={() => openPasskeyReset({ id: userId })}
-      />
-      {!mayReset && <Typography variant='body2'>เฉพาะผู้ที่มีสิทธิ์แก้ไขบัญชีผู้ใช้จึงรีเซ็ต MFA และ Passkey ได้</Typography>}
       <SecurityResetDialogs
         idPrefix='user'
         subject='ผู้ใช้'

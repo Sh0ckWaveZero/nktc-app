@@ -44,7 +44,8 @@ const PAGES: Record<string, Access> = {
   'student-edit-page': has('students.update'),
   'teacher-page': has('teachers.read'),
   'teacher-list-pages': has('teachers.read'),
-  'view-user-page': has('teachers.read'),
+  'user-list-page': has('accounts.read'),
+  'view-user-page': hasAny('teachers.read', 'accounts.read'),
   'record-goodness-page': has('goodness.create'),
   'record-badness-page': has('badness.create'),
   'report-badness-group-page': has('badness.create'),
@@ -105,7 +106,13 @@ const WITH_ALL_RECORDS: Record<string, Access> = {
 /** The user's own pages, and menu headings, which disappear when nothing is left under them. */
 const SECTIONS = ['manage-data', 'about-the-system', 'report-category', 'system-administration', 'security-page'];
 const PERSONAL_PAGES: Record<PermissionRole, string[]> = {
-  Admin: [...SECTIONS, 'home-page', 'account-page', 'history-page', 'settings-permissions-page'],
+  Admin: [
+    ...SECTIONS,
+    'home-page',
+    'account-page',
+    'history-page',
+    'settings-permissions-page',
+  ],
   Teacher: [...SECTIONS, 'home-page', 'account-page', 'account-settings', 'history-page'],
   Student: [...SECTIONS, 'student-overview-page', 'student-change-password'],
   Parent: [...SECTIONS, 'home-page'],

@@ -5,6 +5,7 @@ import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Icon from '@/@core/components/icon';
 import { useUser } from '@/hooks/queries';
@@ -18,6 +19,7 @@ interface UserViewPageProps {
 }
 
 const UserViewPage = ({ id }: UserViewPageProps) => {
+  const fromUsers = useSearchParams().get('from') === 'users';
   const { data: userData, isLoading, error } = useUser(id);
   // Extract user data (safe to do before conditional returns)
   const user = userData?.data;
@@ -58,7 +60,7 @@ const UserViewPage = ({ id }: UserViewPageProps) => {
         <Button
           id='user-view-back-button'
           component={Link}
-          href='/apps/teacher/list'
+          href={fromUsers ? '/apps/user/list' : '/apps/teacher/list'}
           variant='text'
           startIcon={<Icon icon='mdi:arrow-left' fontSize={18} />}
           sx={{ color: 'text.secondary' }}
@@ -68,10 +70,15 @@ const UserViewPage = ({ id }: UserViewPageProps) => {
       </Grid>
       {/* Left sidebar with user info */}
       <Grid size={{ xs: 12, md: 5, lg: 4 }}>
-        <UserViewLeft user={user} isLoading={imageLoading} image={image || undefined} fullName={fullName} />
+        <UserViewLeft
+          user={user}
+          isLoading={imageLoading}
+          image={image || undefined}
+          fullName={fullName || user?.username || ''}
+        />
       </Grid>
       <Grid size={{ xs: 12, md: 7, lg: 8 }}>
-        <UserSecuritySection userId={id} />
+        <UserSecuritySection userId={id} username={user?.username} />
       </Grid>
     </Grid>
   );

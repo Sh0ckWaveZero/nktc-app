@@ -7,8 +7,8 @@ export const UserModel = {
 		confirmPassword: t.String(),
 	}),
 	updatePasswordById: t.Object({
-		newPassword: t.String(),
-		confirmPassword: t.Optional(t.String()),
+		newPassword: t.String({ maxLength: 128 }),
+		confirmPassword: t.Optional(t.String({ maxLength: 128 })),
 	}),
 	auditLogsQuery: t.Object({
 		skip: t.Optional(t.String()),

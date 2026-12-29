@@ -253,6 +253,8 @@ describe("access policy", () => {
 			["Admin", "students.delete", "DELETE", "/students/s", undefined],
 			["Admin", "attendance.all", "GET", `/reportCheckIn/${day}`, undefined],
 			["Admin", "accounts.read", "GET", "/accounts", undefined],
+			["Admin", "accounts.read", "GET", "/users", undefined],
+			["Teacher", "accounts.read", "GET", "/users", undefined],
 			["Admin", "programs.delete", "DELETE", "/programs/p", undefined],
 			["Admin", "goodness.create", "POST", "/goodness-individual", score],
 		];

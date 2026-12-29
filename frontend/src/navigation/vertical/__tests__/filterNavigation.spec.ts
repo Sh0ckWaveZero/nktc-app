@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { NavGroup, NavLink, NavSectionTitle, VerticalNavItemsType } from '@/@core/layouts/types';
 import { buildAbilityFor } from '@/configs/acl';
+import { DEFAULT_PERMISSIONS } from '@/configs/permissions';
 import navigation from '..';
 import { filterNavigationForAbility } from '../filterNavigation';
 
@@ -27,6 +28,14 @@ const sectionsWithItems = (items: VerticalNavItemsType): Array<[NavSectionTitle,
 };
 
 describe('filterNavigationForAbility', () => {
+  it.each(['Admin', 'Teacher'] as const)('uses accounts.read for the %s user list link', (role) => {
+    for (const allowed of [false, true]) {
+      const ability = buildAbilityFor(role, 'all', { ...DEFAULT_PERMISSIONS[role], 'accounts.read': allowed });
+      const links = collectLinks(filterNavigationForAbility(navigation(), ability));
+      expect(links.some((link) => link.path === '/apps/user/list')).toBe(allowed);
+    }
+  });
+
   it('keeps admin routes and removes destinations the role cannot access', () => {
     const links = collectLinks(filterNavigationForAbility(navigation(), buildAbilityFor('Admin', 'all')));
     const paths = links.map((item) => item.path);
@@ -72,6 +81,7 @@ describe('filterNavigationForAbility', () => {
       '== ผู้ดูแลระบบ',
       'ข้อมูลพื้นฐาน',
       'อัตลักษณ์เว็บไซต์',
+      'จัดการผู้ใช้งาน',
       'สิทธิ์การใช้งาน',
       'ประวัติทั้งระบบ',
       'สถิติการใช้งานระบบ',
