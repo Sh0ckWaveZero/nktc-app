@@ -15,6 +15,7 @@ declare module '@mui/material/styles' {
       bodyBg: string;
       darkBg: string;
       lightBg: string;
+      frameBg: string;
       tableHeaderBg: string;
       primaryGradient: string;
       headerText: string;
@@ -29,6 +30,7 @@ declare module '@mui/material/styles' {
       bodyBg?: string;
       darkBg?: string;
       lightBg?: string;
+      frameBg?: string;
       tableHeaderBg?: string;
       primaryGradient?: string;
       headerText?: string;

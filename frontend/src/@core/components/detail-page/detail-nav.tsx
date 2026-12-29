@@ -57,7 +57,7 @@ const DetailNav = ({ groups, activeId, ariaLabel, id }: DetailNavProps) => {
           top: 0,
           minWidth: 0,
           zIndex: theme.zIndex.appBar - 1,
-          bgcolor: 'background.default',
+          bgcolor: 'customColors.tableHeaderBg',
           pt: { xs: `${APP_BAR_HEIGHT.mobile}px`, sm: `${minHeight}px` },
           mx: -0.5,
           [theme.breakpoints.up('lg')]: {

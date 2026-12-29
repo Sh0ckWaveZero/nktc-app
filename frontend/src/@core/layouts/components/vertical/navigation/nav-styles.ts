@@ -84,4 +84,4 @@ export const getScrollShadowStyles = (theme: Theme, skin: Skin) =>
         ...getFadeOut(theme.palette.customColors.darkBg),
         ...theme.applyStyles('dark', getFadeOut(theme.palette.customColors.lightBg)),
       }
-    : getFadeOut(theme.palette.background.default);
+    : getFadeOut(theme.palette.customColors.frameBg);

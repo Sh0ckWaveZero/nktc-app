@@ -24,9 +24,6 @@ interface Props {
   verticalAppBarContent?: (props?: any) => ReactNode;
 }
 
-// ช่องว่างข้างเมนูของ VerticalLayoutWrapper (หน่วย spacing) ที่แถบด้านบนยื่นออกไปทับ
-const LAYOUT_GAP = 2;
-
 const AppBar = styled(MuiAppBar)<AppBarProps>(({ theme }) => ({
   transition: 'none',
   alignItems: 'center',
@@ -36,13 +33,7 @@ const AppBar = styled(MuiAppBar)<AppBarProps>(({ theme }) => ({
   borderBottom: `1px solid ${theme.palette.divider}`,
   color: theme.palette.text.primary,
   minHeight: APP_BAR_HEIGHT.desktop,
-  // กินช่องว่างรอบเนื้อหาของ VerticalLayoutWrapper เส้นขอบล่างจึงลากจากเมนูถึงขอบจอ
   [theme.breakpoints.up('sm')]: { paddingInline: theme.spacing(CONTENT_GUTTER.desktop) },
-  [theme.breakpoints.up('md')]: {
-    width: 'auto',
-    marginInline: theme.spacing(-LAYOUT_GAP),
-    paddingInline: theme.spacing(CONTENT_GUTTER.desktop + LAYOUT_GAP),
-  },
   [theme.breakpoints.down('sm')]: {
     paddingInline: theme.spacing(CONTENT_GUTTER.mobile),
     minHeight: APP_BAR_HEIGHT.mobile,

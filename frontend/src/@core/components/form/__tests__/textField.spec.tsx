@@ -50,7 +50,7 @@ describe('AppTextField', () => {
     const { container } = renderField(<AppTextField id='department-code' label='รหัสแผนก' value='D011' disabled />);
 
     expect(container.querySelector('.MuiInputBase-root')).toHaveStyle({
-      backgroundColor: appTheme.palette.background.default,
+      backgroundColor: appTheme.palette.action.hover,
     });
   });
 

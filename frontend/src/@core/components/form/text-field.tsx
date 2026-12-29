@@ -14,7 +14,7 @@ const StyledTextField = styled(TextField)(({ theme }) => ({
     color: theme.palette.error.main,
     '&:after': { content: "'\\2009'" },
   },
-  '& .Mui-disabled': { backgroundColor: theme.palette.background.default },
+  '& .Mui-disabled': { backgroundColor: theme.palette.action.hover },
 }));
 
 // TextFieldProps ของ MUI v9 เป็น union ของแต่ละ variant จึงต้องรวมด้วย intersection แทนการ extends ด้วย interface
@@ -53,7 +53,9 @@ const AppTextField = ({
   const mergedSlotProps = shrinkLabel ? withShrunkInputLabel(slotProps) : slotProps;
 
   if (!clearable || !hasValue) {
-    return <StyledTextField {...props} fullWidth={fullWidth} label={label} onChange={onChange} slotProps={mergedSlotProps} />;
+    return (
+      <StyledTextField {...props} fullWidth={fullWidth} label={label} onChange={onChange} slotProps={mergedSlotProps} />
+    );
   }
 
   const handleClear = () => {

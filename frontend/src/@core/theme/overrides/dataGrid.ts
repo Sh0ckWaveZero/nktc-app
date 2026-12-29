@@ -81,7 +81,6 @@ const DataGrid = (theme: Theme) => {
           maxHeight: `${CONTROL_DENSITY.table.row}px !important`,
           minHeight: `${CONTROL_DENSITY.table.row}px !important`,
           lineHeight: '20px !important',
-          borderColor: theme.palette.divider,
           '&:not(.MuiDataGrid-cellCheckbox)': {
             padding: theme.spacing(2),
             '&:first-of-type': {

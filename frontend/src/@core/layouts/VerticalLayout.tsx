@@ -13,25 +13,29 @@ import ScrollToTop from '@/@core/components/scroll-to-top';
 import DatePickerWrapper from '@/@core/styles/libs/react-datepicker';
 import { ArrowUp } from '@/@core/components/icon/lucide';
 import { CONTENT_GUTTER, CONTENT_MAX_WIDTH } from '@/@core/theme/tokens';
+import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
 const VerticalLayoutWrapper = styled('div')(({ theme }) => ({
   // As tall as the page: the sticky app bar scrolls away once it passes the end of this element
   flexShrink: 0,
   minHeight: '100vh',
   display: 'flex',
-  backgroundColor: theme.palette.background.default,
-  paddingRight: theme.spacing(2),
-  gap: theme.spacing(2),
-  [theme.breakpoints.down('md')]: { padding: 0, gap: 0 },
+  // The menu sits on the frame and the page is a lighter sheet laid on it
+  backgroundColor: theme.palette.customColors.frameBg,
+  [theme.breakpoints.up('lg')]: { padding: theme.spacing(2, 2, 2, 0) },
 }));
 
 const MainContentWrapper = styled(Box)<BoxProps>(({ theme }) => ({
   flexGrow: 1,
   minWidth: 0,
   display: 'flex',
-  minHeight: '100vh',
   flexDirection: 'column',
-  backgroundColor: theme.palette.background.paper,
+  backgroundColor: theme.palette.background.default,
+  [theme.breakpoints.up('lg')]: {
+    border: `1px solid ${theme.palette.divider}`,
+    borderRadius: SHAPE_TOKENS.surface,
+    boxShadow: theme.shadows[1],
+  },
 }));
 
 const ContentWrapper = styled('main')(({ theme }) => ({
@@ -80,12 +84,7 @@ const VerticalLayout = (props: LayoutProps) => {
             {...props}
           />
         )}
-        <MainContentWrapper
-          className='layout-content-wrapper'
-          sx={{
-            backgroundColor: (theme) => theme.palette.background.default,
-          }}
-        >
+        <MainContentWrapper className='layout-content-wrapper'>
           {/* AppBar Component */}
           <AppBar toggleNavVisibility={toggleNavVisibility} {...props} />
 

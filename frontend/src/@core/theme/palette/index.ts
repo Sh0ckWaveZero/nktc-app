@@ -17,7 +17,12 @@ export const PRINT_TEXT_SHADES = TEXT_SHADES.light;
 const DefaultPalette = (mode: PaletteMode, skin: Skin, themeColor: ThemeColor, colorPreset: ColorPresetId) => {
   // ** Vars
   const preset = COLOR_PRESETS[colorPreset].shades[mode];
-  const toRgb = (hex: string) => hex.slice(1).match(/.{2}/g)?.map((channel) => Number.parseInt(channel, 16)).join(', ') ?? '23, 33, 47';
+  const toRgb = (hex: string) =>
+    hex
+      .slice(1)
+      .match(/.{2}/g)
+      ?.map((channel) => Number.parseInt(channel, 16))
+      .join(', ') ?? '23, 33, 47';
   const lightColor = toRgb(DESIGN_COLORS.neutral.light.text);
   const darkColor = toRgb(DESIGN_COLORS.neutral.dark.text);
   const mainColor = mode === 'light' ? lightColor : darkColor;
@@ -57,6 +62,7 @@ const DefaultPalette = (mode: PaletteMode, skin: Skin, themeColor: ThemeColor, c
       lightBg: DESIGN_COLORS.neutral.light.canvas,
       primaryGradient: primaryGradient(),
       bodyBg: DESIGN_COLORS.neutral[mode].canvas, // Same as palette.background.default but doesn't consider bordered skin
+      frameBg: DESIGN_COLORS.neutral[mode].frame,
       tableHeaderBg: DESIGN_COLORS.neutral[mode].tableHeader,
       headerText: DESIGN_COLORS.neutral[mode].textSecondary, // Header subtitle text color
     },

@@ -36,12 +36,13 @@ Under ตั้งค่าบัญชี → รูปลักษณ์ each 
 
 ### Surfaces
 
-| Token              | Light     | Dark      |
-| ------------------ | --------- | --------- |
-| background.default | `#ECEEF6` | `#1a1625` |
-| background.paper   | `#F7F8FD` | `#2a1f3d` |
-| tableHeaderBg      | `#E8EAF4` | `#2a1f3d` |
-| darkBg (fixed)     | —         | `#1a1625` |
+| Token                      | Light     | Dark      | Use                                             |
+| -------------------------- | --------- | --------- | ----------------------------------------------- |
+| customColors.frameBg       | `#ECF0F5` | `#0B1118` | Side menu and the frame around the page         |
+| background.default         | `#FAFBFD` | `#111923` | The page, a sheet with a border on the frame    |
+| background.paper           | `#FFFFFF` | `#192432` | Cards, table rows, dialogs                      |
+| customColors.tableHeaderBg | `#F1F4F8` | `#202D3C` | Table headers, dialog footers                   |
+| divider                    | `#D5DCE5` | `#2E3B4A` | Borders between all of the above                |
 
 ### Text
 
@@ -50,7 +51,6 @@ Under ตั้งค่าบัญชี → รูปลักษณ์ each 
 | text.primary   | `rgba(58,53,65, 0.98)` | `rgba(231,227,252, 0.98)` |
 | text.secondary | `rgba(58,53,65, 0.85)` | `rgba(231,227,252, 0.85)` |
 | text.disabled  | `rgba(58,53,65, 0.50)` | `rgba(231,227,252, 0.50)` |
-| divider        | `rgba(main, 0.12)`     | same formula              |
 | headerText     | `#637381`              | —                         |
 
 ### Border on inputs (OutlinedInput)

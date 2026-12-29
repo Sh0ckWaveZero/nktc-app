@@ -75,22 +75,24 @@ export type ColorPresetId = keyof typeof COLOR_PRESETS;
 
 export const COLOR_PRESET_IDS = Object.keys(COLOR_PRESETS) as ColorPresetId[];
 
-
 /** Semantic colour source for the NKTC interface. Tune the cool neutral surfaces here. */
 export const DESIGN_COLORS = {
   neutral: {
     light: {
-      canvas: '#F2F5F9',
+      /** Behind the menu and around the page. */
+      frame: '#ECF0F5',
+      canvas: '#FAFBFD',
       surface: '#FFFFFF',
       surfaceRaised: '#FFFFFF',
-      border: '#DCE3EB',
+      border: '#D5DCE5',
       borderStrong: '#C8D2DE',
       text: '#17212F',
       textSecondary: '#596779',
       textDisabled: '#8A96A5',
-      tableHeader: '#F6F8FB',
+      tableHeader: '#F1F4F8',
     },
     dark: {
+      frame: '#0B1118',
       canvas: '#111923',
       surface: '#192432',
       surfaceRaised: '#202D3C',
@@ -104,23 +106,58 @@ export const DESIGN_COLORS = {
   },
   status: {
     light: {
-      success: '#25733A', error: '#B42332', warning: '#8A5100', info: '#1266A5', secondary: '#596779', other: '#7041A6',
+      success: '#25733A',
+      error: '#B42332',
+      warning: '#8A5100',
+      info: '#1266A5',
+      secondary: '#596779',
+      other: '#7041A6',
     },
     dark: {
-      success: '#70D48A', error: '#FF7A86', warning: '#FFC266', info: '#72C5FF', secondary: '#A9B6C5', other: '#C19AFF',
+      success: '#70D48A',
+      error: '#FF7A86',
+      warning: '#FFC266',
+      info: '#72C5FF',
+      secondary: '#A9B6C5',
+      other: '#C19AFF',
     },
   },
   statusFill: {
-    light: { success: '#25733A', error: '#B42332', warning: '#8A5100', info: '#1266A5', secondary: '#596779', other: '#7041A6' },
-    dark: { success: '#286B3A', error: '#9C2632', warning: '#805000', info: '#145E92', secondary: '#566577', other: '#67439B' },
+    light: {
+      success: '#25733A',
+      error: '#B42332',
+      warning: '#8A5100',
+      info: '#1266A5',
+      secondary: '#596779',
+      other: '#7041A6',
+    },
+    dark: {
+      success: '#286B3A',
+      error: '#9C2632',
+      warning: '#805000',
+      info: '#145E92',
+      secondary: '#566577',
+      other: '#67439B',
+    },
   },
   fixed: {
     white: '#FFFFFF',
     black: '#000000',
     grey: {
-      50: '#FAFAFA', 100: '#F5F5F5', 200: '#EEEEEE', 300: '#E0E0E0', 400: '#BDBDBD',
-      500: '#9E9E9E', 600: '#757575', 700: '#616161', 800: '#424242', 900: '#212121',
-      A100: '#D5D5D5', A200: '#AAAAAA', A400: '#616161', A700: '#303030',
+      50: '#FAFAFA',
+      100: '#F5F5F5',
+      200: '#EEEEEE',
+      300: '#E0E0E0',
+      400: '#BDBDBD',
+      500: '#9E9E9E',
+      600: '#757575',
+      700: '#616161',
+      800: '#424242',
+      900: '#212121',
+      A100: '#D5D5D5',
+      A200: '#AAAAAA',
+      A400: '#616161',
+      A700: '#303030',
     },
   },
 } as const;

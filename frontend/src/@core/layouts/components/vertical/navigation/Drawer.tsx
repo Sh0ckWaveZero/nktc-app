@@ -25,15 +25,7 @@ interface Props {
 
 const Drawer = (props: Props) => {
   // ** Props
-  const {
-    hidden,
-    children,
-    navWidth,
-    settings,
-    navVisible,
-    setNavVisible,
-    collapsedNavWidth,
-  } = props;
+  const { hidden, children, navWidth, settings, navVisible, setNavVisible, collapsedNavWidth } = props;
 
   // ** Hook
   const theme = useTheme();
@@ -87,7 +79,7 @@ const Drawer = (props: Props) => {
           '& .MuiListItemIcon-root': {
             fontSize: '1.3rem',
           },
-          backgroundColor: theme.palette.background.paper,
+          backgroundColor: theme.palette.customColors.frameBg,
           display: 'flex',
           flexDirection: 'column',
           top: 0,
