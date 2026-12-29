@@ -30,7 +30,7 @@ describe('getAppBarTitle', () => {
   });
 
   it('shows only the child menu title', () => {
-    expect(getAppBarTitle('/apps/visit/list/')).toBe('รายชื่อนักเรียน');
+    expect(getAppBarTitle('/apps/visit/list/')).toBe('บันทึกเยี่ยมบ้าน');
     expect(getAppBarTitle('/apps/record-goodness/individual/')).toBe('รายบุคคล');
   });
 

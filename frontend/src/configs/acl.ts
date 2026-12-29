@@ -103,7 +103,7 @@ const WITH_ALL_RECORDS: Record<string, Access> = {
 };
 
 /** The user's own pages, and menu headings, which disappear when nothing is left under them. */
-const SECTIONS = ['manage-data', 'about-the-system', 'report-category', 'security-page'];
+const SECTIONS = ['manage-data', 'about-the-system', 'report-category', 'system-administration', 'security-page'];
 const PERSONAL_PAGES: Record<PermissionRole, string[]> = {
   Admin: [...SECTIONS, 'home-page', 'account-page', 'history-page', 'settings-permissions-page'],
   Teacher: [...SECTIONS, 'home-page', 'account-page', 'account-settings', 'history-page'],

@@ -74,7 +74,7 @@ const VerticalNavGroupIcon = ({ icon, isRail, hasParent }: VerticalNavGroupIconP
       justifyContent: 'center',
       ...(isRail ? { mr: 0 } : { mr: 2.5 }),
       ...(hasParent ? { ml: 1.25, mr: 3.75 } : {}), // This line should be after the isRail condition for proper styling
-      '& svg': { fontSize: hasParent ? '1rem' : '1.25rem' },
+      '& svg': { fontSize: hasParent ? '1rem' : '1.125rem' },
     }}
   >
     <UserIcon
@@ -102,7 +102,7 @@ const VerticalNavGroupToggleIcon = ({ isOpen, skin, direction }: VerticalNavGrou
     <ToggleIcon
       sx={{
         ...getGroupToggleColor(theme, skin),
-        fontSize: '1.25rem',
+        fontSize: '1rem',
         ...(isOpen ? { transform: isLtr ? 'rotate(90deg)' : 'rotate(-90deg)' } : {}),
       }}
     />
@@ -285,7 +285,8 @@ const VerticalNavGroup = (props: Props) => {
 
   const isRail = navCollapsed && !navVisible;
   const isOpen = groupActive.includes(item.title);
-  const isSelected = isOpen || currentActiveGroup.includes(item.title);
+  // กลุ่มที่กางอยู่ไม่ต้องระบายพื้น เพราะรายการข้างในแสดงหน้าปัจจุบันอยู่แล้ว
+  const isSelected = currentActiveGroup.includes(item.title) && (isRail || !isOpen);
 
   const handleGroupClick = () => {
     setGroupActive(
@@ -311,7 +312,7 @@ const VerticalNavGroup = (props: Props) => {
           {...triggerProps}
           className={clsx({ 'Mui-selected': isSelected })}
           sx={{
-            ...(isRail ? RAIL_BUTTON_SX : { py: 1.25, minHeight: 38, width: '100%' }),
+            ...(isRail ? RAIL_BUTTON_SX : { py: 1, minHeight: 36, width: '100%' }),
             ...getGroupButtonColors(theme, skin),
             borderRadius: 'var(--shape-control, 6px)',
             ...getNavRowPadding(isRail, collapsedNavWidth, navigationBorderWidth),

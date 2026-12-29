@@ -49,6 +49,11 @@ export const filterNavigationForAbility = (items: VerticalNavItemsType, ability:
     const visibleItem = filterItem(item, ability, destinations);
     if (!visibleItem) continue;
 
+    if ('pinnedToBottom' in visibleItem && visibleItem.pinnedToBottom) {
+      result.push(visibleItem);
+      continue;
+    }
+
     if (pendingSection) result.push(pendingSection);
     pendingSection = null;
     result.push(visibleItem);

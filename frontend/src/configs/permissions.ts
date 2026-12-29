@@ -136,7 +136,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { id: 'programs', title: 'สาขาวิชา' },
       { id: 'academicYears', title: 'ปีการศึกษา', note: 'แก้ไขคือการเปิดใช้ปีใหม่ มีผลกับทุกคนในระบบ' },
       { id: 'calendar', title: 'ปฏิทิน', note: 'แก้ไขรวมการตั้งค่าภาคเรียน' },
-      { id: 'branding', title: 'Branding' },
+      { id: 'branding', title: 'อัตลักษณ์เว็บไซต์' },
       { id: 'settings', title: 'ค่ากลางของระบบ' },
       { id: 'history', title: 'ประวัติทั้งระบบ' },
     ],

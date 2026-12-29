@@ -24,6 +24,8 @@ export type NavLink = {
   disabled?: boolean;
   badgeContent?: string;
   externalLink?: boolean;
+  /** ปักไว้ท้ายเมนู เหนือชื่อผู้ใช้ และไม่อยู่ใต้หัวข้อใด */
+  pinnedToBottom?: boolean;
   openInNewTab?: boolean;
   badgeColor?: 'default' | 'primary' | 'secondary' | 'success' | 'error' | 'warning' | 'info';
 };

@@ -31,7 +31,7 @@ import NavItemBadge from '@/@core/layouts/components/shared-components/NavItemBa
 
 // ** Utils & Styles
 import { isNavLinkActive } from '@/@core/layouts/utils';
-import { getNavRowPadding } from './nav-styles';
+import { getActiveRowColor, getNavRowPadding } from './nav-styles';
 
 interface Props {
   parent?: boolean;
@@ -59,12 +59,9 @@ const MenuNavLink = styled(ListItemButton)<
   '&.active': {
     '&, &:hover': {
       boxShadow: 'none',
-      backgroundColor: theme.palette.action.selected,
+      backgroundColor: getActiveRowColor(theme),
     },
-    '& .nav-text-inner, & .MuiListItemIcon-root': {
-      color: `${theme.palette.primary.main} !important`,
-    },
-    '& .nav-text-inner': { fontWeight: 600 },
+    '& .nav-text-inner': { fontWeight: theme.typography.fontWeightMedium },
   },
   '& .nav-text-inner': {
     display: 'block',
@@ -100,7 +97,7 @@ const VerticalNavLinkIcon = ({ icon, isRail, hasParent }: VerticalNavLinkIconPro
       ...(isRail ? { mr: 0 } : { mr: 2.5 }),
       ...(hasParent ? { ml: 1.25, mr: 3.75 } : {}), // This line should be after the isRail condition for proper styling
       '& svg': {
-        fontSize: hasParent ? '1rem' : '1.25rem',
+        fontSize: hasParent ? '1rem' : '1.125rem',
       },
     }}
   >
@@ -161,6 +158,7 @@ const VerticalNavLink = ({
   const { navCollapsed } = settings;
 
   const isRail = Boolean(navCollapsed && !navVisible);
+  const isActive = isNavLinkActive(item.path, pathname);
 
   return (
     <CanViewNavLink navLink={item}>
@@ -191,7 +189,8 @@ const VerticalNavLink = ({
             {...(item.openInNewTab ? { target: '_blank' } : {})}
             aria-label={item.title}
             {...(item.disabled && { tabIndex: -1 })}
-            className={isNavLinkActive(item.path, pathname) ? 'active' : ''}
+            className={isActive ? 'active' : ''}
+            aria-current={isActive ? 'page' : undefined}
             onClick={(e) => {
               if (item.path === undefined) {
                 e.preventDefault();
@@ -200,7 +199,7 @@ const VerticalNavLink = ({
               if (navVisible) toggleNavVisibility();
             }}
             sx={{
-              ...(isRail ? RAIL_LINK_SX : { py: 1.1, minHeight: 38 }),
+              ...(isRail ? RAIL_LINK_SX : { py: 1, minHeight: 36 }),
               ...(item.disabled ? { pointerEvents: 'none' } : { cursor: 'pointer' }),
               ...getNavRowPadding(isRail, collapsedNavWidth, navigationBorderWidth),
             }}

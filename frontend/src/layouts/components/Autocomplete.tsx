@@ -85,7 +85,7 @@ const collectSearchItems = (
         title: item.title,
         path: item.path,
         icon: item.icon,
-        group,
+        group: item.pinnedToBottom ? DEFAULT_GROUP : group,
         detail: parentTitles.get(item.path),
       });
     }

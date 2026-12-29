@@ -1,7 +1,7 @@
 'use client';
 
 // ** React Import
-import { ReactNode, useRef } from 'react';
+import { ComponentProps, ReactNode, useRef } from 'react';
 
 // ** Next Import
 import { usePathname } from 'next/navigation';
@@ -62,6 +62,22 @@ const StyledBoxForShadow = styled(Box)<BoxProps>(({ theme }) => ({
   },
 }));
 
+const isPinned = (item: VerticalNavItemsType[number]) => 'pinnedToBottom' in item && Boolean(item.pinnedToBottom);
+
+const getListSx = (navCollapsed: boolean) => ({ transition: 'padding .25s ease', pr: navCollapsed ? 1.25 : 4.5 });
+
+/** รายการที่อยู่กับที่ท้ายเมนู ไม่เลื่อนไปกับรายการอื่น */
+const PinnedNavItems = (props: ComponentProps<typeof VerticalNavItems>) => {
+  const pinnedItems = props.verticalNavItems?.filter(isPinned) ?? NO_ITEMS;
+  if (pinnedItems.length === 0) return null;
+
+  return (
+    <List className='nav-items-pinned' sx={{ ...getListSx(props.settings.navCollapsed), flexShrink: 0, pt: 1, pb: 2 }}>
+      <VerticalNavItems {...props} verticalNavItems={pinnedItems} />
+    </List>
+  );
+};
+
 const Navigation = (props: Props) => {
   // ** Props
   const {
@@ -89,6 +105,14 @@ const Navigation = (props: Props) => {
     navHover,
   });
   const { afterVerticalNavMenuContentPosition, beforeVerticalNavMenuContentPosition } = themeConfig;
+
+  const items = verticalNavItems ?? NO_ITEMS;
+  const navItemProps = {
+    ...props,
+    groupActive: openGroups,
+    setGroupActive: setOpenGroups,
+    currentActiveGroup: activeGroups,
+  };
 
   // ** Scroll Menu
   const scrollMenu = (container: HTMLElement) => {
@@ -122,19 +146,9 @@ const Navigation = (props: Props) => {
           ) : (
             <List
               className='nav-items'
-              sx={{
-                pt: 0,
-                transition: 'padding .25s ease',
-                '& > :first-of-type': { mt: '0' },
-                pr: navCollapsed ? 1.25 : 4.5,
-              }}
+              sx={{ ...getListSx(navCollapsed), pt: 2, pb: 7, '& > :first-of-type': { mt: '0' } }}
             >
-              <VerticalNavItems
-                groupActive={openGroups}
-                setGroupActive={setOpenGroups}
-                currentActiveGroup={activeGroups}
-                {...props}
-              />
+              <VerticalNavItems {...navItemProps} verticalNavItems={items.filter((item) => !isPinned(item))} />
             </List>
           )}
           {afterVerticalNavMenuContent && afterVerticalNavMenuContentPosition === 'static'
@@ -142,6 +156,7 @@ const Navigation = (props: Props) => {
             : null}
         </NavScrollArea>
       </Box>
+      <PinnedNavItems {...navItemProps} verticalNavItems={items} />
       {afterVerticalNavMenuContent && afterVerticalNavMenuContentPosition === 'fixed'
         ? afterVerticalNavMenuContent(props)
         : null}

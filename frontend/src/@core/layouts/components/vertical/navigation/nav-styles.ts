@@ -1,3 +1,4 @@
+import { alpha } from '@mui/material/styles';
 import type { Theme } from '@mui/material/styles';
 
 import type { Skin } from '@/@core/layouts/types';
@@ -5,10 +6,13 @@ import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
 
 /** Side padding of a menu row. It centers the icon while only the icon rail is visible. */
 export const getNavRowPadding = (isRail: boolean, _collapsedNavWidth: number, _navigationBorderWidth: number) => {
-  if (!isRail) return { pl: 5.5, pr: 3.5 };
+  if (!isRail) return { pl: 3, pr: 3 };
 
   return { pl: 0, pr: 0 };
 };
+
+/** พื้นสีหลักแบบจางของรายการที่เปิดอยู่ */
+export const getActiveRowColor = (theme: Theme) => alpha(theme.palette.primary.main, 0.14);
 
 export const getGroupToggleColor = (theme: Theme, skin: Skin) =>
   skin === 'semi-dark'
@@ -43,29 +47,29 @@ export const getGroupButtonColors = (theme: Theme, skin: Skin) =>
       }
     : {
         '&.Mui-selected': {
-          backgroundColor: theme.palette.action.hover,
+          backgroundColor: getActiveRowColor(theme),
           '&:hover': {
-            backgroundColor: theme.palette.action.hover,
+            backgroundColor: getActiveRowColor(theme),
           },
         },
       };
 
-export const getSectionTitleColors = (theme: Theme, skin: Skin, isRail: boolean) => {
+export const getSectionTitleColors = (theme: Theme, skin: Skin) => {
   const { customColors, text } = theme.palette;
-  const dividerSelector = '& .MuiDivider-root:before, & .MuiDivider-root:after, & hr';
-  const dividerOpacity = isRail ? 0.3 : 0.12;
+  const dividerSelector = '& hr';
+  const dividerOpacity = 0.3;
 
   return skin === 'semi-dark'
     ? {
-        color: `rgba(${customColors.dark}, 0.38)`,
+        color: `rgba(${customColors.dark}, 0.68)`,
         [dividerSelector]: { borderColor: `rgba(${customColors.dark}, ${dividerOpacity})` },
         ...theme.applyStyles('dark', {
-          color: `rgba(${customColors.light}, 0.38)`,
+          color: `rgba(${customColors.light}, 0.68)`,
           [dividerSelector]: { borderColor: `rgba(${customColors.light}, ${dividerOpacity})` },
         }),
       }
     : {
-        color: text.disabled,
+        color: text.secondary,
         [dividerSelector]: { borderColor: `rgba(${customColors.main}, ${dividerOpacity})` },
       };
 };

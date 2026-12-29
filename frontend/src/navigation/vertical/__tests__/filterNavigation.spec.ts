@@ -52,6 +52,58 @@ describe('filterNavigationForAbility', () => {
     expect(paths).not.toContain('/apps/settings/classroom');
   });
 
+  const outline = (role: string) =>
+    filterNavigationForAbility(navigation(), buildAbilityFor(role, 'all')).map((item) =>
+      'sectionTitle' in item ? `== ${item.sectionTitle}` : item.title,
+    );
+
+  it('groups the menu by what each role does', () => {
+    expect(outline('Admin')).toEqual([
+      'หน้าหลัก',
+      'ปฏิทินการศึกษา',
+      '== นักเรียนและบุคลากร',
+      'นักเรียน',
+      'ครู / บุคลากร',
+      '== รายงาน',
+      'รายงานหน้าเสาธง',
+      'รายงานกิจกรรม',
+      'ความดีและพฤติกรรม',
+      'รายงานการเยี่ยมบ้าน',
+      '== ผู้ดูแลระบบ',
+      'ข้อมูลพื้นฐาน',
+      'อัตลักษณ์เว็บไซต์',
+      'สิทธิ์การใช้งาน',
+      'ประวัติทั้งระบบ',
+      'สถิติการใช้งานระบบ',
+      'ความปลอดภัยของข้อมูล',
+    ]);
+    expect(outline('Teacher')).toEqual([
+      'หน้าหลัก',
+      'ปฏิทินการศึกษา',
+      '== งานประจำวัน',
+      'เช็คชื่อหน้าเสาธง',
+      'เช็คชื่อกิจกรรม',
+      'บันทึกความดี',
+      'บันทึกพฤติกรรม',
+      '== นักเรียนและบุคลากร',
+      'นักเรียน',
+      'เยี่ยมบ้านนักเรียน',
+      '== รายงาน',
+      'รายงานหน้าเสาธง',
+      'รายงานกิจกรรม',
+      'ความดีและพฤติกรรม',
+      'ความปลอดภัยของข้อมูล',
+    ]);
+    expect(outline('Student')).toEqual([
+      'ภาพรวมนักเรียน',
+      '== รายงาน',
+      'การเช็คชื่อของฉัน',
+      'ความดีและพฤติกรรม',
+      'ประกาศ ผลการเรียน',
+      'ความปลอดภัยของข้อมูล',
+    ]);
+  });
+
   it('never shows two section headings in a row', () => {
     for (const role of ['Admin', 'Teacher', 'Student', 'Parent'] as const) {
       const items = filterNavigationForAbility(navigation(), buildAbilityFor(role, 'all'));
@@ -113,6 +165,18 @@ describe('filterNavigationForAbility', () => {
     expect(result).toHaveLength(1);
     expect('title' in result[0] && result[0].title).toBe('รายการเดียว');
     expect(collectLinks(result).map((item) => item.path)).toEqual(['/one/']);
+  });
+
+  it('pins an item to the bottom without giving it the heading above', () => {
+    const result = filterNavigationForAbility(
+      [
+        { sectionTitle: 'หัวข้อ', action: 'read', subject: 'page' },
+        { title: 'ปักท้าย', path: '/pinned', action: 'read', subject: 'page', pinnedToBottom: true },
+      ],
+      buildAbilityFor('User', 'page'),
+    );
+
+    expect(result).toEqual([expect.objectContaining({ title: 'ปักท้าย' })]);
   });
 
   it('leaves every visible section attached to at least one accessible item', () => {

@@ -131,7 +131,15 @@ describe('vertical navigation groups', () => {
     render(createNavigation());
 
     expect(openGroups()).toEqual(['นักเรียน', 'รายงานนักเรียน']);
-    expect(highlightedGroups()).toEqual(['นักเรียน', 'รายงานนักเรียน']);
+  });
+
+  it('highlights the group of the current page only while it is closed', () => {
+    route.pathname = '/teacher/list';
+    render(createNavigation());
+
+    expect(highlightedGroups()).toEqual([]);
+    clickGroup('ครู');
+    expect(highlightedGroups()).toEqual(['ครู']);
   });
 
   it('keeps the active group open while another group is opened and closed', () => {

@@ -11,7 +11,14 @@ interface NavScrollAreaProps {
 const NavScrollArea = ({ children, onScroll }: NavScrollAreaProps) => (
   <Box
     onScroll={(event: UIEvent<HTMLDivElement>) => onScroll(event.currentTarget)}
-    sx={{ height: '100%', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain' }}
+    sx={{
+      height: '100%',
+      minHeight: 0,
+      overflowY: 'auto',
+      overflowX: 'hidden',
+      overscrollBehavior: 'contain',
+      maskImage: 'linear-gradient(to bottom, #000 calc(100% - 28px), transparent)',
+    }}
   >
     {children}
   </Box>
