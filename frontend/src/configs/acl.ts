@@ -58,17 +58,10 @@ const PAGES: Record<string, Access> = {
   'student-goodness-summary-report': has('rankings.read'),
   'student-badness-summary-report': has('rankings.read'),
   'student-academic-performance-report': has('results.read'),
-  'setting-system-page': hasAny(
-    'departments.read',
-    'classrooms.read',
-    'programs.read',
-    'calendar.read',
-    'branding.read',
-  ),
+  'setting-system-page': hasAny('departments.read', 'classrooms.read', 'programs.read', 'branding.read'),
   'settings-department-list-pages': has('departments.read'),
   'settings-classroom-list-pages': has('classrooms.read'),
   'settings-program-list-pages': has('programs.read'),
-  'calendar-page': has('calendar.read'),
   'settings-branding-page': has('branding.read'),
   'system-history-page': has('history.read'),
 };

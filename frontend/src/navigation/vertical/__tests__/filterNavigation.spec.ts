@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 import type { NavGroup, NavLink, NavSectionTitle, VerticalNavItemsType } from '@/@core/layouts/types';
 import { buildAbilityFor } from '@/configs/acl';
@@ -59,6 +61,14 @@ describe('filterNavigationForAbility', () => {
       });
       expect(items.at(-1)).not.toHaveProperty('sectionTitle');
     }
+  });
+
+  it('links only to pages that exist', () => {
+    const missing = collectLinks(navigation())
+      .map((item) => item.path)
+      .filter((path) => path?.startsWith('/') && !existsSync(`src/app/(dynamic)${path}/page.tsx`));
+
+    expect(missing).toEqual([]);
   });
 
   it('keeps student reports and drops empty section headings', () => {

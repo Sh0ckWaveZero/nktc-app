@@ -19,7 +19,6 @@ export const RESOURCE_ACTIONS = {
 	departments: ["read", "create", "update", "delete"],
 	classrooms: ["read", "create", "update", "delete"],
 	programs: ["read", "create", "update", "delete"],
-	calendar: ["read"],
 	branding: ["read", "update"],
 	settings: ["update"],
 	history: ["read"],

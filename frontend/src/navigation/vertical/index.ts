@@ -314,7 +314,6 @@ const navigation = (): VerticalNavItemsType => {
         { title: 'แผนกวิชา', icon: 'tabler:building-community', path: '/apps/settings/department', action: 'manage', subject: 'settings-department-list-pages' },
         { title: 'ห้องเรียน', icon: 'material-symbols:room-preferences-outline-rounded', path: '/apps/settings/classroom', action: 'manage', subject: 'settings-classroom-list-pages' },
         { title: 'สาขาวิชา', icon: 'material-symbols:school-outline', path: '/apps/settings/program', action: 'manage', subject: 'settings-program-list-pages' },
-        { title: 'ปฏิทิน', icon: 'mdi:calendar-blank-outline', path: '/apps/calendar', action: 'read', subject: 'calendar-page' },
         { title: 'Branding', icon: 'tabler:palette', path: '/apps/settings/branding', action: 'manage', subject: 'settings-branding-page' },
       ],
     },
