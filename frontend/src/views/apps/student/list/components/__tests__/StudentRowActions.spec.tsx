@@ -111,15 +111,15 @@ describe('StudentRowActions', () => {
     expect(document.getElementById(`student-row-menu-${ROW_ID}`)).toBe(screen.getByRole('menu'));
   });
 
-  it('hides the security resets from a non-admin but keeps the study and delete options', async () => {
+  it('hides the security resets and delete from a non-admin but keeps the study options', async () => {
     const { menu } = await openRowMenu(buildRow({ twoFactorEnabled: false, passkeys: 0 }), false);
 
     expect(within(menu).getByRole('menuitem', { name: 'เลื่อนชั้น' })).toBeInTheDocument();
-    expect(within(menu).getByRole('menuitem', { name: 'ลบข้อมูล' })).toBeInTheDocument();
+    expect(within(menu).queryByText('ลบข้อมูล')).not.toBeInTheDocument();
     expect(within(menu).queryByText('รีเซ็ต MFA')).not.toBeInTheDocument();
     expect(within(menu).queryByText('รีเซ็ต Passkey')).not.toBeInTheDocument();
-    // ไม่มีกลุ่มความปลอดภัย เหลือเส้นคั่นหลังดู/แก้ไข และก่อนลบข้อมูล
-    expect([...menu.children].filter((child) => child.getAttribute('role') === 'presentation')).toHaveLength(2);
+    // ไม่มีกลุ่มความปลอดภัยและลบข้อมูล เหลือเส้นคั่นหลังดู/แก้ไข
+    expect([...menu.children].filter((child) => child.getAttribute('role') === 'presentation')).toHaveLength(1);
     expectMenuChildrenAreItemsOrPresentational(menu);
   });
 

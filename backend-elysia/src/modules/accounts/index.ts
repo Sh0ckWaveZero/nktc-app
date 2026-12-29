@@ -42,8 +42,9 @@ export const accounts = new Elysia({ prefix: "/accounts" })
 			})
 			.patch(
 				"/:id",
-				async ({ params: { id }, body }) => {
-					return AccountService.update(id, body);
+				async ({ params: { id }, body: { userId, ...body }, user }) => {
+					// ย้ายบัญชีไปเป็นของผู้ใช้อื่นได้เฉพาะผู้ดูแลระบบ
+					return AccountService.update(id, user?.roles === "Admin" ? { ...body, userId } : body);
 				},
 				{
 					body: AccountModel.accountBody,

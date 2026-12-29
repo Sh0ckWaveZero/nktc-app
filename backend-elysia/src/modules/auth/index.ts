@@ -218,6 +218,11 @@ export const auth = new Elysia({ prefix: "/auth" })
             "Too many registration attempts"
           );
 
+          // สมัครเองได้เฉพาะครูและนักเรียน ไม่อย่างนั้นใครก็ตั้งตัวเองเป็นผู้ดูแลระบบได้
+          if (body.role && !["Student", "Teacher"].includes(body.role)) {
+            throw new ForbiddenError("This role cannot be registered");
+          }
+
           const user = await AuthService.register(body);
           set.status = 201;
           return {

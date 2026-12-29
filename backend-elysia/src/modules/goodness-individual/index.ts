@@ -44,8 +44,8 @@ export const goodnessIndividual = new Elysia({ prefix: "/goodness-individual" })
 			)
 			.post(
 				"/",
-				async ({ body, set }) => {
-					const record = await GoodnessService.create(body);
+				async ({ body, set, user }) => {
+					const record = await GoodnessService.create({ ...body, createdBy: user?.id });
 					set.status = 201;
 					return record;
 				},
@@ -58,8 +58,8 @@ export const goodnessIndividual = new Elysia({ prefix: "/goodness-individual" })
 			)
 			.post(
 				"/group",
-				async ({ body, set }) => {
-					const records = body as any[];
+				async ({ body, set, user }) => {
+					const records = (body as any[]).map((record) => ({ ...record, createdBy: user?.id }));
 					const created = await GoodnessService.createMany(records);
 					set.status = 201;
 					return created;

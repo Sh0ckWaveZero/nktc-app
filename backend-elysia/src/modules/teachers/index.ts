@@ -131,8 +131,10 @@ export const teachers = new Elysia({ prefix: "/teachers" })
         )
         .put(
           "/:id/profile",
-          async ({ params: { id }, body }) => {
-            return TeacherService.updateProfile(id, body);
+          async ({ params: { id }, body, user }) => {
+            // ครูแก้โปรไฟล์ตัวเองได้ แต่เปลี่ยนสถานะบัญชีไม่ได้
+            const { status: _, ...teacher } = body.teacher;
+            return TeacherService.updateProfile(id, user?.roles === "Admin" ? body : { ...body, teacher });
           },
           {
             body: TeacherModel.updateBody,

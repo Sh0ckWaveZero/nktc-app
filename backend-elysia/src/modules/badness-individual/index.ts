@@ -44,8 +44,8 @@ export const badnessIndividual = new Elysia({ prefix: "/badness-individual" })
 			)
 			.post(
 				"/",
-				async ({ body, set }) => {
-					const record = await BadnessService.create(body);
+				async ({ body, set, user }) => {
+					const record = await BadnessService.create({ ...body, createdBy: user?.id });
 					set.status = 201;
 					return record;
 				},
@@ -58,8 +58,8 @@ export const badnessIndividual = new Elysia({ prefix: "/badness-individual" })
 			)
 			.post(
 				"/group",
-				async ({ body, set }) => {
-					const { students, image, badnessScore, badnessDetail, badDate, createdBy, updatedBy } = body;
+				async ({ body, set, user }) => {
+					const { students, image, badnessScore, badnessDetail, badDate } = body;
 					const records = students.map((student) => ({
 						studentId: student.studentId,
 						studentKey: student.id,
@@ -68,8 +68,8 @@ export const badnessIndividual = new Elysia({ prefix: "/badness-individual" })
 						badnessDetail,
 						image: image || '',
 						badDate,
-						createdBy,
-						updatedBy,
+						createdBy: user?.id,
+						updatedBy: user?.id,
 					}));
 					const created = await BadnessService.createMany(records);
 					set.status = 201;

@@ -9,27 +9,8 @@ import { logger } from "./libs/logger";
 import { createLogger } from "./infrastructure/logging";
 import { initializeDatabase } from "./libs/prisma";
 import { auth as betterAuthServer } from "./libs/better-auth";
+import { api } from "./api";
 
-// Modules
-import { activityLog } from "./middleware/activity-log";
-import { auth } from "./modules/auth";
-import { users } from "./modules/users";
-import { accounts } from "./modules/accounts";
-import { levels } from "./modules/levels";
-import { departments } from "./modules/departments";
-import { programs } from "./modules/programs";
-import { auditLog } from "./modules/audit-log";
-import { visits } from "./modules/visits";
-import { statistics } from "./modules/statistics";
-import { reportCheckIn } from "./modules/report-check-in";
-import { activityCheckIn } from "./modules/activity-check-in";
-import { goodnessIndividual } from "./modules/goodness-individual";
-import { badnessIndividual } from "./modules/badness-individual";
-import { classrooms } from "./modules/classrooms";
-import { teachers } from "./modules/teachers";
-import { students } from "./modules/students";
-import { statics } from "./modules/statics";
-import { systemSettings } from "./modules/system-settings";
 
 const appLogger = createLogger();
 
@@ -118,29 +99,7 @@ const app = new Elysia()
     }),
   )
   .get("/", () => "Hello Elysia!")
-  .group("/api", (app) =>
-    app
-      .get("/health", () => ({ status: "ok" }))
-      .use(activityLog)
-      .use(auth)
-      .use(systemSettings)
-      .use(users)
-      .use(accounts)
-      .use(levels)
-      .use(departments)
-      .use(programs)
-      .use(auditLog)
-      .use(visits)
-      .use(statistics)
-      .use(classrooms)
-      .use(teachers)
-      .use(students)
-      .use(reportCheckIn)
-      .use(activityCheckIn)
-      .use(goodnessIndividual)
-      .use(badnessIndividual)
-      .use(statics)
-  )
+  .use(api)
   .mount(betterAuthServer.handler)
   .listen(process.env.PORT || 3001);
 

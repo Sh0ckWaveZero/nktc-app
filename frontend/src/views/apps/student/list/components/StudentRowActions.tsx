@@ -101,14 +101,18 @@ const StudentRowActions = ({
           />
         </>
       )}
-      <Divider component='li' role='presentation' sx={{ my: 1 }} />
-      <RowActionMenuItem
-        id={`delete-student-${row?.id}`}
-        icon={<DeleteOutline fontSize='small' sx={{ mr: 2 }} />}
-        label='ลบข้อมูล'
-        onSelect={() => onDelete(row)}
-        destructive
-      />
+      {isAdmin && (
+        <>
+          <Divider component='li' role='presentation' sx={{ my: 1 }} />
+          <RowActionMenuItem
+            id={`delete-student-${row?.id}`}
+            icon={<DeleteOutline fontSize='small' sx={{ mr: 2 }} />}
+            label='ลบข้อมูล'
+            onSelect={() => onDelete(row)}
+            destructive
+          />
+        </>
+      )}
     </RowActionsMenu>
   );
 };
