@@ -186,18 +186,6 @@ export const useDepartments = () => {
   });
 };
 
-export const useDepartment = (departmentId: string, options?: { enabled?: boolean }) => {
-  return useQuery({
-    queryKey: queryKeys.departments.detail(departmentId),
-    queryFn: async () => {
-      const { data } = await httpClient.get(`${departmentEndpoint}/${departmentId}`);
-      return normalizeDepartment(unwrapResponse<DepartmentItem>(data));
-    },
-    enabled: options?.enabled ?? !!departmentId,
-    staleTime: 5 * 60 * 1000,
-  });
-};
-
 export const useCreateDepartment = () => {
   const queryClient = useQueryClient();
 
@@ -281,18 +269,6 @@ export const usePrograms = () => {
     },
     staleTime: 30 * 60 * 1000, // 30 minutes - programs rarely change
     gcTime: 60 * 60 * 1000, // 1 hour cache
-  });
-};
-
-export const useProgram = (programId: string, options?: { enabled?: boolean }) => {
-  return useQuery({
-    queryKey: queryKeys.programs.detail(programId),
-    queryFn: async () => {
-      const { data } = await httpClient.get(`${programEndpoint}/${programId}`);
-      return normalizeProgram(unwrapResponse<ProgramItem>(data));
-    },
-    enabled: options?.enabled ?? !!programId,
-    staleTime: 5 * 60 * 1000,
   });
 };
 

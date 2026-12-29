@@ -136,10 +136,3 @@ export const buildAbilityFor = (role: string, subject: string, permissions?: Per
     detectSubjectType: (object: any) => object!.type,
   });
 };
-
-export const defaultACLObj: ACLObj = {
-  action: 'manage',
-  subject: 'all',
-};
-
-export default defineRulesFor;

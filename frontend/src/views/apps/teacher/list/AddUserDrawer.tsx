@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Box, Button, Drawer, FormControl, DialogActions, DialogContent, Stack } from '@mui/material';
+import { Button, Drawer, FormControl, DialogActions, DialogContent, Stack } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import React, { useState } from 'react';
 import PasswordStrengthBar from 'react-password-strength-bar';

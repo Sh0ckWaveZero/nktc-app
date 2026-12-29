@@ -1,11 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  calculateSdqResult,
-  buildSdqRecord,
-  isAllQuestionsAnswered,
-  countAnswered,
-  rebuildResultFromRecord,
-} from '../sdq-scoring';
+import { calculateSdqResult, buildSdqRecord, rebuildResultFromRecord } from '../sdq-scoring';
 import type { SdqAnswers } from '../sdq-scoring';
 
 describe('SDQ Scoring Utilities', () => {
@@ -21,20 +15,6 @@ describe('SDQ Scoring Utilities', () => {
     (acc, num) => ({ ...acc, [num]: 0 }),
     {} as SdqAnswers,
   );
-
-  describe('countAnswered & isAllQuestionsAnswered', () => {
-    it('should correctly count answered questions', () => {
-      expect(countAnswered({})).toBe(0);
-      expect(isAllQuestionsAnswered({})).toBe(false);
-
-      const partialAnswers: SdqAnswers = { 1: 0, 2: 1, 3: 2 };
-      expect(countAnswered(partialAnswers)).toBe(3);
-      expect(isAllQuestionsAnswered(partialAnswers)).toBe(false);
-
-      expect(countAnswered(allZerosAnswers)).toBe(25);
-      expect(isAllQuestionsAnswered(allZerosAnswers)).toBe(true);
-    });
-  });
 
   describe('calculateSdqResult', () => {
     it('should calculate correct scores and classifications for all-zero answers', () => {

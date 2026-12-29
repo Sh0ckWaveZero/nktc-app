@@ -19,9 +19,6 @@ export * from './useDepartments';
 export * from './useUsers';
 export * from './useUser';
 
-// User Projects hooks
-export * from './useUserProjects';
-
 // Check-in hooks
 export * from './useCheckIn';
 
@@ -40,9 +37,6 @@ export * from './useBadness';
 
 // Visits hooks
 export * from './useVisits';
-
-// Reports hooks
-export * from './useReports';
 
 // System Settings hooks
 export * from './useSystemSettings';

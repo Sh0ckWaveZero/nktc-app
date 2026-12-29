@@ -120,15 +120,6 @@ export const activityCheckInKeys = {
 };
 
 /**
- * User Projects Query Keys
- */
-export const userProjectKeys = {
-  all: ['user-projects'] as const,
-  lists: () => [...userProjectKeys.all, 'list'] as const,
-  list: (query?: string) => [...userProjectKeys.lists(), query] as const,
-};
-
-/**
  * Goodness Records Query Keys
  */
 export const goodnessKeys = {
@@ -209,7 +200,6 @@ export const queryKeys = {
   classrooms: classroomKeys,
   checkIn: checkInKeys,
   activityCheckIn: activityCheckInKeys,
-  userProjects: userProjectKeys,
   goodness: goodnessKeys,
   badness: badnessKeys,
   visits: visitKeys,
@@ -217,8 +207,3 @@ export const queryKeys = {
   systemSettings: systemSettingsKeys,
   permissions: permissionKeys,
 } as const;
-
-/**
- * Type helper for query keys
- */
-export type QueryKeys = typeof queryKeys;

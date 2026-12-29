@@ -14,34 +14,6 @@ export const useUser = (id: string) => {
   });
 };
 
-// Note: useCurrentUser is exported from useAuth.ts to keep auth-related hooks together
-
-// Update user password
-export const useUpdatePassword = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (data: any) => apiService.put('/users/update/password', data),
-    onSuccess: () => {
-      // Invalidate related queries
-      queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
-    },
-  });
-};
-
-// Update user password for admin
-export const useUpdatePasswordForAdmin = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ id, ...data }: { id: string } & any) => apiService.put(`/users/update/password/${id}`, data),
-    onSuccess: () => {
-      // Invalidate related queries
-      queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
-    },
-  });
-};
-
 // Fetch security status (MFA, passkey, sessions) for a user
 export const useUserSecurityStatus = (id: string) => {
   return useQuery({

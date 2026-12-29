@@ -61,7 +61,7 @@ interface DialogAddCardProps {
   user: any;
 }
 const DialogAddCard = (props: DialogAddCardProps) => {
-  const { show, data, handleClose, handleOnSearch, user } = props;
+  const { show, data, handleClose, handleOnSearch } = props;
 
   // hooks
   const { createGoodnessIndividual }: any = goodnessIndividualStore(

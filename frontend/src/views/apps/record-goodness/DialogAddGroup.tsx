@@ -52,7 +52,7 @@ interface DialogAddGoodnessGroupProps {
   auth: any;
 }
 const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
-  const { onOpen, data, handleClose, auth, handleSusses } = props;
+  const { onOpen, data, handleClose, handleSusses } = props;
 
   // Use custom hook for form management
   const form = useGoodnessGroupForm({

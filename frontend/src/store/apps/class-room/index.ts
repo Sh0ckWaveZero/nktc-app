@@ -3,7 +3,6 @@ import { createWithEqualityFn } from 'zustand/traditional';
 // ** Config
 import { authConfig } from '@/configs/auth';
 import { Classroom } from '@/types/apps/teacherTypes';
-import { shallow } from 'zustand/shallow';
 import httpClient from '@/@core/utils/http';
 
 interface classroomState {

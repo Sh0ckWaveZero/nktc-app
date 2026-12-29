@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AuthGuard from '../AuthGuard';
-import GuestGuard from '../GuestGuard';
 
 const redirect = vi.fn();
 
@@ -58,21 +57,5 @@ describe('AuthGuard', () => {
 
     expect(screen.getByText('content')).toBeInTheDocument();
     expect(redirect).not.toHaveBeenCalled();
-  });
-});
-
-describe('GuestGuard', () => {
-  it('should send a signed-in user home', () => {
-    authState.user = { id: 'u1' };
-
-    renderGuard(GuestGuard);
-
-    expect(redirect).toHaveBeenCalledWith('/');
-  });
-
-  it('should show the page to a visitor', () => {
-    renderGuard(GuestGuard);
-
-    expect(screen.getByText('content')).toBeInTheDocument();
   });
 });

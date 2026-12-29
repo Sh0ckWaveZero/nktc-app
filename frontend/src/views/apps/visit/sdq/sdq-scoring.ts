@@ -188,17 +188,6 @@ export const buildSdqRecord = (
 };
 
 /**
- * ตรวจสอบว่าตอบครบทุกข้อหรือไม่
- */
-export const isAllQuestionsAnswered = (answers: SdqAnswers): boolean => {
-  return SDQ_QUESTIONS.every((question) => {
-    const answer = answers[question.number];
-
-    return answer !== undefined && answer !== null;
-  });
-};
-
-/**
  * นับจำนวนข้อที่ตอบแล้ว
  */
 export const countAnswered = (answers: SdqAnswers): number => {

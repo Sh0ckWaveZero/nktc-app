@@ -1,4 +1,3 @@
-import { Box, Typography } from '@mui/material';
 import PageHeader from '@/@core/components/page-header';
 import { StarOutline } from '@/@core/components/icon/lucide';
 

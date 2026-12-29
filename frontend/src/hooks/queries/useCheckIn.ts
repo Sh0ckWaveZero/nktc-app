@@ -124,7 +124,11 @@ export const useCheckInReports = (params?: { teacherId?: string; classroomId?: s
   });
 };
 
-export const useCheckInReportsByClassrooms = (params?: { teacherId?: string; classroomIds?: readonly string[]; date?: string }) => {
+export const useCheckInReportsByClassrooms = (params?: {
+  teacherId?: string;
+  classroomIds?: readonly string[];
+  date?: string;
+}) => {
   const classroomIds = getStableClassroomIds(params?.classroomIds);
 
   const results = useQueries({
@@ -189,41 +193,5 @@ export const useDeleteCheckIn = () => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.checkIn.all,
       }),
-  });
-};
-
-/**
- * Hook to fetch activity check-in reports
- */
-export const useActivityCheckInReports = (params?: { classroomId?: string; date?: string }) => {
-  return useQuery({
-    queryKey: ['activity-check-in', params],
-    queryFn: async () => {
-      const { data } = await httpClient.get(`${authConfig.activityCheckInEndpoint}`, {
-        params,
-      });
-      return data;
-    },
-    enabled: !!params?.classroomId,
-    staleTime: 5 * 60 * 1000,
-  });
-};
-
-/**
- * Hook to save activity check-in data
- */
-export const useSaveActivityCheckIn = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (data: any) => {
-      const response = await httpClient.post(`${authConfig.activityCheckInEndpoint}`, data);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['activity-check-in'],
-      });
-    },
   });
 };

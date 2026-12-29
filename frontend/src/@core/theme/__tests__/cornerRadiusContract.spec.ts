@@ -7,7 +7,6 @@ const protectedPath = /(?:\/form\/|date-picker|datepicker|\/student\/list\/)/;
 const fixedRadius =
   /(?:borderRadius\s*:\s*['"]\s*\d+(?:\.\d+)?(?:px|rem|em)\s*['"]|border-radius\s*:\s*\d+(?:\.\d+)?(?:px|rem|em))/;
 const fieldStylePaths = [
-  '@core/components/form/index.ts',
   '@core/components/form/filter-fields.tsx',
   '@core/components/otp-input/otp-cell.tsx',
   '@core/theme/overrides/input.ts',
@@ -38,10 +37,8 @@ describe('corner radius contract', () => {
 
   it('uses the user-selected control and surface tokens for fields and picker surfaces', () => {
     const fieldSources = fieldStylePaths.map((path) => readFileSync(`${sourceRoot}/${path}`, 'utf8'));
-    const [form, filterFields, otp, inputs, pickers, weekPicker, studentFields] = fieldSources;
+    const [filterFields, otp, inputs, pickers, weekPicker, studentFields] = fieldSources;
 
-    expect(form.match(/borderRadius: SHAPE_TOKENS\.control/g)).toHaveLength(2);
-    expect(form).not.toContain('borderRadius: SHAPE_TOKENS.surface');
     expect(filterFields).toContain('borderRadius: SHAPE_TOKENS.surface');
     expect(filterFields).not.toContain('borderRadius: SHAPE_TOKENS.control');
     expect(otp).toContain('borderRadius: SHAPE_TOKENS.control');

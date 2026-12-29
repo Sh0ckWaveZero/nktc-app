@@ -2,7 +2,6 @@
 
 import PageHeader from '@/@core/components/page-header';
 import { useState } from 'react';
-import CardHeader from '@mui/material/CardHeader';
 import Grid from '@mui/material/Grid';
 import DialogAddCard from '@/views/apps/record-badness/DialogAddCard';
 import TableHeader from '@/views/apps/record-goodness/TableHeader';

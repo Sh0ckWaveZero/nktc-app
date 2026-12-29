@@ -72,5 +72,3 @@ export const SettingsContext = createContext<SettingsContextValue>({
   saveSettings: () => null,
   settings: initialSettings,
 });
-
-export const SettingsConsumer = SettingsContext.Consumer;

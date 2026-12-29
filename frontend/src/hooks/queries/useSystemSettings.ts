@@ -79,8 +79,10 @@ export function useSystemSettings() {
       ]);
       const settingsData = settingsResult.status === 'fulfilled' ? settingsResult.value?.data?.data : undefined;
       const brandingData = brandingResult.status === 'fulfilled' ? brandingResult.value.data?.data : undefined;
-      if (settingsResult.status === 'rejected') console.warn('Failed to fetch system settings from DB, using fallback config:', settingsResult.reason);
-      if (brandingResult.status === 'rejected') console.warn('Failed to fetch public branding settings, using defaults:', brandingResult.reason);
+      if (settingsResult.status === 'rejected')
+        console.warn('Failed to fetch system settings from DB, using fallback config:', settingsResult.reason);
+      if (brandingResult.status === 'rejected')
+        console.warn('Failed to fetch public branding settings, using defaults:', brandingResult.reason);
       return {
         ...fallbackSettings,
         ...(settingsData || {}),
@@ -107,11 +109,14 @@ export function useSystemSettings() {
       return response.data;
     },
     onSuccess: (response) => {
-      queryClient.setQueryData([...queryKeys.systemSettings.config(), auth.user?.id ?? 'guest'], (current: SystemSettingsData | undefined) => ({
-        ...fallbackSettings,
-        ...current,
-        branding: mergeBranding(response.data),
-      }));
+      queryClient.setQueryData(
+        [...queryKeys.systemSettings.config(), auth.user?.id ?? 'guest'],
+        (current: SystemSettingsData | undefined) => ({
+          ...fallbackSettings,
+          ...current,
+          branding: mergeBranding(response.data),
+        }),
+      );
       queryClient.invalidateQueries({ queryKey: queryKeys.systemSettings.all });
     },
   });
@@ -126,5 +131,3 @@ export function useSystemSettings() {
     isUpdatingBranding: updateBrandingMutation.isPending,
   };
 }
-
-export default useSystemSettings;

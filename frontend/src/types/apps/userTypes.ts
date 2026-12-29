@@ -61,24 +61,6 @@ export interface AuditLog {
 /** Backend ส่งกลับเป็น plain array หรือ object { data, total } */
 export type AuditLogsResponse = AuditLog[] | { data: AuditLog[]; total: number };
 
-export interface UserByIdResponse {
-  data: UserDataType;
-}
-
-export interface CreateUserRequest {
-  username: string;
-  email?: string;
-  password: string;
-  role: string;
-  account?: Partial<Account>;
-  teacher?: Partial<Teacher>;
-  student?: Partial<Student>;
-}
-
-export interface UpdateUserRequest extends Partial<CreateUserRequest> {
-  id: string;
-}
-
 // Error types
 export interface ApiError {
   message: string;

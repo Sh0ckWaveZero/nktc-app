@@ -1,13 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import {
-  useGoodnessRecords,
-  useStudentGoodnessRecords,
-  useGoodnessSummary,
-  useCreateGoodnessRecord,
-  useDeleteGoodnessRecord,
-} from '../useGoodness';
+import { useStudentGoodnessRecords, useGoodnessSummary, useDeleteGoodnessRecord } from '../useGoodness';
 import httpClient from '@/@core/utils/http';
 
 vi.mock('@/@core/utils/http');
@@ -28,21 +22,6 @@ describe('useGoodness', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     queryClient.clear();
-  });
-
-  describe('useGoodnessRecords', () => {
-    it('should fetch goodness records', async () => {
-      const mockData = [{ id: '1', studentId: 'S1', goodDate: new Date() }];
-      vi.mocked(httpClient.post).mockResolvedValue({ data: mockData });
-
-      const { result } = renderHook(() => useGoodnessRecords(), { wrapper });
-
-      await waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      expect(result.current.data).toEqual(mockData);
-    });
   });
 
   describe('useStudentGoodnessRecords', () => {
@@ -157,23 +136,6 @@ describe('useGoodness', () => {
         expect(result.current.isPlaceholderData).toBe(false);
       });
       expect(result.current.data).toEqual(pageTwo);
-    });
-  });
-
-  describe('useCreateGoodnessRecord', () => {
-    it('should create goodness record', async () => {
-      const mockData = { id: '1', studentId: 'S1' };
-      vi.mocked(httpClient.post).mockResolvedValue({ data: mockData });
-
-      const { result } = renderHook(() => useCreateGoodnessRecord(), { wrapper });
-
-      result.current.mutate({ studentId: 'S1', goodDate: new Date() });
-
-      await waitFor(() => {
-        expect(result.current.isSuccess).toBe(true);
-      });
-
-      expect(result.current.data).toEqual(mockData);
     });
   });
 

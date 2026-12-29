@@ -14,12 +14,6 @@ import { useClassrooms, useStudents } from '@/hooks/queries';
 import { toast } from 'react-toastify';
 import { Star } from '@/@core/components/icon/lucide';
 
-export interface DialogTitleProps {
-  id: string;
-  children?: React.ReactNode;
-  onClose: () => void;
-}
-
 const RecordGoodnessGroupPage = () => {
   // ** Hooks
   const auth = useAuth();

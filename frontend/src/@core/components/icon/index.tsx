@@ -1,4 +1,3 @@
-import Box from '@mui/material/Box';
 import type { SvgIconProps } from '@mui/material/SvgIcon';
 import type { SvgIconComponent } from './lucide';
 import {
@@ -117,27 +116,3 @@ const IconifyIcon = ({ icon, fontSize = '1.5rem', sx, ...rest }: IconProps) => {
 };
 
 export default IconifyIcon;
-
-type SemanticColor = 'primary' | 'secondary' | 'success' | 'warning' | 'info' | 'error';
-
-interface ColorIconProps {
-  icon: string;
-  color?: SemanticColor;
-  fontSize?: string | number;
-  opacity?: number;
-}
-
-/** Wraps a theme-colored Lucide icon in an inline element. */
-export const ColorIcon = ({ icon, color, fontSize = '1rem', opacity = 0.8 }: ColorIconProps) => (
-  <Box
-    component='span'
-    sx={{
-      color: color ? `${color}.main` : 'inherit',
-      display: 'inline-flex',
-      flexShrink: 0,
-      opacity,
-    }}
-  >
-    <IconifyIcon icon={icon} fontSize={fontSize} />
-  </Box>
-);

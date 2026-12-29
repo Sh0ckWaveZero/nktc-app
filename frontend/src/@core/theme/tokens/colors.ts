@@ -164,6 +164,3 @@ export const DESIGN_COLORS = {
 
 export const isColorPresetId = (value: unknown): value is ColorPresetId =>
   typeof value === 'string' && Object.hasOwn(COLOR_PRESETS, value);
-
-export type DesignPaletteMode = PaletteMode;
-export type SemanticStatus = keyof (typeof DESIGN_COLORS.status)['light'];

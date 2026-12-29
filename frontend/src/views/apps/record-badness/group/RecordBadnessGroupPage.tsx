@@ -14,12 +14,6 @@ import GroupStudentTable from '@/views/apps/record-goodness/components/GroupStud
 import { toast } from 'react-toastify';
 import { AlertCircle } from '@/@core/components/icon/lucide';
 
-export interface DialogTitleProps {
-  id: string;
-  children?: React.ReactNode;
-  onClose: () => void;
-}
-
 const RecordBadnessGroupPage = () => {
   const auth = useAuth();
   const ability = useContext(AbilityContext);

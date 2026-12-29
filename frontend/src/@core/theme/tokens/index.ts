@@ -1,4 +1,4 @@
-export { DESIGN_COLORS, type DesignPaletteMode, type SemanticStatus } from './colors';
+export { DESIGN_COLORS } from './colors';
 export {
   DEFAULT_FONT_FAMILY,
   FONT_FAMILIES,

@@ -73,9 +73,6 @@ const StyledWrapper = styled(Box)(({ theme: muiTheme }) => ({
 }));
 
 // ** Styled ToastContainer Component (no theme prop conflict)
-const BaseStyledToastContainer = styled(ToastContainer)(() => ({
-  // Empty - styles are handled by StyledWrapper
-}));
 
 // ** Wrapper component to handle theme prop without conflict
 interface StyledToastContainerProps extends Omit<ToastContainerProps, 'theme'> {

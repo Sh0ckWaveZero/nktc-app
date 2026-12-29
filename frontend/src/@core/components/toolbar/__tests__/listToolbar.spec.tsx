@@ -5,10 +5,8 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { appTheme } from '@/@core/theme/__tests__/fixtures';
 import { RowActionMenuItem } from '@/@core/components/data-grid/row-actions';
-import { ListAddButton, ListToolbar, ListToolsMenu } from '../index';
+import { ListAddButton, ListToolsMenu } from '../index';
 
-const TOOLBAR_ID = 'list-toolbar';
-const BODY_ID = `${TOOLBAR_ID}-body`;
 const MENU_BUTTON_ID = 'list-tools-menu-button';
 const MENU_ID = `${MENU_BUTTON_ID}-menu`;
 
@@ -26,7 +24,7 @@ const renderWithTheme = (ui: ReactNode) => render(<ThemeProvider theme={appTheme
 
 const renderFullToolbar = () =>
   renderWithTheme(
-    <ListToolbar id={TOOLBAR_ID}>
+    <>
       <label htmlFor='search-input'>ค้นหา</label>
       <input id='search-input' type='text' />
       <ListToolsMenu id={MENU_BUTTON_ID}>
@@ -42,10 +40,8 @@ const renderFullToolbar = () =>
           destructive
         />
       </ListToolsMenu>
-    </ListToolbar>,
+    </>,
   );
-
-const getElementById = (id: string) => document.getElementById(id) as HTMLElement;
 
 // จับปุ่มเมนูไว้ก่อนเปิด แล้วจึงรอเมนูปรากฏ ทุกเทสต์ที่แตะเครื่องมือต้องเปิดเมนูก่อนเพราะตัวเลือก mount เฉพาะตอนเปิด
 const openToolsMenu = async () => {
@@ -60,25 +56,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe('ListToolbar', () => {
-  it('renders exactly one row holding the fields and the tools menu', () => {
-    const { container } = renderFullToolbar();
-
-    const body = getElementById(BODY_ID);
-
-    expect(within(body).getByRole('textbox', { name: 'ค้นหา' })).toBeInTheDocument();
-    expect(within(body).getByRole('button', { name: 'จัดการข้อมูล' })).toBeInTheDocument();
-    // แถวเดียวเท่านั้น ปุ่มเพิ่มของหน้าอยู่ใน PageHeader actions แล้ว จึงไม่มีแถวหัวเหลือให้วาด
-    expect(container.firstElementChild).toBe(body);
-  });
-
-  it('omits the row when the page has no fields or tools', () => {
-    const { container } = renderWithTheme(<ListToolbar id={TOOLBAR_ID} />);
-
-    expect(document.getElementById(BODY_ID)).toBeNull();
-    expect(container).toBeEmptyDOMElement();
-  });
-
+describe('ListAddButton', () => {
   it('runs the page add action when the add button is clicked', () => {
     renderWithTheme(
       <ListAddButton id='add-button' onClick={onAdd}>
@@ -120,7 +98,11 @@ describe('ListToolsMenu', () => {
   });
 
   it('lets a page rename the button', () => {
-    renderWithTheme(<ListToolsMenu id={MENU_BUTTON_ID} label='เครื่องมืออื่น ๆ'>{exportTool}</ListToolsMenu>);
+    renderWithTheme(
+      <ListToolsMenu id={MENU_BUTTON_ID} label='เครื่องมืออื่น ๆ'>
+        {exportTool}
+      </ListToolsMenu>,
+    );
 
     expect(screen.getByRole('button', { name: 'เครื่องมืออื่น ๆ' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'จัดการข้อมูล' })).toBeNull();

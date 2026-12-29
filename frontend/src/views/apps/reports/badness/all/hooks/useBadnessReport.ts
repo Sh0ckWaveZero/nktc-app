@@ -52,7 +52,6 @@ export const useBadnessReport = () => {
     handleSubmit,
     reset,
     watch,
-    setValue,
     formState: { errors },
   } = useForm<SearchFormData>({
     resolver: zodResolver(searchFormSchema),

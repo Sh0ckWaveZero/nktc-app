@@ -4,7 +4,12 @@ const DEPARTMENT_BACKGROUNDS: BrandingBackground[] = [
   { id: 'it', name: 'เทคโนโลยีสารสนเทศ', type: 'preset', src: '/images/pages/departments/it.png' },
   { id: 'marketing', name: 'การตลาด', type: 'preset', src: '/images/pages/departments/marketing.png' },
   { id: 'accounting', name: 'การบัญชี', type: 'preset', src: '/images/pages/departments/accounting.png' },
-  { id: 'business-computing', name: 'คอมพิวเตอร์ธุรกิจ', type: 'preset', src: '/images/pages/departments/business-computing.png' },
+  {
+    id: 'business-computing',
+    name: 'คอมพิวเตอร์ธุรกิจ',
+    type: 'preset',
+    src: '/images/pages/departments/business-computing.png',
+  },
   { id: 'machining', name: 'ช่างกลโรงงาน', type: 'preset', src: '/images/pages/departments/machining.png' },
   { id: 'construction', name: 'ช่างก่อสร้าง', type: 'preset', src: '/images/pages/departments/construction.png' },
   { id: 'welding', name: 'ช่างเชื่อมโลหะ', type: 'preset', src: '/images/pages/departments/welding.png' },
@@ -35,7 +40,6 @@ export const BRANDING_PRESETS: BrandingBackground[] = [
   ...DEPARTMENT_BACKGROUNDS,
 ];
 
-export const DEPARTMENT_ARTWORK_PRESETS = DEPARTMENT_BACKGROUNDS;
-
 /** ไม่มีไฟล์ภาพ จึงปรับตำแหน่งและการจัดวางไม่ได้ */
-export const isDrawnBackground = (background: BrandingBackground): boolean => background.type === 'preset' && !background.src;
+export const isDrawnBackground = (background: BrandingBackground): boolean =>
+  background.type === 'preset' && !background.src;

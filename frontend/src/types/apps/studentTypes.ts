@@ -14,21 +14,6 @@ export interface StudentLevel {
   createdBy: string;
 }
 
-export interface StudentLevelClassroom {
-  id: string;
-  levelClassroomId: string;
-  name: string;
-  description: string | null;
-  status: string | null;
-  programId: string | null;
-  levelId: string;
-  createdAt: string;
-  updatedAt: string;
-  updatedBy: string | null;
-  createdBy: string | null;
-  classroomIds: string[];
-}
-
 export interface StudentClassroom {
   id: string;
   classroomId: string;
@@ -151,20 +136,4 @@ export interface StudentBadnessRecord {
   badDate?: string | null;
   image?: string | null;
   createdBy?: string | null;
-}
-
-/**
- * API Response Wrapper
- */
-export interface ApiResponse<T> {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: T;
-  meta: {
-    timestamp: string;
-    path: string;
-    method: string;
-    duration: number;
-  };
 }

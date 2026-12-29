@@ -7,7 +7,6 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import CardHeader from '@mui/material/CardHeader';
 import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
 import ListItem from '@mui/material/ListItem';
@@ -435,7 +434,9 @@ const StudentAddressSection = ({ control, errors, currentAddress, onAddressChang
             font-weight: 400;
           }
         `}</style>
-        <ThailandAddressTypeahead.Suggestion optionItemProps={{ style: { cursor: 'pointer', borderRadius: 'var(--shape-control, 6px)' } }} />
+        <ThailandAddressTypeahead.Suggestion
+          optionItemProps={{ style: { cursor: 'pointer', borderRadius: 'var(--shape-control, 6px)' } }}
+        />
       </ThailandAddressTypeahead>
     </>
   );

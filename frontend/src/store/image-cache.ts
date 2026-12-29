@@ -97,7 +97,6 @@ export const useImageCacheStore = create<ImageCacheStore>((set, get) => ({
 
   setError: (url: string, error: Error) => {
     const state = get();
-    const existingEntry = state.cache.get(url);
 
     // Create error entry (but don't store object URL)
     const newCache = new Map(state.cache);
