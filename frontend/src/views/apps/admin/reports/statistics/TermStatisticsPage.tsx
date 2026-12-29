@@ -160,28 +160,24 @@ const TermStatisticsPage = () => {
           id='term-statistics-filters'
           onReset={departmentId !== 'all' || programId !== 'all' ? () => handleDepartmentChange('all') : undefined}
         >
-          <Box sx={{ width: { xs: '100%', sm: 200 } }}>
-            <ThaiDatePicker
-              density='compact'
-              id='term-statistics-start-date'
-              label='วันที่เริ่มต้น'
-              value={startDate}
-              onChange={setStartDate}
-              format='dd/MM/yyyy'
-              placeholder='วัน เดือน ปี'
-            />
-          </Box>
-          <Box sx={{ width: { xs: '100%', sm: 200 } }}>
-            <ThaiDatePicker
-              density='compact'
-              id='term-statistics-end-date'
-              label='วันที่สิ้นสุด'
-              value={endDate}
-              onChange={setEndDate}
-              format='dd/MM/yyyy'
-              placeholder='วัน เดือน ปี'
-            />
-          </Box>
+          <ThaiDatePicker
+            density='compact'
+            id='term-statistics-start-date'
+            label='วันที่เริ่มต้น'
+            value={startDate}
+            onChange={setStartDate}
+            format='dd/MM/yyyy'
+            placeholder='วัน เดือน ปี'
+          />
+          <ThaiDatePicker
+            density='compact'
+            id='term-statistics-end-date'
+            label='วันที่สิ้นสุด'
+            value={endDate}
+            onChange={setEndDate}
+            format='dd/MM/yyyy'
+            placeholder='วัน เดือน ปี'
+          />
           <FacetFilter
             id='term-statistics-department-filter'
             label='แผนก'

@@ -169,6 +169,7 @@ export default function CustomDay(props: TableHeaderProps) {
       value={selectedDate}
       onChange={(newValue) => handleSelectedDate(newValue as Date | null)}
       density='compact'
+      sx={{ width: '100%' }}
       slots={{
         day: renderWeekPickerDay as any,
         field: WeekRangePickerField as any,

@@ -5,6 +5,9 @@ import { th } from 'date-fns/locale';
 import AdapterDateFns from '@midseelee/date-fns-buddhist-adapter';
 import { ThaiDatePickerProps } from './types';
 
+/** A date filter is as wide as the date in it. */
+const FILTER_SX = { width: { xs: 176, sm: 160 } };
+
 /**
  * Thai DatePicker Component
  * ใช้งาน date-fns กับ Buddhist calendar adapter
@@ -76,6 +79,7 @@ const ThaiDatePicker = ({
         disabled={disabled}
         localeText={mergedLocaleText}
         slots={slots}
+        sx={density === 'compact' ? FILTER_SX : undefined}
         slotProps={{
           textField: {
             fullWidth,

@@ -47,12 +47,7 @@ const TableHeaderDaily = ({
       </Button>
     }
   >
-    <ReportDatePicker
-      label='เลือกวันที่'
-      value={selectedDate}
-      onChange={onDateChange}
-      sx={{ width: { xs: '100%', sm: 200 } }}
-    />
+    <ReportDatePicker label='เลือกวันที่' value={selectedDate} onChange={onDateChange} />
     {activityTypes && onActivityTypeChange && (
       <FacetFilter
         id='select-activity-type'

@@ -6,6 +6,7 @@ export interface ThaiDatePickerProps {
   minDate?: Date;
   maxDate?: Date;
   placeholder?: string;
+  /** `compact` is the size of a filter above a list. */
   density?: 'compact' | 'regular';
   fullWidth?: boolean;
   disabled?: boolean;

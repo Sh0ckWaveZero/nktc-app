@@ -62,7 +62,7 @@ const TableHeader = <Form extends FieldValues>({
           render={({ field: { value, onChange } }) => (
             <FacetFilter
               id='behavior-report-classroom-filter'
-              label='ชั้นเรียน'
+              label='ห้องเรียน'
               single
               loading={classroomLoading}
               options={classrooms.map(({ id, name }) => ({ value: id, label: name }))}
@@ -76,9 +76,7 @@ const TableHeader = <Form extends FieldValues>({
             name={dateField.name}
             control={control}
             render={({ field: { value, onChange } }) => (
-              <Box sx={{ width: { xs: '100%', sm: 220 } }}>
-                <ThaiDatePicker density='compact' label={dateField.label} value={value} onChange={onChange} />
-              </Box>
+              <ThaiDatePicker density='compact' label={dateField.label} value={value} onChange={onChange} />
             )}
           />
         )}

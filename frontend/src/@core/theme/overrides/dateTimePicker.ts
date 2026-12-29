@@ -21,7 +21,6 @@ const DateTimePicker = (theme: Theme) => {
           [theme.breakpoints.down('sm')]: { fontSize: '1rem' },
         },
         sectionsContainer: {
-          justifyContent: 'center',
           paddingBlock: 0,
           [theme.breakpoints.down('sm')]: { fontSize: '1rem' },
           '&.MuiPickersInputBase-inputSizeSmall': { minHeight: CONTROL_DENSITY.field.compact },
@@ -52,7 +51,6 @@ const DateTimePicker = (theme: Theme) => {
           fontFamily: theme.typography.fontFamily,
           fontSize: TYPE_SCALE.body.size,
           paddingBlock: 0,
-          justifyContent: 'center',
           [theme.breakpoints.down('sm')]: { fontSize: '1rem' },
         },
       },
