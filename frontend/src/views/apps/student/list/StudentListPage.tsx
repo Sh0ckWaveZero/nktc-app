@@ -117,6 +117,7 @@ const StudentListPage = () => {
           <Box id='student-list-data-grid'>
             <AppDataGrid
               rows={students}
+              fillHeight
               columns={columns}
               loading={list.loadingStudent}
               initialState={{

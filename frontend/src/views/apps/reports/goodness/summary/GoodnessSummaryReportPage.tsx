@@ -242,6 +242,7 @@ const GoodnessSummaryReportPage = () => {
               rows={data?.rows ?? EMPTY_SUMMARY_ROWS}
               getRowId={getRowId}
               loading={isFetching}
+              fillHeight
               slots={DATA_GRID_SLOTS}
               paginationMode='server'
               paginationModel={paginationModel}

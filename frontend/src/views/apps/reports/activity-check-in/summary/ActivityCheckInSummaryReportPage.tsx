@@ -303,6 +303,7 @@ const ActivityCheckInSummaryReportPage = () => {
                 </Card>
               ) : (
                 <AppDataGrid
+                  fillHeight
                   columns={columns}
                   rows={currentStudents ?? []}
                   loading={loading}

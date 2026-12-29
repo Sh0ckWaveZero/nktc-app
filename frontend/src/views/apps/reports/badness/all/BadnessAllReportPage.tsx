@@ -77,6 +77,7 @@ const BadnessAllReportPage = () => {
                 onClear={hasSearch ? handleClearClick : undefined}
               />
               <AppDataGrid
+                fillHeight
                 columns={columns}
                 rows={currentStudents}
                 loading={isPending}

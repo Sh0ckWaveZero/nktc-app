@@ -192,6 +192,7 @@ const CheckInStatusGrid = ({
   return (
     <Box id={`${idPrefix}-students-datagrid`} sx={{ width: '100%', minWidth: 0 }}>
       <AppDataGrid
+        fillHeight
         rows={rows}
         columns={columns}
         loading={loading}

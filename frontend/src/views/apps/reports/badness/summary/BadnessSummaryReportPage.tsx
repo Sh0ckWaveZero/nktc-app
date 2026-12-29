@@ -187,6 +187,7 @@ const BadnessSummaryReportPage = () => {
           <Grid size={12}>
             <AppDataGrid
               columns={columns}
+              fillHeight
               rows={rows}
               loading={loading}
               paginationMode='server'

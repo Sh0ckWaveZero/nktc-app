@@ -40,6 +40,7 @@ const TeacherGrid = ({ list, onResetMfa, onResetPasskey }: TeacherGridProps) => 
     <Box id='teacher-data-grid-container' aria-busy={list.isLoadingTeachers}>
       <ListStatus message={list.isLoadingTeachers ? 'กำลังโหลดรายชื่อครู' : ''} />
       <AppDataGrid
+        fillHeight
         aria-labelledby='teacher-list-header-title'
         paginationMode='server'
         rowCount={list.totalCount}

@@ -52,7 +52,7 @@ const VisitListTable = ({
       />
 
       <AppDataGrid
-        autoHeight
+        fillHeight
         rows={filteredRows}
         columns={columns as GridColDef[]}
         loading={isGridLoading}

@@ -170,10 +170,10 @@ const HistoryPage = () => {
           </Card>
         ) : (
           <AppDataGrid
+            fillHeight
             columns={columns}
             rows={auditLogs}
             getRowId={(row) => row.id}
-            autoHeight
             paginationMode='server'
             rowCount={total}
             paginationModel={{ page, pageSize }}

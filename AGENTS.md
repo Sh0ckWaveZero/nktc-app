@@ -121,6 +121,7 @@ import { unwrapResponse } from './utils';
 
 - **App bar titles** For nested menu routes, show only the selected child menu label (e.g. `รายชื่อนักเรียน`). Omit the parent menu name, separators, and enclosing parentheses.
 - **UI text** Do not use the middle dot (U+00B7) as a separator. Use spacing, layout, or natural wording to distinguish related information.
+- **Page tables** Pass `fillHeight` to the main `AppDataGrid` of a page. The rows then scroll inside the table while the filters, header, and pager stay on the screen. Do not add `autoHeight` or a fixed `minHeight`. Leave `fillHeight` out of tables in dialogs, forms, dashboards, and pages with several sections.
 - **Status badges** Use the shared `StatusBadge` from `@/@core/components/dashboard/StatusBadge` for all status labels. Set `tone` and `label` for the standard soft background and icon. Use `compact` for tight spaces and `icon` for a domain-specific symbol. Make shared visual changes in this component only. Keep interactive chips, filters, and notification counters separate.
 
 - Prefer MUI components over custom HTML

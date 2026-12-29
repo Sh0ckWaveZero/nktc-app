@@ -61,7 +61,7 @@ const SettingsListCard = ({
         {filters}
       </ListFilterBar>
       <AppDataGrid
-        autoHeight
+        fillHeight
         rows={rows}
         columns={columns}
         loading={loading}

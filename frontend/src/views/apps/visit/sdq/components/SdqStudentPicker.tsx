@@ -126,6 +126,7 @@ const SdqStudentPicker = ({
         />
       </ListFilterBar>
       <AppDataGrid
+        fillHeight
         rows={rows}
         columns={columns as GridColDef[]}
         loading={loading}

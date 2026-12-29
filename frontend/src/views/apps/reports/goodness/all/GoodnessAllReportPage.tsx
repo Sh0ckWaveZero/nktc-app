@@ -77,6 +77,7 @@ const GoodnessAllReportPage = () => {
                 onClear={hasSearch ? handleClearClick : undefined}
               />
               <AppDataGrid
+                fillHeight
                 columns={columns}
                 rows={currentStudents}
                 loading={loadingGoodnessSearch || isPending}

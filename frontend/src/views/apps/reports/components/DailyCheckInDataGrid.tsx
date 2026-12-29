@@ -187,6 +187,7 @@ const DailyCheckInDataGrid = ({
 
   return (
     <DataGridCustom
+      fillHeight
       columns={columns}
       rows={rows}
       loading={loading}

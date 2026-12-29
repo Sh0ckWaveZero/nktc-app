@@ -76,6 +76,7 @@ const NoRecords = () => <TableEmptyState text='ยังไม่มีข้อ
 
 const VisitSummaryTable = ({ rows, hasRecords, loading }: VisitSummaryTableProps) => (
   <AppDataGrid
+    fillHeight
     aria-label='ความคืบหน้าการเยี่ยมบ้านรายครู'
     rows={rows}
     columns={columns as GridColDef[]}

@@ -146,6 +146,7 @@ const CheckInSummaryReportPage = () => {
                 </Card>
               ) : (
                 <AppDataGrid
+                  fillHeight
                   columns={CHECK_IN_SUMMARY_COLUMNS}
                   rows={currentStudents ?? []}
                   loading={loading}
@@ -160,7 +161,6 @@ const CheckInSummaryReportPage = () => {
                     },
                   }}
                   pageSizeOptions={[pageSize]}
-
                 />
               )}
             </Box>

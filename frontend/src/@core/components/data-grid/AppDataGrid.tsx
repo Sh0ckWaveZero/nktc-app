@@ -1,6 +1,7 @@
 'use client';
 
 import type { ComponentProps, CSSProperties } from 'react';
+import Box from '@mui/material/Box';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { styled, type Theme } from '@mui/material/styles';
 import { DataGrid, type DataGridProps } from '@mui/x-data-grid';
@@ -10,6 +11,7 @@ import { ArrowDown, ArrowUp, ChevronsUpDown } from '@/@core/components/icon/luci
 import { CONTROL_DENSITY, FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 import DataGridCards, { type CardLayout } from './DataGridCards';
 import { DEFAULT_PAGE_SIZE_OPTIONS, GridPager } from './TablePager';
+import useFillHeight from './use-fill-height';
 import GridCheckbox from './GridCheckbox';
 
 const StyledDataGrid = styled(DataGrid)(({ theme }) => ({
@@ -102,6 +104,11 @@ export type AppDataGridProps = DataGridProps & {
   card?: CardLayout;
   /** Keeps the table on narrow screens. Only for a table small enough to fit a phone. */
   disableCards?: boolean;
+  /**
+   * For the main table of a page: it grows with its rows up to the bottom of the screen, then the rows scroll
+   * under a fixed header. Do not combine it with autoHeight, and use it for one table per page.
+   */
+  fillHeight?: boolean;
 };
 
 /**
@@ -113,8 +120,10 @@ export type AppDataGridProps = DataGridProps & {
  * `slots` are merged with the defaults, and `sx` is applied on top of the shared style:
  *   <AppDataGrid rows={rows} columns={columns} sx={{ '& .MuiDataGrid-cell': { py: 1 } }} />
  */
-const AppDataGrid = ({ slots, card, disableCards = false, ...props }: AppDataGridProps) => {
+const AppDataGrid = ({ slots, card, disableCards = false, fillHeight = false, ...props }: AppDataGridProps) => {
   const isCompact = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'), { noSsr: true });
+  const showsCards = isCompact && !disableCards;
+  const { ref: fillRef, maxHeight } = useFillHeight(fillHeight && !showsCards);
   const gridProps: DataGridProps = {
     disableColumnMenu: true,
     disableRowSelectionOnClick: !props.checkboxSelection,
@@ -122,15 +131,43 @@ const AppDataGrid = ({ slots, card, disableCards = false, ...props }: AppDataGri
     columnHeaderHeight: CONTROL_DENSITY.table.header,
     onCellKeyDown: keepSpaceForControls,
     pageSizeOptions: DEFAULT_PAGE_SIZE_OPTIONS,
+    // A page holds 100 rows at most. Drawing them all keeps find-in-page and printing complete.
+    disableVirtualization: fillHeight,
     ...props,
     slots: { ...DEFAULT_SLOTS, ...slots },
   };
 
-  if (isCompact && !disableCards) return <DataGridCards {...gridProps} card={card} />;
+  if (showsCards) return <DataGridCards {...gridProps} card={card} />;
 
   const headerHeight = { '--app-grid-header-height': `${gridProps.columnHeaderHeight}px` } as CSSProperties;
 
-  return <StyledDataGrid {...gridProps} style={{ ...headerHeight, ...gridProps.style }} />;
+  const grid = <StyledDataGrid {...gridProps} style={{ ...headerHeight, ...gridProps.style }} />;
+
+  if (!fillHeight) return grid;
+
+  return (
+    <Box
+      ref={fillRef}
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        maxHeight,
+        // A row that does not fit on a sheet moves to the next one, which pushes the last rows past the measured height.
+        '@media print': {
+          maxHeight: 'none',
+          '& .MuiDataGrid-root, & .MuiDataGrid-main, & .MuiDataGrid-virtualScroller': {
+            display: 'block',
+            height: 'auto',
+            overflow: 'visible',
+          },
+          '& .MuiDataGrid-virtualScrollerContent': { height: 'auto !important', flexBasis: 'auto !important' },
+          '& .MuiDataGrid-virtualScrollerRenderZone': { position: 'static', transform: 'none !important' },
+        },
+      }}
+    >
+      {grid}
+    </Box>
+  );
 };
 
 export default AppDataGrid;

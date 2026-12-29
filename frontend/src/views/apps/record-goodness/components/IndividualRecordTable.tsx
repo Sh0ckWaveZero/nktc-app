@@ -103,6 +103,7 @@ const IndividualRecordTable = ({
 
   return (
     <AppDataGrid
+      fillHeight
       rows={students}
       columns={columns as GridColDef[]}
       loading={loading}
