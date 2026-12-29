@@ -77,8 +77,8 @@ export function useSystemSettings() {
         auth.user ? httpClient.get(systemSettingsEndpoint) : Promise.resolve(null),
         httpClient.get(`${systemSettingsEndpoint}/branding`),
       ]);
-      const settingsData = settingsResult.status === 'fulfilled' ? settingsResult.value?.data?.data : undefined;
-      const brandingData = brandingResult.status === 'fulfilled' ? brandingResult.value.data?.data : undefined;
+      const settingsData = settingsResult.status === 'fulfilled' ? settingsResult.value?.data : undefined;
+      const brandingData = brandingResult.status === 'fulfilled' ? brandingResult.value?.data : undefined;
       if (settingsResult.status === 'rejected')
         console.warn('Failed to fetch system settings from DB, using fallback config:', settingsResult.reason);
       if (brandingResult.status === 'rejected')
@@ -114,7 +114,7 @@ export function useSystemSettings() {
         (current: SystemSettingsData | undefined) => ({
           ...fallbackSettings,
           ...current,
-          branding: mergeBranding(response.data),
+          branding: mergeBranding(response),
         }),
       );
       queryClient.invalidateQueries({ queryKey: queryKeys.systemSettings.all });

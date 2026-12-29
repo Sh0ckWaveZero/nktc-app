@@ -421,13 +421,15 @@ describe("VisitService", () => {
 			await VisitService.addSdqAssessment("user-1", { studentKey: "student-1", assessment: second });
 
 			expect(mockVisitCreate).not.toHaveBeenCalled();
-			expect(mockVisitUpdate).toHaveBeenCalledWith({
-				where: { id: "visit-1" },
-				data: {
-					visitDetail: { mapData: { landmark: "wat" }, sdqAssessments: [first, second] },
-					updatedBy: "user-1",
-				},
-			});
+			const { data } = mockVisitUpdate.mock.calls[0]?.[0] as {
+				data: { visitDetail: { mapData: Record<string, unknown>; sdqAssessments: Record<string, unknown>[] }; updatedBy: string };
+			};
+			expect(data.updatedBy).toBe("user-1");
+			expect(data.visitDetail.mapData).toEqual({ landmark: "wat" });
+			expect(data.visitDetail.sdqAssessments[0]).toEqual(first);
+			expect(data.visitDetail.sdqAssessments[1]).toEqual(
+				expect.objectContaining({ ...second, id: expect.any(String) }),
+			);
 		});
 
 		it("does not invent a home visit date for a student who was only assessed", async () => {
@@ -438,7 +440,9 @@ describe("VisitService", () => {
 			const { data } = mockVisitCreate.mock.calls[0]?.[0] as { data: Record<string, unknown> };
 			expect(data.visitDate).toBeNull();
 			expect(data.images).toEqual([]);
-			expect(data.visitDetail).toEqual({ sdqAssessments: [first] });
+			expect(data.visitDetail).toEqual({
+				sdqAssessments: [expect.objectContaining({ ...first, id: expect.any(String) })],
+			});
 		});
 
 		it("rejects an assessment from a teacher who does not advise the student", async () => {
@@ -486,6 +490,29 @@ describe("VisitService", () => {
 			const [row] = await VisitService.getTeacherStudentVisits("user-1", {});
 
 			expect(row?.visitDetail.sdqAssessments).toEqual([first, second]);
+		});
+
+		it("keeps two identical assessments made on the same day while still dropping cross-visit copies", async () => {
+			mockStudentFindMany.mockResolvedValue([
+				{ ...student, classroom: { name: "A" }, user: { username: "S1", account: null } },
+			]);
+			const visit = { studentKey: "student-1", visitDate: null, visitNo: 1, academicYear: "2569", images: [] };
+			const sameDay = { assessmentDate: "2026-06-01", assessedBy: "user-1" };
+			const withIdA = { ...sameDay, id: "sdq-a" };
+			const withIdB = { ...sameDay, id: "sdq-b" };
+			mockVisitFindMany.mockResolvedValue([
+				{ ...visit, id: "visit-2", visitDetail: { sdqAssessments: [withIdA, withIdB] } },
+				{ ...visit, id: "visit-1", visitDetail: { sdqAssessments: [withIdA] } },
+			]);
+
+			const [withIdsRow] = await VisitService.getTeacherStudentVisits("user-1", {});
+			expect(withIdsRow?.visitDetail.sdqAssessments).toEqual([withIdA, withIdB]);
+
+			mockVisitFindMany.mockResolvedValue([
+				{ ...visit, id: "visit-2", visitDetail: { sdqAssessments: [sameDay, sameDay] } },
+			]);
+			const [legacySameVisitRow] = await VisitService.getTeacherStudentVisits("user-1", {});
+			expect(legacySameVisitRow?.visitDetail.sdqAssessments).toEqual([sameDay, sameDay]);
 		});
 	});
 });

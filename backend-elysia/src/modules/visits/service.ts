@@ -53,15 +53,33 @@ type VisitDetail = Record<string, unknown> & {
 	sdqAssessments?: Record<string, unknown>[] | null;
 };
 
-/** Oldest first. Older saves copied assessments between visits, so repeats are dropped. */
+/** Oldest first. Older saves copied assessments between visits, so cross-visit repeats are dropped without merging distinct entries inside the same visit. */
 const collectSdqAssessments = (newestFirst: { visitDetail: unknown }[]) => {
-	const unique = new Map<string, Record<string, unknown>>();
+	const collected: Record<string, unknown>[] = [];
+	const seenIds = new Set<string>();
+	const previousVisitSignatures = new Set<string>();
+
 	for (const visit of [...newestFirst].reverse()) {
+		const currentVisitSignatures = new Set<string>();
 		for (const assessment of (visit.visitDetail as VisitDetail | null)?.sdqAssessments ?? []) {
-			unique.set(JSON.stringify(assessment), assessment);
+			const id = typeof assessment.id === "string" && assessment.id.trim() ? assessment.id : undefined;
+			if (id) {
+				if (seenIds.has(id)) continue;
+				seenIds.add(id);
+				collected.push(assessment);
+				continue;
+			}
+			const signature = JSON.stringify(assessment);
+			if (previousVisitSignatures.has(signature)) continue;
+			currentVisitSignatures.add(signature);
+			collected.push(assessment);
+		}
+		for (const signature of currentVisitSignatures) {
+			previousVisitSignatures.add(signature);
 		}
 	}
-	return [...unique.values()].sort((a, b) =>
+
+	return collected.sort((a, b) =>
 		String(a.assessmentDate ?? "").localeCompare(String(b.assessmentDate ?? "")),
 	);
 };
@@ -629,6 +647,12 @@ export abstract class VisitService {
 
 		await this.assertTeacherCanAccessVisit(userId, student.classroomId);
 
+		const incomingId =
+			typeof data.assessment.id === "string" && data.assessment.id.trim()
+				? data.assessment.id
+				: crypto.randomUUID();
+		const assessment = { ...data.assessment, id: incomingId };
+
 		// Serializable: the append is a read-modify-write on a JSON column.
 		return prisma.$transaction(
 			async (tx) => {
@@ -645,7 +669,7 @@ export abstract class VisitService {
 						data: {
 							visitDetail: {
 								...detail,
-								sdqAssessments: [...(detail.sdqAssessments ?? []), data.assessment],
+								sdqAssessments: [...(detail.sdqAssessments ?? []), assessment],
 							} as Prisma.InputJsonObject,
 							updatedBy: userId,
 						},
@@ -660,7 +684,7 @@ export abstract class VisitService {
 						visitDate: null,
 						images: [],
 						academicYear: this.getCurrentAcademicYear(),
-						visitDetail: { sdqAssessments: [data.assessment] } as Prisma.InputJsonObject,
+						visitDetail: { sdqAssessments: [assessment] } as Prisma.InputJsonObject,
 						visitNo: 1,
 						createdBy: userId,
 						updatedBy: userId,
