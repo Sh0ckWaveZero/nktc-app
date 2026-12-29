@@ -429,6 +429,28 @@ ACTIVITIES["PUT /permissions/roles"] = {
 ACTIVITIES["PUT /system-settings"] = { action: "UPDATE_SETTINGS", model: "SystemSetting", snapshot: snapshotSettings };
 ACTIVITIES["PUT /system-settings/branding"] = { action: "UPDATE_BRANDING", model: "SystemSetting", snapshot: snapshotSettings };
 
+
+const describeEvent = async ({ id, body }: Target) =>
+	id
+		? (await prisma.academicCalendarEvent.findUnique({ where: { id }, select: { title: true } }))?.title
+		: text(body.title);
+const snapshotEvent = async (id: string): Promise<Snapshot | null> => {
+	const event = await prisma.academicCalendarEvent.findUnique({
+		where: { id },
+		select: { title: true, category: true, startDate: true, endDate: true, description: true },
+	});
+	return event && flatten(event);
+};
+ACTIVITIES["POST /academic-calendar/events"] = { action: "CREATE_CALENDAR_EVENT", model: "AcademicCalendarEvent", describe: describeEvent };
+ACTIVITIES["PUT /academic-calendar/events/:id"] = {
+	action: "UPDATE_CALENDAR_EVENT", model: "AcademicCalendarEvent", describe: describeEvent, snapshot: snapshotEvent,
+};
+ACTIVITIES["DELETE /academic-calendar/events/:id"] = { action: "DELETE_CALENDAR_EVENT", model: "AcademicCalendarEvent", describe: describeEvent };
+
+const describeYear = async ({ body }: Target) => `ปีการศึกษา ${Number(body.academicYear)}`;
+ACTIVITIES["PUT /academic-calendar/settings"] = { action: "UPDATE_ACADEMIC_TERMS", model: "AcademicYear", describe: describeYear };
+ACTIVITIES["POST /academic-years"] = { action: "CREATE_ACADEMIC_YEAR", model: "AcademicYear", describe: describeYear };
+
 export const activityKeys = Object.keys(ACTIVITIES);
 
 /** route ที่ไม่ใช่ GET แต่ไม่ต้องบันทึกที่นี่ */
@@ -444,6 +466,9 @@ export const UNRECORDED_ROUTES = new Set([
 	"POST /students/graduate-classroom",
 	"DELETE /students/classroom/:id",
 	"DELETE /goodness-individual/reset-all",
+	"DELETE /reportCheckIn/reset-term",
+	"DELETE /activity-check-in/reset-term",
+	"POST /academic-years/:year/activate",
 	"DELETE /badness-individual/reset-all",
 	// อ่านอย่างเดียว
 	"POST /students/search-with-params",

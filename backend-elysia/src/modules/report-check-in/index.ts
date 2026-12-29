@@ -1,8 +1,12 @@
+import { getRequestClient } from "@/libs/request-client";
 import { BadRequestError } from "@/libs/errors";
 import { Elysia, t } from "elysia";
-import { ReportCheckInService } from "./service";
+import { authGuard, requireUser } from "@/middleware/auth";
+import { AttendanceResetModel } from "@/modules/attendance-reset/model";
+import { AttendanceResetService } from "@/modules/attendance-reset/service";
+
 import { ReportCheckInModel } from "./model";
-import { authGuard } from "@/middleware/auth";
+import { ReportCheckInService } from "./service";
 
 export const reportCheckIn = new Elysia({ prefix: "/reportCheckIn" })
 	.use(authGuard)
@@ -28,6 +32,15 @@ export const reportCheckIn = new Elysia({ prefix: "/reportCheckIn" })
 					activityType: t.Optional(t.Union([t.Literal("CLUB"), t.Literal("AST"), t.Literal("SCOUT")])),
 				}),
 			})
+			.delete(
+				"/reset-term",
+				({ user, body, headers }) =>
+					AttendanceResetService.resetTerm(body, requireUser(user).username, getRequestClient(headers)),
+				{
+					body: AttendanceResetModel.flagpole,
+					detail: { summary: "Reset flagpole check-in records for a configured academic term" },
+				},
+			)
 			.post(
 				"/",
 				async ({ body, set }) => {

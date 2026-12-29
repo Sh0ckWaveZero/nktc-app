@@ -10,6 +10,7 @@ import { Menu as MenuIcon, PanelLeft } from '@/@core/components/icon/lucide';
 import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 import { usePathname } from 'next/navigation';
 import Typography from '@mui/material/Typography';
+import AcademicYearSwitcher from '@/layouts/components/academic-year-switcher';
 
 interface Props {
   hidden: boolean;
@@ -86,6 +87,7 @@ const AppBarContent = (props: Props) => {
           mr: { xs: -3, sm: -2.25 },
         }}
       >
+        <AcademicYearSwitcher />
         <Autocomplete hidden={hidden} />
         <ModeToggler settings={settings} saveSettings={saveSettings} />
       </Box>

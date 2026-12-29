@@ -17,6 +17,9 @@ import { badnessIndividual } from "./modules/badness-individual";
 import { classrooms } from "./modules/classrooms";
 import { teachers } from "./modules/teachers";
 import { permissions } from "./modules/permissions";
+import { academicCalendar } from "./modules/academic-calendar";
+import { academicYears } from "./modules/academic-years";
+import { attendanceSummary } from "./modules/attendance-summary";
 import { students } from "./modules/students";
 import { statics } from "./modules/statics";
 import { systemSettings } from "./modules/system-settings";
@@ -43,6 +46,9 @@ export const api = new Elysia()
     .use(teachers)
     .use(students)
     .use(reportCheckIn)
+    .use(attendanceSummary)
+    .use(academicYears)
+    .use(academicCalendar)
     .use(activityCheckIn)
     .use(goodnessIndividual)
     .use(badnessIndividual)

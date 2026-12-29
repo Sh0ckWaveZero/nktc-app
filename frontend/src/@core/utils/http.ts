@@ -1,12 +1,13 @@
 // ** React Imports
 import { useEffect } from 'react';
-import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosError, CanceledError, InternalAxiosRequestConfig } from 'axios';
 import { useRouter } from 'next/navigation';
 import Swal from 'sweetalert2';
 import { apiConfig } from '@/configs/api';
 import { useAuth } from '../../hooks/useAuth';
 import { authConfig } from '@/configs/auth';
 import { clearClientSession } from '@/configs/session';
+import { useAcademicYearStore } from '@/store/academic-year';
 
 const httpClient = axios.create({
   baseURL: apiConfig.basePath,
@@ -31,6 +32,16 @@ const refreshSession = (): Promise<void> => {
   return pendingRefresh;
 };
 
+// Records belong to one academic year, so the backend needs the year that is on screen
+httpClient.interceptors.request.use((config) => {
+  const { academicYear, version } = useAcademicYearStore.getState();
+  if (academicYear !== null && !config.url?.includes('/academic-years')) {
+    config.headers.set('X-Academic-Year', String(academicYear));
+    config.headers.set('X-Academic-Year-Version', String(version));
+  }
+  return config;
+});
+
 const clearAuthAndRedirect = () => {
   if (typeof window !== 'undefined') {
     clearClientSession();
@@ -51,6 +62,19 @@ const AxiosInterceptor = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const interceptor = httpClient.interceptors.response.use(
       (response) => {
+        const scope = useAcademicYearStore.getState();
+        const responseVersion = Number(response.headers['x-academic-year-version']);
+        if (
+          scope.version !== null &&
+          responseVersion > scope.version &&
+          !response.config.url?.includes('/academic-years/context')
+        ) {
+          window.dispatchEvent(new Event('academic-year-changed'));
+        }
+        const requestedYear = response.config.headers.get('X-Academic-Year');
+        if (requestedYear && String(scope.selectedAcademicYear ?? scope.activeAcademicYear) !== String(requestedYear)) {
+          throw new CanceledError('Academic year changed');
+        }
         // Extract data from wrapped response: { success, statusCode, message, data, meta }
         if (
           response.data &&
@@ -109,6 +133,16 @@ const AxiosInterceptor = ({ children }: { children: React.ReactNode }) => {
         }
 
         // For other errors (not 401)
+        const yearError = error.response?.data as { errorCode?: string; message?: string } | undefined;
+        if (error.response?.status === 409 && yearError?.errorCode?.startsWith('ACADEMIC_YEAR_')) {
+          await Swal.fire({
+            title: 'ตรวจสอบปีการศึกษา',
+            text: yearError.message,
+            icon: 'info',
+            confirmButtonText: 'ตกลง',
+          });
+          if (yearError.errorCode === 'ACADEMIC_YEAR_CHANGED') window.dispatchEvent(new Event('academic-year-changed'));
+        }
         if (error?.response?.status === 403) {
           await Swal.fire({
             title: 'ไม่มีสิทธิ์เข้าถึง',

@@ -148,8 +148,10 @@ describe("activity log", () => {
 	});
 
 	it("covers every route that changes data, and only names routes that exist", async () => {
-		const names = await readdir(`${import.meta.dir}/../modules`);
-		const sources = await Promise.all(names.map((name) => Bun.file(`${import.meta.dir}/../modules/${name}/index.ts`).text()));
+		const modules = `${import.meta.dir}/../modules`;
+		const files = (await readdir(modules)).map((name) => Bun.file(`${modules}/${name}/index.ts`));
+		// a module with only a service has no routes
+		const sources = await Promise.all(files.map(async (file) => ((await file.exists()) ? file.text() : "")));
 		const routes = new Set(
 			sources.flatMap((source) => {
 				const prefix = /prefix: "([^"]+)"/.exec(source)?.[1] ?? "";

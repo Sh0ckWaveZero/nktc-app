@@ -32,6 +32,7 @@ describe('permissions', () => {
 
   it.each([
     ['Teacher', 'students.create', 'add-student-page'],
+    ['Teacher', 'calendar.read', 'calendar-page'],
     ['Teacher', 'students.update', 'student-edit-page'],
     ['Teacher', 'attendance.create', 'check-in-page'],
     ['Teacher', 'attendance.read', 'check-in-page'],

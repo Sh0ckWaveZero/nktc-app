@@ -2,8 +2,10 @@ import { ChevronLeft, ChevronRight, Download, Printer, RefreshCw } from 'lucide-
 import { Box, Button, IconButton, Tooltip, Typography } from '@mui/material';
 
 import FacetFilter from '@/@core/components/list-page/FacetFilter';
+import Can from '@/layouts/components/acl/Can';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import { ADMIN_ACTIVITY_TYPES } from '../activity-check-in/report-utils';
+import ActivityTermReset from './activity-term-reset';
 import WeekPicker from './CustomPickersDay';
 import { getPeriodNavigation, getRefreshLabel, PERIODS } from './report-period';
 import type { AttendanceReportState } from './use-attendance-report';
@@ -125,7 +127,7 @@ const ReportActions = ({ report }: { report: AttendanceReportState }) => {
 
 /** ชื่อรายงาน ช่วงเวลา และปุ่มคำสั่งในแถวเดียว */
 const ReportHeader = ({ report }: { report: AttendanceReportState }) => {
-  const { isActivity, activityType, period, periodLabel } = report;
+  const { isActivity, activityType, period, periodLabel, selectedDate } = report;
   return (
     <Box
       sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 5 }}
@@ -150,6 +152,11 @@ const ReportHeader = ({ report }: { report: AttendanceReportState }) => {
           maxWidth: '100%',
         }}
       >
+        {isActivity && activityType && period === 'monthly' && selectedDate && (
+          <Can permission={['activities.delete', 'activities.all', 'attendance.read', 'attendance.all']}>
+            <ActivityTermReset activityType={activityType} selectedDate={selectedDate} />
+          </Can>
+        )}
         {isActivity && (
           <FacetFilter
             id='admin-report-activity-type'

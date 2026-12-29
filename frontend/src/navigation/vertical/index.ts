@@ -11,6 +11,7 @@ const navigation = (): VerticalNavItemsType => {
       action: 'read',
       subject: 'home-page',
     },
+    { title: 'ปฏิทินการศึกษา', icon: 'mdi:calendar-blank-outline', path: '/apps/calendar', action: 'read', subject: 'calendar-page' },
     {
       sectionTitle: 'บุคลากรและนักเรียน',
       action: 'read',
@@ -169,6 +170,13 @@ const navigation = (): VerticalNavItemsType => {
           subject: 'admin-report-check-in-page',
           path: '/apps/admin/reports/check-in/monthly',
         },
+        {
+          title: 'สรุปรายภาคเรียน',
+          icon: 'tabler:sum',
+          action: 'read',
+          subject: 'admin-report-check-in-page',
+          path: '/apps/admin/reports/check-in/summary',
+        },
       ],
     },
 
@@ -311,6 +319,7 @@ const navigation = (): VerticalNavItemsType => {
       action: 'read',
       subject: 'setting-system-page',
       children: [
+        { title: 'ปีการศึกษา', icon: 'bi:calendar2-date', path: '/apps/settings/academic-year', action: 'read', subject: 'settings-academic-year-page' },
         { title: 'แผนกวิชา', icon: 'tabler:building-community', path: '/apps/settings/department', action: 'manage', subject: 'settings-department-list-pages' },
         { title: 'ห้องเรียน', icon: 'material-symbols:room-preferences-outline-rounded', path: '/apps/settings/classroom', action: 'manage', subject: 'settings-classroom-list-pages' },
         { title: 'สาขาวิชา', icon: 'material-symbols:school-outline', path: '/apps/settings/program', action: 'manage', subject: 'settings-program-list-pages' },

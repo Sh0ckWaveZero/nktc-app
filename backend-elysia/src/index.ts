@@ -10,6 +10,7 @@ import { createLogger } from "./infrastructure/logging";
 import { initializeDatabase } from "./libs/prisma";
 import { auth as betterAuthServer } from "./libs/better-auth";
 import { api } from "./api";
+import { withAcademicYearRequest } from "./modules/academic-years/request-scope";
 
 
 const appLogger = createLogger();
@@ -50,7 +51,8 @@ const app = new Elysia()
       methods: (process.env.CORS_PRODUCTION_METHODS || "GET,POST,PUT,PATCH,DELETE,OPTIONS")
         .split(",")
         .map((m) => m.trim()),
-      allowedHeaders: ["Content-Type", "Authorization", "Accept"],
+      allowedHeaders: ["Content-Type", "Authorization", "Accept", "X-Academic-Year", "X-Academic-Year-Version"],
+      exposeHeaders: ["X-Academic-Year", "X-Active-Academic-Year", "X-Academic-Year-Version"],
       credentials: true,
       maxAge: Number(process.env.CORS_MAX_AGE) || 86400,
     }),
@@ -100,11 +102,15 @@ const app = new Elysia()
   )
   .get("/", () => "Hello Elysia!")
   .use(api)
-  .mount(betterAuthServer.handler)
-  .listen(process.env.PORT || 3001);
+  .mount(betterAuthServer.handler);
+
+const server = Bun.serve({
+  port: process.env.PORT || 3001,
+  fetch: (request) => withAcademicYearRequest(request, () => app.fetch(request)),
+});
 
 appLogger.info("🦊 Server started", {
-  url: `http://${app.server?.hostname}:${app.server?.port}`,
-  port: app.server?.port,
+  url: `http://${server.hostname}:${server.port}`,
+  port: server.port,
   environment: isDev ? "development" : "production",
 });

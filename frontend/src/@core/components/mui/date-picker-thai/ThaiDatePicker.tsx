@@ -2,7 +2,7 @@ import React from 'react';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { th } from 'date-fns/locale';
-import AdapterDateFns from '@midseelee/date-fns-buddhist-adapter';
+import BuddhistDateAdapter from './buddhist-date-adapter';
 import { ThaiDatePickerProps } from './types';
 
 /** A date filter is as wide as the date in it. */
@@ -68,7 +68,7 @@ const ThaiDatePicker = ({
   const { textField: callerTextField, ...restSlotProps } = slotProps ?? {};
 
   return (
-    <LocalizationProvider dateAdapter={AdapterDateFns as any} adapterLocale={th}>
+    <LocalizationProvider dateAdapter={BuddhistDateAdapter as any} adapterLocale={th}>
       <DatePicker
         label={label}
         value={dateValue as any}

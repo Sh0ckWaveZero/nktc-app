@@ -32,6 +32,8 @@ import UserDropdown from '@/layouts/components/UserDropdown';
 import Box from '@mui/material/Box';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { filterNavigationForAbility } from '@/navigation/vertical/filterNavigation';
+import { AcademicYearProvider } from '@/context/academic-year-context';
+import AcademicYearBanner from './components/academic-year-banner';
 
 interface Props {
   children: ReactNode;
@@ -59,53 +61,61 @@ const UserLayout = ({ children }: Props) => {
 
   return (
     <AuthGuard fallback={<FallbackSpinner />}>
-      <Layout
-        hidden={hidden}
-        settings={settings}
-        saveSettings={saveSettings}
-        {...(settings.layout === 'horizontal'
-          ? {
-              // ** Navigation Items
-              horizontalNavItems: HorizontalNavItems(),
+      <AcademicYearProvider>
+        <Layout
+          hidden={hidden}
+          settings={settings}
+          saveSettings={saveSettings}
+          {...(settings.layout === 'horizontal'
+            ? {
+                // ** Navigation Items
+                horizontalNavItems: HorizontalNavItems(),
 
-              // Uncomment the below line when using server-side menu in horizontal layout and comment the above line
-              // horizontalNavItems: ServerSideHorizontalNavItems(),
+                // Uncomment the below line when using server-side menu in horizontal layout and comment the above line
+                // horizontalNavItems: ServerSideHorizontalNavItems(),
 
-              // ** AppBar Content
-              horizontalAppBarContent: () => (
-                <HorizontalAppBarContent settings={settings} saveSettings={saveSettings} />
-              ),
-            }
-          : {
-              // ** Navigation Items
-              verticalNavItems: filterNavigationForAbility(VerticalNavItems(), ability),
-              afterVerticalNavMenuContent: (navProps: { settings: typeof settings; navCollapsed: boolean; navHover: boolean; hidden: boolean }) => (
-                <Box sx={{ mt: 'auto', mb: 2, px: 2, py: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
-                  <UserDropdown
+                // ** AppBar Content
+                horizontalAppBarContent: () => (
+                  <HorizontalAppBarContent settings={settings} saveSettings={saveSettings} />
+                ),
+              }
+            : {
+                // ** Navigation Items
+                verticalNavItems: filterNavigationForAbility(VerticalNavItems(), ability),
+                afterVerticalNavMenuContent: (navProps: {
+                  settings: typeof settings;
+                  navCollapsed: boolean;
+                  navHover: boolean;
+                  hidden: boolean;
+                }) => (
+                  <Box sx={{ mt: 'auto', mb: 2, px: 2, py: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
+                    <UserDropdown
+                      settings={settings}
+                      sidebar
+                      collapsed={navProps.settings.navCollapsed && !navProps.navHover}
+                      mobile={navProps.hidden}
+                    />
+                  </Box>
+                ),
+
+                // Uncomment the below line when using server-side menu in vertical layout and comment the above line
+                // verticalNavItems: ServerSideVerticalNavItems(),
+
+                // ** AppBar Content
+                verticalAppBarContent: (props: any) => (
+                  <VerticalAppBarContent
+                    hidden={hidden}
                     settings={settings}
-                    sidebar
-                    collapsed={navProps.settings.navCollapsed && !navProps.navHover}
-                    mobile={navProps.hidden}
+                    saveSettings={saveSettings}
+                    toggleNavVisibility={props.toggleNavVisibility}
                   />
-                </Box>
-              ),
-
-              // Uncomment the below line when using server-side menu in vertical layout and comment the above line
-              // verticalNavItems: ServerSideVerticalNavItems(),
-
-              // ** AppBar Content
-              verticalAppBarContent: (props: any) => (
-                <VerticalAppBarContent
-                  hidden={hidden}
-                  settings={settings}
-                  saveSettings={saveSettings}
-                  toggleNavVisibility={props.toggleNavVisibility}
-                />
-              ),
-            })}
-      >
-        {children}
-      </Layout>
+                ),
+              })}
+        >
+          <AcademicYearBanner />
+          {children}
+        </Layout>
+      </AcademicYearProvider>
     </AuthGuard>
   );
 };

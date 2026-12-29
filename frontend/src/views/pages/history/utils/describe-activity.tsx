@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import {
   AlertCircleOutline,
+  CalendarRange,
   ArrowUp,
   ClipboardCheckOutline,
   CogOutline,
@@ -60,6 +61,14 @@ const ACTIVITY_KINDS: Record<string, ActivityKind> = {
   UPDATE_VISIT: { label: 'แก้ไขบันทึกการเยี่ยมบ้าน', icon: <PencilLine />, color: 'info' },
   CREATE_SDQ: { label: 'บันทึกแบบประเมิน SDQ', icon: <ClipboardCheckOutline />, color: 'success' },
   UPDATE_PERMISSIONS: { label: 'แก้ไขสิทธิ์การใช้งาน', icon: <LockOutline />, color: 'warning' },
+  CREATE_CALENDAR_EVENT: { label: 'เพิ่มกิจกรรมในปฏิทิน', icon: <CalendarRange />, color: 'success' },
+  UPDATE_CALENDAR_EVENT: { label: 'แก้ไขกิจกรรมในปฏิทิน', icon: <CalendarRange />, color: 'info' },
+  DELETE_CALENDAR_EVENT: { label: 'ลบกิจกรรมในปฏิทิน', icon: <CalendarRange />, color: 'error' },
+  UPDATE_ACADEMIC_TERMS: { label: 'แก้ไขวันเปิดภาคเรียน', icon: <CalendarRange />, color: 'info' },
+  CREATE_ACADEMIC_YEAR: { label: 'เพิ่มปีการศึกษา', icon: <CalendarRange />, color: 'success' },
+  ACTIVATE_ACADEMIC_YEAR: { label: 'เปิดใช้ปีการศึกษา', icon: <CalendarRange />, color: 'warning' },
+  RESET_TERM_CHECK_IN: { label: 'ล้างการเช็คชื่อทั้งภาคเรียน', icon: <DeleteOutline />, color: 'error' },
+  RESET_TERM_ACTIVITY_CHECK_IN: { label: 'ล้างการเช็คชื่อกิจกรรมทั้งภาคเรียน', icon: <DeleteOutline />, color: 'error' },
   UPDATE_SETTINGS: { label: 'แก้ไขการตั้งค่าระบบ', icon: <CogOutline />, color: 'info' },
   UPDATE_BRANDING: { label: 'แก้ไขอัตลักษณ์ระบบ', icon: <PaletteOutline />, color: 'info' },
   PROMOTE_CLASSROOM: { label: 'เลื่อนชั้นนักเรียน', icon: <ArrowUp />, color: 'info' },
