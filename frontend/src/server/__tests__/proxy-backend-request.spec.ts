@@ -96,4 +96,18 @@ describe('proxyBackendRequest session cookies', () => {
     expect(cookie(response, 'nktc_access')).toMatch(/Max-Age=0/i);
     expect(cookie(response, 'nktc_refresh')).toMatch(/Max-Age=0/i);
   });
+
+  it('should preserve existing forwarded host and proto headers from an upstream proxy', async () => {
+    backend.mockResolvedValue(Response.json([]));
+
+    await send('students', {
+      headers: {
+        'x-forwarded-host': 'app1.midseelee.com',
+        'x-forwarded-proto': 'https',
+      },
+    });
+
+    expect(sentHeaders().get('x-forwarded-host')).toBe('app1.midseelee.com');
+    expect(sentHeaders().get('x-forwarded-proto')).toBe('https');
+  });
 });

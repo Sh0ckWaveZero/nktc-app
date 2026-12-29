@@ -38,6 +38,7 @@ import CredentialsForm from './components/CredentialsForm';
 import LoginArtwork from './components/login-artwork';
 import LoginGlobalStyles from './components/LoginGlobalStyles';
 import { VALIDATION_SCHEMA, type LoginFormData } from './utils/loginSchema';
+import { resolveLoginErrorMessage, resolvePasskeyErrorMessage } from './utils/resolve-login-error';
 import { resolveReturnUrl } from './utils/resolve-return-url';
 
 // ** Constants
@@ -46,11 +47,7 @@ const DEFAULT_VALUES: LoginFormData = {
   password: '',
 };
 
-const ERROR_MESSAGES = {
-  credentials: 'เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบชื่อผู้ใช้งานและรหัสผ่าน',
-  mfa: 'รหัสยืนยันไม่ถูกต้องหรือหมดอายุ',
-  passkey: 'ไม่สามารถเข้าสู่ระบบด้วย Passkey ได้',
-} as const;
+const MFA_ERROR_MESSAGE = 'รหัสยืนยันไม่ถูกต้องหรือหมดอายุ';
 
 const emptySubscribe = () => () => {};
 const getPasskeySupport = (): boolean => window.isSecureContext && 'PublicKeyCredential' in window;
@@ -300,7 +297,8 @@ const LoginPage = () => {
         });
 
         if (result.error) {
-          throw new Error(result.error.message || 'Better Auth sign-in failed');
+          setLoginError(resolveLoginErrorMessage(result.error));
+          return;
         }
 
         const authData = result.data as { twoFactorRedirect?: boolean } | null;
@@ -312,8 +310,8 @@ const LoginPage = () => {
         }
 
         await completeLogin();
-      } catch {
-        setLoginError(ERROR_MESSAGES.credentials);
+      } catch (error) {
+        setLoginError(resolveLoginErrorMessage(error));
       } finally {
         setIsAuthenticating(false);
       }
@@ -342,7 +340,7 @@ const LoginPage = () => {
 
         await completeLogin();
       } catch {
-        setMfaError(ERROR_MESSAGES.mfa);
+        setMfaError(MFA_ERROR_MESSAGE);
       } finally {
         setIsAuthenticating(false);
       }
@@ -357,11 +355,12 @@ const LoginPage = () => {
       const result = await authClient.signIn.passkey();
       if (result.error) {
         if ('code' in result.error && result.error.code === 'AUTH_CANCELLED') return;
-        throw new Error(result.error.message || 'Passkey sign-in failed');
+        setLoginError(resolvePasskeyErrorMessage(result.error));
+        return;
       }
       await completeLogin();
-    } catch {
-      setLoginError(ERROR_MESSAGES.passkey);
+    } catch (error) {
+      setLoginError(resolvePasskeyErrorMessage(error));
     } finally {
       setIsAuthenticating(false);
     }

@@ -206,7 +206,7 @@ describe("auth routes: login", () => {
     expect(body.success).toBe(true);
   });
 
-  it("does not include password in response data", async () => {
+  it("does not include password or refreshToken hash in response data", async () => {
     mockLogin.mockResolvedValueOnce({
       userId: "u1",
       username: "admin",
@@ -215,6 +215,7 @@ describe("auth routes: login", () => {
         id: "u1",
         username: "admin",
         password: "hashed-password",
+        refreshToken: "hashed-refresh-token",
         role: "Admin",
       },
     });
@@ -228,6 +229,7 @@ describe("auth routes: login", () => {
     );
     const body = (await res.json()) as { data: Record<string, unknown> };
     expect(body.data.password).toBeUndefined();
+    expect(body.data.refreshToken).toBeUndefined();
   });
 
   it("creates a login audit log on successful login", async () => {
@@ -306,7 +308,9 @@ describe("auth routes: Better Auth compatibility", () => {
     mockAuditLogCreate.mockReset();
     mockUserFindFirst.mockResolvedValueOnce({ id: "u1", username: "admin" });
     expect((await attempt()).status).toBe(401);
-    expect(mockAuditLogCreate.mock.calls[0][0].data).toMatchObject({ action: "LoginFailed", createdBy: "admin" });
+    expect((mockAuditLogCreate.mock.calls as unknown[][])[0]?.[0]).toMatchObject({
+      data: { action: "LoginFailed", createdBy: "admin" },
+    });
 
     mockLogin.mockReset();
     mockPrepareBetterAuthLogin.mockReset();

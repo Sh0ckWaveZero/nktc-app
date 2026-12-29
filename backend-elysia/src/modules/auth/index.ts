@@ -265,7 +265,7 @@ export const auth = new Elysia({ prefix: "/auth" })
           );
           await writeLoginAudit(result, headers);
 
-          const { password: _, ...userWithoutPassword } = result.user;
+          const { password: _, refreshToken: __, ...userWithoutPassword } = result.user;
 
           return {
             success: true,

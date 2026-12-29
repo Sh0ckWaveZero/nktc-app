@@ -47,8 +47,12 @@ const buildForwardHeaders = (request: NextRequest, path: string, token?: string)
     headers.set('authorization', `Bearer ${token}`);
   }
 
-  headers.set('x-forwarded-host', request.headers.get('host') || '');
-  headers.set('x-forwarded-proto', request.nextUrl.protocol.replace(':', ''));
+  if (!headers.has('x-forwarded-host')) {
+    headers.set('x-forwarded-host', request.headers.get('host') || '');
+  }
+  if (!headers.has('x-forwarded-proto')) {
+    headers.set('x-forwarded-proto', request.nextUrl.protocol.replace(':', ''));
+  }
   return headers;
 };
 

@@ -1,7 +1,4 @@
-import { useState } from 'react';
-import { Smartphone, ChevronDown } from 'lucide-react';
-import ButtonBase from '@mui/material/ButtonBase';
-import { Shield } from 'lucide-react';
+import { Smartphone, Shield } from 'lucide-react';
 import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -40,18 +37,16 @@ const MfaSection = ({ isMfaEnabled, methods }: MfaSectionProps) => {
     handleCopyBackupCodes,
   } = methods;
 
-  const [isExpanded, setExpanded] = useState(false);
   return (
     <Box component='section' aria-labelledby='mfa-heading'>
       <Typography id='mfa-heading' variant='h6' component='h2'>
         <Shield />
         การยืนยันสองขั้นตอน (MFA)
       </Typography>
-      <ButtonBase
-        aria-expanded={isExpanded}
-        aria-controls='mfa-controls'
-        onClick={() => setExpanded(!isExpanded)}
+      <Box
         sx={{
+          display: 'flex',
+          alignItems: 'center',
           width: '100%',
           bgcolor: 'action.hover',
           borderRadius: 1,
@@ -76,9 +71,8 @@ const MfaSection = ({ isMfaEnabled, methods }: MfaSectionProps) => {
           tone={isMfaEnabled ? 'success' : 'neutral'}
           label={isMfaEnabled ? 'เปิดใช้งาน' : 'ยังไม่เปิดใช้งาน'}
         />
-        <ChevronDown size={16} style={{ transform: isExpanded ? 'rotate(180deg)' : undefined }} />
-      </ButtonBase>
-      <Box id='mfa-controls' hidden={!isExpanded}>
+      </Box>
+      <Box id='mfa-controls'>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mt: 3, alignItems: { sm: 'flex-end' } }}>
           <SettingsTextField
             id='mfa-security-password'
