@@ -1,5 +1,13 @@
 'use client';
 
+import {
+  AccessTimeOutlined,
+  EventNoteOutlined,
+  HowToRegOutlined,
+  PersonOffOutlined,
+  WorkOutlineOutlined,
+} from '@/@core/components/icon/lucide';
+
 import CheckInStatusGrid, { type CheckInStatusColumn } from '../../components/CheckInStatusGrid';
 
 interface CheckInStudent {
@@ -32,11 +40,11 @@ interface CheckInDataGridProps {
 }
 
 const STATUS_COLUMNS: CheckInStatusColumn[] = [
-  { field: 'present', label: 'เข้าร่วม', color: 'success', status: 'มาเรียน' },
-  { field: 'absent', label: 'ไม่เข้าร่วม', color: 'error', status: 'ขาดเรียน' },
-  { field: 'leave', label: 'ลา', color: 'info', status: 'ลา' },
-  { field: 'late', label: 'สาย', color: 'warning', status: 'มาสาย' },
-  { field: 'internship', label: 'ฝึกงาน', color: 'secondary', status: 'ฝึกงาน' },
+  { field: 'present', label: 'เข้าร่วม', color: 'success', status: 'มาเรียน', icon: HowToRegOutlined },
+  { field: 'absent', label: 'ไม่เข้าร่วม', color: 'error', status: 'ขาดเรียน', icon: PersonOffOutlined },
+  { field: 'leave', label: 'ลา', color: 'info', status: 'ลา', icon: EventNoteOutlined },
+  { field: 'late', label: 'สาย', color: 'warning', status: 'มาสาย', icon: AccessTimeOutlined },
+  { field: 'internship', label: 'ฝึกงาน', color: 'secondary', status: 'ฝึกงาน', icon: WorkOutlineOutlined },
 ];
 
 const CheckInDataGrid = ({
@@ -77,6 +85,7 @@ const CheckInDataGrid = ({
   return (
     <CheckInStatusGrid
       idPrefix='checkin'
+      canPickRandom
       rows={students.map((student) => ({
         id: student.id,
         studentId: student.studentId,

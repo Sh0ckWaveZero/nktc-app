@@ -53,7 +53,7 @@ vi.mock('@/hooks/queries/useCheckIn', () => ({
 const theme = createTheme();
 const wrapper = ({ children }: { children: ReactNode }) => createElement(ThemeProvider, { theme }, children);
 
-describe('useCheckInReport mobile status selection', () => {
+describe('useCheckInReport status selection', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     reportQuery.data = null;
@@ -63,27 +63,24 @@ describe('useCheckInReport mobile status selection', () => {
     vi.unstubAllEnvs();
   });
 
-  it('stores a student id when mobile passes the id as a string', async () => {
+  it('stores a student id when the id is passed as a string', async () => {
     const { result } = renderHook(() => useCheckInReport(), { wrapper });
 
     await waitFor(() => expect(result.current.currentStudents).toHaveLength(3));
 
-    expect(result.current.mobileStudentFilter).toBe('pending');
-    expect(result.current.mobilePageSize).toBe(2);
-    expect(result.current.getPaginatedStudents().map((student) => student.id)).toEqual(['student-1', 'student-2']);
-
     act(() => result.current.onHandleToggle('late', 'student-1'));
 
     expect(result.current.isLateCheck).toEqual(['student-1']);
-    expect(result.current.getPaginatedStudents().map((student) => student.id)).toEqual(['student-2', 'student-3']);
-
-    act(() => result.current.handleMobileStudentFilterChange('all'));
-
-    expect(result.current.getPaginatedStudents().map((student) => student.id)).toEqual(['student-1', 'student-2']);
-
     act(() => result.current.onHandleToggle('', 'student-1'));
 
     expect(result.current.isLateCheck).toEqual([]);
+
+    act(() => result.current.onHandleToggle('present', 'student-1'));
+    act(() => result.current.onHandleToggle('absent', 'student-2'));
+    act(() => result.current.handleClearCheckIn());
+
+    expect(result.current.isPresentCheck).toEqual([]);
+    expect(result.current.isAbsentCheck).toEqual([]);
   });
 
   it('deletes the saved development record and clears the check-in state', async () => {
@@ -104,7 +101,10 @@ describe('useCheckInReport mobile status selection', () => {
 
     act(() => result.current.handleResetCheckIn());
 
-    expect(deleteCheckIn).toHaveBeenCalledWith('report-1', expect.objectContaining({ onSuccess: expect.any(Function) }));
+    expect(deleteCheckIn).toHaveBeenCalledWith(
+      'report-1',
+      expect.objectContaining({ onSuccess: expect.any(Function) }),
+    );
 
     const mutationOptions = deleteCheckIn.mock.calls[0]?.[1];
     act(() => mutationOptions.onSuccess());
@@ -113,7 +113,6 @@ describe('useCheckInReport mobile status selection', () => {
     expect(result.current.isPresentCheck).toEqual([]);
     expect(result.current.isAbsentCheck).toEqual([]);
     expect(result.current.isLateCheck).toEqual([]);
-    expect(result.current.mobileStudentFilter).toBe('pending');
   });
 
   it('can reset immediately after saving before the report query refetches', async () => {
@@ -129,6 +128,9 @@ describe('useCheckInReport mobile status selection', () => {
     act(() => saveMutationOptions.onSuccess({ id: 'new-report-1' }));
     act(() => result.current.handleResetCheckIn());
 
-    expect(deleteCheckIn).toHaveBeenCalledWith('new-report-1', expect.objectContaining({ onSuccess: expect.any(Function) }));
+    expect(deleteCheckIn).toHaveBeenCalledWith(
+      'new-report-1',
+      expect.objectContaining({ onSuccess: expect.any(Function) }),
+    );
   });
 });

@@ -1,6 +1,5 @@
 'use client';
 
-import Card from '@mui/material/Card';
 import PageHeader from '@/@core/components/page-header';
 import { Box, Grid, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { ACTIVITY_TYPES } from '../../activity-types';
@@ -28,46 +27,40 @@ const ActivityCheckInEntry = () => {
           />
         </Grid>
         <Grid size={12}>
-          <Card id='activity-checkin-main-container-box' sx={{ mb: 4 }}>
-            {isLoading && students.length === 0 && (
-              <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4 }}>
-                <Typography>กำลังโหลดข้อมูล...</Typography>
-              </Box>
-            )}
+          {isLoading && students.length === 0 && (
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4 }}>
+              <Typography>กำลังโหลดข้อมูล...</Typography>
+            </Box>
+          )}
 
-            {!isLoading && classrooms.length === 0 && (
-              <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4 }}>
-                <Typography sx={{ color: 'text.secondary' }}>ไม่พบข้อมูลห้องเรียน</Typography>
-              </Box>
-            )}
+          {!isLoading && classrooms.length === 0 && (
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4 }}>
+              <Typography sx={{ color: 'text.secondary' }}>ไม่พบข้อมูลห้องเรียน</Typography>
+            </Box>
+          )}
 
-            {/* Stays visible while loading to prevent layout shift */}
-            {classrooms.length > 0 && (
-              <Box sx={{ flexShrink: 0, p: isMobile ? 3 : 4, pb: 2 }}>
-                <CheckInControls
-                  isMobile={isMobile}
-                  classrooms={classrooms}
-                  defaultClassroom={classroom}
-                  currentStudentsCount={students.length}
-                  isComplete={entry.isComplete}
-                  loading={isLoading || entry.isSaving}
-                  hasSavedCheckIn={entry.hasSavedCheckIn}
-                  selectedDate={entry.selectedDate}
-                  onDateChange={entry.changeDate}
-                  formSize={isMobile ? 'small' : 'medium'}
-                  inputFontSize={isMobile ? '0.9rem' : '1rem'}
-                  buttonSize='small'
-                  onClassroomChange={entry.changeClassroom}
-                  onSaveCheckIn={entry.save}
-                  activityType={entry.activityType}
-                  onActivityTypeChange={entry.changeActivityType}
-                  activityTypes={ACTIVITY_TYPES}
-                  noteValue={entry.note}
-                  onNoteChange={entry.changeNote}
-                />
-              </Box>
-            )}
-          </Card>
+          {/* Stays visible while loading to prevent layout shift */}
+          {classrooms.length > 0 && (
+            <CheckInControls
+              classrooms={classrooms}
+              defaultClassroom={classroom}
+              currentStudentsCount={students.length}
+              checkedCount={entry.present.length + entry.absent.length}
+              pendingCount={entry.pendingCount}
+              loading={isLoading || entry.isSaving}
+              hasSavedCheckIn={entry.hasSavedCheckIn}
+              selectedDate={entry.selectedDate}
+              onDateChange={entry.changeDate}
+              onClassroomChange={entry.changeClassroom}
+              onClear={entry.clearStatuses}
+              onSaveCheckIn={entry.save}
+              activityType={entry.activityType}
+              onActivityTypeChange={entry.changeActivityType}
+              activityTypes={ACTIVITY_TYPES}
+              noteValue={entry.note}
+              onNoteChange={entry.changeNote}
+            />
+          )}
           <ActivityCheckInDataGrid
             students={students}
             loading={isLoading}

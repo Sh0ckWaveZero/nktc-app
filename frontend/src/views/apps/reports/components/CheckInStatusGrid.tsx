@@ -2,19 +2,24 @@
 
 import type { ReactNode } from 'react';
 import { Box, Checkbox, Chip, Typography } from '@mui/material';
+import useMediaQuery from '@mui/material/useMediaQuery';
+import type { Theme } from '@mui/material/styles';
 import type { GridColDef, GridPaginationModel } from '@mui/x-data-grid';
 
-import RenderAvatar from '@/@core/components/avatar';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
+import type { SvgIconComponent } from '@/@core/components/icon/lucide';
 import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 
 import { fitPageSize, PAGE_SIZE_OPTIONS } from '../utils/page-size';
+import CheckInStudentList from './CheckInStudentList';
+import StudentName from './StudentName';
 
 export interface CheckInStatusColumn {
   field: string;
   label: string;
   color: 'success' | 'error' | 'info' | 'warning' | 'secondary';
   status: string;
+  icon: SvgIconComponent;
 }
 
 export interface CheckInRow {
@@ -23,6 +28,8 @@ export interface CheckInRow {
   fullName: string;
   avatar: object;
   isLocked: boolean;
+  /** Why a locked student has no status. */
+  lockedLabel?: string;
 }
 
 interface CheckInStatusGridProps {
@@ -38,6 +45,8 @@ interface CheckInStatusGridProps {
   loading: boolean;
   page: number;
   pageSize: number;
+  /** Phone only: a button that calls the students that are left in a random order. */
+  canPickRandom?: boolean;
   onPaginationModelChange: (model: GridPaginationModel) => void;
   onToggle: (field: string, studentId: string) => void;
   onToggleAll: (field: string) => void;
@@ -70,19 +79,7 @@ const TickArea = ({ id, disabled, onClick, children }: TickAreaProps) => (
   </Box>
 );
 
-const StudentName = ({ row }: { row: CheckInRow }) => (
-  <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
-    <RenderAvatar row={row.avatar} />
-    <Box sx={{ minWidth: 0 }}>
-      <Typography sx={{ fontWeight: FONT_WEIGHTS.medium, fontSize: TYPE_SCALE.body.size, color: 'text.primary' }}>
-        {row.fullName}
-      </Typography>
-      <Typography sx={{ fontSize: TYPE_SCALE.label.size, color: 'text.secondary' }}>@{row.studentId}</Typography>
-    </Box>
-  </Box>
-);
-
-/** The table a teacher ticks attendance in: one checkbox column per status. */
+/** The table a teacher ticks attendance in: one checkbox column per status, or a list of buttons on a phone. */
 const CheckInStatusGrid = ({
   idPrefix,
   rows,
@@ -93,10 +90,27 @@ const CheckInStatusGrid = ({
   loading,
   page,
   pageSize,
+  canPickRandom,
   onPaginationModelChange,
   onToggle,
   onToggleAll,
 }: CheckInStatusGridProps) => {
+  const isPhone = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'), { noSsr: true });
+
+  if (isPhone) {
+    return (
+      <CheckInStudentList
+        idPrefix={idPrefix}
+        rows={rows}
+        statuses={statuses}
+        checkedIds={checkedIds}
+        loading={loading}
+        canPickRandom={canPickRandom}
+        onToggle={onToggle}
+      />
+    );
+  }
+
   const columns: GridColDef<CheckInRow>[] = [
     {
       field: 'fullName',
@@ -165,7 +179,7 @@ const CheckInStatusGrid = ({
         return (
           <Chip
             id={`${idPrefix}-status-${row.id}`}
-            label={ticked?.status ?? 'ยังไม่เช็ค'}
+            label={ticked?.status ?? row.lockedLabel ?? 'ยังไม่เช็ค'}
             color={ticked?.color ?? 'default'}
             size='small'
           />
@@ -184,12 +198,6 @@ const CheckInStatusGrid = ({
         pageSizeOptions={PAGE_SIZE_OPTIONS}
         paginationModel={{ page, pageSize: fitPageSize(pageSize) }}
         onPaginationModelChange={onPaginationModelChange}
-        card={{
-          title: 'fullName',
-          subtitle: [],
-          trailing: 'checkInStatus',
-          inline: statuses.map(({ field }) => field),
-        }}
         sx={{ '& .MuiDataGrid-columnHeaderTitleContainerContent': { overflow: 'visible' } }}
       />
     </Box>

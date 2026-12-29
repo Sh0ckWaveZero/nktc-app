@@ -1,109 +1,66 @@
 'use client';
 
-import { useState } from 'react';
-import { Box, Card } from '@mui/material';
-
 import type { useCheckInReport } from '@/hooks/features/check-in/useCheckInReport';
 
 import CheckInControls from './CheckInControls';
 import CheckInDataGrid from './CheckInDataGrid';
-import CheckInViewToggle, { type CheckInViewMode } from './CheckInViewToggle';
-import MobileStudentList from './MobileStudentList';
 
 interface CheckInFormProps {
   report: ReturnType<typeof useCheckInReport>;
 }
 
 const CheckInForm = ({ report }: CheckInFormProps) => {
-  // บนมือถือ: ค่าเริ่มต้นแสดงตารางแบบ desktop ('table') ผู้ใช้สามารถสลับไปมุมมองการ์ด ('cards') ได้
-  const [mobileViewMode, setMobileViewMode] = useState<CheckInViewMode>('table');
-  const { responsiveConfig, currentStudents, hasSavedCheckIn } = report;
-  const statusSelections = {
-    present: report.isPresentCheck,
-    absent: report.isAbsentCheck,
-    late: report.isLateCheck,
-    leave: report.isLeaveCheck,
-    internship: report.isInternshipCheck,
-  };
-  const checkedCount = Object.values(statusSelections).reduce((total, studentIds) => total + studentIds.length, 0);
+  const { currentStudents, hasSavedCheckIn } = report;
+  const checkedCount = [
+    report.isPresentCheck,
+    report.isAbsentCheck,
+    report.isLateCheck,
+    report.isLeaveCheck,
+    report.isInternshipCheck,
+  ].reduce((total, studentIds) => total + studentIds.length, 0);
 
   return (
     <>
-      <Card id='checkin-main-container-box' sx={{ px: responsiveConfig.cardPadding, pt: 4, pb: 3, mb: 4 }}>
-        <CheckInControls
-          isMobile={responsiveConfig.isMobile}
-          classrooms={report.classrooms}
-          defaultClassroom={report.defaultClassroom}
-          currentStudentsCount={currentStudents.length}
-          isComplete={checkedCount === currentStudents.length && currentStudents.length > 0}
-          loading={report.isSaving}
-          hasSavedCheckIn={hasSavedCheckIn}
-          developmentReset={
-            process.env.NODE_ENV === 'development'
-              ? { isResetting: report.isResetting, onReset: report.handleResetCheckIn }
-              : undefined
-          }
-          selectedDate={report.selectedDate}
-          formSize={responsiveConfig.formSize}
-          inputFontSize={responsiveConfig.inputFontSize}
-          buttonSize={responsiveConfig.buttonSize}
-          onClassroomChange={report.handleSelectChange}
-          onDateChange={report.handleDateChange}
-          onSaveCheckIn={report.handleSaveCheckIn}
-        />
-      </Card>
+      <CheckInControls
+        classrooms={report.classrooms}
+        defaultClassroom={report.defaultClassroom}
+        currentStudentsCount={currentStudents.length}
+        checkedCount={checkedCount}
+        pendingCount={currentStudents.length - checkedCount}
+        loading={report.isSaving}
+        hasSavedCheckIn={hasSavedCheckIn}
+        developmentReset={
+          process.env.NODE_ENV === 'development'
+            ? { isResetting: report.isResetting, onReset: report.handleResetCheckIn }
+            : undefined
+        }
+        selectedDate={report.selectedDate}
+        onClassroomChange={report.handleSelectChange}
+        onDateChange={report.handleDateChange}
+        onClear={report.handleClearCheckIn}
+        onSaveCheckIn={report.handleSaveCheckIn}
+      />
 
-      <Box
-        sx={{
-          width: '100%',
-          minWidth: 0,
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        {responsiveConfig.isMobile && <CheckInViewToggle value={mobileViewMode} onChange={setMobileViewMode} />}
-
-        {responsiveConfig.isMobile && mobileViewMode === 'cards' ? (
-          <Box id='checkin-mobile-scroll-container'>
-            <MobileStudentList
-              students={currentStudents}
-              pendingStudents={report.mobilePendingStudents}
-              paginatedStudents={report.getPaginatedStudents()}
-              pendingStudentsCount={report.mobilePendingStudentsCount}
-              filteredStudentsCount={report.mobileFilteredStudentsCount}
-              studentFilter={report.mobileStudentFilter}
-              statusSelections={statusSelections}
-              hasSavedCheckIn={hasSavedCheckIn}
-              currentPage={report.mobilePage}
-              pageSize={report.mobilePageSize}
-              onFilterChange={report.handleMobileStudentFilterChange}
-              onStatusChange={(studentId, checkInStatus) => report.onHandleToggle(checkInStatus, studentId)}
-              onPageChange={report.handleMobilePageChange}
-            />
-          </Box>
-        ) : (
-          <CheckInDataGrid
-            students={currentStudents}
-            loading={report.classroomLoading}
-            pageSize={report.pageSize}
-            currentPage={report.currentPage}
-            isPresentCheckAll={report.isPresentCheckAll}
-            isAbsentCheckAll={report.isAbsentCheckAll}
-            isLateCheckAll={report.isLateCheckAll}
-            isLeaveCheckAll={report.isLeaveCheckAll}
-            isInternshipCheckAll={report.isInternshipCheckAll}
-            isPresentCheck={report.isPresentCheck}
-            isAbsentCheck={report.isAbsentCheck}
-            isLateCheck={report.isLateCheck}
-            isLeaveCheck={report.isLeaveCheck}
-            isInternshipCheck={report.isInternshipCheck}
-            hasSavedCheckIn={hasSavedCheckIn}
-            onPaginationModelChange={report.handlePaginationModelChange}
-            onCellClick={report.handleCellClick}
-            onColumnHeaderClick={report.handleColumnHeaderClick}
-          />
-        )}
-      </Box>
+      <CheckInDataGrid
+        students={currentStudents}
+        loading={report.classroomLoading}
+        pageSize={report.pageSize}
+        currentPage={report.currentPage}
+        isPresentCheckAll={report.isPresentCheckAll}
+        isAbsentCheckAll={report.isAbsentCheckAll}
+        isLateCheckAll={report.isLateCheckAll}
+        isLeaveCheckAll={report.isLeaveCheckAll}
+        isInternshipCheckAll={report.isInternshipCheckAll}
+        isPresentCheck={report.isPresentCheck}
+        isAbsentCheck={report.isAbsentCheck}
+        isLateCheck={report.isLateCheck}
+        isLeaveCheck={report.isLeaveCheck}
+        isInternshipCheck={report.isInternshipCheck}
+        hasSavedCheckIn={hasSavedCheckIn}
+        onPaginationModelChange={report.handlePaginationModelChange}
+        onCellClick={report.handleCellClick}
+        onColumnHeaderClick={report.handleColumnHeaderClick}
+      />
     </>
   );
 };

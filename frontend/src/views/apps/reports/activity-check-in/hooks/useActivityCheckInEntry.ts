@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import type { SelectChangeEvent } from '@mui/material';
 import { toast } from 'react-toastify';
 
 import { useActivityCheckIn, useAddActivityCheckIn } from '@/hooks/queries/useActivityCheckIn';
@@ -63,11 +62,12 @@ export const useActivityCheckInEntry = () => {
 
   const savedCheckIn = getSavedCheckIn(checkInData, { classroomId: classroom?.id, checkInDate, activityType });
   const hasSavedCheckIn = savedCheckIn !== null;
-  const { draft, toggleStudent, toggleAll, changeNote, discard } = useCheckInDraft(
+  const { draft, toggleStudent, toggleAll, clearStatuses, changeNote, discard } = useCheckInDraft(
     `${classroom?.id}|${checkInDate}|${activityType}`,
   );
   const { present, absent, note } = savedCheckIn ?? draft;
-  const isComplete = present.length + absent.length === selectableStudents.length && selectableStudents.length > 0;
+  const pendingCount = selectableStudents.length - present.length - absent.length;
+  const isComplete = pendingCount === 0 && selectableStudents.length > 0;
 
   const toggleStatus = ({ field, row }: { field: string; row: ActivityStudent }) => {
     if (isSaving || hasSavedCheckIn || row.status === 'internship' || !isAttendance(field)) return;
@@ -110,8 +110,8 @@ export const useActivityCheckInEntry = () => {
     }
   };
 
-  const changeActivityType = (event: SelectChangeEvent) => {
-    setActivityType(event.target.value);
+  const changeActivityType = (type: string) => {
+    setActivityType(type);
     discard();
   };
 
@@ -122,8 +122,8 @@ export const useActivityCheckInEntry = () => {
     discard();
   };
 
-  const changeClassroom = (event: SelectChangeEvent) => {
-    const nextClassroom = classrooms.find(({ name }) => name === event.target.value);
+  const changeClassroom = (classroomName: string) => {
+    const nextClassroom = classrooms.find(({ name }) => name === classroomName);
     if (!nextClassroom) return;
 
     setSelectedClassroomId(nextClassroom.id);
@@ -147,7 +147,8 @@ export const useActivityCheckInEntry = () => {
     present,
     absent,
     note,
-    isComplete,
+    pendingCount,
+    clearStatuses,
     hasSavedCheckIn,
     isSaving,
     isLoading: isLoadingTeacherData || isLoadingCheckIn,

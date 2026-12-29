@@ -184,7 +184,7 @@ describe('activity check-in entry', () => {
 
   it('posts the ticked students, note, date and activity type, without interns', async () => {
     await open();
-    chooseOption('เลือกประเภทกิจกรรม', 'กิจกรรมลูกเสือ');
+    chooseOption('ประเภทกิจกรรม', 'กิจกรรมลูกเสือ');
     await waitFor(() => byId('activity-checkin-present-1'));
 
     fireEvent.click(byId('activity-checkin-students-table-cell-present-1'));
@@ -221,7 +221,7 @@ describe('activity check-in entry', () => {
   it('does not carry ticks over to another classroom', async () => {
     await open();
     fireEvent.click(byId('activity-checkin-students-table-header-cell-present'));
-    chooseOption('เลือกห้องเรียน', 'ห้อง B');
+    chooseOption('ห้องเรียน', 'ห้อง B');
     await waitFor(() => byId('activity-checkin-present-4'));
     expect(byId('checkin-save-button')).toBeDisabled();
     fireEvent.click(byId('activity-checkin-students-table-cell-absent-4'));

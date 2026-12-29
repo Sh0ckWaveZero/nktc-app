@@ -56,6 +56,8 @@ export const useCheckInDraft = (contextKey: string) => {
     draft: storedDraft.contextKey === contextKey ? storedDraft : EMPTY_DRAFT,
     toggleStudent,
     toggleAll,
+    /** Keeps the note, which is not a status. */
+    clearStatuses: () => update(() => ({ present: [], absent: [], filledList: null })),
     changeNote: (note: string) => update(() => ({ note })),
     /** Leaves a draft alone that was started for another context in the meantime. */
     discard: () => setStoredDraft((stored) => (stored.contextKey === contextKey ? EMPTY_DRAFT : stored)),

@@ -1,13 +1,11 @@
 'use client';
 
-import { Box, type SelectChangeEvent } from '@mui/material';
-
-import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import FacetFilter from '@/@core/components/list-page/FacetFilter';
+import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
 
 import ReportDatePicker from '../../components/ReportDatePicker';
 import CheckInAction, { type DevelopmentReset } from './CheckInAction';
 import CheckInNoteField from './CheckInNoteField';
-import CheckInSelect from './CheckInSelect';
 
 interface CheckInClassroom {
   id: string;
@@ -15,43 +13,42 @@ interface CheckInClassroom {
 }
 
 interface CheckInControlsProps {
-  isMobile: boolean;
   classrooms: CheckInClassroom[];
   defaultClassroom: CheckInClassroom | null;
   currentStudentsCount: number;
-  isComplete: boolean;
+  /** Students without a status yet. */
+  pendingCount: number;
+  /** Students whose status is picked but not saved. */
+  checkedCount: number;
   loading: boolean;
   hasSavedCheckIn: boolean;
   developmentReset?: DevelopmentReset;
   selectedDate?: Date | null;
-  formSize: 'small' | 'medium';
-  inputFontSize: string;
-  buttonSize: 'small' | 'medium';
-  onClassroomChange: (event: SelectChangeEvent) => void;
+  onClassroomChange: (classroomName: string) => void;
   onDateChange?: (date: Date | null) => void;
+  onClear: () => void;
   onSaveCheckIn: () => void;
   activityType?: string;
-  onActivityTypeChange?: (event: SelectChangeEvent) => void;
+  onActivityTypeChange?: (activityType: string) => void;
   activityTypes?: { value: string; label: string }[];
   noteValue?: string;
   onNoteChange?: (value: string) => void;
 }
 
+/** Picks what to take attendance for, in the same filter row as every list page. */
 const CheckInControls = ({
-  isMobile,
   classrooms,
   defaultClassroom,
   currentStudentsCount,
-  isComplete,
+  pendingCount,
+  checkedCount,
   loading,
   hasSavedCheckIn,
   developmentReset,
   selectedDate,
-  formSize,
-  inputFontSize,
-  buttonSize,
   onClassroomChange,
   onDateChange,
+  onClear,
   onSaveCheckIn,
   activityType = '',
   onActivityTypeChange,
@@ -59,106 +56,48 @@ const CheckInControls = ({
   noteValue = '',
   onNoteChange,
 }: CheckInControlsProps) => {
-  const controlHeight = isMobile ? '2.75rem' : '2.5rem';
-  const selectLayout = { isMobile, size: formSize, fontSize: inputFontSize, height: controlHeight };
   const isLocked = loading || !defaultClassroom?.id || hasSavedCheckIn;
 
   return (
-    <Box
-      id='checkin-controls-section'
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 2,
-        width: '100%',
-        p: 0,
-        backgroundColor: 'transparent',
-      }}
-    >
-      {/* Controls Row */}
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: isMobile ? 2 : 3,
-          flexDirection: isMobile ? 'column' : 'row',
-          width: '100%',
-        }}
+    <>
+      <ListFilterBar
+        id='checkin-controls-section'
+        tools={
+          <CheckInAction
+            canSave={!isLocked && currentStudentsCount > 0 && pendingCount === 0}
+            progress={pendingCount > 0 ? `เหลืออีก ${pendingCount} คน` : 'เช็คครบแล้ว'}
+            loading={loading}
+            hasSavedCheckIn={hasSavedCheckIn}
+            developmentReset={developmentReset}
+            checkedCount={checkedCount}
+            onClear={onClear}
+            onSave={onSaveCheckIn}
+          />
+        }
       >
+        {onDateChange && <ReportDatePicker label='วันที่เช็คชื่อ' value={selectedDate ?? null} onChange={onDateChange} />}
         {activityTypes && onActivityTypeChange && (
-          <CheckInSelect
-            {...selectLayout}
-            idPrefix='checkin-activity-type'
-            label='เลือกประเภทกิจกรรม'
-            value={activityType}
-            options={activityTypes.map((type) => ({ key: type.value, ...type }))}
-            onChange={onActivityTypeChange}
+          <FacetFilter
+            id='checkin-activity-type'
+            label='ประเภทกิจกรรม'
+            required
+            options={activityTypes}
+            value={activityType ? [activityType] : []}
+            onChange={([type]) => onActivityTypeChange(type)}
           />
         )}
-
-        <CheckInSelect
-          {...selectLayout}
-          idPrefix='checkin-classroom'
-          label='เลือกห้องเรียน'
-          value={defaultClassroom?.name ?? ''}
-          options={classrooms.map(({ id, name }) => ({ key: id, value: name, label: name }))}
-          emptyText='ไม่มีห้องเรียน'
-          onChange={onClassroomChange}
+        <FacetFilter
+          id='checkin-classroom'
+          label='ห้องเรียน'
+          required
+          options={classrooms.map(({ name }) => ({ value: name, label: name }))}
+          value={defaultClassroom ? [defaultClassroom.name] : []}
+          onChange={([name]) => onClassroomChange(name)}
         />
+      </ListFilterBar>
 
-        {onDateChange && (
-          <Box
-            id='checkin-date-controls'
-            sx={{
-              flex: isMobile ? '1 1 auto' : '0 0 15rem',
-              width: '100%',
-            }}
-          >
-            <ReportDatePicker
-              label='วันที่เช็คชื่อ'
-              value={selectedDate ?? null}
-              onChange={onDateChange}
-              slotProps={{
-                textField: {
-                  size: formSize,
-                  sx: {
-                    '& .MuiInputBase-root': {
-                      height: controlHeight,
-                      borderRadius: SHAPE_TOKENS.control,
-                      backgroundColor: 'background.paper',
-                    },
-                    '& .MuiInputBase-input': {
-                      fontSize: inputFontSize,
-                    },
-                  },
-                },
-              }}
-            />
-          </Box>
-        )}
-
-        <CheckInAction
-          isMobile={isMobile}
-          size={buttonSize}
-          height={controlHeight}
-          canSave={!isLocked && currentStudentsCount > 0 && isComplete}
-          loading={loading}
-          hasSavedCheckIn={hasSavedCheckIn}
-          developmentReset={developmentReset}
-          onSave={onSaveCheckIn}
-        />
-      </Box>
-
-      {onNoteChange && (
-        <CheckInNoteField
-          value={noteValue}
-          size={formSize}
-          fontSize={inputFontSize}
-          disabled={isLocked}
-          onChange={onNoteChange}
-        />
-      )}
-    </Box>
+      {onNoteChange && <CheckInNoteField value={noteValue} disabled={isLocked} onChange={onNoteChange} />}
+    </>
   );
 };
 

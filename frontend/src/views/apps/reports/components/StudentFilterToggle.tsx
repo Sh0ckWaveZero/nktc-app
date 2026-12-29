@@ -6,20 +6,21 @@ import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 export type StudentFilter = 'pending' | 'all';
 
 interface StudentFilterToggleProps {
+  /** Starts the id of the toggle. */
+  idPrefix: string;
   value: StudentFilter;
   pendingCount: number;
   totalCount: number;
-  disabled: boolean;
   onChange: (filter: StudentFilter) => void;
 }
 
-const StudentFilterToggle = ({ value, pendingCount, totalCount, disabled, onChange }: StudentFilterToggleProps) => (
+const StudentFilterToggle = ({ idPrefix, value, pendingCount, totalCount, onChange }: StudentFilterToggleProps) => (
   <ToggleButtonGroup
+    id={`${idPrefix}-student-filter`}
     value={value}
     exclusive
     fullWidth
     size='small'
-    disabled={disabled}
     onChange={(_, filter: StudentFilter | null) => {
       if (filter) onChange(filter);
     }}
@@ -29,7 +30,6 @@ const StudentFilterToggle = ({ value, pendingCount, totalCount, disabled, onChan
       '--checkin-filter-outer-radius': SHAPE_TOKENS.surface,
       gap: 'var(--checkin-filter-inset)',
       p: 'var(--checkin-filter-inset)',
-      mb: 2,
       borderRadius: 'var(--checkin-filter-outer-radius)',
       backgroundColor: 'action.hover',
       '& .MuiToggleButtonGroup-grouped': {

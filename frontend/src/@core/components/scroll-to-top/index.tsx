@@ -14,6 +14,8 @@ const ScrollToTopStyled = styled('div')(({ theme }) => ({
   position: 'fixed',
   right: theme.spacing(6),
   bottom: theme.spacing(10),
+  // Above the save bar that some pages keep at the bottom of a phone.
+  [theme.breakpoints.down('md')]: { bottom: theme.spacing(30) },
 }));
 
 const ScrollToTop = ({ children, className }: ScrollToTopProps) => {

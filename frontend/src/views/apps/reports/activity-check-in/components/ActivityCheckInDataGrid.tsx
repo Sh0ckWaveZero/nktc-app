@@ -1,5 +1,7 @@
 'use client';
 
+import { HowToRegOutlined, PersonOffOutlined } from '@/@core/components/icon/lucide';
+
 import CheckInStatusGrid, { type CheckInStatusColumn } from '../../components/CheckInStatusGrid';
 import type { ActivityStudent } from '../hooks/useActivityCheckInEntry';
 
@@ -17,8 +19,8 @@ interface ActivityCheckInDataGridProps {
 }
 
 const STATUS_COLUMNS: CheckInStatusColumn[] = [
-  { field: 'present', label: 'เข้าร่วม', color: 'success', status: 'เข้าร่วม' },
-  { field: 'absent', label: 'ไม่เข้าร่วม', color: 'error', status: 'ไม่เข้าร่วม' },
+  { field: 'present', label: 'เข้าร่วม', color: 'success', status: 'เข้าร่วม', icon: HowToRegOutlined },
+  { field: 'absent', label: 'ไม่เข้าร่วม', color: 'error', status: 'ไม่เข้าร่วม', icon: PersonOffOutlined },
 ];
 
 const ActivityCheckInDataGrid = ({
@@ -47,6 +49,7 @@ const ActivityCheckInDataGrid = ({
           fullName: `${account.title ?? ''}${account.firstName ?? ''} ${account.lastName ?? ''}`.trim(),
           avatar: { ...student, ...account },
           isLocked: hasSavedCheckIn || student.status === 'internship',
+          lockedLabel: student.status === 'internship' ? 'ฝึกงาน' : undefined,
         };
       })}
       statuses={STATUS_COLUMNS}

@@ -1,77 +1,26 @@
-import { Box, Button } from '@mui/material';
+import Button from '@mui/material/Button';
 
-import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import { ContentSaveOutline } from '@/@core/components/icon/lucide';
 
 interface SaveCheckInButtonProps {
   disabled: boolean;
   loading: boolean;
-  isMobile: boolean;
-  size: 'small' | 'medium';
-  width: string;
-  height: string;
   onClick: () => void;
 }
 
-const SaveCheckInButton = ({ disabled, loading, isMobile, size, width, height, onClick }: SaveCheckInButtonProps) => (
+const SaveCheckInButton = ({ disabled, loading, onClick }: SaveCheckInButtonProps) => (
   <Button
     id='checkin-save-button'
     variant='contained'
-    onClick={onClick}
+    size='small'
+    startIcon={<ContentSaveOutline />}
+    loading={loading}
+    loadingPosition='start'
     disabled={disabled}
-    size={size}
-    sx={(theme) => ({
-      '&:hover': {
-        backgroundColor: 'primary.dark',
-      },
-      '&:disabled': {
-        backgroundColor: 'action.disabledBackground',
-        color: 'text.disabled',
-        boxShadow: 'none',
-      },
-      flex: `0 0 ${width}`,
-      width,
-      minWidth: width,
-      maxWidth: width,
-      height,
-      minHeight: height,
-      px: 3,
-      fontSize: isMobile ? '1rem' : '0.9rem',
-      fontWeight: 600,
-      lineHeight: isMobile ? '20px' : '18px',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: SHAPE_TOKENS.control,
-      textTransform: 'none',
-      whiteSpace: 'nowrap',
-      color: theme.palette.getContrastText(theme.palette.primary.main),
-      backgroundColor: 'primary.main',
-    })}
+    onClick={onClick}
+    sx={{ minHeight: { xs: 44, md: 36 }, flexGrow: { xs: 1, sm: 0 }, whiteSpace: 'nowrap' }}
   >
-    {loading ? (
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Box
-          sx={{
-            width: 16,
-            height: 16,
-            border: '2px solid transparent',
-            borderTop: '2px solid currentColor',
-            borderRadius: SHAPE_TOKENS.circle,
-            animation: 'spin 1s linear infinite',
-            '@keyframes spin': {
-              '0%': { transform: 'rotate(0deg)' },
-              '100%': { transform: 'rotate(360deg)' },
-            },
-            '@media (prefers-reduced-motion: reduce)': {
-              animationDuration: '2s',
-            },
-          }}
-        />
-        กำลังบันทึก...
-      </Box>
-    ) : (
-      'บันทึกการเช็คชื่อ'
-    )}
+    {loading ? 'กำลังบันทึก...' : 'บันทึกการเช็คชื่อ'}
   </Button>
 );
 

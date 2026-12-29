@@ -1,6 +1,6 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
-import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import { Button, Dialog, DialogActions } from '@mui/material';
 import { RestartAltOutlined } from '@/@core/components/icon/lucide';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 
 interface ResetCheckInDialogProps {
   open: boolean;
@@ -21,7 +21,6 @@ const ResetCheckInDialog = ({ open, isResetting, onClose, onConfirm }: ResetChec
     aria-describedby='checkin-reset-dialog-description'
     maxWidth='xs'
     fullWidth
-    scroll='paper'
     slotProps={{
       root: {
         id: 'checkin-reset-dialog-root',
@@ -33,36 +32,17 @@ const ResetCheckInDialog = ({ open, isResetting, onClose, onConfirm }: ResetChec
         id: 'checkin-reset-dialog',
       },
     }}
-    sx={{
-      height: '100dvh',
-      '& .MuiDialog-container': {
-        position: 'absolute',
-        inset: 0,
-        display: 'grid',
-        placeItems: 'center',
-        width: '100%',
-        height: '100%',
-        boxSizing: 'border-box',
-        overflowY: 'auto',
-      },
-      '& .MuiDialog-paper': {
-        alignSelf: 'center',
-        justifySelf: 'center',
-        width: (theme) => `calc(100% - ${theme.spacing(8)})`,
-        m: '0 !important',
-        maxHeight: (theme) => `calc(100dvh - ${theme.spacing(8)})`,
-        borderRadius: SHAPE_TOKENS.surface,
-      },
-    }}
   >
-    <DialogTitle id='checkin-reset-dialog-title'>Reset ข้อมูลการเช็คชื่อ?</DialogTitle>
-    <DialogContent>
-      <DialogContentText id='checkin-reset-dialog-description'>
-        ระบบจะลบข้อมูลที่บันทึกของห้องและวันที่นี้ เพื่อให้สามารถทดลองเช็คชื่อและบันทึกใหม่ได้อีกครั้ง
-      </DialogContentText>
-    </DialogContent>
-    <DialogActions sx={{ px: 3, pb: 3, '& .MuiButton-root': { borderRadius: SHAPE_TOKENS.control } }}>
-      <Button id='checkin-reset-cancel-button' autoFocus onClick={onClose} color='inherit'>
+    <AppDialogTitle
+      id='checkin-reset-dialog-title'
+      title='Reset ข้อมูลการเช็คชื่อ?'
+      description='ระบบจะลบข้อมูลที่บันทึกของห้องและวันที่นี้ เพื่อให้สามารถทดลองเช็คชื่อและบันทึกใหม่ได้อีกครั้ง'
+      descriptionId='checkin-reset-dialog-description'
+      onClose={onClose}
+      closeId='checkin-reset-close-button'
+    />
+    <DialogActions>
+      <Button variant='outlined' color='inherit' id='checkin-reset-cancel-button' autoFocus onClick={onClose}>
         ยกเลิก
       </Button>
       <Button
