@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
 
 import { useSearchParams } from 'next/navigation';
-import { Avatar, Box, Card, Stack, Typography } from '@mui/material';
+import { Avatar, Box, Card, Skeleton, Stack, Typography } from '@mui/material';
 import { ArrowLeft } from 'lucide-react';
 import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import { studentReturnPath } from '@/utils/student-profile-navigation';
@@ -17,13 +16,21 @@ import { getClassroomLabel, getStudentFullName, getStudentStatusInfo } from '../
 interface StudentViewHeaderProps {
   student: StudentData;
   trophyOverview: StudentTrophyOverview | undefined;
+  isTrophyLoading: boolean;
   image: string | null;
   isImageLoading: boolean;
   canEdit: boolean;
 }
 
 /** ส่วนหัวของหน้าข้อมูลนักเรียน มีเส้นทาง รูปประจำตัว ชื่อ สถานะ ปุ่มแก้ไข และคะแนนสรุป */
-const StudentViewHeader = ({ student, trophyOverview, image, isImageLoading, canEdit }: StudentViewHeaderProps) => {
+const StudentViewHeader = ({
+  student,
+  trophyOverview,
+  isTrophyLoading,
+  image,
+  isImageLoading,
+  canEdit,
+}: StudentViewHeaderProps) => {
   const account = student.user.account;
   const fullName = getStudentFullName(student);
   const statusInfo = getStudentStatusInfo(student.status);
@@ -79,19 +86,26 @@ const StudentViewHeader = ({ student, trophyOverview, image, isImageLoading, can
         }}
       >
         <Stack direction='row' spacing={4} sx={{ alignItems: 'center' }}>
-          <Avatar
-            src={image || undefined}
-            alt=''
-            sx={{
-              width: { xs: 52, sm: 72 },
-              height: { xs: 52, sm: 72 },
-              bgcolor: 'action.selected',
-              color: 'primary.main',
-              fontWeight: 600,
-            }}
-          >
-            {isImageLoading ? <CircularProgress size={24} /> : getInitials(`${account.firstName} ${account.lastName}`)}
-          </Avatar>
+          {isImageLoading ? (
+            <Skeleton
+              variant='circular'
+              sx={{ width: { xs: 52, sm: 72 }, height: { xs: 52, sm: 72 }, flexShrink: 0 }}
+            />
+          ) : (
+            <Avatar
+              src={image || undefined}
+              alt=''
+              sx={{
+                width: { xs: 52, sm: 72 },
+                height: { xs: 52, sm: 72 },
+                bgcolor: 'action.selected',
+                color: 'primary.main',
+                fontWeight: 600,
+              }}
+            >
+              {getInitials(`${account.firstName} ${account.lastName}`)}
+            </Avatar>
+          )}
           <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
             <Stack direction='row' sx={{ gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
               <Typography component='h1' variant='h5' sx={{ fontWeight: 600 }}>
@@ -140,7 +154,7 @@ const StudentViewHeader = ({ student, trophyOverview, image, isImageLoading, can
                 variant='h5'
                 sx={{ m: 0, mt: 1, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
               >
-                {value}
+                {isTrophyLoading ? <Skeleton width={36} sx={{ mx: 'auto' }} /> : value}
               </Typography>
             </Box>
           ))}

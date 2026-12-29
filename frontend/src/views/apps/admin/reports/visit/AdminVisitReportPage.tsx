@@ -124,8 +124,9 @@ const AdminVisitReportPage = () => {
         title='รายงานการเยี่ยมบ้าน'
         icon={<HomeHeart />}
         facts={[selectedDepartmentName]}
+        isLoading={isLoading}
         stats={
-          data.length > 0
+          isLoading || data.length > 0
             ? [
                 { label: 'ครูที่บันทึกแล้ว', value: teacherCounts.total, icon: <HumanMaleBoard />, color: 'primary' },
                 {

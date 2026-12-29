@@ -2,7 +2,7 @@ import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
-import CircularProgress from '@mui/material/CircularProgress';
+import Skeleton from '@mui/material/Skeleton';
 import Grid from '@mui/material/Grid';
 import CustomAvatar from '@/@core/components/mui/avatar';
 import { getInitials } from '@/@core/utils/get-initials';
@@ -60,7 +60,7 @@ const UserPhoto = ({ image, isLoading, fullName }: Omit<UserViewLeftProps, 'user
     );
   }
 
-  if (isLoading) return <CircularProgress size={120} />;
+  if (isLoading) return <Skeleton variant='rounded' width={120} height={120} sx={{ mb: 4 }} />;
 
   return (
     <CustomAvatar

@@ -3,6 +3,7 @@
 import type { useCheckInReport } from '@/hooks/features/check-in/useCheckInReport';
 
 import CheckInControls from './CheckInControls';
+import CheckInControlsSkeleton from './CheckInControlsSkeleton';
 import CheckInDataGrid from './CheckInDataGrid';
 
 interface CheckInFormProps {
@@ -21,25 +22,29 @@ const CheckInForm = ({ report }: CheckInFormProps) => {
 
   return (
     <>
-      <CheckInControls
-        classrooms={report.classrooms}
-        defaultClassroom={report.defaultClassroom}
-        currentStudentsCount={currentStudents.length}
-        checkedCount={checkedCount}
-        pendingCount={currentStudents.length - checkedCount}
-        loading={report.isSaving}
-        hasSavedCheckIn={hasSavedCheckIn}
-        developmentReset={
-          process.env.NODE_ENV === 'development'
-            ? { isResetting: report.isResetting, onReset: report.handleResetCheckIn }
-            : undefined
-        }
-        selectedDate={report.selectedDate}
-        onClassroomChange={report.handleSelectChange}
-        onDateChange={report.handleDateChange}
-        onClear={report.handleClearCheckIn}
-        onSaveCheckIn={report.handleSaveCheckIn}
-      />
+      {report.classroomLoading ? (
+        <CheckInControlsSkeleton />
+      ) : (
+        <CheckInControls
+          classrooms={report.classrooms}
+          defaultClassroom={report.defaultClassroom}
+          currentStudentsCount={currentStudents.length}
+          checkedCount={checkedCount}
+          pendingCount={currentStudents.length - checkedCount}
+          loading={report.isSaving}
+          hasSavedCheckIn={hasSavedCheckIn}
+          developmentReset={
+            process.env.NODE_ENV === 'development'
+              ? { isResetting: report.isResetting, onReset: report.handleResetCheckIn }
+              : undefined
+          }
+          selectedDate={report.selectedDate}
+          onClassroomChange={report.handleSelectChange}
+          onDateChange={report.handleDateChange}
+          onClear={report.handleClearCheckIn}
+          onSaveCheckIn={report.handleSaveCheckIn}
+        />
+      )}
 
       <CheckInDataGrid
         students={currentStudents}

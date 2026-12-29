@@ -1,4 +1,4 @@
-import { Box, Stack, Typography } from '@mui/material';
+import { Box, Skeleton, Stack, Typography } from '@mui/material';
 import DashboardWidget from '@/@core/components/dashboard/DashboardWidget';
 import WidgetHeader from '@/@core/components/dashboard/WidgetHeader';
 import { Trophy } from '@/@core/components/icon/lucide';
@@ -6,7 +6,14 @@ import CustomAvatar from '@/@core/components/mui/avatar';
 import type { GoodnessSummaryRow } from '@/hooks/queries/useGoodness';
 import { getGoodnessFullName } from '../goodness-summary.utils';
 
-const GoodnessLeaders = ({ leaders }: { leaders: GoodnessSummaryRow[] }) => (
+interface GoodnessLeadersProps {
+  leaders: GoodnessSummaryRow[];
+  isLoading?: boolean;
+}
+
+const LEADER_PLACEHOLDERS = [1, 2, 3];
+
+const GoodnessLeaders = ({ leaders, isLoading = false }: GoodnessLeadersProps) => (
   <DashboardWidget id='goodness-summary-leaders'>
     <WidgetHeader id='goodness-summary-leaders-title' icon={<Trophy />} title='คะแนนสูงสุด 3 อันดับแรก' />
     <Box
@@ -21,6 +28,17 @@ const GoodnessLeaders = ({ leaders }: { leaders: GoodnessSummaryRow[] }) => (
         gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' },
       }}
     >
+      {isLoading &&
+        LEADER_PLACEHOLDERS.map((rank) => (
+          <Stack key={rank} component='li' aria-hidden direction='row' sx={{ gap: 3, alignItems: 'center' }}>
+            <Skeleton variant='circular' width={44} height={44} sx={{ flexShrink: 0 }} />
+            <Box sx={{ flex: 1 }}>
+              <Skeleton variant='text' width='70%' />
+              <Skeleton variant='text' width='40%' />
+            </Box>
+            <Skeleton variant='text' width={64} height={32} />
+          </Stack>
+        ))}
       {leaders.map((row) => (
         <Stack key={row.studentKey} component='li' direction='row' sx={{ gap: 3, alignItems: 'center', minWidth: 0 }}>
           <CustomAvatar

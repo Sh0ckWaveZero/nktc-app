@@ -82,6 +82,7 @@ const StudentListPage = () => {
             id='student-list-header'
             title='รายชื่อนักเรียน'
             icon={<AccountSchool />}
+            isLoading={list.loadingStudent}
             stats={studentSummaryItems}
             actions={
               <ListAddButton id='add-student-button' component={Link} href='/apps/student/add'>
@@ -116,8 +117,8 @@ const StudentListPage = () => {
           />
           <Box id='student-list-data-grid'>
             <AppDataGrid
-              rows={students}
               fillHeight
+              rows={students}
               columns={columns}
               loading={list.loadingStudent}
               initialState={{

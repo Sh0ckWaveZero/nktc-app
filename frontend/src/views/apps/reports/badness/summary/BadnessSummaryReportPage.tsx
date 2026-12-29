@@ -159,8 +159,9 @@ const BadnessSummaryReportPage = () => {
               icon={<AlertCircle />}
               color='error'
               title='สรุปคะแนนความประพฤติ'
+              isLoading={loading && total === 0}
               stats={
-                total > 0
+                loading || total > 0
                   ? [
                       { label: 'นักเรียนที่มีบันทึก', value: total, icon: <AccountGroup />, color: 'primary' },
                       { label: 'บันทึกทั้งหมด', value: recordCount, icon: <ClipboardCheckOutline />, color: 'info' },
@@ -186,8 +187,8 @@ const BadnessSummaryReportPage = () => {
           </Grid>
           <Grid size={12}>
             <AppDataGrid
-              columns={columns}
               fillHeight
+              columns={columns}
               rows={rows}
               loading={loading}
               paginationMode='server'

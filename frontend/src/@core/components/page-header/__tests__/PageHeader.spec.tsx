@@ -121,4 +121,28 @@ describe('PageHeader', () => {
     );
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
+
+  it('hides facts and stat values while loading, then shows them', () => {
+    const header = (isLoading: boolean) => (
+      <ThemeProvider theme={specTheme}>
+        <PageHeader
+          title='รายชื่อนักเรียน'
+          icon={null}
+          isLoading={isLoading}
+          facts={['12 คน']}
+          stats={[{ label: 'ทั้งหมด', value: 34, icon: null, color: 'primary' }]}
+        />
+      </ThemeProvider>
+    );
+    const { rerender } = render(header(true));
+
+    expect(screen.getByText('ทั้งหมด')).toBeInTheDocument();
+    expect(screen.queryByText('12 คน')).not.toBeInTheDocument();
+    expect(screen.queryByText('34')).not.toBeInTheDocument();
+
+    rerender(header(false));
+
+    expect(screen.getByText('12 คน')).toBeInTheDocument();
+    expect(screen.getByText('34')).toBeInTheDocument();
+  });
 });

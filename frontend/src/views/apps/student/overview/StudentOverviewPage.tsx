@@ -33,7 +33,7 @@ const StudentOverviewPage = () => {
 
   const [trophyOverview, setTrophyOverview] = useState<any>(null);
 
-  const [teacherClassroom, setTeacherClassroom] = useState<any>([]);
+  const [teacherClassroom, setTeacherClassroom] = useState<any>(null);
   const fullName = user?.account?.title + '' + user?.account?.firstName + ' ' + user?.account?.lastName;
   const classroomName = user?.student?.classroom?.name;
 
@@ -151,7 +151,9 @@ const StudentOverviewPage = () => {
           fullName={fullName}
           image={image}
           isLoading={isLoading}
-          teacherClassroom={teacherClassroom}
+          isTrophyLoading={Boolean(studentId) && trophyOverview === null}
+          isAdvisorLoading={Boolean(classroomId) && teacherClassroom === null}
+          teacherClassroom={teacherClassroom ?? []}
           trophyOverview={trophyOverview}
           user={user}
         />

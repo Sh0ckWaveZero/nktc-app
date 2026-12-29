@@ -1,7 +1,7 @@
 import type { ChangeEvent } from 'react';
 import Box from '@mui/material/Box';
 import Button, { type ButtonProps } from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
+import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
 import { styled } from '@mui/material/styles';
 
@@ -38,7 +38,7 @@ const ProfilePhotoField = ({ src, isCompressing, onFileChange, onReset }: Profil
   return (
     <Box sx={{ display: 'flex', alignItems: 'center' }}>
       {isLoading || isCompressing ? (
-        <CircularProgress size={80} sx={{ mr: (theme) => theme.spacing(6.25) }} />
+        <Skeleton variant='rounded' width={120} height={120} sx={{ mr: 6.25, flexShrink: 0 }} />
       ) : (
         <ImgStyled src={image as string} alt='รูปโปรไฟล์' loading='lazy' />
       )}

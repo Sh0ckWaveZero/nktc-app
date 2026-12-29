@@ -68,6 +68,7 @@ export const useTeacherCollection = (options: TeacherCollectionOptions = {}) => 
     allTeacherCount: allStats.data?.total,
     activeTeacherCount: searchStats.data?.active,
     classroomAssignedCount: searchStats.data?.withClassrooms,
+    isLoadingStats: searchStats.isLoading,
     page: currentPage,
     pageSize,
     isLoading: pageQuery.isPending || pageQuery.isPlaceholderData,

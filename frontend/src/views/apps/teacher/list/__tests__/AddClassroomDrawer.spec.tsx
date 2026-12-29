@@ -67,7 +67,7 @@ describe('AddClassroomDrawer', () => {
     hoisted.isLoading = true;
     const { rerender } = renderDrawer([]);
 
-    expect(screen.getByRole('status')).toHaveTextContent('กำลังโหลดข้อมูล');
+    expect(screen.getByRole('status')).toHaveAccessibleName('กำลังโหลดข้อมูล');
 
     hoisted.classrooms = classrooms;
     hoisted.isLoading = false;

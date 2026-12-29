@@ -1,9 +1,11 @@
 'use client';
 
+import { Fragment } from 'react';
+
 import Alert from '@mui/material/Alert';
 import CardContent from '@mui/material/CardContent';
-import CircularProgress from '@mui/material/CircularProgress';
 import Divider from '@mui/material/Divider';
+import Skeleton from '@mui/material/Skeleton';
 
 import MfaSection from './components/MfaSection';
 import PasskeySection from './components/PasskeySection';
@@ -16,8 +18,15 @@ const AuthenticationMethods = () => {
 
   if (isSessionPending) {
     return (
-      <CardContent sx={{ display: 'flex', justifyContent: 'center' }}>
-        <CircularProgress aria-label='กำลังโหลดวิธีเข้าสู่ระบบ' />
+      <CardContent role='status' aria-busy='true' aria-label='กำลังโหลดวิธีเข้าสู่ระบบ'>
+        {['mfa', 'passkey'].map((method) => (
+          <Fragment key={method}>
+            <Divider sx={{ my: 4 }} />
+            <Skeleton variant='text' width='45%' height={32} />
+            <Skeleton variant='text' width='70%' />
+            <Skeleton variant='rounded' height={40} sx={{ mt: 3, maxWidth: 420 }} />
+          </Fragment>
+        ))}
       </CardContent>
     );
   }

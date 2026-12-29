@@ -6,12 +6,12 @@ import {
   Autocomplete,
   Box,
   Button,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   List,
   ListItem,
+  Skeleton,
   Typography,
 } from '@mui/material';
 
@@ -74,16 +74,9 @@ const ClassroomPromotionDialog = ({
             {promoteSource && (
               <Box>
                 {isLoadingPreview ? (
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1 }}>
-                    <CircularProgress size={16} />
-                    <Typography
-                      variant='body2'
-                      sx={{
-                        color: 'text.secondary',
-                      }}
-                    >
-                      กำลังโหลดรายชื่อ...
-                    </Typography>
+                  <Box role='status' aria-busy='true' aria-label='กำลังโหลดรายชื่อนักเรียน'>
+                    <Skeleton variant='text' width='45%' sx={{ mb: 1.5 }} />
+                    <Skeleton variant='rounded' height={180} />
                   </Box>
                 ) : promotePreview?.total === 0 ? (
                   <Alert severity='warning'>ไม่มีนักเรียนในห้องเรียนนี้ที่จะเลื่อนชั้นได้</Alert>

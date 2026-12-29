@@ -9,7 +9,8 @@ export interface SegmentOption<Value extends string> {
   value: Value;
   label: string;
   /** How many rows the option shows. */
-  count: number;
+  /** Left out while the number is still loading. */
+  count?: number;
 }
 
 interface SegmentedFilterProps<Value extends string> {
@@ -75,7 +76,7 @@ const SegmentedFilter = <Value extends string>({
   >
     {options.map((option) => (
       <ToggleButton key={option.value} id={`${id}-${option.value}`} value={option.value}>
-        {option.label} ({option.count})
+        {option.count === undefined ? option.label : `${option.label} (${option.count})`}
       </ToggleButton>
     ))}
   </ToggleButtonGroup>

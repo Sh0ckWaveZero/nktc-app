@@ -100,7 +100,7 @@ const StudentViewPage = ({ id }: StudentViewPageProps) => {
   const ability = useContext(AbilityContext);
   const { user: authUser } = useAuth();
   const { data: student, isLoading: isStudentLoading, isError: isStudentError } = useStudent(id);
-  const { data: trophyOverview } = useStudentTrophyOverview(id);
+  const { data: trophyOverview, isLoading: isTrophyLoading } = useStudentTrophyOverview(id);
   const { data: advisorsData = [] } = useStudentClassroomTeachers(student?.classroom?.classroomId ?? '');
   const avatarUrl = student?.user?.account?.avatar ?? '';
   const { image, isLoading: isImageLoading } = useImageQuery(avatarUrl);
@@ -165,6 +165,7 @@ const StudentViewPage = ({ id }: StudentViewPageProps) => {
         <StudentViewHeader
           student={student}
           trophyOverview={trophyOverview}
+          isTrophyLoading={isTrophyLoading}
           image={avatarUrl ? image : null}
           isImageLoading={isImageLoading}
           canEdit={canEdit}

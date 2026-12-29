@@ -2,11 +2,11 @@ import {
   Box,
   Button,
   ButtonProps,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   Grid,
+  Skeleton,
   Typography,
   styled,
 } from '@mui/material';
@@ -167,7 +167,7 @@ const DialogAddCard = (props: DialogAddCardProps) => {
             size={12}
           >
             {isLoading ? (
-              <CircularProgress size={80} />
+              <Skeleton variant='circular' width={80} height={80} />
             ) : image ? (
               <CustomAvatar src={image as string} sx={{ width: 80, height: 80 }} />
             ) : (

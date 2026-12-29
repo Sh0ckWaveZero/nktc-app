@@ -38,6 +38,12 @@ const renderHeader = (overrides: Partial<TableHeaderProps> = {}) => {
 };
 
 describe('VisitTableHeader', () => {
+  it('leaves the counts out while they are loading', () => {
+    renderHeader({ isLoading: true, statusCounts: { all: 0, pending: 0, recorded: 0 } });
+
+    expect(screen.queryByText(/\(0\)/)).not.toBeInTheDocument();
+  });
+
   it('should filter by the classroom picked from the menu', async () => {
     const { onClassroomChange } = renderHeader();
 

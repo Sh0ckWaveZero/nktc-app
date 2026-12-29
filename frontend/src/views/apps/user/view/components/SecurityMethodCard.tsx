@@ -2,6 +2,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
+import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
 
 import Icon from '@/@core/components/icon';
@@ -11,6 +12,7 @@ interface SecurityMethodCardProps {
   userId: string;
   title: string;
   status: string;
+  isLoading: boolean;
   resetLabel: string;
   canReset: boolean;
   isResetDisabled: boolean;
@@ -22,6 +24,7 @@ const SecurityMethodCard = ({
   userId,
   title,
   status,
+  isLoading,
   resetLabel,
   canReset,
   isResetDisabled,
@@ -34,7 +37,7 @@ const SecurityMethodCard = ({
       <Box>
         <Typography variant='h6'>{title}</Typography>
         <Typography id={`user-security-${method}-status-${userId}`} variant='body2'>
-          {status}
+          {isLoading ? <Skeleton width={110} /> : status}
         </Typography>
       </Box>
       {canReset && (

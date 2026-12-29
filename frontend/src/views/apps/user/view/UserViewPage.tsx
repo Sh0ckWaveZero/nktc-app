@@ -10,6 +10,7 @@ import Icon from '@/@core/components/icon';
 import { useUser } from '@/hooks/queries';
 import useImageQuery from '@/hooks/useImageQuery';
 import UserSecuritySection from './components/UserSecuritySection';
+import UserViewSkeleton from './components/UserViewSkeleton';
 import UserViewLeft from './UserViewLeft';
 
 interface UserViewPageProps {
@@ -42,17 +43,7 @@ const UserViewPage = ({ id }: UserViewPageProps) => {
   }
 
   if (isLoading || !userData) {
-    return (
-      <Grid container spacing={6}>
-        <Grid size={12}>
-          <Card>
-            <CardContent>
-              <Typography variant='h6'>กำลังโหลดข้อมูล...</Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-    );
+    return <UserViewSkeleton />;
   }
 
   // Format full name

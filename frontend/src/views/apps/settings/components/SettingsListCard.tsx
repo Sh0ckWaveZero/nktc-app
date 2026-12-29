@@ -48,6 +48,7 @@ const SettingsListCard = ({
         id={`${entity.key}-list-header`}
         title={`จัดการ${entity.fullLabel}`}
         icon={ENTITY_ICONS[entity.key]}
+        isLoading={loading && totalCount === 0}
         facts={[`${totalCount} รายการ`]}
         actions={
           <ListAddButton id={`add-${entity.key}-button`} onClick={onAdd}>

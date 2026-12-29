@@ -13,6 +13,7 @@ import { useSearchParams } from 'next/navigation';
 import { lazy, SyntheticEvent, useState } from 'react';
 import { AppTextField } from '@/@core/components/form';
 import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
 import List from '@mui/material/List';
 import TabList from '@mui/lab/TabList';
 import TabPanel from '@mui/lab/TabPanel';
@@ -23,7 +24,7 @@ import TabAccount from '@/views/pages/account-settings/TabAccount';
 import TabSecurity from '@/views/pages/account-settings/TabSecurity';
 import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
-import FallbackSpinner from '@/@core/components/spinner';
+import FormSkeleton from '@/@core/components/skeleton/form-skeleton';
 import { isEmpty } from '@/@core/utils/utils';
 import React from 'react';
 import NextLink from 'next/link';
@@ -44,11 +45,17 @@ type SectionId = (typeof SECTIONS)[number]['id'];
 
 const getSectionHref = (id: SectionId) => `/pages/account-settings?tab=${id}`;
 
+const SectionSkeleton = () => (
+  <CardContent>
+    <FormSkeleton id='account-settings-skeleton' label='กำลังโหลดข้อมูลบัญชี' hasPhoto />
+  </CardContent>
+);
+
 const AccountSection = () => {
   const auth = useAuth();
   const { isTeacher } = useRole();
 
-  if (isEmpty(auth?.user)) return <FallbackSpinner />;
+  if (isEmpty(auth?.user)) return <SectionSkeleton />;
 
   return isTeacher ? <TabTeacherAccount /> : <TabAccount />;
 };
@@ -108,7 +115,7 @@ const AccountSettings = () => {
       </Grid>
       <Grid size={{ xs: 12, md: 8, lg: 9 }}>
         <Card>
-          <Suspense fallback={<FallbackSpinner />}>{SECTION_CONTENT[activeId]}</Suspense>
+          <Suspense fallback={<SectionSkeleton />}>{SECTION_CONTENT[activeId]}</Suspense>
         </Card>
       </Grid>
     </Grid>
@@ -117,7 +124,13 @@ const AccountSettings = () => {
 
 /** The active section comes from the URL, which Next only knows in the browser, hence the boundary. */
 const AccountSettingsPage = () => (
-  <Suspense fallback={<FallbackSpinner />}>
+  <Suspense
+    fallback={
+      <Card>
+        <SectionSkeleton />
+      </Card>
+    }
+  >
     <AccountSettings />
   </Suspense>
 );

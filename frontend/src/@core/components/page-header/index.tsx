@@ -7,6 +7,7 @@ import Link from 'next/link';
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
+import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
@@ -19,6 +20,7 @@ export interface PageStat {
   value: number | string;
   icon: ReactNode;
   color: ThemeColor;
+  isLoading?: boolean;
 }
 
 export interface PageBreadcrumbItem {
@@ -54,6 +56,8 @@ interface PageHeaderBaseProps {
   /** ปุ่มของหน้า อยู่ขวาบนจอกว้าง และเต็มความกว้างบนมือถือ */
   actions?: ReactNode;
   stats?: PageStat[];
+  /** แสดงโครงแทนข้อมูลย่อและตัวเลขสถิติ เพื่อไม่ให้เห็นเลข 0 ก่อนข้อมูลมา */
+  isLoading?: boolean;
 }
 
 interface PageHeaderIconProps extends PageHeaderBaseProps {
@@ -80,6 +84,7 @@ const PageHeader = ({
   facts = [],
   actions,
   stats = [],
+  isLoading = false,
 }: PageHeaderProps) => {
   const visibleFacts = facts.filter((fact): fact is string => Boolean(fact));
 
@@ -160,7 +165,12 @@ const PageHeader = ({
               <StatusBadge id={id ? `${id}-status` : undefined} label={chip.label} tone={chip.color ?? 'default'} />
             )}
           </Stack>
-          {visibleFacts.length > 0 && (
+          {isLoading && facts.length > 0 && (
+            <Typography variant='body2' component='div' aria-hidden>
+              <Skeleton width={180} sx={{ maxWidth: '100%' }} />
+            </Typography>
+          )}
+          {!isLoading && visibleFacts.length > 0 && (
             <Stack direction='row' useFlexGap sx={{ flexWrap: 'wrap', columnGap: 4 }}>
               {visibleFacts.map((fact) => (
                 <Typography key={fact} variant='body2'>
@@ -198,7 +208,7 @@ const PageHeader = ({
           }}
         >
           {stats.map((stat) => (
-            <StatItem key={stat.label} {...stat} />
+            <StatItem key={stat.label} {...stat} isLoading={isLoading || stat.isLoading} />
           ))}
         </Card>
       )}

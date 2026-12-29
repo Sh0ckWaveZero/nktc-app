@@ -121,6 +121,7 @@ import { unwrapResponse } from './utils';
 
 - **App bar titles** For nested menu routes, show only the selected child menu label (e.g. `รายชื่อนักเรียน`). Omit the parent menu name, separators, and enclosing parentheses.
 - **UI text** Do not use the middle dot (U+00B7) as a separator. Use spacing, layout, or natural wording to distinguish related information.
+- **Loading states** Show a `Skeleton` in the shape of the final content, never a spinner or a "กำลังโหลด" text. Pass `loading` to `AppDataGrid` and `isLoading` to `PageHeader` so counts do not show 0 before the data arrives. Use `FormSkeleton` for forms. Give a skeleton block `role='status'` and a Thai `aria-label`. Keep spinners for buttons and file processing.
 - **Page tables** Pass `fillHeight` to the main `AppDataGrid` of a page. The rows then scroll inside the table while the filters, header, and pager stay on the screen. Do not add `autoHeight` or a fixed `minHeight`. Leave `fillHeight` out of tables in dialogs, forms, dashboards, and pages with several sections.
 - **Status badges** Use the shared `StatusBadge` from `@/@core/components/dashboard/StatusBadge` for all status labels. Set `tone` and `label` for the standard soft background and icon. Use `compact` for tight spaces and `icon` for a domain-specific symbol. Make shared visual changes in this component only. Keep interactive chips, filters, and notification counters separate.
 

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo } from 'react';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/hooks/useAuth';
 import {
@@ -127,8 +127,8 @@ export const useCheckInReport = (): UseCheckInReportReturn => {
     date: checkInDate,
   });
 
-  // Initialize classroom data from query
-  useEffect(() => {
+  // Layout effect: the classrooms are in place before the paint, so "no classroom" never flashes after loading.
+  useLayoutEffect(() => {
     if (classroomLoading) return;
 
     if (classroomError) {

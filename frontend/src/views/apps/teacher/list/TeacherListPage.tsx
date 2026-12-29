@@ -54,13 +54,28 @@ const TeacherListPage = () => {
   });
   const resetTeacherName = securityReset.resetTarget ? getFullName(securityReset.resetTarget.account) : '';
 
+  const isTotalLoading = list.isLoadingTeachers && totalCount === 0;
+  const { isLoadingStats } = list;
+
   const teacherSummaryItems = useMemo<PageStat[]>(
     () => [
-      { label: 'ทั้งหมด', value: totalCount, icon: <AccountGroup />, color: 'primary' },
-      { label: 'เปิดใช้งาน', value: activeTeacherCount ?? '...', icon: <AccountCheck />, color: 'success' },
-      { label: 'มีห้องที่ปรึกษา', value: classroomAssignedCount ?? '...', icon: <GoogleClassroom />, color: 'info' },
+      { label: 'ทั้งหมด', value: totalCount, icon: <AccountGroup />, color: 'primary', isLoading: isTotalLoading },
+      {
+        label: 'เปิดใช้งาน',
+        value: activeTeacherCount ?? '-',
+        icon: <AccountCheck />,
+        color: 'success',
+        isLoading: isLoadingStats,
+      },
+      {
+        label: 'มีห้องที่ปรึกษา',
+        value: classroomAssignedCount ?? '-',
+        icon: <GoogleClassroom />,
+        color: 'info',
+        isLoading: isLoadingStats,
+      },
     ],
-    [activeTeacherCount, classroomAssignedCount, totalCount],
+    [activeTeacherCount, classroomAssignedCount, isLoadingStats, isTotalLoading, totalCount],
   );
 
   return (

@@ -6,6 +6,7 @@ import { ACTIVITY_TYPES } from '../../activity-types';
 import CheckInControls from '../../check-in/components/CheckInControls';
 import { formatThaiFullDate } from '../../utils/format-thai-full-date';
 import { useActivityCheckInEntry } from '../hooks/useActivityCheckInEntry';
+import CheckInControlsSkeleton from '../../check-in/components/CheckInControlsSkeleton';
 import ActivityCheckInDataGrid from './ActivityCheckInDataGrid';
 import { ClipboardCheckOutline } from '@/@core/components/icon/lucide';
 
@@ -23,15 +24,12 @@ const ActivityCheckInEntry = () => {
             id='activity-checkin-header'
             title='เช็คชื่อกิจกรรม'
             icon={<ClipboardCheckOutline />}
+            isLoading={isLoading && classrooms.length === 0}
             facts={[`ชั้น ${classroom?.name || 'ไม่ระบุ'}`, `${students.length} คน`, formatThaiFullDate(entry.entryDate)]}
           />
         </Grid>
         <Grid size={12}>
-          {isLoading && students.length === 0 && (
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4 }}>
-              <Typography>กำลังโหลดข้อมูล...</Typography>
-            </Box>
-          )}
+          {isLoading && classrooms.length === 0 && <CheckInControlsSkeleton />}
 
           {!isLoading && classrooms.length === 0 && (
             <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4 }}>

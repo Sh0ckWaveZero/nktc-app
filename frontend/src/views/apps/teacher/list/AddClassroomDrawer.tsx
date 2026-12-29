@@ -7,7 +7,7 @@ import {
   Box,
   Autocomplete,
   Checkbox,
-  CircularProgress,
+  Skeleton,
   Button,
   DialogActions,
   DialogContent,
@@ -32,12 +32,16 @@ const LoadingFallback = memo(() => (
   <Box
     id='classroom-loading-fallback'
     role='status'
-    sx={{ p: { xs: 3, sm: 4 }, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 160 }}
+    aria-busy='true'
+    aria-label='กำลังโหลดข้อมูล'
+    sx={{ p: { xs: 3, sm: 4 }, minHeight: 160 }}
   >
-    <CircularProgress id='classroom-loading-spinner' aria-label='กำลังโหลดข้อมูล' />
-    <Typography id='classroom-loading-text' sx={{ ml: 2 }}>
-      กำลังโหลดข้อมูล...
-    </Typography>
+    <Skeleton variant='text' width='35%' />
+    <Skeleton variant='rounded' height={56} />
+    <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 4 }}>
+      <Skeleton variant='rounded' width={80} height={38} />
+      <Skeleton variant='rounded' width={96} height={38} />
+    </Box>
   </Box>
 ));
 

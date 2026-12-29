@@ -40,6 +40,7 @@ const VisitListPage = () => {
           id='visit-list-header'
           title='เยี่ยมบ้านนักเรียน'
           icon={<HomeHeart />}
+          isLoading={isGridLoading}
           facts={[
             isTeacher && hasAdvisorClassrooms && `บันทึกแล้ว ${visitProgress.recorded} จาก ${visitProgress.total} คน`,
           ]}

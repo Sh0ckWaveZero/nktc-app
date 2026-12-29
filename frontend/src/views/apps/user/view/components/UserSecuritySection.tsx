@@ -28,7 +28,8 @@ const UserSecuritySection = ({ userId }: { userId: string }) => {
         method='mfa'
         userId={userId}
         title='การยืนยันตัวตนสองขั้นตอน (MFA)'
-        status={isLoading ? 'กำลังโหลด...' : getMfaStatus(security)}
+        status={getMfaStatus(security)}
+        isLoading={isLoading}
         resetLabel='รีเซ็ต MFA'
         canReset={isAdmin}
         isResetDisabled={!security?.twoFactorEnabled || isResettingMfa}
@@ -38,7 +39,8 @@ const UserSecuritySection = ({ userId }: { userId: string }) => {
         method='passkey'
         userId={userId}
         title='Passkey'
-        status={isLoading ? 'กำลังโหลด...' : passkeyStatus}
+        status={passkeyStatus}
+        isLoading={isLoading}
         resetLabel='รีเซ็ต Passkey'
         canReset={isAdmin}
         isResetDisabled={!security?.passkeyCount || isResettingPasskey}

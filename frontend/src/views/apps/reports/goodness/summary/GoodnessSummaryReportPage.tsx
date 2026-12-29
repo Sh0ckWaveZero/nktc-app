@@ -76,7 +76,10 @@ const GoodnessSummaryReportPage = () => {
     [paginationModel.page, paginationModel.pageSize],
   );
   // หน้าแรกใช้ cache เดียวกับตาราง จึงมีผู้นำอันดับให้แสดงทุกหน้าโดยไม่ยิง request เพิ่ม
-  const { data: firstPage } = useGoodnessSummary({ skip: 0, take: paginationModel.pageSize });
+  const { data: firstPage, isLoading: isLeadersLoading } = useGoodnessSummary({
+    skip: 0,
+    take: paginationModel.pageSize,
+  });
   const { data, isFetching, error } = useGoodnessSummary(summaryParams);
   const total = data?.total ?? 0;
   const leaders = firstPage?.rows.slice(0, LEADER_COUNT) ?? [];
@@ -214,6 +217,7 @@ const GoodnessSummaryReportPage = () => {
               icon={<Trophy />}
               color='success'
               title='ลำดับคะแนนความดี'
+              isLoading={isLeadersLoading}
               facts={[total > 0 && `นักเรียนที่มีบันทึกความดี ${total.toLocaleString('th-TH')} คน`]}
               actions={
                 isAdmin && (
@@ -231,18 +235,18 @@ const GoodnessSummaryReportPage = () => {
               }
             />
           </Grid>
-          {leaders.length > 0 && (
+          {(isLeadersLoading || leaders.length > 0) && (
             <Grid size={12}>
-              <GoodnessLeaders leaders={leaders} />
+              <GoodnessLeaders leaders={leaders} isLoading={isLeadersLoading} />
             </Grid>
           )}
           <Grid size={12}>
             <AppDataGrid
+              fillHeight
               columns={columns}
               rows={data?.rows ?? EMPTY_SUMMARY_ROWS}
               getRowId={getRowId}
               loading={isFetching}
-              fillHeight
               slots={DATA_GRID_SLOTS}
               paginationMode='server'
               paginationModel={paginationModel}

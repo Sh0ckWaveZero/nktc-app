@@ -1,6 +1,6 @@
 'use client';
 
-import FallbackSpinner from '@/@core/components/spinner';
+import FormSkeleton from '@/@core/components/skeleton/form-skeleton';
 import PageHeader from '@/@core/components/page-header';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -145,11 +145,14 @@ const StudentEditPage = ({ id }: StudentEditPageProps) => {
 
   if (isLoading) {
     return (
-      <Card>
-        <CardContent sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400 }}>
-          <FallbackSpinner compact />
-        </CardContent>
-      </Card>
+      <Stack sx={{ gap: { xs: 4, md: 6 } }}>
+        <PageHeader title='แก้ไขข้อมูลนักเรียน' icon={<AccountEdit />} />
+        <Card>
+          <CardContent>
+            <FormSkeleton id='student-edit-skeleton' label='กำลังโหลดข้อมูลนักเรียน' fieldCount={10} hasPhoto />
+          </CardContent>
+        </Card>
+      </Stack>
     );
   }
 

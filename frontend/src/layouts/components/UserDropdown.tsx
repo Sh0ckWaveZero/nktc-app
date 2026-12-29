@@ -1,7 +1,7 @@
 'use client';
 
 import React, { SyntheticEvent, useState } from 'react';
-import { CircularProgress, IconButton, useMediaQuery } from '@mui/material';
+import { IconButton, Skeleton, useMediaQuery } from '@mui/material';
 import Box from '@mui/material/Box';
 import CustomAvatar from '@/@core/components/mui/avatar';
 import Divider from '@mui/material/Divider';
@@ -121,7 +121,7 @@ const UserAvatar = ({ avatar, name }: Pick<UserSummary, 'avatar' | 'name'>) => {
   }
 
   return isLoading ? (
-    <CircularProgress size={40} />
+    <Skeleton variant='circular' width={40} height={40} sx={{ flexShrink: 0 }} />
   ) : (
     <CustomAvatar src={image as string} sx={{ width: 40, height: 40 }} />
   );

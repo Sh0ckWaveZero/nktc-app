@@ -45,6 +45,7 @@ const VisitListTable = ({
         selectedClassroomIds={selectedClassroomIds}
         searchValue={searchValue}
         statusCounts={statusCounts}
+        isLoading={isGridLoading}
         visitStatusFilter={visitStatusFilter}
         onClassroomChange={onClassroomChange}
         onSearchChange={onSearchChange}

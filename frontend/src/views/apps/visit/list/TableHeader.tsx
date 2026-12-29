@@ -15,6 +15,7 @@ interface TableHeaderProps {
   selectedClassroomIds: string[];
   searchValue: string;
   statusCounts: Record<VisitStatusFilter, number>;
+  isLoading?: boolean;
   visitStatusFilter: VisitStatusFilter;
   onClassroomChange: (value: string[]) => void;
   onSearchChange: (value: string) => void;
@@ -33,6 +34,7 @@ const TableHeader = memo(
     selectedClassroomIds,
     searchValue,
     statusCounts,
+    isLoading = false,
     visitStatusFilter,
     onClassroomChange,
     onSearchChange,
@@ -49,7 +51,10 @@ const TableHeader = memo(
         <SegmentedFilter
           id='visit-status-filter'
           label='สถานะบันทึก'
-          options={STATUS_LABELS.map((option) => ({ ...option, count: statusCounts[option.value] }))}
+          options={STATUS_LABELS.map((option) => ({
+            ...option,
+            count: isLoading ? undefined : statusCounts[option.value],
+          }))}
           value={visitStatusFilter}
           onChange={onVisitStatusChange}
           sx={{ mb: 3 }}
