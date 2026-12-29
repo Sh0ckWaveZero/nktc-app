@@ -158,6 +158,7 @@ export abstract class BadnessService {
         studentMap.set(key, {
           id: record.studentId,
           studentId: record.studentId,
+          studentKey: record.studentKey,
           fullName: `${title}${firstName} ${lastName}`.trim(),
           name: name,
           badnessScore: 0,
