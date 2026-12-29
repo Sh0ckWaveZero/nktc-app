@@ -23,10 +23,20 @@ export interface ResetPasswordByAdminRequest {
   newPassword: string;
 }
 
+export type AuditLogType = 'login' | 'other';
+
 export interface AuditLogParams {
-  userName: string;
+  /** null คือของทุกคน ซึ่ง backend ให้เฉพาะผู้ดูแลระบบ */
+  userName: string | null;
+  /** ชื่อหรือชื่อผู้ใช้ของคนที่ทำรายการ ใช้กับประวัติของทุกคน */
+  actor?: string;
   skip?: number;
   take?: number;
+  type?: AuditLogType;
+  /** วันตามเวลาไทย รูปแบบ YYYY-MM-DD */
+  date?: string;
+  /** ชื่อหรือรหัสที่อยู่ในรายละเอียด */
+  q?: string;
 }
 
 export interface AuditLog {
@@ -44,6 +54,8 @@ export interface AuditLog {
   createdAt: Date;
   createdBy: string;
   userId?: string;
+  /** มีเฉพาะประวัติของทุกคน และเป็น null เมื่อผู้ใช้ถูกลบไปแล้ว */
+  actor?: { username: string; name: string | null; role: string | null } | null;
 }
 
 /** Backend ส่งกลับเป็น plain array หรือ object { data, total } */

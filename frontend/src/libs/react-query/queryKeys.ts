@@ -171,8 +171,10 @@ export const userKeys = {
   detail: (id: string) => [...userKeys.details(), id] as const,
   current: () => [...userKeys.all, 'current'] as const,
   security: (id: string) => [...userKeys.detail(id), 'security'] as const,
-  auditLogs: (userName: string, skip?: number, take?: number) =>
-    [...userKeys.all, 'audit-logs', userName, { skip, take }] as const,
+  auditLogs: (
+    userName: string | null,
+    params: { skip?: number; take?: number; type?: string; date?: string; q?: string; actor?: string } = {},
+  ) => [...userKeys.all, 'audit-logs', userName, params] as const,
 };
 
 /**

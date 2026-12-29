@@ -36,6 +36,8 @@ export interface CardLayout {
   trailing?: string;
   /** Always in reach on the card, side by side under the title, for controls a page is worked with */
   inline?: string[];
+  /** Runs on tap in place of the side panel, for a page with its own detail dialog */
+  onOpenRow?: (id: GridRowId) => void;
 }
 
 const frameSx = {
@@ -296,6 +298,8 @@ const RowCard = ({ id, row, titleId, layout, selection, onOpen }: RowCardProps) 
             color: 'text.primary',
             // A name cell with an avatar: line the subtitle up with the name, not with the picture
             '&:has(.MuiAvatar-root) + *': { paddingInlineStart: '59px' },
+            // The same for a 36px icon tile
+            '&:has(.MuiAvatar-rounded) + *': { paddingInlineStart: '48px' },
           }}
         >
           {renderCell(title, row, id)}
@@ -453,6 +457,7 @@ const DataGridCards = ({ card, ...props }: DataGridProps & { card?: CardLayout }
               layout={layout}
               selection={selection}
               onOpen={() => {
+                if (card?.onOpenRow) return card.onOpenRow(id);
                 setOpenId(id);
                 setIsPanelOpen(true);
               }}

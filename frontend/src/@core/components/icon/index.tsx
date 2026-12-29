@@ -26,6 +26,7 @@ import {
   Globe,
   GoogleClassroom,
   HelpCircleOutline,
+  History,
   HomeHeart,
   HomeOutline,
   Inbox,
@@ -80,6 +81,7 @@ const ICONS = {
   'mdi:magnify': Magnify,
   'mdi:shield-check-outline': ShieldCheckOutline,
   'mdi:two-factor-authentication': ShieldCheckOutline,
+  'mdi:history': History,
   'pepicons-pop:flag': FlagOutline,
   'tabler:arrow-up': ArrowUp,
   'tabler:building-community': BuildingCommunity,
@@ -104,11 +106,12 @@ interface IconProps extends Omit<SvgIconProps, 'fontSize'> {
 }
 
 const IconifyIcon = ({ icon, fontSize = '1.5rem', sx, ...rest }: IconProps) => {
-  const IconComponent = typeof icon === 'string'
-    ? ICONS[icon as keyof typeof ICONS] ?? HelpCircleOutline
-    : icon && (typeof icon === 'function' || typeof icon === 'object')
-      ? icon
-      : HelpCircleOutline;
+  const IconComponent =
+    typeof icon === 'string'
+      ? (ICONS[icon as keyof typeof ICONS] ?? HelpCircleOutline)
+      : icon && (typeof icon === 'function' || typeof icon === 'object')
+        ? icon
+        : HelpCircleOutline;
 
   return <IconComponent fontSize={fontSize} sx={sx} {...rest} />;
 };

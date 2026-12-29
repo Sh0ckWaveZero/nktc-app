@@ -80,6 +80,15 @@ describe('AppDataGrid on a narrow screen', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('hands the tap to a page that has its own detail dialog', () => {
+    const onOpenRow = vi.fn();
+    renderGrid({ card: { onOpenRow } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'นักเรียน 3' }));
+    expect(onOpenRow).toHaveBeenCalledWith(3);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('pages through the rest of the rows', () => {
     renderGrid();
     expect(screen.queryByText('นักเรียน 11')).not.toBeInTheDocument();

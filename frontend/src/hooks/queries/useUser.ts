@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import httpClient from '@/@core/utils/http';
 import { authConfig } from '@/configs/auth';
 import { queryKeys } from '@/libs/react-query/queryKeys';
@@ -28,25 +28,31 @@ export const useUserById = (userId: string, enabled = true) => {
 };
 
 /**
- * Hook to fetch audit logs for a user
+ * Hook to fetch audit logs for a user, or for everyone when userName is null
  * Server-side paginated with skip/take
  * รองรับทั้ง plain array และ { data, total } จาก backend
  */
-export const useAuditLogs = (params: AuditLogParams) => {
+export const useAuditLogs = ({ userName, skip = 0, take = 10, type, date, q, actor }: AuditLogParams) => {
+  const url =
+    userName === null
+      ? authConfig.auditLogEndpoint
+      : `${authConfig.userEndpoint}/audit-logs/${encodeURIComponent(userName)}`;
+
   return useQuery({
-    queryKey: queryKeys.users.auditLogs(params.userName, params.skip, params.take),
+    queryKey: queryKeys.users.auditLogs(userName, { skip, take, type, date, q, actor }),
     queryFn: async () => {
-      const { data } = await httpClient.get(
-        `${authConfig.userEndpoint}/audit-logs/${params.userName}?skip=${params.skip || 0}&take=${params.take || 10}`,
-      );
+      const { data } = await httpClient.get(url, {
+        params: { skip, take, type, date, q, actor },
+      });
       // normalize: backend อาจส่ง plain array หรือ { data, total }
       if (Array.isArray(data)) {
         return { data, total: data.length } as { data: AuditLog[]; total: number };
       }
       return data as { data: AuditLog[]; total: number };
     },
-    enabled: !!params.userName,
-    staleTime: 60 * 1000, // 1 minute
+    enabled: userName !== '',
+    placeholderData: keepPreviousData,
+    staleTime: 0, // a change made a moment ago must be listed
   });
 };
 

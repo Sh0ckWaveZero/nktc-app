@@ -323,6 +323,7 @@ const navigation = (): VerticalNavItemsType => {
         { title: 'Branding', icon: 'tabler:palette', path: '/apps/settings/branding', action: 'manage', subject: 'settings-branding-page' },
       ],
     },
+    { title: 'ประวัติทั้งระบบ', icon: 'mdi:history', path: '/apps/settings/activity-log', action: 'read', subject: 'system-history-page' },
     { title: 'ความปลอดภัยของข้อมูล', icon: 'mdi:shield-check-outline', path: '/pages/security', action: 'read', subject: 'security-page' },
   ];
 };
