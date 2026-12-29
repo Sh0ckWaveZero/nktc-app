@@ -49,7 +49,14 @@ const AppearancePreview = () => (
     </Stack>
     <Stack sx={{ flex: 1, minWidth: 0, gap: 3, p: 3 }}>
       <Stack
-        sx={{ gap: 4, p: 4, borderRadius: SHAPE_TOKENS.surface, backgroundColor: 'background.paper', boxShadow: 6 }}
+        sx={{
+          gap: 4,
+          p: 4,
+          borderRadius: SHAPE_TOKENS.surface,
+          backgroundColor: 'background.paper',
+          border: 1,
+          borderColor: 'divider',
+        }}
       >
         <Stack direction='row' useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center', gap: 3 }}>
           <Box sx={{ flex: 1 }}>

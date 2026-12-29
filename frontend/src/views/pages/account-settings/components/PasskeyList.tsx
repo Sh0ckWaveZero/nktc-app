@@ -42,13 +42,13 @@ const PasskeyList = ({ passkeys, pendingDeleteId, isBusy, onPendingDeleteChange,
         <ListItem
           key={passkey.id}
           disableGutters
-          sx={(theme) => ({
+          sx={{
             display: 'flex',
             alignItems: 'center',
             gap: { xs: 1.25, sm: 2 },
             py: 1.5,
-            borderBottom: index === passkeys.length - 1 ? 'none' : `1px solid ${theme.palette.divider}`,
-          })}
+            borderBottom: index === passkeys.length - 1 ? 'none' : '1px solid var(--settings-divider)',
+          }}
         >
           <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography noWrap variant='subtitle2'>

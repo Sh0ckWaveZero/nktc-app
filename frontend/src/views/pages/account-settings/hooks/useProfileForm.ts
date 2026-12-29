@@ -14,7 +14,7 @@ import { useClassroomStore, useDepartmentStore } from '@/store/index';
 import { useTeacherStore } from '@/store/apps/teacher';
 import { generateErrorMessages } from '@/utils/event';
 
-const DEFAULT_AVATAR = '/images/avatars/1.png';
+import { DEFAULT_AVATAR } from '../constants';
 
 const profileSchema = z.object({
   title: z.string().min(1, 'กรุณาเลือกคำนำหน้าชื่อ'),

@@ -11,6 +11,7 @@ import themeConfig from '@/configs/themeConfig';
 const Button = (theme: Theme) => {
   return {
     MuiButton: {
+      defaultProps: { disableElevation: true },
       styleOverrides: {
         root: {
           fontWeight: FONT_WEIGHTS.medium,
@@ -35,7 +36,7 @@ const Button = (theme: Theme) => {
           ],
         },
         contained: {
-          boxShadow: theme.shadows[3],
+          boxShadow: 'none',
           padding: `${theme.spacing(1, 3)}`,
           minHeight: CONTROL_DENSITY.button.regular,
         },

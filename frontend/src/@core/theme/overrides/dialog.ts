@@ -1,9 +1,6 @@
 // ** MUI Imports
 import { Theme } from '@mui/material/styles';
 
-// ** Theme Type Import
-import { Skin } from '@/@core/layouts/types';
-
 // ** Util Import
 import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
 import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
@@ -45,7 +42,7 @@ const labelAbove = (theme: Theme) => ({
   },
 });
 
-const Dialog = (theme: Theme, skin: Skin) => {
+const Dialog = (theme: Theme) => {
   return {
     MuiDialog: {
       styleOverrides: {
@@ -53,7 +50,7 @@ const Dialog = (theme: Theme, skin: Skin) => {
           '& > .MuiBackdrop-root': dialogBackdrop(theme),
         },
         paper: {
-          boxShadow: theme.shadows[skin === 'bordered' ? 0 : 6],
+          boxShadow: 'none',
           border: `1px solid ${theme.palette.divider}`,
           // A form wraps the content and the buttons, so it has to pass the height limit on for the content to scroll
           '& > form': { display: 'flex', flexDirection: 'column', minHeight: 0 },

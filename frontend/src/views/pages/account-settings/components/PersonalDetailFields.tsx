@@ -1,6 +1,7 @@
 import type { SyntheticEvent } from 'react';
 import Autocomplete from '@mui/material/Autocomplete';
-import FormControl from '@mui/material/FormControl';
+import SettingsField from './settings-field';
+import SettingsTextField from './settings-text-field';
 import Grid from '@mui/material/Grid';
 import { Controller, type Control } from 'react-hook-form';
 import { AppTextField } from '@/@core/components/form';
@@ -35,7 +36,7 @@ const PersonalDetailFields = ({
         name='idCard'
         control={control}
         render={({ field: { value, onChange } }) => (
-          <AppTextField
+          <SettingsTextField
             value={value}
             onChange={onChange}
             type={'number'}
@@ -47,50 +48,51 @@ const PersonalDetailFields = ({
       />
     </Grid>
     <Grid size={{ xs: 12, sm: 6 }}>
-      <Autocomplete
-        id={classroomFieldId}
-        multiple
-        limitTags={15}
-        value={selectedClassrooms}
-        options={classroomOptions}
-        loading={isLoadingClassrooms}
-        onChange={onClassroomChange}
-        getOptionLabel={(option) => option?.name ?? ''}
-        isOptionEqualToValue={(option, value) => option.id === value.id}
-        renderOption={({ key: _key, ...optionProps }, option) => (
-          <li key={option.id} {...optionProps}>
-            {option.name}
-          </li>
-        )}
-        renderInput={(params) => (
-          <AppTextField {...params} id={classroomInputId ?? params.id} label='ครูที่ปรึกษาระดับชั้น' placeholder='เลือกห้องเรียน' shrinkLabel />
-        )}
-        slotProps={{ paper: { sx: { maxHeight: 200 } } }}
-        groupBy={(option) => option.department?.name ?? ''}
-        noOptionsText='ไม่พบข้อมูล'
-      />
+      <SettingsField id={classroomInputId ?? classroomFieldId} label='ครูที่ปรึกษาระดับชั้น'>
+        <Autocomplete
+          size='small'
+          id={classroomInputId ?? classroomFieldId}
+          multiple
+          limitTags={15}
+          value={selectedClassrooms}
+          options={classroomOptions}
+          loading={isLoadingClassrooms}
+          onChange={onClassroomChange}
+          getOptionLabel={(option) => option?.name ?? ''}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          renderOption={({ key: _key, ...optionProps }, option) => (
+            <li key={option.id} {...optionProps}>
+              {option.name}
+            </li>
+          )}
+          renderInput={(params) => <AppTextField {...params} placeholder='เลือกห้องเรียน' />}
+          slotProps={{ paper: { sx: { maxHeight: 200 } } }}
+          groupBy={(option) => option.department?.name ?? ''}
+          noOptionsText='ไม่พบข้อมูล'
+        />
+      </SettingsField>
     </Grid>
     <Grid size={{ xs: 12, sm: 6 }}>
-      <FormControl fullWidth>
+      <SettingsField id='birthDate' label='วันเกิด'>
         <Controller
           name='birthDate'
           control={control}
           render={({ field: { value, onChange } }) => (
             <ThaiDatePicker
-              label='วันเกิด'
+              label=''
               value={value}
               onChange={onChange}
               format='dd/MM/yyyy'
               maxDate={MAX_BIRTH_DATE}
               slotProps={{
-                textField: { id: 'birthDate', fullWidth: true },
+                textField: { id: 'birthDate', fullWidth: true, size: 'small', 'aria-labelledby': 'birthDate-label' },
                 htmlInput: { placeholder: 'วัน/เดือน/ปี (พ.ศ.)' },
                 input: { endAdornment: <FcCalendar /> },
               }}
             />
           )}
         />
-      </FormControl>
+      </SettingsField>
     </Grid>
   </>
 );

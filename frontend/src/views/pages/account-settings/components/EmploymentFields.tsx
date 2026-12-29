@@ -1,56 +1,45 @@
-import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
-import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
-import Select from '@mui/material/Select';
 import { Controller, type Control } from 'react-hook-form';
 
-import JobTitleSelect from '@/views/apps/teacher/list/components/JobTitleSelect';
+import { JOB_TITLES } from '@/views/apps/teacher/list/constants';
+
 import type { ProfileFormData } from '../hooks/useProfileForm';
+import SettingsTextField from './settings-text-field';
 
 const ACADEMIC_STANDINGS = ['ไม่มีวิทยฐานะ', 'ชำนาญการ', 'ชำนาญการพิเศษ', 'เชี่ยวชาญ', 'เชี่ยวชาญพิเศษ'];
 
-const EmploymentFields = ({ control }: { control: Control<ProfileFormData> }) => (
+interface EmploymentFieldsProps {
+  control: Control<ProfileFormData>;
+}
+
+const fields = [
+  { name: 'jobTitle', label: 'ตำแหน่ง', options: JOB_TITLES },
+  { name: 'academicStanding', label: 'วิทยฐานะ', options: ACADEMIC_STANDINGS },
+] as const;
+
+const EmploymentFields = ({ control }: EmploymentFieldsProps) => (
   <>
-    <Grid size={{ xs: 12, sm: 6 }}>
-      <FormControl fullWidth>
+    {fields.map(({ name, label, options }) => (
+      <Grid key={name} size={{ xs: 12, sm: 6 }}>
         <Controller
-          name='jobTitle'
-          control={control}
-          render={({ field: { value, onChange } }) => <JobTitleSelect value={value} onChange={onChange} />}
-        />
-      </FormControl>
-    </Grid>
-    <Grid size={{ xs: 12, sm: 6 }}>
-      <FormControl fullWidth>
-        <Controller
-          name='academicStanding'
+          name={name}
           control={control}
           render={({ field: { value, onChange } }) => (
-            <>
-              <InputLabel id='academicStanding-label'>วิทยฐานะ</InputLabel>
-              <Select
-                id='academicStanding'
-                labelId='academicStanding-label'
-                label='วิทยฐานะ'
-                value={value}
-                onChange={onChange}
-              >
-                <MenuItem value=''>
-                  <em>เลือกวิทยฐานะ</em>
+            <SettingsTextField id={name} label={label} select value={value} onChange={onChange}>
+              <MenuItem value=''>
+                <em>เลือก{label}</em>
+              </MenuItem>
+              {options.map((option) => (
+                <MenuItem key={option} value={option}>
+                  {option}
                 </MenuItem>
-                {ACADEMIC_STANDINGS.map((standing) => (
-                  <MenuItem key={standing} value={standing}>
-                    {standing}
-                  </MenuItem>
-                ))}
-              </Select>
-            </>
+              ))}
+            </SettingsTextField>
           )}
         />
-      </FormControl>
-    </Grid>
+      </Grid>
+    ))}
   </>
 );
-
 export default EmploymentFields;

@@ -2,18 +2,22 @@
 
 import { Fragment } from 'react';
 
+import Card from '@mui/material/Card';
 import Alert from '@mui/material/Alert';
 import CardContent from '@mui/material/CardContent';
 import Divider from '@mui/material/Divider';
 import Skeleton from '@mui/material/Skeleton';
 
 import MfaSection from './components/MfaSection';
-import PasskeySection from './components/PasskeySection';
-import { useAuthenticationMethods } from './hooks/useAuthenticationMethods';
+
+import type { AuthenticationMethodsState } from './hooks/useAuthenticationMethods';
 
 /** จัดการ TOTP MFA, backup codes และ Passkey ของบัญชี */
-const AuthenticationMethods = () => {
-  const methods = useAuthenticationMethods();
+interface AuthenticationMethodsProps {
+  methods: AuthenticationMethodsState;
+}
+
+const AuthenticationMethods = ({ methods }: AuthenticationMethodsProps) => {
   const { session, isSessionPending } = methods;
 
   if (isSessionPending) {
@@ -40,14 +44,11 @@ const AuthenticationMethods = () => {
   }
 
   return (
-    <CardContent>
-      <Divider sx={{ mb: 4 }} />
-      <MfaSection isMfaEnabled={session.user.twoFactorEnabled === true} methods={methods} />
-
-      <Divider sx={{ my: 4 }} />
-      <PasskeySection methods={methods} />
-    </CardContent>
+    <Card>
+      <CardContent>
+        <MfaSection isMfaEnabled={session.user.twoFactorEnabled === true} methods={methods} />
+      </CardContent>
+    </Card>
   );
 };
-
 export default AuthenticationMethods;

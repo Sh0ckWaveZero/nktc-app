@@ -54,13 +54,13 @@ const Overrides = (theme: Theme, settings: Settings) => {
   const divider = MuiDivider(theme);
   const menu = MuiMenu(theme, skin);
   const tooltip = MuiTooltip(theme);
-  const cards = MuiCard(theme, skin);
+  const cards = MuiCard(theme);
   const backdrop = MuiBackdrop(theme);
   const dataGrid = MuiDataGrid(theme);
   const switches = MuiSwitches(theme);
   const timeline = MuiTimeline(theme);
   const accordion = MuiAccordion(theme);
-  const dialog = MuiDialog(theme, skin);
+  const dialog = MuiDialog(theme);
   const pagination = MuiPagination(theme);
   const popover = MuiPopover(theme, skin);
   const snackbar = MuiSnackbar(theme, skin);

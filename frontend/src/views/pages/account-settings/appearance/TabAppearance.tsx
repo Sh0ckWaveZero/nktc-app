@@ -5,7 +5,7 @@ import Button from '@mui/material/Button';
 import CardContent from '@mui/material/CardContent';
 import FormControl from '@mui/material/FormControl';
 import FormHelperText from '@mui/material/FormHelperText';
-import InputLabel from '@mui/material/InputLabel';
+import SettingsField from '../components/settings-field';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import Stack from '@mui/material/Stack';
@@ -89,7 +89,7 @@ const TabAppearance = () => {
               '&& .MuiToggleButton-root': {
                 m: 0,
                 border: 1,
-                borderColor: 'divider',
+                borderColor: 'var(--settings-outline)',
                 borderRadius: SHAPE_TOKENS.control,
               },
               '&& .Mui-selected': { borderColor: 'primary.main' },
@@ -172,28 +172,29 @@ const TabAppearance = () => {
             gap: 2,
           }}
         >
-          <Typography id='appearance-font-family-label' sx={{ fontWeight: 500 }}>
+          <Typography id='appearance-font-family-heading' sx={{ fontWeight: 500 }}>
             แบบอักษรภาษาไทย
           </Typography>
-          <FormControl fullWidth size='small'>
-            <InputLabel id='appearance-font-family-select-label'>แบบอักษร</InputLabel>
-            <Select
-              id='appearance-font-family'
-              labelId='appearance-font-family-select-label'
-              label='แบบอักษร'
-              value={settings.fontFamily}
-              onChange={(event) => change({ fontFamily: event.target.value as FontFamilyPreference })}
-              aria-labelledby='appearance-font-family-label'
-            >
-              <MenuItem value='system'>ตามระบบ</MenuItem>
-              {FONT_FAMILY_OPTIONS.map((fontFamily) => (
-                <MenuItem key={fontFamily} value={fontFamily} sx={{ fontFamily: FONT_STACKS.for(fontFamily) }}>
-                  {fontFamily}
-                </MenuItem>
-              ))}
-            </Select>
-            <FormHelperText>ตามระบบใช้ฟอนต์ที่วิทยาลัยกำหนด</FormHelperText>
-          </FormControl>
+          <SettingsField id='appearance-font-family' label='แบบอักษร'>
+            <FormControl fullWidth size='small'>
+              <Select
+                id='appearance-font-family'
+                labelId='appearance-font-family-label'
+
+                value={settings.fontFamily}
+                onChange={(event) => change({ fontFamily: event.target.value as FontFamilyPreference })}
+                aria-labelledby='appearance-font-family-label'
+              >
+                <MenuItem value='system'>ตามระบบ</MenuItem>
+                {FONT_FAMILY_OPTIONS.map((fontFamily) => (
+                  <MenuItem key={fontFamily} value={fontFamily} sx={{ fontFamily: FONT_STACKS.for(fontFamily) }}>
+                    {fontFamily}
+                  </MenuItem>
+                ))}
+              </Select>
+              <FormHelperText>ตามระบบใช้ฟอนต์ที่วิทยาลัยกำหนด</FormHelperText>
+            </FormControl>
+          </SettingsField>
         </Box>
         {/* Both options only change anything on a wide screen, where the menu is docked. */}
         <Box sx={{ display: { xs: 'none', lg: 'grid' }, gap: 5 }}>

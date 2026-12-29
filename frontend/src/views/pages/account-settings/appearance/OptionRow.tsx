@@ -30,6 +30,12 @@ const OptionRow = <Value extends string | number>({ id, label, value, options, o
     </Typography>
     <ToggleButtonGroup
       id={id}
+      sx={{
+        '&& .MuiToggleButtonGroup-grouped': {
+          borderColor: 'var(--settings-outline)',
+          '&:hover': { borderColor: 'var(--settings-hover)', zIndex: 1 },
+        },
+      }}
       exclusive
       fullWidth
       color='primary'

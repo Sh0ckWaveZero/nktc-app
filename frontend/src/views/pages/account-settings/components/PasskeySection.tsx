@@ -1,3 +1,4 @@
+import { Fingerprint } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -5,7 +6,7 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
-import { AppTextField } from '@/@core/components/form';
+import SettingsTextField from './settings-text-field';
 import type { AuthenticationMethodsState } from '../hooks/useAuthenticationMethods';
 import PasskeyList from './PasskeyList';
 
@@ -29,6 +30,7 @@ const PasskeySection = ({ methods }: { methods: AuthenticationMethodsState }) =>
     <Box component='section' aria-labelledby='passkey-heading'>
       <Stack direction='row' spacing={2} sx={{ alignItems: 'baseline', justifyContent: 'space-between' }}>
         <Typography id='passkey-heading' variant='h6' component='h2'>
+          <Fingerprint />
           Passkey
         </Typography>
         <Typography variant='body2' color='text.secondary'>
@@ -45,8 +47,8 @@ const PasskeySection = ({ methods }: { methods: AuthenticationMethodsState }) =>
         </Alert>
       ) : (
         <>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mt: 3, alignItems: { sm: 'center' } }}>
-            <AppTextField
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mt: 3, alignItems: { sm: 'flex-end' } }}>
+            <SettingsTextField
               id='passkey-name'
               size='small'
               label='ชื่ออุปกรณ์ (ไม่บังคับ)'
@@ -54,7 +56,6 @@ const PasskeySection = ({ methods }: { methods: AuthenticationMethodsState }) =>
               value={passkeyName}
               onChange={(event) => setPasskeyName(event.target.value)}
               slotProps={{ htmlInput: { maxLength: 64 } }}
-              sx={{ flex: 1, minWidth: { sm: 260 } }}
             />
             <Button
               id='passkey-add'

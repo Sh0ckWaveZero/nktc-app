@@ -1,3 +1,5 @@
+export const DEFAULT_AVATAR = '/images/avatars/1.png';
+
 export const TITLE_OPTIONS = [
   { value: 'นาง', label: 'นาง' },
   { value: 'นาย', label: 'นาย' },

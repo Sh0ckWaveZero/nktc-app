@@ -56,6 +56,21 @@ describe.each([
     ]);
   });
 
+  it('keeps labels outside the outline for empty and populated controls', async () => {
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Tab />
+      </QueryClientProvider>,
+    );
+    await screen.findByText('ช่างไฟฟ้า');
+    expect(screen.getByLabelText(/^ชื่อ\s/)).toHaveValue('สมชาย');
+    expect(screen.getByRole('combobox', { name: /คำนำหน้า/ })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: /วิทยฐานะ/ })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: /ครูที่ปรึกษา/ })).toBeTruthy();
+    expect(container.querySelectorAll('label.MuiInputLabel-root')).toHaveLength(0);
+    expect(container.querySelectorAll('label.MuiFormLabel-root')).toHaveLength(9);
+  });
+
   it('keeps edits made while options load, and saves the loaded department, classrooms and a removed photo', async () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
@@ -64,6 +79,8 @@ describe.each([
     );
     fireEvent.change(screen.getByPlaceholderText('ชื่อ'), { target: { value: 'สมหมาย' } });
 
+    expect(screen.getByText('นายสมหมาย ใจดี')).toBeTruthy();
+    expect(screen.queryByText('นายสมชาย ใจดี')).toBeNull();
     expect(await screen.findByText('ช่างไฟฟ้า')).toBeTruthy();
     expect(await screen.findByText('ปวช.1/1')).toBeTruthy();
     fireEvent.click(screen.getByText('รีเซ็ตรูป'));

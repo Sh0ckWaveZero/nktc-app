@@ -1,18 +1,13 @@
 // ** MUI Imports
 import { Theme } from '@mui/material/styles';
 
-// ** Theme Type Import
-import { Skin } from '@/@core/layouts/types';
-
-const Card = (theme: Theme, skin: Skin) => {
+const Card = (theme: Theme) => {
   return {
     MuiCard: {
       styleOverrides: {
         root: {
-          boxShadow: skin !== 'bordered' ? theme.shadows[6] : theme.shadows[0],
-          ...(skin === 'bordered' && {
-            border: `1px solid ${theme.palette.divider}`,
-          }),
+          boxShadow: 'none',
+          border: `1px solid ${theme.palette.divider}`,
           '& .card-more-options': {
             marginTop: theme.spacing(-1),
             marginRight: theme.spacing(-3),
