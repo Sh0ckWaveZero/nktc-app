@@ -153,4 +153,39 @@ describe('admin attendance reports', () => {
     fireEvent.click(screen.getByRole('button', { name: /^ปวช\. 1/ }));
     await waitFor(() => expect(screen.queryByText('ปวช.1/1')).toBeNull());
   });
+
+  it.each([
+    ['check-in', false],
+    ['activity', true],
+  ] as const)('divides by the students in each level for the %s report', async (_name, isActivity) => {
+    localStorage.clear();
+    const room = (id: string, name: string, present: number, absent: number) => ({
+      id,
+      name,
+      department: { id: 'd', name: 'การบัญชี' },
+      present,
+      absent,
+      late: 0,
+      leave: 0,
+      internship: 0,
+      total: present + absent,
+      checkInDate: '2026-12-28',
+    });
+    // Rooms of different sizes, so averaging the room percentages would give another number
+    fetchActivity.mockResolvedValue({
+      students: 35,
+      checkIn: [room('1', 'ปวช.1/1', 15, 5), room('2', 'ปวช.1/2', 2, 3), room('3', 'ปวช.2/1', 10, 0)],
+    });
+    renderReport(<AttendanceReport period='daily' isActivity={isActivity} />);
+    await screen.findByRole('button', { name: /^ปวช\. 1/ });
+    fireEvent.click(screen.getByRole('button', { name: 'แสดงเปอร์เซ็นต์' }));
+
+    const cellText = (level: RegExp, field: string) =>
+      screen.getByRole('button', { name: level }).closest('[role="row"]')?.querySelector(`[data-field="${field}"] p`)
+        ?.textContent;
+    expect(cellText(/^ปวช\. 1/, 'present')).toBe('68%');
+    expect(cellText(/^ปวช\. 1/, 'absent')).toBe('32%');
+    expect(cellText(/^ปวช\. 2/, 'present')).toBe('100%');
+    expect(cellText(/^ปวช\. 2/, 'absent')).toBe('0%');
+  });
 });
