@@ -192,6 +192,7 @@ export const systemSettingsKeys = {
  * ```
  */
 export const queryKeys = {
+  appearance: (userId: string) => ['appearance', userId] as const,
   statistics: statisticsKeys,
   students: studentKeys,
   departments: departmentKeys,

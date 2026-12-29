@@ -16,6 +16,7 @@ import WindowWrapper from '@/@core/components/window-wrapper';
 // ** Contexts
 import { AuthProvider, AuthContext } from '@/context/AuthContext';
 import { SettingsProvider } from '@/@core/context/SettingsProvider';
+import AccountSettingsProvider from '@/@core/context/AccountSettingsProvider';
 import { useSettings } from '@/@core/hooks/useSettings';
 import { useSystemSettings } from '@/hooks/queries/useSystemSettings';
 
@@ -81,6 +82,13 @@ const UserScopedSettingsProvider = ({ children }: { children: ReactNode }) => {
   const auth = use(AuthContext);
   const userIdentity = auth.user?.id ?? auth.user?.username ?? 'guest';
   const storageKey = `nktc-settings:${encodeURIComponent(userIdentity)}`;
+  if (auth.user?.id) {
+    return (
+      <AccountSettingsProvider key={storageKey} storageKey={storageKey} userId={auth.user.id}>
+        {children}
+      </AccountSettingsProvider>
+    );
+  }
 
   return (
     <SettingsProvider key={storageKey} storageKey={storageKey}>

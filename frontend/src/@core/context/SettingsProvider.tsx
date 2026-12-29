@@ -8,10 +8,15 @@ import { initialSettings, SettingsContext, type Settings } from '@/@core/context
 import { isColorPresetId, isCornerRadius, isModePreference, type ModePreference } from '@/@core/theme/appearance';
 import { DEFAULT_FONT_FAMILY, isFontFamilyPreference } from '@/@core/theme/tokens';
 import { DEFAULT_FONT_SCALE, isFontScale } from '@/@core/utils/font-scale';
+import { pickAppearance, type Appearance } from './appearance-preference';
 
 interface SettingsProviderProps {
   children: ReactNode;
   storageKey?: string;
+  /** Set only when this never renders on the server or during hydration. The first paint then uses the stored settings. */
+  restoreOnFirstRender?: boolean;
+  remote?: Appearance | null;
+  onSave?: (appearance: Appearance) => void;
 }
 
 const DEFAULT_SETTINGS_STORAGE_KEY = 'settings';
@@ -50,6 +55,14 @@ const restoreSettings = (storageKey: string): Settings | null => {
           ...initialSettings,
           ...storedSettings,
           ...staticSettings,
+          contentWidth:
+            storedSettings.contentWidth === 'boxed' || storedSettings.contentWidth === 'full'
+              ? storedSettings.contentWidth
+              : initialSettings.contentWidth,
+          navCollapsed:
+            typeof storedSettings.navCollapsed === 'boolean'
+              ? storedSettings.navCollapsed
+              : initialSettings.navCollapsed,
           modePreference,
           mode: resolveMode(modePreference),
           colorPreset: isColorPresetId(storedSettings.colorPreset)
@@ -87,7 +100,11 @@ const storeSettings = (settings: Settings, storageKey: string) => {
     delete initSettings.navHidden;
     delete initSettings.lastLayout;
     delete initSettings.toastPosition;
-    window.localStorage.setItem(storageKey, JSON.stringify(initSettings));
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(initSettings));
+    } catch {
+      // Keep in-memory settings when browser storage is disabled.
+    }
   }
 };
 
@@ -102,17 +119,34 @@ const normalizeForLayout = (settings: Settings): Settings => {
   };
 };
 
-export const SettingsProvider = ({ children, storageKey = DEFAULT_SETTINGS_STORAGE_KEY }: SettingsProviderProps) => {
-  const [settings, setSettings] = useState<Settings>(initialSettings);
+export const SettingsProvider = ({
+  children,
+  storageKey = DEFAULT_SETTINGS_STORAGE_KEY,
+  restoreOnFirstRender = false,
+  remote,
+  onSave,
+}: SettingsProviderProps) => {
+  const [settings, setSettings] = useState<Settings>(
+    () => (restoreOnFirstRender ? restoreSettings(storageKey) : null) ?? initialSettings,
+  );
 
   useEffect(() => {
+    if (restoreOnFirstRender) return;
     // Stored settings exist only in the browser, so they are applied after hydration.
-    const restoredSettings = restoreSettings(storageKey);
+    setSettings(restoreSettings(storageKey) ?? initialSettings);
+  }, [storageKey, restoreOnFirstRender]);
 
-    if (restoredSettings) {
-      setSettings(restoredSettings);
+  useEffect(() => {
+    if (remote === undefined) return;
+    const cached = restoreSettings(storageKey) ?? initialSettings;
+    if (remote === null) {
+      onSave?.(pickAppearance(cached));
+      return;
     }
-  }, [storageKey]);
+    const restored = { ...cached, ...remote, mode: resolveMode(remote.modePreference) };
+    storeSettings(restored, storageKey);
+    setSettings(restored);
+  }, [storageKey, remote, onSave]);
 
   const followsSystem = settings.modePreference === 'system';
 
@@ -136,8 +170,9 @@ export const SettingsProvider = ({ children, storageKey = DEFAULT_SETTINGS_STORA
 
       storeSettings(nextSettings, storageKey);
       setSettings(nextSettings);
+      onSave?.(pickAppearance(nextSettings));
     },
-    [storageKey],
+    [storageKey, onSave],
   );
 
   const contextValue = useMemo(() => ({ settings, saveSettings }), [settings, saveSettings]);

@@ -36,11 +36,10 @@ beforeEach(() => {
   saveSettings.mockClear();
 });
 
-it('expands the vertical menu once on a small screen', () => {
-  const { rerender } = render(createLayout(true));
-  rerender(createLayout(false));
-
-  expect(saveSettings.mock.calls).toEqual([[{ ...settings, navCollapsed: false, layout: 'vertical' }]]);
+it('shows vertical navigation on small screens without saving the mobile layout', () => {
+  const { getByText } = render(createLayout(true));
+  expect(getByText('vertical')).toBeInTheDocument();
+  expect(saveSettings).not.toHaveBeenCalled();
 });
 
 it('restores the last layout and keeps the menu collapsed on a large screen', () => {

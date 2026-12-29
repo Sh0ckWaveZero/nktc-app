@@ -15,6 +15,8 @@ const mockGetUser = mock(() =>
 const mockLogout = mock(() => Promise.resolve());
 const mockUpdatePassword = mock(() => Promise.resolve());
 const mockUserUpdate = mock(() => Promise.resolve({}));
+const findPreference = mock(async () => null);
+const savePreference = mock(async () => ({ userId: "u1" }));
 const mockAuditLogCreate = mock(() => Promise.resolve({}));
 
 mock.module("@/modules/auth/service", () => ({
@@ -33,6 +35,7 @@ mock.module("@/modules/auth/service", () => ({
 
 mock.module("@/libs/prisma", () => ({
   prisma: {
+    userPreference: { findUnique: findPreference, upsert: savePreference },
     user: {
       update: mockUserUpdate,
       findUnique: mock(() => Promise.resolve(null)),
@@ -477,6 +480,30 @@ describe("auth routes: /me, /logout, /update/password", () => {
     mockGetUser.mockResolvedValue({ id: "u1", username: "admin" });
     mockLogout.mockResolvedValue(undefined);
     mockUpdatePassword.mockResolvedValue(undefined);
+  });
+
+  it("reads and updates only the signed-in user's appearance", async () => {
+    const url = "http://localhost/auth/me/appearance";
+    expect((await app.handle(new Request(url))).status).toBe(401);
+    const token = await signAuthToken({ sub: "u1", username: "admin", roles: "Admin" });
+    const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+    const result = await app.handle(new Request(url, { headers }));
+    expect(await result.json()).toMatchObject({ userId: "u1", appearance: null });
+    expect(findPreference).toHaveBeenCalledWith({ where: { userId: "u1" } });
+    const appearance = {
+      modePreference: "system", colorPreset: "blue", cornerRadius: "medium",
+      fontFamily: "Prompt", fontScale: 1.125, contentWidth: "full", navCollapsed: false,
+    };
+    const put = (userId: string, fontScale: number) => app.handle(new Request(url, {
+      method: "PUT", headers, body: JSON.stringify({ userId, appearance: { ...appearance, fontScale } }),
+    }));
+    expect((await put("u2", 1)).status).toBe(403);
+    expect((await put("u1", 100)).status).toBe(422);
+    expect(savePreference).not.toHaveBeenCalled();
+    expect((await put("u1", 1.125)).status).toBe(200);
+    expect(savePreference).toHaveBeenCalledWith(expect.objectContaining({
+      where: { userId: "u1" }, update: { appearance },
+    }));
   });
 
   it("GET /auth/me returns 401 without token", async () => {

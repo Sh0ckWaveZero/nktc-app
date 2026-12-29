@@ -38,12 +38,18 @@ const ThemeComponent = (props: Props) => {
 
   useEffect(() => {
     const fontId = 'nktc-brand-font';
-    document.getElementById(fontId)?.remove();
-    if (!isBundledFontFamily(fontFamily)) {
+    const current = document.getElementById(fontId);
+    if (isBundledFontFamily(fontFamily)) {
+      current?.remove();
+    } else {
+      const href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fontFamily).replace(/%20/g, '+')}:wght@${FONT_WEIGHTS.regular};${FONT_WEIGHTS.medium};${FONT_WEIGHTS.semibold};${FONT_WEIGHTS.bold}&display=swap`;
+      // Adding the same stylesheet again makes the text flash in the fallback font.
+      if (current?.getAttribute('href') === href) return;
+      current?.remove();
       const link = document.createElement('link');
       link.id = fontId;
       link.rel = 'stylesheet';
-      link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fontFamily).replace(/%20/g, '+')}:wght@${FONT_WEIGHTS.regular};${FONT_WEIGHTS.medium};${FONT_WEIGHTS.semibold};${FONT_WEIGHTS.bold}&display=swap`;
+      link.href = href;
       document.head.appendChild(link);
     }
   }, [fontFamily]);

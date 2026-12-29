@@ -2,6 +2,7 @@ import { Elysia, t } from "elysia";
 import { jwt } from "@elysiajs/jwt";
 import { AuthService } from "./service";
 import { AuthModel } from "./model";
+import { appearanceBody } from "./appearance";
 import { prisma } from "@/libs/prisma";
 import { UnauthorizedError, ForbiddenError } from "@/libs/errors";
 import {
@@ -303,6 +304,24 @@ export const auth = new Elysia({ prefix: "/auth" })
       })
       .guard({ detail: { security: [{ BearerAuth: [] }] } }, (guarded) =>
         guarded
+          .get("/me/appearance", async ({ user }) => {
+            if (!user?.sub) throw new UnauthorizedError();
+            const userId = String(user.sub);
+            const preference = await prisma.userPreference.findUnique({ where: { userId } });
+            return { userId, appearance: preference?.appearance ?? null };
+          })
+          .put("/me/appearance", async ({ user, body }) => {
+            if (!user?.sub) throw new UnauthorizedError();
+            const userId = String(user.sub);
+            if (body.userId !== userId) throw new ForbiddenError();
+            const { appearance } = body;
+            return prisma.userPreference.upsert({
+              where: { userId },
+              create: { userId, appearance },
+              update: { appearance },
+              select: { userId: true, appearance: true },
+            });
+          }, { body: appearanceBody })
           .get(
             "/me",
             async ({ user }) => {

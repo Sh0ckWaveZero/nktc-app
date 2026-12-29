@@ -28,6 +28,7 @@ model User {
   authUser     AuthUser?
   sessions     Session[]
   userRole     UserRole[]
+  preference   UserPreference?
   status       String?    @default("active")
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @updatedAt @map("updated_at")
@@ -43,6 +44,15 @@ model User {
   @@index([status], name: "users_index_status")
   @@index([createdAt], name: "users_index_created_at")
   @@map("user")
+}
+
+model UserPreference {
+  userId     String   @id @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appearance Json
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("user_preference")
 }
 
 // บัญชี auth ที่ผูกกับผู้ใช้เดิมแบบหนึ่งต่อหนึ่ง
