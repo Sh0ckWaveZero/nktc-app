@@ -1,18 +1,27 @@
-import { memo, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
+import { TYPE_SCALE } from '@/@core/theme/tokens';
 
-const VisitInfoRow = memo(({ label, value }: { label: string; value: ReactNode }) => (
-  <Box sx={{ mb: 1, '&:last-of-type': { mb: 0 } }}>
-    <Typography variant='caption' sx={{ display: 'block' }}>
+/** One line of a `dl`: the label on the left, the value beside it. */
+const VisitInfoRow = ({ label, value }: { label: string; value: ReactNode }) => (
+  <Box
+    sx={{
+      display: 'grid',
+      gridTemplateColumns: '104px minmax(0, 1fr)',
+      gap: 3,
+      py: 2,
+      borderTop: 1,
+      borderColor: 'divider',
+      fontSize: TYPE_SCALE.body.size,
+    }}
+  >
+    <Box component='dt' sx={{ color: 'text.secondary' }}>
       {label}
-    </Typography>
-    <Typography variant='body2' sx={{ color: 'text.primary', wordBreak: 'break-word' }}>
-      {value ?? '-'}
-    </Typography>
+    </Box>
+    <Box component='dd' sx={{ m: 0, color: 'text.primary', overflowWrap: 'anywhere' }}>
+      {value}
+    </Box>
   </Box>
-));
-
-VisitInfoRow.displayName = 'VisitInfoRow';
+);
 
 export default VisitInfoRow;

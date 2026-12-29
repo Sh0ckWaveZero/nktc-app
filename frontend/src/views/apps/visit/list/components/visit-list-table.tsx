@@ -11,6 +11,7 @@ export interface VisitListTableProps {
   classroomOptions: ClassroomOption[];
   selectedClassroomIds: string[];
   searchValue: string;
+  statusCounts: Record<VisitStatusFilter, number>;
   visitStatusFilter: VisitStatusFilter;
   filteredRows: TeacherVisitStudentRow[];
   columns: GridColDef<TeacherVisitStudentRow>[];
@@ -25,6 +26,7 @@ const VisitListTable = ({
   classroomOptions,
   selectedClassroomIds,
   searchValue,
+  statusCounts,
   visitStatusFilter,
   filteredRows,
   columns,
@@ -42,6 +44,7 @@ const VisitListTable = ({
         classroomOptions={classroomOptions}
         selectedClassroomIds={selectedClassroomIds}
         searchValue={searchValue}
+        statusCounts={statusCounts}
         visitStatusFilter={visitStatusFilter}
         onClassroomChange={onClassroomChange}
         onSearchChange={onSearchChange}
@@ -62,6 +65,7 @@ const VisitListTable = ({
           ...THAI_GRID_PAGINATION,
           noRowsLabel: 'ไม่พบข้อมูลนักเรียนที่อยู่ในความดูแล',
         }}
+        card={{ title: 'fullName', subtitle: [], trailing: 'visitStatus' }}
         sx={{ '& .MuiDataGrid-main': { minHeight: 420 } }}
       />
     </>

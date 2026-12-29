@@ -1,29 +1,27 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Stack from '@mui/material/Stack';
 import type { VisitMapData } from '@/hooks/queries/useVisits';
 import VisitInfoRow from '@/views/apps/visit/list/components/VisitInfoRow';
-import VisitSectionTitle from '@/views/apps/visit/list/components/VisitSectionTitle';
+import VisitMapFrame from '@/views/apps/visit/list/components/VisitMapFrame';
+import VisitSection from '@/views/apps/visit/list/components/VisitSection';
 import { buildGoogleMapsEmbedUrl, getVisitMapUrl } from '@/views/apps/visit/list/visit-map';
 import { OpenInNew } from '@/@core/components/icon/lucide';
 
-const VisitDetailMapSection = ({ mapData }: { mapData: VisitMapData }) => {
-  const embedUrl = buildGoogleMapsEmbedUrl(mapData);
-  const mapUrl = getVisitMapUrl(mapData);
+const VisitDetailMapSection = ({ mapData }: { mapData: VisitMapData | null }) => {
+  const mapUrl = mapData ? getVisitMapUrl(mapData) : null;
+  const rows = [
+    { label: 'ชื่อจุดหมุด', value: mapData?.placeLabel },
+    { label: 'จุดสังเกต', value: mapData?.landmark },
+    { label: 'การเดินทาง', value: mapData?.travelNote },
+    { label: 'พิกัด', value: mapData?.coordinates },
+  ].filter(({ value }) => value);
 
   return (
-    <Box
+    <VisitSection
       id='visit-detail-map-section'
-      sx={{
-        height: '100%',
-        p: { xs: 2, sm: 2.5 },
-        borderRadius: 'var(--shape-surface, 8px)',
-        bgcolor: 'background.paper',
-      }}
-    >
-      <Stack direction='row' sx={{ alignItems: 'flex-start', justifyContent: 'space-between', mb: 2 }}>
-        <VisitSectionTitle>แผนที่บ้าน</VisitSectionTitle>
-        {mapUrl ? (
+      title='แผนที่บ้าน'
+      action={
+        mapUrl ? (
           <Button
             id='visit-detail-open-map-button'
             component='a'
@@ -31,40 +29,23 @@ const VisitDetailMapSection = ({ mapData }: { mapData: VisitMapData }) => {
             target='_blank'
             rel='noreferrer'
             size='small'
-            variant='outlined'
-            color='primary'
-            endIcon={<OpenInNew sx={{ fontSize: '0.85rem !important' }} />}
-            sx={{ flexShrink: 0, ml: 1, height: 30, fontSize: '0.75rem' }}
+            startIcon={<OpenInNew />}
+            sx={{ minHeight: { xs: 44, sm: 36 } }}
           >
             เปิด Google Maps
           </Button>
-        ) : null}
-      </Stack>
-      {embedUrl ? (
-        <Box
-          id='visit-detail-map-embed-wrapper'
-          sx={{
-            mb: 2,
-            borderRadius: 'var(--shape-control, 6px)',
-            overflow: 'hidden',
-          }}
-        >
-          <Box
-            id='visit-detail-map-iframe'
-            component='iframe'
-            title='แผนที่บ้านนักเรียน'
-            src={embedUrl}
-            loading='lazy'
-            referrerPolicy='no-referrer-when-downgrade'
-            sx={{ width: '100%', height: { xs: 180, sm: 200 }, border: 0, display: 'block' }}
-          />
+        ) : undefined
+      }
+    >
+      <VisitMapFrame id='visit-detail-map-iframe' embedUrl={buildGoogleMapsEmbedUrl(mapData)} emptyText='ยังไม่มีพิกัดบ้าน' />
+      {rows.length > 0 ? (
+        <Box component='dl' sx={{ m: 0, mt: 2, '& > :first-of-type': { borderTop: 0 } }}>
+          {rows.map(({ label, value }) => (
+            <VisitInfoRow key={label} label={label} value={value} />
+          ))}
         </Box>
       ) : null}
-      {mapData.coordinates ? <VisitInfoRow label='พิกัดบ้าน' value={mapData.coordinates} /> : null}
-      {mapData.placeLabel ? <VisitInfoRow label='ชื่อจุดหมุด' value={mapData.placeLabel} /> : null}
-      {mapData.landmark ? <VisitInfoRow label='จุดสังเกต' value={mapData.landmark} /> : null}
-      {mapData.travelNote ? <VisitInfoRow label='หมายเหตุ' value={mapData.travelNote} /> : null}
-    </Box>
+    </VisitSection>
   );
 };
 

@@ -23,7 +23,8 @@ const renderHeader = (overrides: Partial<TableHeaderProps> = {}) => {
         classroomOptions={classrooms}
         selectedClassroomIds={[]}
         searchValue=''
-        visitStatusFilter={[]}
+        statusCounts={{ all: 5, pending: 2, recorded: 3 }}
+        visitStatusFilter='all'
         onClassroomChange={onClassroomChange}
         onSearchChange={vi.fn()}
         onVisitStatusChange={onVisitStatusChange}
@@ -46,6 +47,14 @@ describe('VisitTableHeader', () => {
     expect(onClassroomChange).toHaveBeenLastCalledWith(['classroom-2']);
   });
 
+  it('should switch between the statuses and show how many each has', () => {
+    const { onVisitStatusChange } = renderHeader();
+
+    fireEvent.click(screen.getByRole('button', { name: 'รอบันทึก (2)' }));
+
+    expect(onVisitStatusChange).toHaveBeenLastCalledWith('pending');
+  });
+
   it('should show the selected classroom and go back to every classroom when it is cleared', () => {
     const { onClassroomChange } = renderHeader({ selectedClassroomIds: ['classroom-1'] });
 
@@ -56,13 +65,12 @@ describe('VisitTableHeader', () => {
   });
 
   it('should offer a reset only while something is filtered, and clear everything with it', () => {
-    const { onClassroomChange, onVisitStatusChange, rerender, buildHeader } = renderHeader();
+    const { onClassroomChange, rerender, buildHeader } = renderHeader();
     expect(screen.queryByRole('button', { name: 'รีเซ็ต' })).not.toBeInTheDocument();
 
-    rerender(buildHeader({ visitStatusFilter: ['recorded'] }));
+    rerender(buildHeader({ selectedClassroomIds: ['classroom-1'] }));
     fireEvent.click(screen.getByRole('button', { name: 'รีเซ็ต' }));
 
     expect(onClassroomChange).toHaveBeenLastCalledWith([]);
-    expect(onVisitStatusChange).toHaveBeenLastCalledWith([]);
   });
 });

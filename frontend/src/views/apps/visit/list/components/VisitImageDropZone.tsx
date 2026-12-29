@@ -1,67 +1,66 @@
 import { useState } from 'react';
 import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
+import { TYPE_SCALE } from '@/@core/theme/tokens';
+import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 import { ImageOutline } from '@/@core/components/icon/lucide';
 
 interface VisitImageDropZoneProps {
-  imageCount: number;
   disabled: boolean;
   onAddImage: (file: File | undefined) => void;
 }
 
-const VisitImageDropZone = ({ imageCount, disabled, onAddImage }: VisitImageDropZoneProps) => {
+/** The next empty photo slot: tap to pick a photo or drop one on it. */
+const VisitImageDropZone = ({ disabled, onAddImage }: VisitImageDropZoneProps) => {
   const [isDragging, setIsDragging] = useState(false);
+
+  const setDragging = (event: React.DragEvent, dragging: boolean) => {
+    event.preventDefault();
+    setIsDragging(dragging);
+  };
 
   return (
     <Box
       id='visit-image-drop-zone'
       component='label'
-      onDragOver={(e) => {
-        e.preventDefault();
-        setIsDragging(true);
+      onDragOver={(event) => setDragging(event, true)}
+      onDragLeave={(event) => setDragging(event, false)}
+      onDrop={(event) => {
+        setDragging(event, false);
+        const file = event.dataTransfer.files?.[0];
+        if (file && !disabled) onAddImage(file);
       }}
-      onDragEnter={(e) => {
-        e.preventDefault();
-        setIsDragging(true);
-      }}
-      onDragLeave={() => setIsDragging(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setIsDragging(false);
-        const file = e.dataTransfer.files?.[0];
-        if (file) onAddImage(file);
-      }}
-      sx={{
+      sx={(theme) => ({
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         gap: 1,
-        p: 3,
-        borderRadius: 'var(--shape-control, 6px)',
-        border: (theme) => `2px dashed ${alpha(theme.palette.primary.main, isDragging ? 0.6 : 0.22)}`,
-        bgcolor: (theme) =>
-          alpha(theme.palette.primary.main, isDragging ? (theme.palette.mode === 'dark' ? 0.14 : 0.06) : 0),
+        aspectRatio: '4 / 3',
+        border: '1px dashed',
+        borderColor: isDragging ? 'primary.main' : 'text.disabled',
+        borderRadius: SHAPE_TOKENS.surface,
+        bgcolor: isDragging ? alpha(theme.palette.primary.main, 0.08) : 'transparent',
+        color: isDragging ? 'primary.main' : 'text.secondary',
+        fontSize: TYPE_SCALE.label.size,
         cursor: disabled ? 'not-allowed' : 'pointer',
-        transition: 'all 160ms ease',
-      }}
+        '&:hover': { bgcolor: 'action.hover' },
+        '&:focus-within': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
+      })}
     >
-      <ImageOutline sx={{ fontSize: '2rem', color: isDragging ? 'primary.main' : 'text.disabled' }} />
-      <Typography variant='body2' sx={{ color: isDragging ? 'primary.main' : 'text.secondary' }}>
-        {isDragging ? 'วางรูปที่นี่' : 'ลากวางรูป หรือคลิกเพื่อเลือก'}
-      </Typography>
-      <Typography variant='caption'>เพิ่มแล้ว {imageCount} จาก 3 รูป</Typography>
-      <input
+      <ImageOutline />
+      {isDragging ? 'วางรูปที่นี่' : 'เพิ่มรูป'}
+      <Box
         id='visit-image-add-input'
-        hidden
+        component='input'
         type='file'
         accept='image/*'
         disabled={disabled}
-        onChange={(event) => {
+        onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
           onAddImage(event.target.files?.[0]);
           event.target.value = '';
         }}
+        sx={{ position: 'absolute', width: 1, height: 1, opacity: 0, pointerEvents: 'none' }}
       />
     </Box>
   );

@@ -1,8 +1,10 @@
 import Box from '@mui/material/Box';
-import Grid from '@mui/material/Grid';
+import ButtonBase from '@mui/material/ButtonBase';
 import Typography from '@mui/material/Typography';
-import VisitSectionTitle from '@/views/apps/visit/list/components/VisitSectionTitle';
+import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import { TYPE_SCALE } from '@/@core/theme/tokens';
 import { withContentKeys } from '@/views/apps/visit/visit-list-keys.utils';
+import VisitSection from '@/views/apps/visit/list/components/VisitSection';
 
 interface VisitDetailImagesSectionProps {
   rowId: string;
@@ -11,52 +13,32 @@ interface VisitDetailImagesSectionProps {
 }
 
 const VisitDetailImagesSection = ({ rowId, images, onOpenImage }: VisitDetailImagesSectionProps) => (
-  <Box
-    id='visit-detail-images-section'
-    sx={{
-      p: { xs: 2, sm: 2.5 },
-      borderRadius: 'var(--shape-surface, 8px)',
-      bgcolor: 'background.paper',
-    }}
-  >
-    <VisitSectionTitle>รูปบ้าน</VisitSectionTitle>
+  <VisitSection id='visit-detail-images-section' title='รูปบ้าน'>
     {images.length ? (
-      <Grid container spacing={{ xs: 1.5, sm: 2 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: { xs: 2, sm: 3 } }}>
         {withContentKeys(images, (image) => image).map(({ key, value: image }, index) => (
-          <Grid key={key} size={{ xs: 4 }}>
+          <ButtonBase
+            key={key}
+            id={`visit-detail-image-${rowId}-${index + 1}`}
+            aria-label={`ดูรูปบ้านที่ ${index + 1}`}
+            onClick={() => onOpenImage(image)}
+            sx={{ borderRadius: SHAPE_TOKENS.surface, overflow: 'hidden', border: 1, borderColor: 'divider' }}
+          >
             <Box
-              id={`visit-detail-image-${rowId}-${index + 1}`}
-              component='button'
-              type='button'
-              aria-label={`ดูรูปบ้านที่ ${index + 1}`}
-              onClick={() => onOpenImage(image)}
-              sx={{
-                display: 'block',
-                width: '100%',
-                p: 0,
-                border: 0,
-                bgcolor: 'transparent',
-                borderRadius: 'var(--shape-control, 6px)',
-                overflow: 'hidden',
-                cursor: 'pointer',
-              }}
-            >
-              <Box
-                component='img'
-                src={image}
-                alt=''
-                sx={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block' }}
-              />
-            </Box>
-          </Grid>
+              component='img'
+              src={image}
+              alt=''
+              sx={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block' }}
+            />
+          </ButtonBase>
         ))}
-      </Grid>
+      </Box>
     ) : (
-      <Typography id='visit-detail-no-images-empty' variant='body2'>
+      <Typography id='visit-detail-no-images-empty' sx={{ fontSize: TYPE_SCALE.label.size, color: 'text.secondary' }}>
         ยังไม่มีรูปบ้าน
       </Typography>
     )}
-  </Box>
+  </VisitSection>
 );
 
 export default VisitDetailImagesSection;

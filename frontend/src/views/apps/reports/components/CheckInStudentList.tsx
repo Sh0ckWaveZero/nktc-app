@@ -5,11 +5,11 @@ import { Box, Button, ButtonBase, Card, Chip, Skeleton, Stack, Typography } from
 import { alpha } from '@mui/material/styles';
 
 import { CasinoOutlined, HowToRegOutlined } from '@/@core/components/icon/lucide';
+import SegmentedFilter from '@/@core/components/list-page/SegmentedFilter';
 import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
 import type { CheckInRow, CheckInStatusColumn } from './CheckInStatusGrid';
-import StudentFilterToggle, { type StudentFilter } from './StudentFilterToggle';
 import StudentName from './StudentName';
 
 interface CheckInStudentListProps {
@@ -85,7 +85,7 @@ const CheckInStudentList = ({
   canPickRandom = false,
   onToggle,
 }: CheckInStudentListProps) => {
-  const [filter, setFilter] = useState<StudentFilter>('all');
+  const [filter, setFilter] = useState<'all' | 'pending'>('all');
   const [pickedId, setPickedId] = useState<string | null>(null);
 
   if (loading) {
@@ -195,11 +195,14 @@ const CheckInStudentList = ({
                 </Button>
               )}
             </Box>
-            <StudentFilterToggle
-              idPrefix={idPrefix}
+            <SegmentedFilter
+              id={`${idPrefix}-student-filter`}
+              label='กรองรายชื่อนักเรียน'
+              options={[
+                { value: 'all', label: 'ทั้งหมด', count: rows.length },
+                { value: 'pending', label: 'รอเช็ค', count: pending.length },
+              ]}
               value={filter}
-              pendingCount={pending.length}
-              totalCount={rows.length}
               onChange={setFilter}
             />
             {canPickRandom && pending.length > 0 && (

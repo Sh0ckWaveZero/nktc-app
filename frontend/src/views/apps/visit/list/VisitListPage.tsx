@@ -13,7 +13,8 @@ const VisitListPage = () => {
   const {
     isTeacher,
     hasAdvisorClassrooms,
-    summaryItems,
+    statusCounts,
+    visitProgress,
     classroomOptions,
     filteredRows,
     columns,
@@ -39,7 +40,9 @@ const VisitListPage = () => {
           id='visit-list-header'
           title='เยี่ยมบ้านนักเรียน'
           icon={<HomeHeart />}
-          stats={isTeacher && hasAdvisorClassrooms ? summaryItems : []}
+          facts={[
+            isTeacher && hasAdvisorClassrooms && `บันทึกแล้ว ${visitProgress.recorded} จาก ${visitProgress.total} คน`,
+          ]}
         />
       </Grid>
       <Grid size={12}>
@@ -49,6 +52,7 @@ const VisitListPage = () => {
           classroomOptions={classroomOptions}
           selectedClassroomIds={selectedClassroomIds}
           searchValue={searchValue}
+          statusCounts={statusCounts}
           visitStatusFilter={visitStatusFilter}
           filteredRows={filteredRows}
           columns={columns}

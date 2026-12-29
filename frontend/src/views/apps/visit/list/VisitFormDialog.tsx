@@ -81,14 +81,14 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
         onClose();
       }}
       fullWidth
-      maxWidth='lg'
+      maxWidth='md'
       aria-labelledby='visit-record-dialog-title'
     >
       <VisitFormHeader row={row} visitDate={visitDate} isSaving={isSaving} onClose={onClose} />
 
       <DialogContent id='visit-record-dialog-content'>
         {row ? (
-          <Grid container spacing={3}>
+          <Grid container spacing={6}>
             {dialogError ? (
               <Grid size={12}>
                 <Alert severity='error' id='visit-record-dialog-error'>

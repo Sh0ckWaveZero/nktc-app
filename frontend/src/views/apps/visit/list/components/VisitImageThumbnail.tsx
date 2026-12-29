@@ -1,74 +1,66 @@
 import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
 import CircularProgress from '@mui/material/CircularProgress';
 import IconButton from '@mui/material/IconButton';
+import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 import { Close } from '@/@core/components/icon/lucide';
 
 interface VisitImageThumbnailProps {
+  /** Empty while the photo is still being resized. */
   src: string;
   position: number;
-  isProcessing: boolean;
   disabled: boolean;
   onPreview: () => void;
   onRemove: () => void;
 }
 
-const VisitImageThumbnail = ({
-  src,
-  position,
-  isProcessing,
-  disabled,
-  onPreview,
-  onRemove,
-}: VisitImageThumbnailProps) => (
+const VisitImageThumbnail = ({ src, position, disabled, onPreview, onRemove }: VisitImageThumbnailProps) => (
   <Box
     id={`visit-image-thumbnail-${position}`}
-    sx={{ position: 'relative', borderRadius: 'var(--shape-control, 6px)', overflow: 'hidden', flexShrink: 0, cursor: 'zoom-in' }}
-    onClick={onPreview}
+    sx={{
+      position: 'relative',
+      display: 'grid',
+      aspectRatio: '4 / 3',
+      border: 1,
+      borderColor: 'divider',
+      borderRadius: SHAPE_TOKENS.surface,
+      overflow: 'hidden',
+    }}
   >
-    {isProcessing ? (
-      <Box
-        sx={{
-          width: 120,
-          height: 90,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          bgcolor: 'action.hover',
-          borderRadius: 'var(--shape-control, 6px)',
-        }}
-      >
-        <CircularProgress id={`visit-image-processing-${position}`} size={24} />
-      </Box>
+    {src ? (
+      <>
+        <ButtonBase
+          id={`visit-image-preview-button-${position}`}
+          aria-label={`ดูรูปบ้านที่ ${position}`}
+          onClick={onPreview}
+          sx={{ minHeight: 0, cursor: 'zoom-in' }}
+        >
+          <Box component='img' src={src} alt='' sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        </ButtonBase>
+        <IconButton
+          id={`visit-image-remove-button-${position}`}
+          aria-label={`ลบรูปบ้านที่ ${position}`}
+          size='small'
+          onClick={onRemove}
+          disabled={disabled}
+          sx={{
+            position: 'absolute',
+            top: 4,
+            right: 4,
+            width: 32,
+            height: 32,
+            bgcolor: 'background.paper',
+            color: 'text.primary',
+            boxShadow: 1,
+            '&:hover': { bgcolor: 'error.main', color: 'error.contrastText' },
+          }}
+        >
+          <Close sx={{ fontSize: 16 }} />
+        </IconButton>
+      </>
     ) : (
-      <Box
-        component='img'
-        src={src}
-        alt={`รูปบ้านที่ ${position}`}
-        sx={{ width: 120, height: 90, objectFit: 'cover', display: 'block' }}
-      />
+      <CircularProgress id={`visit-image-processing-${position}`} size={24} sx={{ placeSelf: 'center' }} />
     )}
-    <IconButton
-      id={`visit-image-remove-button-${position}`}
-      aria-label={`ลบรูปบ้านที่ ${position}`}
-      size='small'
-      onClick={(e) => {
-        e.stopPropagation();
-        onRemove();
-      }}
-      disabled={disabled}
-      sx={{
-        position: 'absolute',
-        top: 4,
-        right: 4,
-        width: 22,
-        height: 22,
-        bgcolor: 'rgba(0,0,0,0.55)',
-        color: '#fff',
-        '&:hover': { bgcolor: 'error.main' },
-      }}
-    >
-      <Close sx={{ fontSize: '0.75rem' }} />
-    </IconButton>
   </Box>
 );
 

@@ -75,7 +75,7 @@ describe('CheckInStudentList', () => {
   it('lists only the students that are left when asked to', () => {
     render(<Harness initial={{ 1: 'present' }} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'แสดงนักเรียนที่รอเช็คชื่อ' }));
+    fireEvent.click(screen.getByRole('button', { name: 'รอเช็ค (2)' }));
 
     expect(within(screen.getByRole('list', { name: 'รายชื่อนักเรียน' })).getAllByRole('listitem')).toHaveLength(2);
     expect(screen.queryByText('นักเรียน 1')).not.toBeInTheDocument();

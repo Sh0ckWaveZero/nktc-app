@@ -6,6 +6,7 @@ import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
+import Link from '@mui/material/Link';
 import Grid from '@mui/material/Grid';
 import { type TeacherVisitStudentRow } from '@/hooks/queries/useVisits';
 import { useStudent } from '@/hooks/queries/useStudents';
@@ -25,11 +26,18 @@ type StudentDetail = ReturnType<typeof useStudent>['data'];
 const getStudentInfoRows = (student: StudentDetail): StudentInfoRow[] => {
   const account = student?.user?.account;
   const rows: StudentInfoRow[] = [
+    {
+      label: 'เบอร์โทรศัพท์',
+      value: account?.phone ? (
+        <Link id='visit-detail-phone-link' href={`tel:${account.phone}`}>
+          {account.phone}
+        </Link>
+      ) : null,
+    },
+    { label: 'ที่อยู่', value: formatStudentAddress(account) },
     { label: 'ระดับชั้น', value: student?.level?.levelFullName },
     { label: 'สาขาวิชา', value: student?.program?.name },
-    { label: 'เบอร์โทรศัพท์', value: account?.phone },
     { label: 'วันเกิด', value: formatVisitDate(account?.birthDate ?? null) },
-    { label: 'ที่อยู่', value: formatStudentAddress(account) },
   ];
   return rows.filter(({ value }) => value && value !== '-');
 };
@@ -54,7 +62,7 @@ const VisitDetailContent = ({ row, student, error, isLoading, onOpenImage }: Vis
   const showStudentInfo = isLoading || studentInfoRows.length > 0;
 
   return (
-    <Grid container spacing={{ xs: 2, sm: 2.5 }}>
+    <Grid container spacing={6}>
       {error ? (
         <Grid size={12}>
           <Alert severity='warning' id='visit-detail-error-alert'>
@@ -63,15 +71,13 @@ const VisitDetailContent = ({ row, student, error, isLoading, onOpenImage }: Vis
         </Grid>
       ) : null}
       {showStudentInfo ? (
-        <Grid size={{ xs: 12, sm: visitMapData ? 6 : 12 }}>
-          <VisitStudentInfoSection rows={studentInfoRows} isLoading={isLoading} isNarrow={Boolean(visitMapData)} />
+        <Grid size={{ xs: 12, md: 6 }}>
+          <VisitStudentInfoSection rows={studentInfoRows} isLoading={isLoading} />
         </Grid>
       ) : null}
-      {visitMapData ? (
-        <Grid size={{ xs: 12, sm: showStudentInfo ? 6 : 12 }}>
-          <VisitDetailMapSection mapData={visitMapData} />
-        </Grid>
-      ) : null}
+      <Grid size={{ xs: 12, md: showStudentInfo ? 6 : 12 }}>
+        <VisitDetailMapSection mapData={visitMapData} />
+      </Grid>
       <Grid size={12}>
         <VisitDetailImagesSection rowId={row.id} images={row.images.filter(Boolean)} onOpenImage={onOpenImage} />
       </Grid>
@@ -127,7 +133,7 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
           <Button id='visit-detail-close-button' variant='outlined' color='inherit' onClick={onClose}>
             ปิด
           </Button>
-          {!isRecorded && onRecord ? (
+          {onRecord ? (
             <Button
               startIcon={<PencilLine />}
               id='visit-detail-record-button'
@@ -135,7 +141,7 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
               color='primary'
               onClick={onRecord}
             >
-              บันทึกเยี่ยมบ้าน
+              {isRecorded ? 'แก้ไขบันทึก' : 'บันทึกเยี่ยมบ้าน'}
             </Button>
           ) : null}
         </DialogActions>

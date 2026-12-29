@@ -10,8 +10,11 @@ export const formatVisitDate = (value: string | Date | null) => {
   });
 };
 
+/** นางสาว comes before นาง, which it starts with. */
+export const withoutNameTitle = (fullName: string) => fullName.trim().replace(/^(นางสาว|นาย|นาง)\s*/, '');
+
 export const getNameInitials = (fullName: string) => {
-  const segments = fullName.trim().split(/\s+/).filter(Boolean);
+  const segments = withoutNameTitle(fullName).split(/\s+/).filter(Boolean);
   if (segments.length === 0) return '?';
   return segments
     .slice(0, 2)

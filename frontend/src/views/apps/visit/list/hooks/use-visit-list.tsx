@@ -1,17 +1,17 @@
 import { useCallback, useMemo, useState } from 'react';
 import { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
+import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 import Typography from '@mui/material/Typography';
 import { matchesFacet } from '@/@core/components/list-page/facet.utils';
-import type { PageStat } from '@/@core/components/page-header';
 import VisitImagePreviewCell from '@/views/apps/visit/list/components/visit-image-preview-cell';
 import VisitRowActions from '@/views/apps/visit/list/components/VisitRowActions';
 import VisitStatusChip from '@/views/apps/visit/list/components/visit-status-chip';
+import VisitStudentCell from '@/views/apps/visit/list/components/visit-student-cell';
 import { useAuth } from '@/hooks/useAuth';
 import { type TeacherVisitStudentRow, useTeacherVisitStudents } from '@/hooks/queries/useVisits';
 import { sortStudentsByStudentId } from '@/utils/student-sort';
-import { AccountGroup, CheckCircleOutline, ClockOutline } from '@/@core/components/icon/lucide';
 
-export type VisitStatusFilter = ('recorded' | 'pending')[];
+export type VisitStatusFilter = 'all' | TeacherVisitStudentRow['visitStatus'];
 
 export interface ClassroomOption {
   id: string;
@@ -42,7 +42,7 @@ export const useVisitList = () => {
 
   const [selectedClassroomIds, setSelectedClassroomIds] = useState<string[]>([]);
   const [searchValue, setSearchValue] = useState('');
-  const [visitStatusFilter, setVisitStatusFilter] = useState<VisitStatusFilter>([]);
+  const [visitStatusFilter, setVisitStatusFilter] = useState<VisitStatusFilter>('all');
   const [detailRow, setDetailRow] = useState<TeacherVisitStudentRow | null>(null);
   const [selectedRow, setSelectedRow] = useState<TeacherVisitStudentRow | null>(null);
   // Bumped on every open so the form starts fresh, but not on close so the exit transition still plays
@@ -106,7 +106,8 @@ export const useVisitList = () => {
     return Array.from(classroomMap.values()).sort((l, r) => l.name.localeCompare(r.name, 'th'));
   }, [advisorStudents]);
 
-  const filteredRows = useMemo(() => {
+  // Before the status is applied, so the tabs count what each of them would show
+  const matchingRows = useMemo(() => {
     const normalizedSearch = searchValue.trim().toLowerCase();
     return sortStudentsByStudentId(advisorStudents).filter((row) => {
       const matchesClassroom = matchesFacet(selectedClassroomIds, row.classroomId);
@@ -115,48 +116,41 @@ export const useVisitList = () => {
         [row.studentId, row.fullName, row.classroomName].some((value) =>
           value?.toLowerCase().includes(normalizedSearch),
         );
-      const matchesStatus = matchesFacet(visitStatusFilter, row.visitStatus === 'recorded' ? 'recorded' : 'pending');
-      return matchesClassroom && matchesSearch && matchesStatus;
+      return matchesClassroom && matchesSearch;
     });
-  }, [advisorStudents, searchValue, selectedClassroomIds, visitStatusFilter]);
+  }, [advisorStudents, searchValue, selectedClassroomIds]);
 
-  const summaryItems = useMemo<PageStat[]>(() => {
-    const recordedCount = filteredRows.filter((row) => row.visitStatus === 'recorded').length;
-    const pendingCount = filteredRows.length - recordedCount;
-    return [
-      { label: 'นักเรียนทั้งหมด', value: filteredRows.length, icon: <AccountGroup />, color: 'primary' },
-      { label: 'บันทึกแล้ว', value: recordedCount, icon: <CheckCircleOutline />, color: 'success' },
-      { label: 'รอบันทึก', value: pendingCount, icon: <ClockOutline />, color: 'warning' },
-    ];
-  }, [filteredRows]);
+  const filteredRows = useMemo(
+    () =>
+      matchingRows
+        .filter((row) => visitStatusFilter === 'all' || row.visitStatus === visitStatusFilter)
+        // Work that is left comes first; the student id order holds within each status
+        .toSorted((left, right) => Number(left.visitStatus === 'recorded') - Number(right.visitStatus === 'recorded')),
+    [matchingRows, visitStatusFilter],
+  );
+
+  const statusCounts = useMemo(() => {
+    const recorded = matchingRows.filter((row) => row.visitStatus === 'recorded').length;
+    return { all: matchingRows.length, pending: matchingRows.length - recorded, recorded };
+  }, [matchingRows]);
+
+  const visitProgress = useMemo(
+    () => ({
+      recorded: advisorStudents.filter((row) => row.visitStatus === 'recorded').length,
+      total: advisorStudents.length,
+    }),
+    [advisorStudents],
+  );
 
   const columns = useMemo<GridColDef<TeacherVisitStudentRow>[]>(
     () => [
       {
-        flex: 0.12,
-        minWidth: 120,
-        field: 'studentId',
-        headerName: 'รหัสนักเรียน',
-        sortable: false,
-      },
-      {
-        flex: 0.24,
-        minWidth: 190,
+        flex: 0.3,
+        minWidth: 240,
         field: 'fullName',
         headerName: 'ชื่อ-นามสกุล',
         sortable: false,
-        renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => (
-          <Typography noWrap variant='body2' sx={{ fontWeight: 500, color: 'text.primary' }}>
-            {row.fullName}
-          </Typography>
-        ),
-      },
-      {
-        flex: 0.16,
-        minWidth: 170,
-        field: 'classroomName',
-        headerName: 'ห้องเรียน',
-        sortable: false,
+        renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => <VisitStudentCell row={row} />,
       },
       {
         flex: 0.14,
@@ -185,12 +179,14 @@ export const useVisitList = () => {
         renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => <VisitImagePreviewCell row={row} />,
       },
       {
-        width: 236,
-        field: 'actions',
-        headerName: 'การดำเนินการ',
+        flex: 0.16,
+        minWidth: 170,
+        field: 'classroomName',
+        headerName: 'ห้องเรียน',
         sortable: false,
-        align: 'right',
-        headerAlign: 'right',
+      },
+      {
+        ...ROW_ACTIONS_COLUMN,
         renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => (
           <VisitRowActions row={row} onOpenDetail={handleOpenDetail} onOpenRecord={handleOpenRecord} />
         ),
@@ -204,7 +200,8 @@ export const useVisitList = () => {
     hasAdvisorClassrooms,
     classroomOptions,
     filteredRows,
-    summaryItems,
+    statusCounts,
+    visitProgress,
     columns,
     isGridLoading: loading || isStudentsLoading,
     selectedClassroomIds,

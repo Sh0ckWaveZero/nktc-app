@@ -45,7 +45,7 @@ describe('VisitFormDialog', () => {
 
     await waitFor(() => expect(input('visit-map-input').value).toBe('https://www.google.com/maps?q=13.75,100.5'));
     expect(input('visit-map-place-label').value).toBe('บ้าน');
-    expect(input('visit-map-coordinates').value).toBe('13.75, 100.5');
+    expect(document.getElementById('visit-map-coordinates')).toHaveTextContent('13.75, 100.5');
     expect(document.getElementById('visit-image-thumbnail-1')).not.toBeNull();
     expect(document.getElementById('visit-image-thumbnail-2')).toBeNull();
 

@@ -67,12 +67,12 @@ describe('VisitListPage', () => {
     hoisted.students = [];
   });
 
-  it('shows the role notice without stats or grid for a non-teacher', () => {
+  it('shows the role notice without filters or grid for a non-teacher', () => {
     hoisted.user = { id: 'user-1', role: 'Admin', teacherOnClassroom: [] };
     renderPage();
 
     expect(screen.getByText('หน้านี้สำหรับครูที่ปรึกษาเท่านั้น')).toBeInTheDocument();
-    expect(screen.queryByText('นักเรียนทั้งหมด')).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'สถานะบันทึก' })).not.toBeInTheDocument();
     expect(screen.queryByTestId('visit-list-grid')).not.toBeInTheDocument();
   });
 
@@ -81,20 +81,43 @@ describe('VisitListPage', () => {
     renderPage();
 
     expect(screen.getByText(/ยังไม่พบห้องที่คุณเป็นครูที่ปรึกษาในหน้าตั้งค่าบัญชี/)).toBeInTheDocument();
-    expect(screen.queryByText('นักเรียนทั้งหมด')).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'สถานะบันทึก' })).not.toBeInTheDocument();
     expect(screen.queryByTestId('visit-list-grid')).not.toBeInTheDocument();
   });
 
-  it('shows the three stats and the student rows for a teacher with advisor classrooms', () => {
+  it('shows the progress and the student rows for a teacher with advisor classrooms', () => {
     hoisted.students = [buildStudent(1, 'recorded'), buildStudent(2, 'recorded'), buildStudent(3, 'pending')];
     renderPage();
 
-    expect(screen.getByText('นักเรียนทั้งหมด')).toBeInTheDocument();
-    expect(screen.getByText('บันทึกแล้ว')).toBeInTheDocument();
-    expect(screen.getByText('รอบันทึก')).toBeInTheDocument();
+    expect(screen.getByText('บันทึกแล้ว 2 จาก 3 คน')).toBeInTheDocument();
     expect(screen.getByText('นักเรียน1 ทดสอบ')).toBeInTheDocument();
     expect(screen.getByText('นักเรียน2 ทดสอบ')).toBeInTheDocument();
     expect(screen.getByText('นักเรียน3 ทดสอบ')).toBeInTheDocument();
+  });
+
+  it('lists the students still waiting for a record first, each group by student id', () => {
+    hoisted.students = [
+      buildStudent(4, 'pending'),
+      buildStudent(1, 'recorded'),
+      buildStudent(3, 'recorded'),
+      buildStudent(2, 'pending'),
+    ];
+    renderPage();
+
+    const names = [...screen.getByTestId('visit-list-grid').children].map((row) => row.textContent);
+    expect(names).toEqual(['นักเรียน2 ทดสอบ', 'นักเรียน4 ทดสอบ', 'นักเรียน1 ทดสอบ', 'นักเรียน3 ทดสอบ']);
+  });
+
+  it('filters by status without changing the counts of the other statuses', () => {
+    hoisted.students = [buildStudent(1, 'recorded'), buildStudent(2, 'recorded'), buildStudent(3, 'pending')];
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'รอบันทึก (1)' }));
+
+    expect(screen.queryByText('นักเรียน1 ทดสอบ')).not.toBeInTheDocument();
+    expect(screen.getByText('นักเรียน3 ทดสอบ')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'บันทึกแล้ว (2)' })).toBeInTheDocument();
+    expect(screen.getByText('บันทึกแล้ว 2 จาก 3 คน')).toBeInTheDocument();
   });
 
   it('filters the student rows by the search text', () => {
