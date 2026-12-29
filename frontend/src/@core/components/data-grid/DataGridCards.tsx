@@ -21,6 +21,8 @@ import type {
 import { APP_BAR_HEIGHT, FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 import DetailPanel from './DetailPanel';
 import TablePager from './TablePager';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
 
 /** The columns a card shows, by field. Anything left out falls back to a guess from the field names. */
 export interface CardLayout {
@@ -361,7 +363,7 @@ const RowPanel = ({ id, row, layout }: RowPanelProps) => {
 
   return (
     <>
-      <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 4, overflowWrap: 'anywhere' }}>
+      <DialogContent sx={{ overflowWrap: 'anywhere' }}>
         <Box sx={{ fontSize: TYPE_SCALE.bodyLarge.size, fontWeight: FONT_WEIGHTS.semibold }}>
           {renderCell(title, row, id)}
         </Box>
@@ -391,13 +393,9 @@ const RowPanel = ({ id, row, layout }: RowPanelProps) => {
             ))}
           </Box>
         )}
-      </Box>
+      </DialogContent>
       {action && action !== trailing && (
-        <Box
-          sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, minHeight: 64, p: 4, borderTop: 1, borderColor: 'divider' }}
-        >
-          {renderCell(action, row, id)}
-        </Box>
+        <DialogActions sx={{ flexWrap: 'wrap' }}>{renderCell(action, row, id)}</DialogActions>
       )}
     </>
   );

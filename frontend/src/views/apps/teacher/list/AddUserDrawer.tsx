@@ -1,17 +1,16 @@
 import { z } from 'zod';
-import { Box, Button, Drawer, FormControl, IconButton, Typography } from '@mui/material';
+import { Box, Button, Drawer, FormControl, DialogActions, DialogContent, Stack } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import React, { useState } from 'react';
-import { BoxProps } from '@mui/material/Box';
 import PasswordStrengthBar from 'react-password-strength-bar';
 import { PatternFormat } from 'react-number-format';
-import { styled } from '@mui/material/styles';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AppTextField } from '@/@core/components/form';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import JobTitleSelect from './components/JobTitleSelect';
 import PasswordVisibilityAdornment from '@/@core/components/form/PasswordVisibilityAdornment';
-import { Close, FcCalendar } from '@/@core/components/icon/lucide';
+import { AccountPlus, FcCalendar } from '@/@core/components/icon/lucide';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 
 interface SidebarAddTeacherType {
   open: boolean;
@@ -30,14 +29,6 @@ interface UserData {
   birthDate: Date | null;
   jobTitle: string;
 }
-
-const Header = styled(Box)<BoxProps>(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  padding: theme.spacing(2, 3),
-  justifyContent: 'space-between',
-  backgroundColor: theme.palette.background.default,
-}));
 
 const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
   // ** Props
@@ -119,149 +110,149 @@ const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
       slotProps={{ paper: { 'aria-labelledby': 'add-teacher-drawer-title' } }}
       sx={{ '& .MuiDrawer-paper': { width: { xs: 'min(100vw, 400px)', sm: 400 } } }}
     >
-      <Header>
-        <Typography id='add-teacher-drawer-title' variant='h6'>
-          เพิ่มรายชื่อครู/อาจารย์
-        </Typography>
-        <IconButton aria-label='ปิด' onClick={handleClose}>
-          <Close fontSize='small' />
-        </IconButton>
-      </Header>
-      <Box sx={{ p: { xs: 3, sm: 4 } }}>
-        <form noValidate onSubmit={handleSubmit(onSubmit)}>
-          <FormControl fullWidth sx={{ mb: 3 }}>
-            <Controller
-              name='fullName'
-              control={control}
-              rules={{ required: true }}
-              render={({ field: { value, onChange } }) => (
-                <AppTextField
-                  id='fullName'
-                  value={value}
-                  label='ชื่อ-นามสกุล'
-                  onChange={onChange}
-                  placeholder='ชื่อ นามสกุล'
-                  required
-                  error={Boolean(errors.fullName)}
-                  helperText={errors.fullName ? errors.fullName.message : ''}
-                />
-              )}
-            />
-          </FormControl>
-          <FormControl fullWidth sx={{ mb: 3 }}>
-            <Controller
-              name='username'
-              control={control}
-              rules={{ required: true }}
-              render={({ field: { value, onChange } }) => (
-                <AppTextField
-                  id='username'
-                  value={value}
-                  label='ชื่อเข้าใช้งานระบบ'
-                  onChange={onChange}
-                  placeholder='nkxxx'
-                  error={Boolean(errors.username)}
-                  helperText={errors.username ? errors.username.message : ''}
-                  required
-                />
-              )}
-            />
-          </FormControl>
-          <FormControl fullWidth sx={{ mb: 3 }}>
-            <Controller
-              name='password'
-              control={control}
-              rules={{ required: true }}
-              render={({ field: { value, onChange } }) => (
-                <React.Fragment>
+      <AppDialogTitle
+        id='add-teacher-drawer-title'
+        title='เพิ่มรายชื่อครู/อาจารย์'
+        onClose={handleClose}
+        closeId='add-teacher-drawer-close'
+      />
+      <form noValidate onSubmit={handleSubmit(onSubmit)}>
+        <DialogContent>
+          <Stack spacing={4}>
+            <FormControl fullWidth>
+              <Controller
+                name='fullName'
+                control={control}
+                rules={{ required: true }}
+                render={({ field: { value, onChange } }) => (
                   <AppTextField
+                    id='fullName'
                     value={value}
-                    type={showPassword ? 'text' : 'password'}
+                    label='ชื่อ-นามสกุล'
                     onChange={onChange}
-                    id='password'
-                    label='รหัสผ่าน'
-                    placeholder='รหัสผ่าน'
-                    error={Boolean(errors.password)}
-                    helperText={errors.password?.message as string}
+                    placeholder='ชื่อ นามสกุล'
                     required
+                    error={Boolean(errors.fullName)}
+                    helperText={errors.fullName ? errors.fullName.message : ''}
+                  />
+                )}
+              />
+            </FormControl>
+            <FormControl fullWidth>
+              <Controller
+                name='username'
+                control={control}
+                rules={{ required: true }}
+                render={({ field: { value, onChange } }) => (
+                  <AppTextField
+                    id='username'
+                    value={value}
+                    label='ชื่อเข้าใช้งานระบบ'
+                    onChange={onChange}
+                    placeholder='nkxxx'
+                    error={Boolean(errors.username)}
+                    helperText={errors.username ? errors.username.message : ''}
+                    required
+                  />
+                )}
+              />
+            </FormControl>
+            <FormControl fullWidth>
+              <Controller
+                name='password'
+                control={control}
+                rules={{ required: true }}
+                render={({ field: { value, onChange } }) => (
+                  <React.Fragment>
+                    <AppTextField
+                      value={value}
+                      type={showPassword ? 'text' : 'password'}
+                      onChange={onChange}
+                      id='password'
+                      label='รหัสผ่าน'
+                      placeholder='รหัสผ่าน'
+                      error={Boolean(errors.password)}
+                      helperText={errors.password?.message as string}
+                      required
+                      slotProps={{
+                        input: {
+                          endAdornment: (
+                            <PasswordVisibilityAdornment
+                              showPassword={showPassword}
+                              onToggle={() => setShowPassword(!showPassword)}
+                            />
+                          ),
+                        },
+                      }}
+                    />
+                    <PasswordStrengthBar scoreWords={scoreWords} shortScoreWord={scoreWords[0]} password={value} />
+                  </React.Fragment>
+                )}
+              />
+            </FormControl>
+            <FormControl fullWidth>
+              <Controller
+                name='idCard'
+                control={control}
+                render={({ field: { value, onChange } }) => (
+                  <PatternFormat
+                    value={value}
+                    onChange={onChange}
+                    id='idCard'
+                    label='เลขที่บัตรประจำตัวประชาชน'
+                    format='# #### ##### ## #'
+                    allowEmptyFormatting
+                    mask='x'
+                    customInput={AppTextField}
+                  />
+                )}
+              />
+            </FormControl>
+            <FormControl fullWidth>
+              <Controller
+                name='birthDate'
+                control={control}
+                render={({ field: { value, onChange } }) => (
+                  <ThaiDatePicker
+                    id='birthDate'
+                    label='วันเกิด'
+                    value={value ? new Date(value) : null}
+                    onChange={onChange}
+                    format='d MMMM yyyy'
+                    maxDate={MAX_BIRTH_DATE}
                     slotProps={{
+                      textField: {
+                        fullWidth: true,
+                      },
+                      htmlInput: {
+                        placeholder: 'วัน/เดือน/ปี (พ.ศ.)',
+                      },
                       input: {
-                        endAdornment: (
-                          <PasswordVisibilityAdornment
-                            showPassword={showPassword}
-                            onToggle={() => setShowPassword(!showPassword)}
-                          />
-                        ),
+                        endAdornment: <FcCalendar />,
                       },
                     }}
                   />
-                  <PasswordStrengthBar scoreWords={scoreWords} shortScoreWord={scoreWords[0]} password={value} />
-                </React.Fragment>
-              )}
-            />
-          </FormControl>
-          <FormControl fullWidth sx={{ mb: 3 }}>
-            <Controller
-              name='idCard'
-              control={control}
-              render={({ field: { value, onChange } }) => (
-                <PatternFormat
-                  value={value}
-                  onChange={onChange}
-                  id='idCard'
-                  label='เลขที่บัตรประจำตัวประชาชน'
-                  format='# #### ##### ## #'
-                  allowEmptyFormatting
-                  mask='x'
-                  customInput={AppTextField}
-                />
-              )}
-            />
-          </FormControl>
-          <FormControl fullWidth sx={{ mb: 3 }}>
-            <Controller
-              name='birthDate'
-              control={control}
-              render={({ field: { value, onChange } }) => (
-                <ThaiDatePicker
-                  id='birthDate'
-                  label='วันเกิด'
-                  value={value ? new Date(value) : null}
-                  onChange={onChange}
-                  format='d MMMM yyyy'
-                  maxDate={MAX_BIRTH_DATE}
-                  slotProps={{
-                    textField: {
-                      fullWidth: true,
-                    },
-                    htmlInput: {
-                      placeholder: 'วัน/เดือน/ปี (พ.ศ.)',
-                    },
-                    input: {
-                      endAdornment: <FcCalendar />,
-                    },
-                  }}
-                />
-              )}
-            />
-          </FormControl>
-          <FormControl fullWidth sx={{ mb: 3 }}>
-            <Controller
-              name='jobTitle'
-              control={control}
-              render={({ field: { value, onChange } }) => <JobTitleSelect value={value ?? ''} onChange={onChange} />}
-            />
-          </FormControl>
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            <Button size='large' type='submit' variant='contained' sx={{ mr: 3 }}>
-              เพิ่มรายชื่อ
-            </Button>
-            <Button size='large' variant='outlined' color='secondary' onClick={handleClose}>
-              ยกเลิก
-            </Button>
-          </Box>
-        </form>
-      </Box>
+                )}
+              />
+            </FormControl>
+            <FormControl fullWidth>
+              <Controller
+                name='jobTitle'
+                control={control}
+                render={({ field: { value, onChange } }) => <JobTitleSelect value={value ?? ''} onChange={onChange} />}
+              />
+            </FormControl>
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button id='add-teacher-cancel-button' variant='outlined' color='inherit' onClick={handleClose}>
+            ยกเลิก
+          </Button>
+          <Button id='add-teacher-submit-button' type='submit' variant='contained' startIcon={<AccountPlus />}>
+            เพิ่มรายชื่อ
+          </Button>
+        </DialogActions>
+      </form>
     </Drawer>
   );
 };

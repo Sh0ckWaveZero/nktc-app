@@ -9,15 +9,15 @@ import {
   Checkbox,
   CircularProgress,
   Button,
-  IconButton,
+  DialogActions,
+  DialogContent,
 } from '@mui/material';
-import { styled } from '@mui/material/styles';
-import { BoxProps } from '@mui/material/Box';
 import { AppTextField } from '@/@core/components/form';
 import { isEmpty } from '@/@core/utils/utils';
 import { Classroom } from '@/types/apps/teacherTypes';
 import { useClassrooms } from '@/hooks/queries/useClassrooms';
-import { Close } from '@/@core/components/icon/lucide';
+import { ContentSaveOutline } from '@/@core/components/icon/lucide';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 
 interface SidebarAddClassroomType {
   open: boolean;
@@ -26,14 +26,6 @@ interface SidebarAddClassroomType {
   defaultValues: Classroom[];
   isSubmitting?: boolean;
 }
-
-const Header = styled(Box)<BoxProps>(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  padding: theme.spacing(2, 3),
-  justifyContent: 'space-between',
-  backgroundColor: theme.palette.background.default,
-}));
 
 // Loading fallback component - memoized to prevent unnecessary re-renders
 const LoadingFallback = memo(() => (
@@ -90,10 +82,12 @@ const groupByDepartment = (option: Classroom): string => {
 const AddClassroomForm = memo(
   ({
     onSubmitted,
+    onCancel,
     defaultValues,
     isSubmitting = false,
   }: {
     onSubmitted: (event: any, value: any) => void;
+    onCancel: () => void;
     defaultValues: Classroom[];
     isSubmitting?: boolean;
   }) => {
@@ -169,36 +163,41 @@ const AddClassroomForm = memo(
 
     return (
       <form id='add-classroom-form' onSubmit={handleSubmit}>
-        <FormControl id='classroom-form-control' fullWidth sx={{ mb: 3 }}>
-          <Autocomplete
-            id='checkboxes-tags-classroom'
-            multiple
-            limitTags={15}
-            value={values}
-            options={classrooms}
-            onChange={onHandleChange}
-            getOptionLabel={getOptionLabel}
-            isOptionEqualToValue={isOptionEqualToValue}
-            renderOption={renderOption}
-            renderInput={renderInput}
-            forcePopupIcon={true}
-            groupBy={groupByDepartment}
-            noOptionsText='ไม่พบข้อมูล'
-          />
-        </FormControl>
-        <Box id='classroom-form-actions' sx={{ display: 'flex', alignItems: 'center' }}>
+        <DialogContent>
+          <FormControl id='classroom-form-control' fullWidth>
+            <Autocomplete
+              id='checkboxes-tags-classroom'
+              multiple
+              limitTags={15}
+              value={values}
+              options={classrooms}
+              onChange={onHandleChange}
+              getOptionLabel={getOptionLabel}
+              isOptionEqualToValue={isOptionEqualToValue}
+              renderOption={renderOption}
+              renderInput={renderInput}
+              forcePopupIcon={true}
+              groupBy={groupByDepartment}
+              noOptionsText='ไม่พบข้อมูล'
+            />
+          </FormControl>
+        </DialogContent>
+        <DialogActions>
+          <Button id='cancel-classroom-button' variant='outlined' color='inherit' onClick={onCancel}>
+            ยกเลิก
+          </Button>
           <Button
             id='submit-classroom-button'
-            disabled={!enable || isSubmitting}
-            size='large'
             type='submit'
             variant='contained'
-            startIcon={isSubmitting ? <CircularProgress size={20} color='inherit' /> : null}
-            sx={{ mr: 3 }}
+            startIcon={<ContentSaveOutline />}
+            loading={isSubmitting}
+            loadingPosition='start'
+            disabled={!enable || isSubmitting}
           >
             บันทึกข้อมูล
           </Button>
-        </Box>
+        </DialogActions>
       </form>
     );
   },
@@ -228,22 +227,19 @@ const SidebarAddClassroom = memo((props: SidebarAddClassroomType) => {
       slotProps={{ paper: { 'aria-labelledby': 'add-classroom-drawer-title' } }}
       sx={{ '& .MuiDrawer-paper': { width: { xs: 'min(100vw, 400px)', sm: 400 } } }}
     >
-      <Header id='add-classroom-drawer-header'>
-        <Typography id='add-classroom-drawer-title' variant='h6'>
-          เพิ่มห้องที่ปรึกษา
-        </Typography>
-        <IconButton id='add-classroom-drawer-close' aria-label='ปิด' onClick={handleClose}>
-          <Close fontSize='small' />
-        </IconButton>
-      </Header>
-      <Box id='add-classroom-drawer-content' sx={{ p: { xs: 3, sm: 4 } }}>
-        <AddClassroomForm
-          key={JSON.stringify(defaultValues)}
-          onSubmitted={onSubmitted}
-          defaultValues={defaultValues}
-          isSubmitting={isSubmitting}
-        />
-      </Box>
+      <AppDialogTitle
+        id='add-classroom-drawer-title'
+        title='เพิ่มห้องที่ปรึกษา'
+        onClose={handleClose}
+        closeId='add-classroom-drawer-close'
+      />
+      <AddClassroomForm
+        key={JSON.stringify(defaultValues)}
+        onSubmitted={onSubmitted}
+        defaultValues={defaultValues}
+        isSubmitting={isSubmitting}
+        onCancel={handleClose}
+      />
     </Drawer>
   );
 });

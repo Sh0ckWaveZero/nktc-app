@@ -2,21 +2,20 @@
 import { useState } from 'react';
 import {
   Drawer,
-  Typography,
   FormControl,
   Button,
-  Box,
   Stack,
   FormLabel,
   RadioGroup,
   FormControlLabel,
   Radio,
+  DialogActions,
+  DialogContent,
 } from '@mui/material';
-import { styled } from '@mui/material/styles';
-import { BoxProps } from '@mui/material/Box';
 import { AppTextField } from '@/@core/components/form';
 import { formatThaiFullDate } from '../utils/format-thai-full-date';
-import { Close } from '@/@core/components/icon/lucide';
+import { ContentSaveOutline } from '@/@core/components/icon/lucide';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 
 interface SidebarAddClassroomType {
   open: boolean;
@@ -26,14 +25,6 @@ interface SidebarAddClassroomType {
   data: any;
   selectedDate: Date;
 }
-
-const Header = styled(Box)<BoxProps>(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  padding: theme.spacing(3, 4),
-  justifyContent: 'space-between',
-  backgroundColor: theme.palette.background.default,
-}));
 
 const SidebarEditCheckInDrawer = (props: SidebarAddClassroomType) => {
   // ** Props
@@ -53,72 +44,77 @@ const SidebarEditCheckInDrawer = (props: SidebarAddClassroomType) => {
       variant='temporary'
       onClose={handleClose}
       ModalProps={{ keepMounted: true }}
+      slotProps={{ paper: { 'aria-labelledby': 'edit-check-in-title' } }}
       sx={{ '& .MuiDrawer-paper': { width: { xs: 'min(100vw, 400px)', sm: 400 } } }}
     >
-      <Header>
-        <Typography variant='h6'>แก้ไขเช็คชื่อการเข้าร่วมกิจกรรม</Typography>
-        <Close fontSize='small' onClick={handleClose} sx={{ cursor: 'pointer' }} />
-      </Header>
+      <AppDialogTitle
+        id='edit-check-in-title'
+        title='แก้ไขเช็คชื่อการเข้าร่วมกิจกรรม'
+        description={formatThaiFullDate(selectedDate)}
+        onClose={handleClose}
+        closeId='edit-check-in-close-button'
+      />
 
       <form onSubmit={(event) => onSubmitted(event, { isCheckInStatus: values, data })}>
-        <Stack sx={{ p: { xs: 3, sm: 4 } }} spacing={{ xs: 3, sm: 4 }}>
-          <Typography variant='subtitle1' component='h2'>
-            {formatThaiFullDate(selectedDate)}
-          </Typography>
-          <AppTextField
-            id='รหัสนักเรียน'
-            label='รหัสนักเรียน'
-            value={data?.student?.studentId || ''}
-            shrinkLabel
-            slotProps={{
-              input: { readOnly: true },
-            }}
-          />
-          <AppTextField
-            id='ชื่อ-นามสกุล'
-            label='ชื่อ-นามสกุล'
-            value={data?.account?.title + data?.account?.firstName + ' ' + data?.account?.lastName || ''}
-            shrinkLabel
-            slotProps={{
-              input: { readOnly: true },
-            }}
-          />
-          <AppTextField
-            id='ชั้น'
-            label='ชั้น'
-            value={data?.classroomName?.name || ''}
-            shrinkLabel
-            slotProps={{
-              input: { readOnly: true },
-            }}
-          />
-          <FormControl>
-            <FormLabel id='demo-radio-buttons-group-label'>การเช็คชื่อ</FormLabel>
-            <RadioGroup
-              aria-labelledby='demo-radio-buttons-group-label'
-              defaultValue={data?.checkInStatus}
-              value={values}
-              onChange={(event) => setValues(event.target.value)}
-              name='radio-buttons-group'
-            >
-              <FormControlLabel key={'present'} value='present' control={<Radio color='success' />} label='เข้าร่วม' />
-              <FormControlLabel key={'absent'} value='absent' control={<Radio color='error' />} label='ไม่เข้าร่วม' />
-              {/* <FormControlLabel key={'internship'} value='internship' control={<Radio color='info' />} label='ฝึกงาน' /> */}
-            </RadioGroup>
-          </FormControl>
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            <Button
-              id='edit-check-in-save-button'
-              disabled={isSaving || data?.checkInStatus === values}
-              size='large'
-              type='submit'
-              variant='contained'
-              sx={{ mr: 3 }}
-            >
-              บันทึกข้อมูล
-            </Button>
-          </Box>
-        </Stack>
+        <DialogContent>
+          <Stack spacing={4}>
+            <AppTextField
+              id='รหัสนักเรียน'
+              label='รหัสนักเรียน'
+              value={data?.student?.studentId || ''}
+              shrinkLabel
+              slotProps={{
+                input: { readOnly: true },
+              }}
+            />
+            <AppTextField
+              id='ชื่อ-นามสกุล'
+              label='ชื่อ-นามสกุล'
+              value={data?.account?.title + data?.account?.firstName + ' ' + data?.account?.lastName || ''}
+              shrinkLabel
+              slotProps={{
+                input: { readOnly: true },
+              }}
+            />
+            <AppTextField
+              id='ชั้น'
+              label='ชั้น'
+              value={data?.classroomName?.name || ''}
+              shrinkLabel
+              slotProps={{
+                input: { readOnly: true },
+              }}
+            />
+            <FormControl>
+              <FormLabel id='demo-radio-buttons-group-label'>การเช็คชื่อ</FormLabel>
+              <RadioGroup
+                aria-labelledby='demo-radio-buttons-group-label'
+                defaultValue={data?.checkInStatus}
+                value={values}
+                onChange={(event) => setValues(event.target.value)}
+                name='radio-buttons-group'
+              >
+                <FormControlLabel key={'present'} value='present' control={<Radio color='success' />} label='เข้าร่วม' />
+                <FormControlLabel key={'absent'} value='absent' control={<Radio color='error' />} label='ไม่เข้าร่วม' />
+                {/* <FormControlLabel key={'internship'} value='internship' control={<Radio color='info' />} label='ฝึกงาน' /> */}
+              </RadioGroup>
+            </FormControl>
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button id='edit-check-in-cancel-button' variant='outlined' color='inherit' onClick={handleClose}>
+            ยกเลิก
+          </Button>
+          <Button
+            id='edit-check-in-save-button'
+            type='submit'
+            variant='contained'
+            startIcon={<ContentSaveOutline />}
+            disabled={isSaving || data?.checkInStatus === values}
+          >
+            บันทึกข้อมูล
+          </Button>
+        </DialogActions>
       </form>
     </Drawer>
   );

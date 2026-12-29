@@ -21,6 +21,7 @@ import MuiRating from './rating';
 import MuiSelect from './select';
 import MuiAvatar from './avatars';
 import MuiCheckbox from './checkbox';
+import MuiDrawer from './drawer';
 import MuiDivider from './divider';
 import MuiPopover from './popover';
 import MuiTooltip from './tooltip';
@@ -49,6 +50,7 @@ const Overrides = (theme: Theme, settings: Settings) => {
   const rating = MuiRating(theme);
   const avatars = MuiAvatar(theme);
   const checkbox = MuiCheckbox(theme);
+  const drawer = MuiDrawer(theme);
   const divider = MuiDivider(theme);
   const menu = MuiMenu(theme, skin);
   const tooltip = MuiTooltip(theme);
@@ -75,6 +77,7 @@ const Overrides = (theme: Theme, settings: Settings) => {
     alerts,
     button,
     dialog,
+    drawer,
     rating,
     tables,
     avatars,

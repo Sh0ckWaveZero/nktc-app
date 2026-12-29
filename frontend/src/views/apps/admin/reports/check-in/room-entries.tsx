@@ -10,13 +10,16 @@ import {
   Skeleton,
   TextField,
   Typography,
+  DialogActions,
+  DialogContent,
 } from '@mui/material';
-import { ArrowLeft, ArrowUpRight, CalendarDays, ChevronRight, GraduationCap, IdCard, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, CalendarDays, ChevronRight, GraduationCap, IdCard } from 'lucide-react';
 
 import RenderAvatar from '@/@core/components/avatar';
 import { formatLongDateThai } from '@/utils/datetime';
 import { getActivityTypeLabel } from '../activity-check-in/report-utils';
 import { useRoomEntries, type Entry, type RoomEntriesQuery } from './use-room-entries';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 
 interface Props extends RoomEntriesQuery {
   label: string;
@@ -37,24 +40,27 @@ interface EntriesHeaderProps {
 }
 
 const EntriesHeader = ({ heading, caption, canGoBack, backRef, onBack, onClose }: EntriesHeaderProps) => (
-  <Box sx={{ p: 4, display: 'flex', alignItems: 'flex-start', gap: 2, borderBottom: 1, borderColor: 'divider' }}>
-    {canGoBack && (
-      <IconButton ref={backRef} aria-label='กลับไปรายชื่อ' onClick={onBack}>
-        <ArrowLeft size={20} />
-      </IconButton>
-    )}
-    <Box sx={{ flex: 1, minWidth: 0 }}>
-      <Typography id='entry-title' variant='h6' component='h2'>
-        {heading}
-      </Typography>
-      <Typography variant='body2' color='text.secondary' sx={{ overflowWrap: 'anywhere' }}>
-        {caption}
-      </Typography>
-    </Box>
-    <IconButton aria-label='ปิดรายชื่อ' onClick={onClose}>
-      <X size={20} />
-    </IconButton>
-  </Box>
+  <AppDialogTitle
+    id='entry-title'
+    title={heading}
+    description={caption}
+    onClose={onClose}
+    closeId='entry-close-button'
+    media={
+      canGoBack && (
+        <IconButton
+          id='entry-back-button'
+          ref={backRef}
+          size='small'
+          aria-label='กลับไปรายชื่อ'
+          onClick={onBack}
+          sx={{ mt: -1, ml: -2 }}
+        >
+          <ArrowLeft size={20} />
+        </IconButton>
+      )
+    }
+  />
 );
 
 interface EntryProfileProps {
@@ -66,7 +72,7 @@ interface EntryProfileProps {
 
 const EntryProfile = ({ profile, room, periodLabel, isRange }: EntryProfileProps) => (
   <>
-    <Box sx={{ p: 5, overflowY: 'auto', flex: 1 }}>
+    <DialogContent>
       <Box sx={{ display: 'flex', gap: 3, alignItems: 'center', mb: 6 }}>
         <RenderAvatar row={profile} customStyle={{ width: 58, height: 58 }} />
         <Box>
@@ -112,21 +118,22 @@ const EntryProfile = ({ profile, room, periodLabel, isRange }: EntryProfileProps
           <Typography sx={{ mt: 2, p: 3, bgcolor: 'action.hover', borderRadius: 1 }}>{periodLabel}</Typography>
         </Box>
       )}
-    </Box>
+    </DialogContent>
     {profile.studentId && (
-      <Box sx={{ p: 4, borderTop: 1, borderColor: 'divider' }}>
+      <DialogActions>
         <Button
           component='a'
-          fullWidth
+          id='entry-open-student-button'
+          variant='outlined'
+          color='inherit'
           href={'/apps/student/view/' + encodeURIComponent(profile.studentId)}
           target='_blank'
           rel='noopener noreferrer'
           endIcon={<ArrowUpRight size={17} />}
-          sx={{ bgcolor: 'action.hover', color: 'text.primary', minHeight: 44 }}
         >
           เปิดประวัตินักเรียนในแท็บใหม่
         </Button>
-      </Box>
+      </DialogActions>
     )}
   </>
 );
@@ -145,7 +152,7 @@ const EntryList = ({ entries, periodLabel, isRange, hidden, listRef, onSelect }:
   const rows = entries.filter((row) => (row.code + ' ' + row.name).includes(search.trim()));
   return (
     <Box hidden={hidden} sx={{ display: hidden ? 'none' : 'flex', flexDirection: 'column', minHeight: 0, flex: 1 }}>
-      <Box sx={{ px: 5, pt: 4 }}>
+      <Box sx={{ px: { xs: 4, sm: 5 } }}>
         <Typography variant='body2' color='text.secondary'>
           {periodLabel}
         </Typography>
@@ -221,7 +228,6 @@ const RoomEntries = ({ label, title, onClose, ...query }: Props) => {
       open
       onClose={onClose}
       slotProps={{
-        backdrop: { sx: { backdropFilter: 'blur(4px)', bgcolor: 'rgba(20,30,45,0.16)' } },
         paper: {
           'aria-labelledby': 'entry-title',
           sx: {
