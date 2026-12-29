@@ -372,25 +372,16 @@ export abstract class StudentService {
     });
   }
 
+  /** คะแนนรวมของนักเรียน ทุก 100 คะแนนสุทธิได้โล่หนึ่งอัน */
   static async getTrophyOverview(id: string) {
-    const goodness = await prisma.goodnessIndividual.aggregate({
-      where: { studentId: id },
-      _sum: { goodnessScore: true },
-      _count: true,
-    });
-    const badness = await prisma.badnessIndividual.aggregate({
-      where: { studentId: id },
-      _sum: { badnessScore: true },
-      _count: true,
-    });
-    return {
-      goodnessScore: goodness._sum.goodnessScore ?? 0,
-      goodnessCount: goodness._count,
-      badnessScore: badness._sum.badnessScore ?? 0,
-      badnessCount: badness._count,
-      netScore:
-        (goodness._sum.goodnessScore ?? 0) - (badness._sum.badnessScore ?? 0),
-    };
+    const [goodness, badness] = await Promise.all([
+      prisma.goodnessIndividual.aggregate({ where: { studentKey: id }, _sum: { goodnessScore: true } }),
+      prisma.badnessIndividual.aggregate({ where: { studentKey: id }, _sum: { badnessScore: true } }),
+    ]);
+    const goodScore = goodness._sum.goodnessScore ?? 0;
+    const badScore = badness._sum.badnessScore ?? 0;
+    const netScore = goodScore - badScore;
+    return { goodScore, badScore, netScore, totalTrophy: Math.max(0, Math.floor(netScore / 100)) };
   }
 
   static async getClassroomTeachers(classroomId: string) {

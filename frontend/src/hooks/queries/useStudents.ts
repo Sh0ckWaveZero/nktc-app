@@ -356,21 +356,13 @@ export const useGraduateStudent = () => {
 
 /**
  * Hook to fetch student trophy overview
- * Backend returns: { goodnessScore, goodnessCount, badnessScore, badnessCount, netScore }
- * Normalized to: { goodScore, badScore, totalTrophy, netScore }
  */
 export const useStudentTrophyOverview = (studentId: string): UseQueryResult<StudentTrophyOverview> => {
   return useQuery<StudentTrophyOverview>({
     queryKey: queryKeys.students.trophy(studentId),
     queryFn: async () => {
       const { data } = await httpClient.get(`${authConfig.studentEndpoint}/trophy-overview/${studentId}`);
-      const raw = unwrapResponse<any>(data);
-      return {
-        goodScore: raw?.goodnessScore ?? 0,
-        badScore: raw?.badnessScore ?? 0,
-        totalTrophy: raw?.goodnessCount ?? 0,
-        netScore: raw?.netScore ?? 0,
-      };
+      return unwrapResponse<StudentTrophyOverview>(data);
     },
     enabled: !!studentId,
     staleTime: 5 * 60 * 1000,

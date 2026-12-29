@@ -10,14 +10,16 @@ export abstract class BadnessService {
     skip: number = 0,
     take: number = 20,
   ) {
+    // studentKey คือ id ของนักเรียน ส่วน studentId เก็บรหัสนักเรียน ผู้เรียกส่งมาได้ทั้งสองแบบ
+    const where = { OR: [{ studentKey: studentId }, { studentId }] };
     const [data, total] = await Promise.all([
       prisma.badnessIndividual.findMany({
-        where: { studentId },
+        where,
         skip,
         take,
         orderBy: { badDate: "desc" },
       }),
-      prisma.badnessIndividual.count({ where: { studentId } }),
+      prisma.badnessIndividual.count({ where }),
     ]);
     return { data, total, skip, take };
   }

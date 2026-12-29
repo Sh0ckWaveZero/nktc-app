@@ -324,26 +324,25 @@ describe("StudentService.getTrophyOverview", () => {
   beforeEach(resetAll);
 
   it("returns aggregated scores", async () => {
-    mockGoodnessAggregate.mockResolvedValueOnce({ _sum: { goodnessScore: 10 }, _count: 3 });
-    mockBadnessAggregate.mockResolvedValueOnce({ _sum: { badnessScore: 4 }, _count: 2 });
+    mockGoodnessAggregate.mockResolvedValueOnce({ _sum: { goodnessScore: 260 } });
+    mockBadnessAggregate.mockResolvedValueOnce({ _sum: { badnessScore: 40 } });
 
     const result = await StudentService.getTrophyOverview("s1");
 
-    expect(result.goodnessScore).toBe(10);
-    expect(result.badnessScore).toBe(4);
-    expect(result.netScore).toBe(6);
-    expect(result.goodnessCount).toBe(3);
-    expect(result.badnessCount).toBe(2);
+    expect(result).toEqual({ goodScore: 260, badScore: 40, netScore: 220, totalTrophy: 2 });
+    expect(mockGoodnessAggregate.mock.lastCall?.[0]).toMatchObject({ where: { studentKey: "s1" } });
   });
 
   it("handles null sums as 0", async () => {
-    mockGoodnessAggregate.mockResolvedValueOnce({ _sum: { goodnessScore: null }, _count: 0 });
-    mockBadnessAggregate.mockResolvedValueOnce({ _sum: { badnessScore: null }, _count: 0 });
+    mockGoodnessAggregate.mockResolvedValueOnce({ _sum: { goodnessScore: null } });
+    mockBadnessAggregate.mockResolvedValueOnce({ _sum: { badnessScore: null } });
 
-    const result = await StudentService.getTrophyOverview("s1");
-    expect(result.goodnessScore).toBe(0);
-    expect(result.badnessScore).toBe(0);
-    expect(result.netScore).toBe(0);
+    expect(await StudentService.getTrophyOverview("s1")).toEqual({
+      goodScore: 0,
+      badScore: 0,
+      netScore: 0,
+      totalTrophy: 0,
+    });
   });
 });
 
