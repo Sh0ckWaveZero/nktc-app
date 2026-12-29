@@ -56,4 +56,17 @@ describe('AppDataGrid', () => {
     expect(await screen.findByText('ยังไม่มีรายการ')).toBeInTheDocument();
     expect(screen.getByText('0-0 จาก 0')).toBeInTheDocument();
   });
+
+  it('names the row checkboxes and passes no unknown props to the page', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    renderGrid({ rows: rows.slice(0, 2), checkboxSelection: true });
+
+    const [selectAll, firstRow] = await screen.findAllByRole('checkbox');
+    expect(selectAll).toHaveAccessibleName();
+    expect(firstRow).toHaveAccessibleName();
+    fireEvent.click(firstRow);
+    expect(firstRow).toBeChecked();
+    expect(consoleError.mock.calls.flat().join(' ')).not.toContain('inputProps');
+    consoleError.mockRestore();
+  });
 });

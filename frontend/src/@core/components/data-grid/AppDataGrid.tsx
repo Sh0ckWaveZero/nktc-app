@@ -10,6 +10,7 @@ import { ArrowDown, ArrowUp, ChevronsUpDown } from '@/@core/components/icon/luci
 import { CONTROL_DENSITY, FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 import DataGridCards, { type CardLayout } from './DataGridCards';
 import { DEFAULT_PAGE_SIZE_OPTIONS, GridPager } from './TablePager';
+import GridCheckbox from './GridCheckbox';
 
 const StyledDataGrid = styled(DataGrid)(({ theme }) => ({
   '--DataGrid-rowBorderColor': theme.palette.divider,
@@ -81,6 +82,7 @@ const withoutSortingOrder = (Icon: typeof ArrowUp) => {
 };
 
 const DEFAULT_SLOTS: DataGridProps['slots'] = {
+  baseCheckbox: GridCheckbox,
   noRowsOverlay: CustomNoRowsOverlay,
   pagination: GridPager,
   columnUnsortedIcon: withoutSortingOrder(ChevronsUpDown),
