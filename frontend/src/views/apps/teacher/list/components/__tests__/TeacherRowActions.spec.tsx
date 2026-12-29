@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { buildAbilityFor } from '@/configs/acl';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import type { Teacher } from '../../utils/teacherUtils';
 import TeacherRowActions from '../TeacherRowActions';
 
@@ -41,7 +43,11 @@ const renderRowActions = (teacher: Teacher, isAdmin = true) => {
     handleResetPasskey: vi.fn(),
   };
 
-  render(<TeacherRowActions row={teacher} isAdmin={isAdmin} {...handlers} />);
+  render(
+    <AbilityContext value={buildAbilityFor(isAdmin ? 'Admin' : 'Teacher', 'all')}>
+      <TeacherRowActions row={teacher} {...handlers} />
+    </AbilityContext>,
+  );
 
   return { ...handlers };
 };
@@ -90,7 +96,7 @@ describe('TeacherRowActions', () => {
 
     expect(within(menu).queryByRole('menuitem', { name: 'รีเซ็ต MFA' })).toBeNull();
     expect(within(menu).queryByRole('menuitem', { name: 'รีเซ็ต Passkey' })).toBeNull();
-    expect(within(menu).getByRole('menuitem', { name: 'ลบ' })).toBeInTheDocument();
+    expect(within(menu).queryByRole('menuitem', { name: 'ลบ' })).toBeNull();
   });
 
   it('should close the menu after choosing an item and run only that handler', async () => {

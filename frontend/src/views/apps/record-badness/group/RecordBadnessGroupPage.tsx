@@ -8,7 +8,6 @@ import DialogClassroomGoodnessGroup from '@/views/apps/record-goodness/DialogCla
 import DialogStudentGroup from '@/views/apps/record-goodness/DialogStudentsGroup';
 import TableHeaderGroup from '@/views/apps/record-goodness/TableHeaderGroup';
 import { useAuth } from '@/hooks/useAuth';
-import { useRole } from '@/hooks/useRole';
 import { useClassrooms, useStudents } from '@/hooks/queries';
 import DialogAddGroup from '@/views/apps/record-badness/DialogAddGroup';
 import GroupStudentTable from '@/views/apps/record-goodness/components/GroupStudentTable';
@@ -23,7 +22,6 @@ export interface DialogTitleProps {
 
 const RecordBadnessGroupPage = () => {
   const auth = useAuth();
-  const { isAdmin } = useRole();
   const ability = useContext(AbilityContext);
 
   const [students, setStudents] = useState<any>([]);
@@ -140,8 +138,7 @@ const RecordBadnessGroupPage = () => {
   }, []);
 
   return (
-    ability?.can('read', 'report-badness-group-page') &&
-    !isAdmin && (
+    ability?.can('read', 'report-badness-group-page') && (
       <React.Fragment>
         <Grid container spacing={{ xs: 4, md: 6 }}>
           <Grid size={12}>

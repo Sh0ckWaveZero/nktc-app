@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildAbilityFor } from '@/configs/acl';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import ThemeComponent from '@/@core/theme/ThemeComponent';
 import type { Settings } from '@/@core/context/settingsContext';
 import { DEFAULT_FONT_SCALE } from '@/@core/utils/font-scale';
@@ -136,7 +138,11 @@ const settings: Settings = {
 
 const renderPage = () =>
   render(<TeacherListPage />, {
-    wrapper: ({ children }: { children: ReactNode }) => <ThemeComponent settings={settings}>{children}</ThemeComponent>,
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <ThemeComponent settings={settings}>
+        <AbilityContext value={buildAbilityFor('Admin', 'all')}>{children}</AbilityContext>
+      </ThemeComponent>
+    ),
   });
 
 // เครื่องมือทั้งหมดอยู่ในเมนู "จัดการข้อมูล" ซึ่ง mount ตัวเลือกเฉพาะตอนเปิด ทุกเทสต์ที่แตะเครื่องมือจึงต้องเปิดเมนูก่อน
@@ -167,7 +173,6 @@ const buildHookResult = (overrides: Record<string, unknown> = {}) => ({
   isLoadingTeachers: false,
   isLoadError: false,
   isResettingLoginDays: false,
-  isAdmin: true,
   defaultValue: [],
   handlePaginationModelChange: hoisted.handlePaginationModelChange,
   handleFilter: noop,

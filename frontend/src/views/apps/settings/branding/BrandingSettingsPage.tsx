@@ -1,5 +1,6 @@
 'use client';
 
+import { useMay } from '@/hooks/useMay';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -42,6 +43,7 @@ const fileToImage = async (event: ChangeEvent<HTMLInputElement>): Promise<string
 };
 
 const BrandingSettingsPage = () => {
+  const mayUpdate = useMay('branding.update');
   const { settings, updateBranding, isUpdatingBranding } = useSystemSettings();
   const [draft, setDraft] = useState<BrandingSettings>(settings.branding);
   const [previewSize, setPreviewSize] = useState<'desktop' | 'mobile'>('desktop');
@@ -115,7 +117,7 @@ const BrandingSettingsPage = () => {
 
   return (
     <Stack spacing={4} sx={{ '& button': { minHeight: 44 }, '& :focus-visible': { outline: '3px solid var(--mui-palette-primary-main)', outlineOffset: 2 } }}>
-      <PageHeader title='Branding' facts={['จัดการอัตลักษณ์และประสบการณ์หน้าเข้าสู่ระบบของวิทยาลัย']} icon={<Icon icon='tabler:palette' />} actions={<Stack direction='row' spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}><Button variant='outlined' onClick={handleReset}>คืนค่าเริ่มต้น</Button><Button variant='contained' onClick={handlePublish} disabled={isUpdatingBranding} startIcon={<Icon icon='tabler:world-upload' />}>{isUpdatingBranding ? 'กำลังเผยแพร่…' : 'เผยแพร่การเปลี่ยนแปลง'}</Button></Stack>} />
+      <PageHeader title='Branding' facts={['จัดการอัตลักษณ์และประสบการณ์หน้าเข้าสู่ระบบของวิทยาลัย']} icon={<Icon icon='tabler:palette' />} actions={<Stack direction='row' spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}><Button variant='outlined' onClick={handleReset}>คืนค่าเริ่มต้น</Button><Button variant='contained' onClick={handlePublish} disabled={isUpdatingBranding || !mayUpdate} startIcon={<Icon icon='tabler:world-upload' />}>{isUpdatingBranding ? 'กำลังเผยแพร่…' : 'เผยแพร่การเปลี่ยนแปลง'}</Button></Stack>} />
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: 'minmax(0, 1.1fr) minmax(360px, .9fr)' }, gap: 3, alignItems: 'start' }}>
         <Stack spacing={3}>
           <Card><CardContent component='section' aria-labelledby='branding-logos-heading'>

@@ -32,8 +32,8 @@ interface GetColumnsParams {
   handleChangePassword: (data: Teacher) => void;
   handleResetMfa?: (data: Teacher) => void;
   handleResetPasskey?: (data: Teacher) => void;
-  isAdmin?: boolean;
-  onAddClassroom: (teacher: Teacher) => void;
+  /** Left out when the user may not change advisers */
+  onAddClassroom?: (teacher: Teacher) => void;
   onAddClassroomIntent?: () => void;
   onRowMenuOpen?: () => void;
 }
@@ -44,7 +44,6 @@ export const getColumns = ({
   handleChangePassword,
   handleResetMfa,
   handleResetPasskey,
-  isAdmin,
   onAddClassroom,
   onAddClassroomIntent,
   onRowMenuOpen,
@@ -136,23 +135,25 @@ export const getColumns = ({
             </Tooltip>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
-            <IconButton
-              id={`teacher-add-classroom-${params.row.id}`}
-              onClick={() => onAddClassroom(params.row)}
-              onMouseEnter={onAddClassroomIntent}
-              onFocus={onAddClassroomIntent}
-              aria-label='เพิ่มห้องที่ปรึกษา'
-            >
-              <Tooltip
-                title={
-                  <Typography variant='body2' sx={{ color: 'common.white' }}>
-                    เพิ่มห้องที่ปรึกษา
-                  </Typography>
-                }
+            {onAddClassroom && (
+              <IconButton
+                id={`teacher-add-classroom-${params.row.id}`}
+                onClick={() => onAddClassroom(params.row)}
+                onMouseEnter={onAddClassroomIntent}
+                onFocus={onAddClassroomIntent}
+                aria-label='เพิ่มห้องที่ปรึกษา'
               >
-                <BriefcasePlusOutline fontSize='small' />
-              </Tooltip>
-            </IconButton>
+                <Tooltip
+                  title={
+                    <Typography variant='body2' sx={{ color: 'common.white' }}>
+                      เพิ่มห้องที่ปรึกษา
+                    </Typography>
+                  }
+                >
+                  <BriefcasePlusOutline fontSize='small' />
+                </Tooltip>
+              </IconButton>
+            )}
           </Box>
         </Stack>
       );
@@ -221,7 +222,6 @@ export const getColumns = ({
         handleChangePassword={handleChangePassword}
         handleResetMfa={handleResetMfa}
         handleResetPasskey={handleResetPasskey}
-        isAdmin={isAdmin}
         onMenuOpen={onRowMenuOpen}
       />
     ),

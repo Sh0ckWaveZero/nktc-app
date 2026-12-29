@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTeacherStore, useUserStore } from '@/store/index';
 import { useAuth } from '@/hooks/useAuth';
-import { useRole } from '@/hooks/useRole';
 import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
 import { generateErrorMessages } from '@/utils/event';
@@ -51,7 +50,6 @@ export const useTeacherList = () => {
 
   // ** Hooks
   const { user } = useAuth();
-  const { isAdmin } = useRole();
 
   const { resetPasswordByAdmin } = useUserStore(
     (state) => ({
@@ -397,7 +395,6 @@ export const useTeacherList = () => {
     isLoadingStats,
     isLoadError,
     isResettingLoginDays,
-    isAdmin,
     defaultValue,
 
     // Actions

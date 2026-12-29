@@ -30,6 +30,7 @@ interface SettingsExcelToolsProps {
  * ช่องเลือกไฟล์ต้องเป็น sibling ของ ListToolsMenu เพราะเมนู mount เฉพาะตอนเปิด (change จึงมาไม่ถึง)
  */
 const SettingsExcelTools = ({ entity, excel, hasRows, onExport, prepend }: SettingsExcelToolsProps) => {
+  const importing = `${entity.key}s.create` as const;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleImportFile = (event: ChangeEvent<HTMLInputElement>) => {
@@ -62,6 +63,7 @@ const SettingsExcelTools = ({ entity, excel, hasRows, onExport, prepend }: Setti
           <Divider component='li' role='presentation' sx={{ my: 1 }} />
         )}
         <RowActionMenuItem
+          permission={importing}
           id={`download-${entity.key}-template-button`}
           enabled={!excel.isBusy}
           disabledReason={OTHER_TOOL_BUSY_REASON}
@@ -70,6 +72,7 @@ const SettingsExcelTools = ({ entity, excel, hasRows, onExport, prepend }: Setti
           onSelect={excel.downloadTemplate}
         />
         <RowActionMenuItem
+          permission={importing}
           id={`import-${entity.key}-button`}
           enabled={!excel.isBusy}
           disabledReason={OTHER_TOOL_BUSY_REASON}

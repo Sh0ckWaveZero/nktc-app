@@ -13,7 +13,6 @@ import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { useRouter } from 'next/navigation';
 import TableHeaderSummary from '@/views/apps/reports/activity-check-in/TableHeaderSummary';
 import { useAuth } from '@/hooks/useAuth';
-import { useRole } from '@/hooks/useRole';
 import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
 import ReportLoadError from '@/views/apps/reports/components/ReportLoadError';
@@ -176,7 +175,6 @@ const columns: GridColDef[] = [
 
 const ActivityCheckInSummaryReportPage = () => {
   const auth = useAuth();
-  const { isAdmin } = useRole();
   const ability = useContext(AbilityContext);
   const router = useRouter();
 
@@ -244,7 +242,7 @@ const ActivityCheckInSummaryReportPage = () => {
   };
 
   useEffectOnce(() => {
-    if (ability?.can('read', 'summary-check-in-report-activity-page') && !isAdmin) {
+    if (ability?.can('read', 'summary-check-in-report-activity-page')) {
       if (isEmpty(auth?.user?.teacherOnClassroom)) {
         toast.error('ไม่พบข้อมูลที่ปรีกษาประจำชั้น');
         router.push('/pages/account-settings');
@@ -271,8 +269,7 @@ const ActivityCheckInSummaryReportPage = () => {
   };
 
   return (
-    ability?.can('read', 'summary-check-in-report-activity-page') &&
-    !isAdmin && (
+    ability?.can('read', 'summary-check-in-report-activity-page') && (
       <React.Fragment>
         <Grid container spacing={{ xs: 4, md: 6 }}>
           <Grid size={12}>

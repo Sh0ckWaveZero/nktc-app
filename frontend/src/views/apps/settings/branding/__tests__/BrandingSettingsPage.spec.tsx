@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildAbilityFor } from '@/configs/acl';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import BrandingSettingsPage from '../BrandingSettingsPage';
 import { LOGIN_BACKGROUNDS } from '@/views/pages/auth/components/login-backgrounds';
 import { BRANDING_PRESETS } from '../branding-backgrounds';
@@ -27,7 +29,12 @@ vi.mock('@/hooks/queries/useSystemSettings', async (importOriginal) => {
 vi.mock('@/@core/utils/http', () => ({ default: { put: testState.httpPut } }));
 
 vi.mock('@/@core/components/page-header', () => ({
-  default: ({ title, actions }: { title: string; actions: React.ReactNode }) => <header><h1>{title}</h1>{actions}</header>,
+  default: ({ title, actions }: { title: string; actions: React.ReactNode }) => (
+    <header>
+      <h1>{title}</h1>
+      {actions}
+    </header>
+  ),
 }));
 vi.mock('@/@core/components/icon', () => ({ default: () => null }));
 vi.mock('@/views/pages/auth/components/login-artwork', () => ({ default: () => null }));
@@ -53,7 +60,11 @@ describe('BrandingSettingsPage', () => {
   });
 
   it('keeps font controls and preview samples out of Branding', () => {
-    render(<BrandingSettingsPage />);
+    render(
+      <AbilityContext value={buildAbilityFor('Admin', 'all')}>
+        <BrandingSettingsPage />
+      </AbilityContext>,
+    );
 
     expect(screen.queryByRole('combobox', { name: /แบบอักษร|ฟอนต์ระบบ/ })).not.toBeInTheDocument();
     expect(screen.queryByText('แบบอักษรภาษาไทย')).not.toBeInTheDocument();
@@ -62,7 +73,11 @@ describe('BrandingSettingsPage', () => {
   });
 
   it('publishes the edited draft branding payload', async () => {
-    render(<BrandingSettingsPage />);
+    render(
+      <AbilityContext value={buildAbilityFor('Admin', 'all')}>
+        <BrandingSettingsPage />
+      </AbilityContext>,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'เผยแพร่การเปลี่ยนแปลง' }));
 
     await waitFor(() => expect(testState.httpPut).toHaveBeenCalledTimes(1));
@@ -70,7 +85,11 @@ describe('BrandingSettingsPage', () => {
   });
 
   it('resets the draft to defaults before publishing', async () => {
-    render(<BrandingSettingsPage />);
+    render(
+      <AbilityContext value={buildAbilityFor('Admin', 'all')}>
+        <BrandingSettingsPage />
+      </AbilityContext>,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'คืนค่าเริ่มต้น' }));
     fireEvent.click(screen.getByRole('button', { name: 'เผยแพร่การเปลี่ยนแปลง' }));
 
@@ -88,11 +107,19 @@ describe('BrandingSettingsPage', () => {
   });
 
   it('exposes labelled controls, selectable background buttons, and an associated preview panel', async () => {
-    render(<BrandingSettingsPage />);
+    render(
+      <AbilityContext value={buildAbilityFor('Admin', 'all')}>
+        <BrandingSettingsPage />
+      </AbilityContext>,
+    );
     expect(screen.getByRole('slider', { name: /ความเข้มภาพพื้นหลัง/ })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'ตำแหน่ง' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'การจัดวาง' })).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /เลือกพื้นหลัง/ }).some((button) => button.getAttribute('aria-pressed') === 'true')).toBe(true);
+    expect(
+      screen
+        .getAllByRole('button', { name: /เลือกพื้นหลัง/ })
+        .some((button) => button.getAttribute('aria-pressed') === 'true'),
+    ).toBe(true);
     expect(screen.getByRole('tab', { name: 'Desktop' })).toHaveAttribute('aria-controls', 'branding-preview-panel');
     expect(screen.getByRole('tabpanel', { name: 'Desktop' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'เลือกไฟล์โลโก้สำหรับพื้นสว่าง' })).toBeInTheDocument();
@@ -100,7 +127,11 @@ describe('BrandingSettingsPage', () => {
   });
 
   it('ให้เลือกพื้นหลังเคลื่อนไหวได้ทุกแบบ และทุกแบบมีภาพวาดจริง', () => {
-    render(<BrandingSettingsPage />);
+    render(
+      <AbilityContext value={buildAbilityFor('Admin', 'all')}>
+        <BrandingSettingsPage />
+      </AbilityContext>,
+    );
     const group = within(screen.getByRole('group', { name: 'พื้นหลังเคลื่อนไหว' }));
     const animated = BRANDING_PRESETS.filter((preset) => !preset.src && preset.id !== 'minimal');
 
@@ -116,15 +147,34 @@ describe('BrandingSettingsPage', () => {
   });
 
   it('shows all department artwork as selectable previews', async () => {
-    render(<BrandingSettingsPage />);
+    render(
+      <AbilityContext value={buildAbilityFor('Admin', 'all')}>
+        <BrandingSettingsPage />
+      </AbilityContext>,
+    );
     await waitFor(() => expect(screen.queryByText('กำลังโหลดฟอนต์ตัวอย่าง…')).not.toBeInTheDocument());
 
-    const departments = ['เทคโนโลยีสารสนเทศ', 'การตลาด', 'การบัญชี', 'คอมพิวเตอร์ธุรกิจ', 'ช่างกลโรงงาน', 'ช่างก่อสร้าง', 'ช่างเชื่อมโลหะ', 'ช่างไฟฟ้ากำลัง', 'ช่างยนต์', 'ช่างอิเล็กทรอนิกส์', 'ภาษาต่างประเทศธุรกิจ', 'โลจิสติกส์', 'สถาปัตยกรรม'];
+    const departments = [
+      'เทคโนโลยีสารสนเทศ',
+      'การตลาด',
+      'การบัญชี',
+      'คอมพิวเตอร์ธุรกิจ',
+      'ช่างกลโรงงาน',
+      'ช่างก่อสร้าง',
+      'ช่างเชื่อมโลหะ',
+      'ช่างไฟฟ้ากำลัง',
+      'ช่างยนต์',
+      'ช่างอิเล็กทรอนิกส์',
+      'ภาษาต่างประเทศธุรกิจ',
+      'โลจิสติกส์',
+      'สถาปัตยกรรม',
+    ];
     for (const department of departments) {
       expect(screen.getByRole('button', { name: `เลือกพื้นหลัง ${department}` })).toBeInTheDocument();
     }
-    const lazyArtwork = Array.from(document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]'))
-      .filter((image) => image.getAttribute('src')?.includes('/images/pages/departments/'));
+    const lazyArtwork = Array.from(document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')).filter((image) =>
+      image.getAttribute('src')?.includes('/images/pages/departments/'),
+    );
     expect(lazyArtwork).toHaveLength(13);
     fireEvent.click(screen.getByRole('button', { name: 'เลือกพื้นหลัง ช่างยนต์' }));
     expect(screen.getByRole('button', { name: 'เลือกพื้นหลัง ช่างยนต์' })).toHaveAttribute('aria-pressed', 'true');

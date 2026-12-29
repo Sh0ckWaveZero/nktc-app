@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildAbilityFor } from '@/configs/acl';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import useImageQuery from '@/hooks/useImageQuery';
 import type { StudentGoodnessRecord } from '@/types/apps/studentTypes';
 import TimelineGoodness from '../TimelineGoodness';
@@ -87,7 +89,11 @@ describe('TimelineGoodness', () => {
   });
 
   it('lets an admin delete a record through the identified button and reports the deleted id', () => {
-    render(<TimelineGoodness info={[recordWithoutImage]} user={{ role: 'Admin' }} onDeleted={onDeleted} />);
+    render(
+      <AbilityContext value={buildAbilityFor('Admin', 'all')}>
+        <TimelineGoodness info={[recordWithoutImage]} user={{ role: 'Admin' }} onDeleted={onDeleted} />
+      </AbilityContext>,
+    );
     const deleteButton = screen.getByRole('button');
 
     expect(deleteButton).toHaveAttribute('id', 'goodness-delete-button-goodness-1');

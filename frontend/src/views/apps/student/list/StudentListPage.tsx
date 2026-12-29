@@ -16,6 +16,7 @@ import { getColumns } from '@/views/apps/student/list/utils/getColumns';
 import { getStudentSummaryItems } from '@/views/apps/student/list/utils/getStudentSummaryItems';
 import SecurityResetDialogs from '@/views/apps/user/view/components/SecurityResetDialogs';
 import { useSecurityReset } from '@/views/apps/user/view/hooks/useSecurityReset';
+import { useMay } from '@/hooks/useMay';
 import { ListAddButton } from '@/@core/components/toolbar';
 import { AccountSchool } from '@/@core/components/icon/lucide';
 
@@ -29,7 +30,6 @@ const StudentListPage = () => {
   const list = useStudentList();
   const {
     students,
-    isAdmin,
     currentClassroomId,
     pageSize,
     setPageSize,
@@ -38,6 +38,9 @@ const StudentListPage = () => {
     handleIndividualPromoteClick,
   } = list;
 
+  const mayPromote = useMay('classrooms.update');
+  const mayDeleteClassroom = useMay('classrooms.delete');
+  const mayImport = useMay('studentImport.create');
   const queryClient = useQueryClient();
   const { resetTarget, openMfaReset, openPasskeyReset, closeReset, confirmReset, isResettingMfa, isResettingPasskey } =
     useSecurityReset<StudentListRow>({
@@ -55,7 +58,6 @@ const StudentListPage = () => {
   const columns = useMemo(
     () =>
       getColumns({
-        isAdmin,
         currentClassroomId,
         onResetMfa: openMfaReset,
         onResetPasskey: openPasskeyReset,
@@ -68,7 +70,6 @@ const StudentListPage = () => {
       handleDeleteClick,
       handleGraduationClick,
       handleIndividualPromoteClick,
-      isAdmin,
       openMfaReset,
       openPasskeyReset,
     ],
@@ -85,7 +86,12 @@ const StudentListPage = () => {
             isLoading={list.loadingStudent}
             stats={studentSummaryItems}
             actions={
-              <ListAddButton id='add-student-button' component={Link} href='/apps/student/add'>
+              <ListAddButton
+                permission='students.create'
+                id='add-student-button'
+                component={Link}
+                href='/apps/student/add'
+              >
                 เพิ่มนักเรียน
               </ListAddButton>
             }
@@ -102,13 +108,13 @@ const StudentListPage = () => {
             onImportStudents={list.handleImportStudents}
             onDownloadTemplate={list.handleDownloadTemplate}
             onExportStudents={list.handleExportStudents}
-            onBulkGraduate={isAdmin ? list.handleBulkGraduationClick : undefined}
-            onBulkPromote={isAdmin ? list.handlePromoteClick : undefined}
-            onDeleteAll={isAdmin ? list.handleBulkDeleteClick : undefined}
+            onBulkGraduate={mayPromote ? list.handleBulkGraduationClick : undefined}
+            onBulkPromote={mayPromote ? list.handlePromoteClick : undefined}
+            onDeleteAll={mayDeleteClassroom ? list.handleBulkDeleteClick : undefined}
             onStatusChange={list.handleStatusChange}
             studentStatus={list.searchValue.studentStatus}
             hasStudents={students.length > 0}
-            canImportStudents={isAdmin}
+            canImportStudents={mayImport}
             isImportingStudents={list.isImportingStudents}
             isDownloadingTemplate={list.isDownloadingTemplate}
             isExportingStudents={list.isExportingStudents}

@@ -23,6 +23,7 @@ import { useSystemSettings } from '@/hooks/queries/useSystemSettings';
 // ** ACL Imports
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { buildAbilityFor } from '@/configs/acl';
+import { useCurrentPermissions } from '@/hooks/queries/usePermissions';
 
 // ** Axios Interceptor
 import { AxiosInterceptor } from '@/@core/utils/http';
@@ -56,7 +57,8 @@ interface ProvidersProps {
 // ** ACL Provider Component
 const ACLProvider = ({ children }: { children: ReactNode }) => {
   const auth = use(AuthContext);
-  const ability = auth?.user?.role ? buildAbilityFor(auth.user.role, 'all') : buildAbilityFor('guest', 'all');
+  const permissions = useCurrentPermissions();
+  const ability = buildAbilityFor(auth?.user?.role || 'guest', 'all', permissions);
 
   // Type assertion to handle React 19 compatibility with CASL
   const Provider = AbilityContext.Provider as React.ComponentType<{ value: any; children: ReactNode }>;

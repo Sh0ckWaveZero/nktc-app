@@ -1,5 +1,6 @@
 'use client';
 
+import { useMay } from '@/hooks/useMay';
 import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import StudentIdentity from '@/components/student-identity';
 import type { ReactElement } from 'react';
@@ -87,6 +88,7 @@ interface DailyCheckInDataGridProps {
   loading: boolean;
   /** Labels for `present` and `absent`, which differ between the two kinds of check-in. */
   attendanceLabels: { present: string; absent: string };
+  resource: 'attendance' | 'activities';
   editButtonIdPrefix: string;
   paginationModel: GridPaginationModel;
   onPaginationModelChange: (model: GridPaginationModel) => void;
@@ -97,11 +99,13 @@ const DailyCheckInDataGrid = ({
   rows,
   loading,
   attendanceLabels,
+  resource,
   editButtonIdPrefix,
   paginationModel,
   onPaginationModelChange,
   onEdit,
 }: DailyCheckInDataGridProps) => {
+  const mayUpdate = useMay(`${resource}.update`);
   const statusLabels: Record<string, string> = { ...COMMON_STATUS_LABELS, ...attendanceLabels };
 
   const columns: GridColDef[] = [
@@ -176,7 +180,7 @@ const DailyCheckInDataGrid = ({
         return (
           <DailyCheckInEditRowAction
             id={`${editButtonIdPrefix}-${row.id}`}
-            disabledReason={getEditDisabledReason(status, loading)}
+            disabledReason={mayUpdate ? getEditDisabledReason(status, loading) : 'ผู้ดูแลระบบปิดสิทธิ์แก้ไขการเช็คชื่อ'}
             row={row}
             onEdit={onEdit}
           />

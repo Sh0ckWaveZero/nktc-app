@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { buildAbilityFor } from '@/configs/acl';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import type { SettingsEntity } from '../../settings.utils';
 import SettingsRowActions from '../SettingsRowActions';
 
@@ -7,7 +9,11 @@ const department: SettingsEntity = { key: 'department', label: 'แผนก', f
 
 const renderActions = (isLinked = false) => {
   const handlers = { onEdit: vi.fn(), onDelete: vi.fn() };
-  render(<SettingsRowActions entity={department} id='d1' name='ช่างยนต์' isLinked={isLinked} {...handlers} />);
+  render(
+    <AbilityContext value={buildAbilityFor('Admin', 'all')}>
+      <SettingsRowActions entity={department} id='d1' name='ช่างยนต์' isLinked={isLinked} {...handlers} />
+    </AbilityContext>,
+  );
   fireEvent.click(screen.getByRole('button', { name: 'ตัวเลือกของแผนกวิชา ช่างยนต์' }));
 
   return handlers;

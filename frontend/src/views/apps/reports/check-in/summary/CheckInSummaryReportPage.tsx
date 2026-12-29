@@ -11,7 +11,6 @@ import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { useRouter } from 'next/navigation';
 import TableHeaderSummary from '@/views/apps/reports/check-in/TableHeaderSummary';
 import { useAuth } from '@/hooks/useAuth';
-import { useRole } from '@/hooks/useRole';
 import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
 import ReportLoadError from '@/views/apps/reports/components/ReportLoadError';
@@ -23,7 +22,6 @@ import { ChartBar } from '@/@core/components/icon/lucide';
 const CheckInSummaryReportPage = () => {
   // ** Hooks
   const auth = useAuth();
-  const { isAdmin } = useRole();
   const ability = useContext(AbilityContext);
   const router = useRouter();
 
@@ -95,7 +93,7 @@ const CheckInSummaryReportPage = () => {
   // ดึงข้อมูลห้องเรียนของครู
   useEffectOnce(() => {
     // check permission
-    if (ability?.can('read', 'report-check-in-summary-page') && !isAdmin) {
+    if (ability?.can('read', 'report-check-in-summary-page')) {
       // check teacher on classroom
       if (isEmpty(auth?.user?.teacherOnClassroom)) {
         toast.error('ไม่พบข้อมูลที่ปรีกษาประจำชั้น');
@@ -117,8 +115,7 @@ const CheckInSummaryReportPage = () => {
   };
 
   return (
-    ability?.can('read', 'report-check-in-summary-page') &&
-    !isAdmin && (
+    ability?.can('read', 'report-check-in-summary-page') && (
       <React.Fragment>
         <Grid container spacing={{ xs: 4, md: 6 }}>
           <Grid size={12}>

@@ -1,6 +1,9 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { buildAbilityFor } from '@/configs/acl';
+import { DEFAULT_PERMISSIONS, type Permissions } from '@/configs/permissions';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import type { StudentListRow } from '../../types';
 import StudentRowActions from '../StudentRowActions';
 
@@ -39,7 +42,7 @@ const buildRow = ({
   },
 });
 
-const renderActions = (row: StudentListRow, isAdmin = true) => {
+const renderActions = (row: StudentListRow, isAdmin = true, permissions?: Permissions) => {
   const handlers = {
     onResetMfa: vi.fn(),
     onResetPasskey: vi.fn(),
@@ -48,14 +51,18 @@ const renderActions = (row: StudentListRow, isAdmin = true) => {
     onDelete: vi.fn(),
   };
 
-  render(<StudentRowActions row={row} isAdmin={isAdmin} currentClassroomId='c1' {...handlers} />);
+  render(
+    <AbilityContext value={buildAbilityFor(isAdmin ? 'Admin' : 'Teacher', 'all', permissions)}>
+      <StudentRowActions row={row} currentClassroomId='c1' {...handlers} />
+    </AbilityContext>,
+  );
   const menuButton = screen.getByRole('button', { name: 'ตัวเลือกของนายสมชาย ใจดี' });
 
   return { handlers, menuButton };
 };
 
-const openRowMenu = async (row: StudentListRow, isAdmin = true) => {
-  const rendered = renderActions(row, isAdmin);
+const openRowMenu = async (row: StudentListRow, isAdmin = true, permissions?: Permissions) => {
+  const rendered = renderActions(row, isAdmin, permissions);
   fireEvent.click(rendered.menuButton);
 
   return { ...rendered, menu: await screen.findByRole('menu') };
@@ -114,12 +121,26 @@ describe('StudentRowActions', () => {
   it('hides the security resets and delete from a non-admin but keeps the study options', async () => {
     const { menu } = await openRowMenu(buildRow({ twoFactorEnabled: false, passkeys: 0 }), false);
 
-    expect(within(menu).getByRole('menuitem', { name: 'เลื่อนชั้น' })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'จบการศึกษา' })).toBeInTheDocument();
+    expect(within(menu).queryByText('เลื่อนชั้น')).not.toBeInTheDocument();
     expect(within(menu).queryByText('ลบข้อมูล')).not.toBeInTheDocument();
     expect(within(menu).queryByText('รีเซ็ต MFA')).not.toBeInTheDocument();
     expect(within(menu).queryByText('รีเซ็ต Passkey')).not.toBeInTheDocument();
     // ไม่มีกลุ่มความปลอดภัยและลบข้อมูล เหลือเส้นคั่นหลังดู/แก้ไข
     expect([...menu.children].filter((child) => child.getAttribute('role') === 'presentation')).toHaveLength(1);
+    expectMenuChildrenAreItemsOrPresentational(menu);
+  });
+
+  it('follows the permissions an admin set for teachers', async () => {
+    const { menu } = await openRowMenu(buildRow({ twoFactorEnabled: false, passkeys: 0 }), false, {
+      ...DEFAULT_PERMISSIONS.Teacher,
+      'students.update': false,
+      'students.delete': true,
+    });
+
+    expect(within(menu).queryByText('แก้ไข')).not.toBeInTheDocument();
+    expect(within(menu).queryByText('จบการศึกษา')).not.toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'ลบข้อมูล' })).toBeInTheDocument();
     expectMenuChildrenAreItemsOrPresentational(menu);
   });
 

@@ -110,8 +110,8 @@ const navigation = (): VerticalNavItemsType => {
           title: 'ประเมินคัดกรอง SDQ',
           icon: 'mdi:clipboard-pulse-outline',
           path: '/apps/visit/sdq',
-          action: 'read',
-          subject: 'visit-student-list-page',
+          action: 'create',
+          subject: 'create-visit-student-page',
         },
       ],
     },
@@ -141,11 +141,6 @@ const navigation = (): VerticalNavItemsType => {
           path: '/apps/reports/check-in/summary',
         },
       ],
-    },
-    {
-      sectionTitle: 'รายงานผู้ดูแลระบบ',
-      action: 'read',
-      subject: 'admin-category',
     },
     {
       title: 'เช็คชื่อหน้าเสาธง',
@@ -181,7 +176,7 @@ const navigation = (): VerticalNavItemsType => {
       title: 'รายงานเช็คชื่อกิจกรรม',
       icon: TbChartBar,
       action: 'read',
-      subject: 'activity-check-in-page',
+      subject: 'daily-check-in-report-activity-page',
       children: [
         {
           title: 'รายวัน',
@@ -194,7 +189,7 @@ const navigation = (): VerticalNavItemsType => {
           title: 'รายงานสรุป',
           icon: 'tabler:sum',
           action: 'read',
-          subject: 'activity-check-in-page',
+          subject: 'summary-check-in-report-activity-page',
           path: '/apps/reports/activity-check-in/summary',
         },
       ],
@@ -317,12 +312,13 @@ const navigation = (): VerticalNavItemsType => {
       subject: 'setting-system-page',
       children: [
         { title: 'แผนกวิชา', icon: 'tabler:building-community', path: '/apps/settings/department', action: 'manage', subject: 'settings-department-list-pages' },
-        { title: 'ห้องเรียน', icon: 'material-symbols:room-preferences-outline-rounded', path: '/apps/settings/classroom', action: 'read', subject: 'setting-system-page' },
+        { title: 'ห้องเรียน', icon: 'material-symbols:room-preferences-outline-rounded', path: '/apps/settings/classroom', action: 'manage', subject: 'settings-classroom-list-pages' },
         { title: 'สาขาวิชา', icon: 'material-symbols:school-outline', path: '/apps/settings/program', action: 'manage', subject: 'settings-program-list-pages' },
         { title: 'ปฏิทิน', icon: 'mdi:calendar-blank-outline', path: '/apps/calendar', action: 'read', subject: 'calendar-page' },
         { title: 'Branding', icon: 'tabler:palette', path: '/apps/settings/branding', action: 'manage', subject: 'settings-branding-page' },
       ],
     },
+    { title: 'สิทธิ์การใช้งาน', icon: 'mdi:lock-reset', path: '/apps/settings/permissions', action: 'manage', subject: 'settings-permissions-page' },
     { title: 'ประวัติทั้งระบบ', icon: 'mdi:history', path: '/apps/settings/activity-log', action: 'read', subject: 'system-history-page' },
     { title: 'ความปลอดภัยของข้อมูล', icon: 'mdi:shield-check-outline', path: '/pages/security', action: 'read', subject: 'security-page' },
   ];

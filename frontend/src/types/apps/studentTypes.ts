@@ -141,6 +141,7 @@ export interface StudentGoodnessRecord {
   goodnessScore?: number | null;
   goodDate?: string | null;
   image?: string | null;
+  createdBy?: string | null;
 }
 
 export interface StudentBadnessRecord {
@@ -149,6 +150,7 @@ export interface StudentBadnessRecord {
   badnessScore?: number | null;
   badDate?: string | null;
   image?: string | null;
+  createdBy?: string | null;
 }
 
 /**

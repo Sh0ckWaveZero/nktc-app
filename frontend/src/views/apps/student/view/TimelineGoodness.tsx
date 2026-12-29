@@ -1,10 +1,10 @@
-import { Roles } from '@/configs/roles';
+import { useCanDeleteBehavior } from './useCanDeleteBehavior';
 import type { StudentGoodnessRecord } from '@/types/apps/studentTypes';
 import BehaviorRecordList from './BehaviorRecordList';
 
 interface TimelineGoodnessProps {
   info: StudentGoodnessRecord[];
-  user: { role?: string } | null;
+  user: { id?: string; role?: string } | null;
   /** ชื่อและห้องของนักเรียน แสดงใต้หัวข้อ */
   studentLabel?: string;
   onDeleted?: (id: string) => void;
@@ -22,6 +22,7 @@ const TimelineGoodness = ({
   onClose,
   embedded = false,
 }: TimelineGoodnessProps) => {
+  const canDelete = useCanDeleteBehavior(user, 'goodness');
   const records = Array.isArray(info) ? info : info ? [info] : [];
 
   return (
@@ -35,9 +36,9 @@ const TimelineGoodness = ({
         score: record.goodnessScore,
         date: record.goodDate,
         image: record.image,
+        canDelete: canDelete(record),
       }))}
       studentLabel={studentLabel}
-      canDelete={user?.role === Roles.Admin && Boolean(onDeleted)}
       onDeleted={onDeleted}
       onClose={onClose}
       embedded={embedded}

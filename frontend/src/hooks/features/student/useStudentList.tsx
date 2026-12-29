@@ -30,7 +30,6 @@ interface UseStudentListReturn {
   initClassroom: any | null;
   currentClassroomId: string | null;
   loadingClassroom: boolean;
-  isAdmin: boolean;
 
   // Student state
   students: any[];
@@ -191,19 +190,19 @@ export const useStudentList = (): UseStudentListReturn => {
   const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false);
   const [isExportingStudents, setIsExportingStudents] = useState(false);
   const [pageSize, setPageSize] = useState(10);
-  const isAdmin = user?.role?.toLowerCase() === 'admin';
+  const isTeacher = user?.role?.toLowerCase() === 'teacher';
 
   // ─── Derived classrooms (filter by teacher role) ─────────────────────────────
 
   const classrooms = useMemo(() => {
     if (!allClassrooms.length) return [];
-    if (isAdmin) return allClassrooms;
+    if (!isTeacher) return allClassrooms;
     if (user && user.teacherOnClassroom?.length > 0) {
       const advisedClassroomIds = new Set(user.teacherOnClassroom);
       return allClassrooms.filter((item: any) => advisedClassroomIds.has(item.id));
     }
     return allClassrooms;
-  }, [allClassrooms, isAdmin, user]);
+  }, [allClassrooms, isTeacher, user]);
 
   // ─── Set initial classroom once data loads ────────────────────────────────────
 
@@ -643,7 +642,6 @@ export const useStudentList = (): UseStudentListReturn => {
     initClassroom,
     currentClassroomId,
     loadingClassroom,
-    isAdmin,
     students,
     loadingStudent,
     searchValue,

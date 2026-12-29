@@ -76,7 +76,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
         id: 'activity-summary',
         title: 'กิจกรรม สรุป',
         path: '/apps/reports/activity-check-in/summary',
-        subject: 'activity-check-in-page',
+        subject: 'summary-check-in-report-activity-page',
       },
     ],
   },

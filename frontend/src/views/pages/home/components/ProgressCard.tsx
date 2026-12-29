@@ -23,7 +23,8 @@ interface ProgressCardProps {
   total: number;
   isError: boolean;
   actionLabel: string;
-  href: string;
+  /** Left out when the user may not open the page */
+  href?: string;
 }
 
 const ProgressCard = ({ id, title, icon, color, done, total, isError, actionLabel, href }: ProgressCardProps) => (
@@ -51,16 +52,18 @@ const ProgressCard = ({ id, title, icon, color, done, total, isError, actionLabe
           />
         </>
       )}
-      <Button
-        id={`teacher-home-${id}-button`}
-        component={NextLink}
-        href={href}
-        variant='outlined'
-        size='small'
-        sx={{ mt: 'auto' }}
-      >
-        {actionLabel}
-      </Button>
+      {href && (
+        <Button
+          id={`teacher-home-${id}-button`}
+          component={NextLink}
+          href={href}
+          variant='outlined'
+          size='small'
+          sx={{ mt: 'auto' }}
+        >
+          {actionLabel}
+        </Button>
+      )}
     </CardContent>
   </Card>
 );

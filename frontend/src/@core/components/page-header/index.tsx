@@ -188,6 +188,8 @@ const PageHeader = ({
               flexWrap: 'wrap',
               gap: 1.5,
               width: { xs: '100%', sm: 'auto' },
+              // An action the role may not use renders nothing
+              '&:empty': { display: 'none' },
               '& > .MuiButton-root': { flex: { xs: '1 1 auto', sm: '0 0 auto' } },
             }}
           >

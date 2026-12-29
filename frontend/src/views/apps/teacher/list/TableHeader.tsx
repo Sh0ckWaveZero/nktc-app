@@ -87,6 +87,7 @@ const TableHeader = ({
         tools={
           <ListToolsMenu id='teacher-tools-menu-button'>
             <RowActionMenuItem
+              permission='teachers.create'
               id='download-teacher-template-button'
               enabled={!busy}
               disabledReason={OTHER_TOOL_BUSY_REASON}
@@ -95,6 +96,7 @@ const TableHeader = ({
               onSelect={onDownloadTemplate}
             />
             <RowActionMenuItem
+              permission='teachers.create'
               id='import-teacher-button'
               enabled={!busy}
               disabledReason={OTHER_TOOL_BUSY_REASON}

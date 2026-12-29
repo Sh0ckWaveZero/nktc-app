@@ -41,41 +41,43 @@ const SettingsListCard = ({
   columns,
   loading,
   onAdd,
-}: SettingsListCardProps) => (
-  <Grid container spacing={{ xs: 4, md: 6 }}>
-    <Grid size={12}>
-      <PageHeader
-        id={`${entity.key}-list-header`}
-        title={`จัดการ${entity.fullLabel}`}
-        icon={ENTITY_ICONS[entity.key]}
-        isLoading={loading && totalCount === 0}
-        facts={[`${totalCount} รายการ`]}
-        actions={
-          <ListAddButton id={`add-${entity.key}-button`} onClick={onAdd}>
-            เพิ่ม{entity.fullLabel}
-          </ListAddButton>
-        }
-      />
+}: SettingsListCardProps) => {
+  return (
+    <Grid container spacing={{ xs: 4, md: 6 }}>
+      <Grid size={12}>
+        <PageHeader
+          id={`${entity.key}-list-header`}
+          title={`จัดการ${entity.fullLabel}`}
+          icon={ENTITY_ICONS[entity.key]}
+          isLoading={loading && totalCount === 0}
+          facts={[`${totalCount} รายการ`]}
+          actions={
+            <ListAddButton permission={`${entity.key}s.create`} id={`add-${entity.key}-button`} onClick={onAdd}>
+              เพิ่ม{entity.fullLabel}
+            </ListAddButton>
+          }
+        />
+      </Grid>
+      <Grid size={12}>
+        <ListFilterBar id={`${entity.key}-filter-bar`} onReset={onResetFilters} tools={tools}>
+          {filters}
+        </ListFilterBar>
+        <AppDataGrid
+          fillHeight
+          rows={rows}
+          columns={columns}
+          loading={loading}
+          hideFooterSelectedRowCount
+          card={{ subtitle: [] }}
+          initialState={{
+            pagination: {
+              paginationModel: { page: 0, pageSize: 10 },
+            },
+          }}
+        />
+      </Grid>
     </Grid>
-    <Grid size={12}>
-      <ListFilterBar id={`${entity.key}-filter-bar`} onReset={onResetFilters} tools={tools}>
-        {filters}
-      </ListFilterBar>
-      <AppDataGrid
-        fillHeight
-        rows={rows}
-        columns={columns}
-        loading={loading}
-        hideFooterSelectedRowCount
-        card={{ subtitle: [] }}
-        initialState={{
-          pagination: {
-            paginationModel: { page: 0, pageSize: 10 },
-          },
-        }}
-      />
-    </Grid>
-  </Grid>
-);
+  );
+};
 
 export default SettingsListCard;

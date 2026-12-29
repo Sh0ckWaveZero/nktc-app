@@ -3,6 +3,7 @@ import { BsXCircle } from '@/@core/components/icon/lucide';
 import FacetFilter, { type FacetOption } from '@/@core/components/list-page/FacetFilter';
 import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
 import type { DailyReportClassroom } from '../daily-report.types';
+import { useMay } from '@/hooks/useMay';
 import ReportDatePicker from '../components/ReportDatePicker';
 
 interface TableHeaderDailyProps {
@@ -29,44 +30,50 @@ const TableHeaderDaily = ({
   activityType,
   activityTypes,
   onActivityTypeChange,
-}: TableHeaderDailyProps) => (
-  <ListFilterBar
-    id='daily-check-in-filters'
-    tools={
-      <Button
-        id='delete-daily-check-in-button'
-        disabled={isDeleteDisabled}
-        color='error'
-        size='small'
-        startIcon={<BsXCircle />}
-        sx={{ minHeight: { xs: 44, sm: 36 } }}
-        variant='outlined'
-        onClick={onDelete}
-      >
-        ลบการเช็คชื่อ
-      </Button>
-    }
-  >
-    <ReportDatePicker label='เลือกวันที่' value={selectedDate} onChange={onDateChange} />
-    {activityTypes && onActivityTypeChange && (
+}: TableHeaderDailyProps) => {
+  const mayDelete = useMay(activityTypes ? 'activities.delete' : 'attendance.delete');
+
+  return (
+    <ListFilterBar
+      id='daily-check-in-filters'
+      tools={
+        mayDelete && (
+          <Button
+            id='delete-daily-check-in-button'
+            disabled={isDeleteDisabled}
+            color='error'
+            size='small'
+            startIcon={<BsXCircle />}
+            sx={{ minHeight: { xs: 44, sm: 36 } }}
+            variant='outlined'
+            onClick={onDelete}
+          >
+            ลบการเช็คชื่อ
+          </Button>
+        )
+      }
+    >
+      <ReportDatePicker label='เลือกวันที่' value={selectedDate} onChange={onDateChange} />
+      {activityTypes && onActivityTypeChange && (
+        <FacetFilter
+          id='select-activity-type'
+          label='ประเภทกิจกรรม'
+          required
+          options={activityTypes}
+          value={activityType ? [activityType] : []}
+          onChange={([type]) => onActivityTypeChange(type)}
+        />
+      )}
       <FacetFilter
-        id='select-activity-type'
-        label='ประเภทกิจกรรม'
+        id='daily-check-in-classroom'
+        label='ห้องเรียน'
         required
-        options={activityTypes}
-        value={activityType ? [activityType] : []}
-        onChange={([type]) => onActivityTypeChange(type)}
+        options={classrooms.map(({ name }) => ({ value: name, label: name }))}
+        value={classroomName ? [classroomName] : []}
+        onChange={([name]) => onClassroomChange(name)}
       />
-    )}
-    <FacetFilter
-      id='daily-check-in-classroom'
-      label='ห้องเรียน'
-      required
-      options={classrooms.map(({ name }) => ({ value: name, label: name }))}
-      value={classroomName ? [classroomName] : []}
-      onChange={([name]) => onClassroomChange(name)}
-    />
-  </ListFilterBar>
-);
+    </ListFilterBar>
+  );
+};
 
 export default TableHeaderDaily;

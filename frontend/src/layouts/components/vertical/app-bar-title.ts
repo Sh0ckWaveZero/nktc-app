@@ -17,6 +17,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/apps/reports/student/goodness-report': 'รายงานความดีของนักเรียน',
   '/apps/reports/student/badness-report': 'รายงานพฤติกรรมที่ไม่เหมาะสมของนักเรียน',
   '/pages/account-settings': 'ตั้งค่าบัญชี',
+  '/apps/settings/permissions': 'สิทธิ์การใช้งาน',
   '/apps/settings/activity-log': 'ประวัติทั้งระบบ',
   '/pages/history': 'ประวัติการใช้งาน',
   '/acl': 'ไม่มีสิทธิ์เข้าถึง',

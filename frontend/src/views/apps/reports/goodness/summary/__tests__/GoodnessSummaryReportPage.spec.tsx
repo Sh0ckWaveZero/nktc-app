@@ -118,7 +118,11 @@ function respondWith(pages: Record<number, GoodnessSummaryResponse>) {
 
 function renderPage() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const ability = createMongoAbility([{ action: 'read', subject: 'student-goodness-summary-report' }]);
+  const ability = createMongoAbility([
+    { action: 'read', subject: 'student-goodness-summary-report' },
+    { action: 'manage', subject: 'goodness.delete' },
+    { action: 'manage', subject: 'goodness.all' },
+  ]);
 
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>

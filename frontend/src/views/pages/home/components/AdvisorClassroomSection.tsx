@@ -1,5 +1,6 @@
 'use client';
 
+import { useMay } from '@/hooks/useMay';
 import Alert from '@mui/material/Alert';
 import Grid from '@mui/material/Grid';
 import Skeleton from '@mui/material/Skeleton';
@@ -34,6 +35,7 @@ interface AdvisorClassroomSectionProps {
 }
 
 const AdvisorClassroomSection = ({ overview }: AdvisorClassroomSectionProps) => {
+  const mayScreen = useMay('visits.create');
   if (overview.isLoading) {
     return <AdvisorClassroomSkeleton />;
   }
@@ -73,7 +75,7 @@ const AdvisorClassroomSection = ({ overview }: AdvisorClassroomSectionProps) => 
           total={visitProgress.total}
           isError={isVisitsError}
           actionLabel='เปิดแบบประเมิน SDQ'
-          href='/apps/visit/sdq'
+          href={mayScreen ? '/apps/visit/sdq' : undefined}
         />
       </Grid>
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>

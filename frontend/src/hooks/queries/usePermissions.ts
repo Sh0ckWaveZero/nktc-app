@@ -1,0 +1,60 @@
+import { use } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import httpClient from '@/@core/utils/http';
+import { authConfig } from '@/configs/auth';
+import type { PermissionRole, Permissions } from '@/configs/permissions';
+import { AuthContext } from '@/context/AuthContext';
+import { queryKeys } from '@/libs/react-query/queryKeys';
+
+export type RolePermissions = Record<PermissionRole, Permissions>;
+
+interface RolePermissionsResponse {
+  roles: RolePermissions;
+  defaults: RolePermissions;
+}
+
+const rolesEndpoint = `${authConfig.permissionsEndpoint}/roles`;
+
+// The first request can leave before AxiosInterceptor is there to take the data out of the response
+const unwrap = <T extends object>(body: T | { data: T }): T => ('data' in body ? body.data : body);
+
+/** What the signed-in user may do. Undefined until it is known; the ability then uses the defaults of the role. */
+export const useCurrentPermissions = (): Permissions | undefined => {
+  const role = use(AuthContext).user?.role;
+
+  return useQuery({
+    queryKey: queryKeys.permissions.mine(role),
+    queryFn: async () => {
+      const { data } = await httpClient.get(authConfig.permissionsEndpoint);
+      return unwrap<{ permissions: Permissions }>(data).permissions;
+    },
+    enabled: Boolean(role),
+    staleTime: 60 * 1000,
+  }).data;
+};
+
+export const useRolePermissions = () =>
+  useQuery({
+    queryKey: queryKeys.permissions.roles(),
+    queryFn: async () => {
+      const { data } = await httpClient.get(rolesEndpoint);
+      return unwrap<RolePermissionsResponse>(data);
+    },
+  });
+
+export const useUpdateRolePermissions = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (roles: RolePermissions) => {
+      const { data } = await httpClient.put(rolesEndpoint, { roles });
+      return unwrap<RolePermissionsResponse>(data);
+    },
+    // The admin's own menu follows too
+    onSuccess: (data) => {
+      queryClient.setQueryData(queryKeys.permissions.roles(), data);
+      return queryClient.invalidateQueries({ queryKey: queryKeys.permissions.mine() });
+    },
+  });
+};

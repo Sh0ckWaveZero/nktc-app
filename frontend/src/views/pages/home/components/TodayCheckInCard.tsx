@@ -1,5 +1,6 @@
 'use client';
 
+import { useMay } from '@/hooks/useMay';
 import type { ComponentProps } from 'react';
 import NextLink from 'next/link';
 import Box from '@mui/material/Box';
@@ -76,6 +77,7 @@ interface TodayCheckInCardProps {
 }
 
 const TodayCheckInCard = ({ today, checkIn, studentCount, isError }: TodayCheckInCardProps) => {
+  const mayCheckIn = useMay('attendance.create');
   const isCheckedToday = checkIn.totalChecked > 0;
 
   return (
@@ -98,15 +100,17 @@ const TodayCheckInCard = ({ today, checkIn, studentCount, isError }: TodayCheckI
 
         {!isError && isCheckedToday && <CheckedAttendance checkIn={checkIn} studentCount={studentCount} />}
 
-        <Button
-          id='teacher-home-check-in-button'
-          component={NextLink}
-          href='/apps/reports/check-in'
-          variant='contained'
-          sx={{ mt: 'auto' }}
-        >
-          {isCheckedToday ? 'ดูการเช็คชื่อวันนี้' : 'เช็คชื่อหน้าเสาธง'}
-        </Button>
+        {mayCheckIn && (
+          <Button
+            id='teacher-home-check-in-button'
+            component={NextLink}
+            href='/apps/reports/check-in'
+            variant='contained'
+            sx={{ mt: 'auto' }}
+          >
+            {isCheckedToday ? 'ดูการเช็คชื่อวันนี้' : 'เช็คชื่อหน้าเสาธง'}
+          </Button>
+        )}
       </CardContent>
     </Card>
   );

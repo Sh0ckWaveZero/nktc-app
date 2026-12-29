@@ -11,7 +11,6 @@ import Grid from '@mui/material/Grid';
 import TableHeaderGroup from '@/views/apps/record-goodness/TableHeaderGroup';
 import GroupStudentTable from '@/views/apps/record-goodness/components/GroupStudentTable';
 import { useAuth } from '@/hooks/useAuth';
-import { useRole } from '@/hooks/useRole';
 import { useClassrooms, useStudents } from '@/hooks/queries';
 import { toast } from 'react-toastify';
 import { Star } from '@/@core/components/icon/lucide';
@@ -25,7 +24,6 @@ export interface DialogTitleProps {
 const RecordGoodnessGroupPage = () => {
   // ** Hooks
   const auth = useAuth();
-  const { isAdmin } = useRole();
   const ability = useContext(AbilityContext);
 
   // ** Local State
@@ -164,8 +162,7 @@ const RecordGoodnessGroupPage = () => {
   };
 
   return (
-    ability?.can('read', 'report-goodness-page') &&
-    !isAdmin && (
+    ability?.can('read', 'record-goodness-page') && (
       <React.Fragment>
         <Grid container spacing={{ xs: 4, md: 6 }}>
           <Grid size={12}>

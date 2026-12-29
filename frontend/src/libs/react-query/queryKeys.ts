@@ -180,6 +180,12 @@ export const userKeys = {
 /**
  * System Settings Query Keys
  */
+export const permissionKeys = {
+  all: ['permissions'] as const,
+  mine: (role?: string) => [...permissionKeys.all, 'mine', ...(role ? [role] : [])] as const,
+  roles: () => [...permissionKeys.all, 'roles'] as const,
+};
+
 export const systemSettingsKeys = {
   all: ['system-settings'] as const,
   config: () => [...systemSettingsKeys.all, 'config'] as const,
@@ -209,6 +215,7 @@ export const queryKeys = {
   visits: visitKeys,
   users: userKeys,
   systemSettings: systemSettingsKeys,
+  permissions: permissionKeys,
 } as const;
 
 /**

@@ -1,3 +1,4 @@
+import { ROLE_PERMISSION_LABELS } from '@/configs/permissions';
 import type { AuditLog } from '@/types/apps/userTypes';
 import { getStudentStatusInfo } from '@/views/apps/student/view/utils/studentViewFormat';
 
@@ -11,6 +12,7 @@ export interface LogChange {
 }
 
 const FIELD_LABELS: Record<string, string> = {
+  ...ROLE_PERMISSION_LABELS,
   studentId: 'รหัสนักเรียน',
   title: 'คำนำหน้า',
   firstName: 'ชื่อ',

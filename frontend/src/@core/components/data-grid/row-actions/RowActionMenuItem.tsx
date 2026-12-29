@@ -8,9 +8,10 @@ import { styled } from '@mui/material/styles';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useContext } from 'react';
+import { useMay, type PermissionProps } from '@/hooks/useMay';
 import RowMenuCloseContext from './RowMenuCloseContext';
 
-interface RowActionMenuItemProps {
+interface RowActionMenuItemProps extends PermissionProps {
   id: string;
   /** id ของ tooltip เมื่อต้องการคุมเอง ถ้าไม่ส่งจะสร้างจาก id ของตัวเลือก */
   tooltipId?: string;
@@ -47,6 +48,7 @@ const MenuItemBody = styled('span', { shouldForwardProp: (prop) => prop !== '$de
 
 /** ตัวเลือกหนึ่งอันของเมนูแถว มีไอคอน + คำ ของที่ปิดอยู่มี tooltip บอกเหตุผลและให้ screen reader อ่านเหตุผลได้ */
 const RowActionMenuItem = ({
+  permission,
   id,
   tooltipId,
   enabled = true,
@@ -58,12 +60,15 @@ const RowActionMenuItem = ({
   onSelect,
   destructive = false,
 }: RowActionMenuItemProps) => {
+  const allowed = useMay(permission);
   const closeMenu = useContext(RowMenuCloseContext);
 
   // ไม่มี Provider แปลว่าใช้นอก RowActionsMenu ซึ่งเมนูจะไม่ปิดหลังเลือก ใน development ให้ล้มดัง ๆ แทนการเงียบ
   if (process.env.NODE_ENV !== 'production' && !closeMenu) {
     throw new Error('RowActionMenuItem ต้องใช้ภายใน RowActionsMenu เท่านั้น เพราะต้องรู้วิธีปิดเมนูหลังเลือก');
   }
+
+  if (!allowed) return null;
 
   const tooltipTitle = enabled ? enabledTitle : disabledReason;
   const body = (

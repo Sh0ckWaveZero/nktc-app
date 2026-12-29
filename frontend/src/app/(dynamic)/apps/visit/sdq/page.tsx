@@ -10,8 +10,8 @@ export default function SdqAssessmentRoute() {
   return (
     <AclGuard
       aclAbilities={{
-        action: 'read',
-        subject: 'visit-student-list-page',
+        action: 'create',
+        subject: 'create-visit-student-page',
       }}
       guestGuard={false}
     >

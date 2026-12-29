@@ -1,5 +1,6 @@
 'use client';
 
+import { useMay } from '@/hooks/useMay';
 import { useMemo, useState } from 'react';
 
 import ClassroomDeleteDialog from '@/components/dialogs/ClassroomDeleteDialog';
@@ -59,6 +60,7 @@ const ClassroomSettingsPage = () => {
     endpoint: authConfig.classroomEndpoint,
     importMutation: useImportClassrooms(),
   });
+  const mayPromote = useMay('classrooms.update');
   const promotion = useClassroomPromotion();
 
   const isFiltered = Object.values(filters).some((value) => value.length > 0);
@@ -85,14 +87,16 @@ const ClassroomSettingsPage = () => {
             hasRows={filteredClassrooms.length > 0}
             onExport={() => excel.exportRows(filteredClassrooms.map(toExportRow))}
             prepend={
-              <RowActionMenuItem
-                id='promote-students-button'
-                enabled={!excel.isBusy && !promotion.isPromoting}
-                disabledReason='กำลังเลื่อนชั้น...'
-                icon={<RiArrowUpLine fontSize='small' sx={{ mr: 2 }} />}
-                label='เลื่อนชั้นนักเรียน'
-                onSelect={promotion.handleOpen}
-              />
+              mayPromote && (
+                <RowActionMenuItem
+                  id='promote-students-button'
+                  enabled={!excel.isBusy && !promotion.isPromoting}
+                  disabledReason='กำลังเลื่อนชั้น...'
+                  icon={<RiArrowUpLine fontSize='small' sx={{ mr: 2 }} />}
+                  label='เลื่อนชั้นนักเรียน'
+                  onSelect={promotion.handleOpen}
+                />
+              )
             }
           />
         }

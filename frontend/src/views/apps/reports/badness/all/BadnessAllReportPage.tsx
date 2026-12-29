@@ -5,7 +5,6 @@ import React, { useContext } from 'react';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import TableHeader from '@/views/apps/reports/goodness/TableHeader';
 import { useAuth } from '@/hooks/useAuth';
-import { useRole } from '@/hooks/useRole';
 import TimelineBadness from '@/views/apps/student/view/TimelineBadness';
 import { useBadnessReport } from './hooks/useBadnessReport';
 import { useBadnessReportColumns } from './components/BadnessReportColumns';
@@ -15,7 +14,6 @@ import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
 const BadnessAllReportPage = () => {
   // ** Hooks
   const auth = useAuth();
-  const { isAdmin } = useRole();
   const ability = useContext(AbilityContext);
 
   // Business logic hook
@@ -52,8 +50,7 @@ const BadnessAllReportPage = () => {
   const getRowId = (row: any) => row.id || row.studentId || `${row.studentId}-${Math.random()}`;
 
   return (
-    ability?.can('read', 'report-badness-page') &&
-    !isAdmin && (
+    ability?.can('read', 'report-badness-page') && (
       <React.Fragment>
         <Box id='badness-report-page'>
           <Grid id='badness-report-grid-container' container spacing={{ xs: 4, md: 6 }}>

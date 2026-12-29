@@ -1,5 +1,6 @@
 'use client';
 
+import { useMay } from '@/hooks/useMay';
 import PageHeader from '@/@core/components/page-header';
 import { Dialog, Button, DialogActions } from '@mui/material';
 import type { DataGridProps, GridPaginationModel, GridRowId } from '@mui/x-data-grid';
@@ -12,7 +13,6 @@ import { goodnessIndividualStore } from '@/store/index';
 import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/hooks/useAuth';
-import { useRole } from '@/hooks/useRole';
 import {
   useGoodnessSummary,
   type GoodnessSummaryParams,
@@ -45,7 +45,9 @@ const GoodnessSummaryReportPage = () => {
   // ** Hooks
   const { user }: any = useAuth();
   const ability = useContext(AbilityContext);
-  const { isAdmin } = useRole();
+  const mayDelete = useMay('goodness.delete');
+  const mayManageAll = useMay('goodness.all');
+  const mayReset = mayDelete && mayManageAll;
 
   const queryClient = useQueryClient();
 
@@ -117,7 +119,7 @@ const GoodnessSummaryReportPage = () => {
   };
 
   const handleOpenResetConfirm = () => {
-    if (!isAdmin) {
+    if (!mayReset) {
       return;
     }
 
@@ -220,7 +222,7 @@ const GoodnessSummaryReportPage = () => {
               isLoading={isLeadersLoading}
               facts={[total > 0 && `นักเรียนที่มีบันทึกความดี ${total.toLocaleString('th-TH')} คน`]}
               actions={
-                isAdmin && (
+                mayReset && (
                   <Button
                     id='reset-all-goodness-summary-button'
                     variant='outlined'
@@ -302,7 +304,7 @@ const GoodnessSummaryReportPage = () => {
             </Button>
           </DialogActions>
         </Dialog>
-        {isAdmin && (
+        {mayReset && (
           <ConfirmDialog
             open={openResetConfirm}
             options={resetConfirmOptions}

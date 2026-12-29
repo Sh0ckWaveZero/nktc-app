@@ -1,3 +1,4 @@
+import { useMay } from '@/hooks/useMay';
 import { useCallback, useMemo, useState } from 'react';
 import { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
 import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
@@ -46,6 +47,12 @@ export const useVisitList = () => {
   const [detailRow, setDetailRow] = useState<TeacherVisitStudentRow | null>(null);
   const [selectedRow, setSelectedRow] = useState<TeacherVisitStudentRow | null>(null);
   // Bumped on every open so the form starts fresh, but not on close so the exit transition still plays
+  const mayCreate = useMay('visits.create');
+  const mayUpdate = useMay('visits.update');
+  const mayRecord = useCallback(
+    (row: TeacherVisitStudentRow | null) => (row?.visitId ? mayUpdate : mayCreate),
+    [mayCreate, mayUpdate],
+  );
   const [recordSession, setRecordSession] = useState(0);
 
   const handleClassroomChange = useCallback((value: string[]) => {
@@ -195,11 +202,15 @@ export const useVisitList = () => {
       {
         ...ROW_ACTIONS_COLUMN,
         renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => (
-          <VisitRowActions row={row} onOpenDetail={handleOpenDetail} onOpenRecord={handleOpenRecord} />
+          <VisitRowActions
+            row={row}
+            onOpenDetail={handleOpenDetail}
+            onOpenRecord={mayRecord(row) ? handleOpenRecord : undefined}
+          />
         ),
       },
     ],
-    [handleOpenDetail, handleOpenRecord],
+    [handleOpenDetail, handleOpenRecord, mayRecord],
   );
 
   return {
@@ -219,6 +230,7 @@ export const useVisitList = () => {
     handleVisitStatusChange,
     detailRow,
     selectedRow,
+    mayRecord,
     recordSession,
     handleCloseDetail,
     handleDetailRecord,

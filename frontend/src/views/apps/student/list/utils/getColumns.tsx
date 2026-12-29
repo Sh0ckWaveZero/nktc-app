@@ -8,7 +8,6 @@ import StudentRowActions, {
 } from '@/views/apps/student/list/components/StudentRowActions';
 
 interface GetColumnsParams extends StudentRowActionHandlers {
-  isAdmin: boolean;
   currentClassroomId: string | null;
 }
 

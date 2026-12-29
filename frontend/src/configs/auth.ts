@@ -26,6 +26,7 @@ export type AuthConfig = {
   visitEndpoint?: string;
   statisticsEndpoint?: string;
   auditLogEndpoint: string;
+  permissionsEndpoint: string;
   systemSettingsEndpoint?: string;
 };
 
@@ -54,6 +55,7 @@ export const authConfig: AuthConfig = {
   levelEndpoint: apiConfig.endpoint('/levels'),
   visitEndpoint: apiConfig.endpoint('/visits'),
   statisticsEndpoint: apiConfig.endpoint('/statistics'),
+  permissionsEndpoint: apiConfig.endpoint('/permissions'),
   auditLogEndpoint: apiConfig.endpoint('/audit-log'),
   systemSettingsEndpoint: apiConfig.endpoint('/system-settings'),
 };

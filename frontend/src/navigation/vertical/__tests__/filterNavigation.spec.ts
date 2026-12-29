@@ -50,6 +50,17 @@ describe('filterNavigationForAbility', () => {
     expect(paths).not.toContain('/apps/settings/classroom');
   });
 
+  it('never shows two section headings in a row', () => {
+    for (const role of ['Admin', 'Teacher', 'Student', 'Parent'] as const) {
+      const items = filterNavigationForAbility(navigation(), buildAbilityFor(role, 'all'));
+
+      items.forEach((item, index) => {
+        if ('sectionTitle' in item) expect(items[index + 1]).not.toHaveProperty('sectionTitle');
+      });
+      expect(items.at(-1)).not.toHaveProperty('sectionTitle');
+    }
+  });
+
   it('keeps student reports and drops empty section headings', () => {
     const items = filterNavigationForAbility(navigation(), buildAbilityFor('Student', 'all'));
     const paths = collectLinks(items).map((item) => item.path);
@@ -59,9 +70,15 @@ describe('filterNavigationForAbility', () => {
     expect(paths).toContain('/apps/reports/goodness/summary');
     expect(paths).not.toContain('/apps/student/list');
     expect(paths).not.toContain('/apps/admin/reports/check-in/daily');
-    expect(items.filter((item) => 'sectionTitle' in item).every((section) =>
-      items.indexOf(section) < items.length - 1 && items.slice(items.indexOf(section) + 1).some((entry) => !('sectionTitle' in entry)),
-    )).toBe(true);
+    expect(
+      items
+        .filter((item) => 'sectionTitle' in item)
+        .every(
+          (section) =>
+            items.indexOf(section) < items.length - 1 &&
+            items.slice(items.indexOf(section) + 1).some((entry) => !('sectionTitle' in entry)),
+        ),
+    ).toBe(true);
   });
 
   it('deduplicates canonical destinations, removes empty groups, and flattens a single child', () => {
@@ -74,7 +91,12 @@ describe('filterNavigationForAbility', () => {
         children: [{ title: 'รายการเดียว', path: '/one/', action: 'read', subject: 'page' }],
       },
       { title: 'ซ้ำ', path: '/one', action: 'read', subject: 'page' },
-      { title: 'กลุ่มว่าง', action: 'read', subject: 'page', children: [{ title: 'ซ่อน', path: '/hidden', action: 'read', subject: 'other' }] },
+      {
+        title: 'กลุ่มว่าง',
+        action: 'read',
+        subject: 'page',
+        children: [{ title: 'ซ่อน', path: '/hidden', action: 'read', subject: 'other' }],
+      },
     ];
     const result = filterNavigationForAbility(fixture, buildAbilityFor('User', 'page'));
 
@@ -85,9 +107,11 @@ describe('filterNavigationForAbility', () => {
 
   it('leaves every visible section attached to at least one accessible item', () => {
     for (const role of ['Admin', 'Teacher', 'Student']) {
-      expect(sectionsWithItems(filterNavigationForAbility(navigation(), buildAbilityFor(role, 'all'))).every(([section]) =>
-        section.sectionTitle.length > 0,
-      )).toBe(true);
+      expect(
+        sectionsWithItems(filterNavigationForAbility(navigation(), buildAbilityFor(role, 'all'))).every(
+          ([section]) => section.sectionTitle.length > 0,
+        ),
+      ).toBe(true);
     }
   });
 });

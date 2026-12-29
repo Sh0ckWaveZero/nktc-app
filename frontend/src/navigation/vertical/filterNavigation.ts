@@ -37,20 +37,22 @@ const filterItem = (
 /** เมนูที่แสดงและค้นหาได้ต้องผ่าน ACL ชุดเดียวกัน พร้อมตัดหัวข้อว่างและปลายทางซ้ำ */
 export const filterNavigationForAbility = (items: VerticalNavItemsType, ability: AnyAbility): VerticalNavItemsType => {
   const result: NavigationItem[] = [];
-  const pendingSections: NavSectionTitle[] = [];
+  let pendingSection: NavSectionTitle | null = null;
   const destinations = new Set<string>();
 
-  items.forEach((item) => {
+  for (const item of items) {
     if ('sectionTitle' in item) {
-      if (!item.action || !item.subject || canAccess(ability, item)) pendingSections.push(item);
-      return;
+      if (!item.action || !item.subject || canAccess(ability, item)) pendingSection = item;
+      continue;
     }
 
     const visibleItem = filterItem(item, ability, destinations);
-    if (!visibleItem) return;
+    if (!visibleItem) continue;
 
-    result.push(...pendingSections.splice(0), visibleItem);
-  });
+    if (pendingSection) result.push(pendingSection);
+    pendingSection = null;
+    result.push(visibleItem);
+  }
 
   return result;
 };

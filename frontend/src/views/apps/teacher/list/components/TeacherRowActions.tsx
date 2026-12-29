@@ -1,5 +1,6 @@
 'use client';
 
+import Can from '@/layouts/components/acl/Can';
 import Divider from '@mui/material/Divider';
 import { RowActionMenuItem, RowActionsMenu } from '@/@core/components/data-grid/row-actions';
 import {
@@ -20,7 +21,6 @@ interface TeacherRowActionsProps {
   handleChangePassword: (data: Teacher) => void;
   handleResetMfa?: (data: Teacher) => void;
   handleResetPasskey?: (data: Teacher) => void;
-  isAdmin?: boolean;
   onMenuOpen?: () => void;
 }
 
@@ -32,7 +32,6 @@ const TeacherRowActions = ({
   handleChangePassword,
   handleResetMfa,
   handleResetPasskey,
-  isAdmin,
   onMenuOpen,
 }: TeacherRowActionsProps) => {
   const mfaEnabled = row.user?.authUser?.twoFactorEnabled === true;
@@ -54,52 +53,57 @@ const TeacherRowActions = ({
         href={`/apps/user/view/${row.id}`}
       />
       <RowActionMenuItem
+        permission='teachers.update'
         id={`teacher-edit-${row.id}`}
         icon={<PencilOutline fontSize='small' sx={{ mr: 2 }} />}
         label='แก้ไข'
         onSelect={() => handleEdit(row)}
       />
-      <Divider component='li' role='presentation' sx={{ my: 1 }} />
-      <RowActionMenuItem
-        id={`teacher-change-password-${row.id}`}
-        icon={<FormTextboxPassword fontSize='small' sx={{ mr: 2 }} />}
-        label='เปลี่ยนรหัสผ่าน'
-        onSelect={() => handleChangePassword(row)}
-      />
-      {isAdmin && handleResetMfa && (
+      <Can permission='accounts.update'>
+        <Divider component='li' role='presentation' sx={{ my: 1 }} />
         <RowActionMenuItem
-          id={`teacher-reset-mfa-${row.id}`}
-          tooltipId={`teacher-reset-mfa-tooltip-${row.id}`}
-          enabled={mfaEnabled}
-          enabledTitle='รีเซ็ตการยืนยันตัวตนสองขั้นตอน'
-          disabledReason='ผู้ใช้รายนี้ยังไม่ได้เปิดใช้งาน MFA'
-          icon={<TwoFactorAuthentication fontSize='small' sx={{ mr: 2 }} />}
-          label='รีเซ็ต MFA'
-          onSelect={() => handleResetMfa(row)}
+          id={`teacher-change-password-${row.id}`}
+          icon={<FormTextboxPassword fontSize='small' sx={{ mr: 2 }} />}
+          label='เปลี่ยนรหัสผ่าน'
+          onSelect={() => handleChangePassword(row)}
         />
-      )}
+        {handleResetMfa && (
+          <RowActionMenuItem
+            id={`teacher-reset-mfa-${row.id}`}
+            tooltipId={`teacher-reset-mfa-tooltip-${row.id}`}
+            enabled={mfaEnabled}
+            enabledTitle='รีเซ็ตการยืนยันตัวตนสองขั้นตอน'
+            disabledReason='ผู้ใช้รายนี้ยังไม่ได้เปิดใช้งาน MFA'
+            icon={<TwoFactorAuthentication fontSize='small' sx={{ mr: 2 }} />}
+            label='รีเซ็ต MFA'
+            onSelect={() => handleResetMfa(row)}
+          />
+        )}
 
-      {isAdmin && handleResetPasskey && (
+        {handleResetPasskey && (
+          <RowActionMenuItem
+            id={`teacher-reset-passkey-${row.id}`}
+            tooltipId={`teacher-reset-passkey-tooltip-${row.id}`}
+            enabled={hasPasskey}
+            enabledTitle='รีเซ็ต Passkey ทั้งหมด'
+            disabledReason='ผู้ใช้รายนี้ยังไม่มี Passkey'
+            icon={<Fingerprint fontSize='small' sx={{ mr: 2 }} />}
+            label='รีเซ็ต Passkey'
+            onSelect={() => handleResetPasskey(row)}
+          />
+        )}
+      </Can>
+
+      <Can permission='teachers.delete'>
+        <Divider component='li' role='presentation' sx={{ my: 1 }} />
         <RowActionMenuItem
-          id={`teacher-reset-passkey-${row.id}`}
-          tooltipId={`teacher-reset-passkey-tooltip-${row.id}`}
-          enabled={hasPasskey}
-          enabledTitle='รีเซ็ต Passkey ทั้งหมด'
-          disabledReason='ผู้ใช้รายนี้ยังไม่มี Passkey'
-          icon={<Fingerprint fontSize='small' sx={{ mr: 2 }} />}
-          label='รีเซ็ต Passkey'
-          onSelect={() => handleResetPasskey(row)}
+          id={`teacher-delete-${row.id}`}
+          icon={<DeleteOutline fontSize='small' sx={{ mr: 2 }} />}
+          label='ลบ'
+          onSelect={() => handleDelete(row)}
+          destructive
         />
-      )}
-
-      <Divider component='li' role='presentation' sx={{ my: 1 }} />
-      <RowActionMenuItem
-        id={`teacher-delete-${row.id}`}
-        icon={<DeleteOutline fontSize='small' sx={{ mr: 2 }} />}
-        label='ลบ'
-        onSelect={() => handleDelete(row)}
-        destructive
-      />
+      </Can>
     </RowActionsMenu>
   );
 };

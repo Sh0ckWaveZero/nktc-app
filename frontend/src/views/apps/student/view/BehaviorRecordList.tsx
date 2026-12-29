@@ -17,6 +17,7 @@ export interface BehaviorRecord {
   score?: number | null;
   date?: string | null;
   image?: string | null;
+  canDelete?: boolean;
 }
 
 interface BehaviorRecordListProps {
@@ -26,7 +27,6 @@ interface BehaviorRecordListProps {
   tone: 'success' | 'error';
   records: BehaviorRecord[];
   studentLabel?: string;
-  canDelete: boolean;
   onDeleted?: (id: string) => void;
   embedded: boolean;
   /** ปุ่มปิดของ dialog ที่ครอบอยู่ */
@@ -117,11 +117,11 @@ const RecordThumbnail = ({ id, subject, hasFailed, isLoading, image }: RecordThu
   );
 };
 
-type RecordRowProps = Pick<BehaviorRecordListProps, 'idPrefix' | 'subject' | 'tone' | 'canDelete' | 'onDeleted'> & {
+type RecordRowProps = Pick<BehaviorRecordListProps, 'idPrefix' | 'subject' | 'tone' | 'onDeleted'> & {
   record: BehaviorRecord;
 };
 
-const RecordRow = ({ record, idPrefix, subject, tone, canDelete, onDeleted }: RecordRowProps) => {
+const RecordRow = ({ record, idPrefix, subject, tone, onDeleted }: RecordRowProps) => {
   const hasImage = Boolean(record.image);
   const { isLoading, image, error } = useImageQuery(record.image ?? '');
   // The hook answers a failed load with the stock avatar, which would read as a photo of the student.
@@ -163,7 +163,7 @@ const RecordRow = ({ record, idPrefix, subject, tone, canDelete, onDeleted }: Re
         >
           {(record.score ?? 0).toLocaleString('th-TH')} คะแนน
         </Typography>
-        {canDelete && (
+        {record.canDelete && onDeleted && (
           <Button
             id={`${idPrefix}-delete-button-${record.id}`}
             aria-label={`ลบ บันทึก${subject} ${record.detail ?? ''}`.trim()}
@@ -171,7 +171,7 @@ const RecordRow = ({ record, idPrefix, subject, tone, canDelete, onDeleted }: Re
             variant='text'
             color='error'
             startIcon={<DeleteOutline />}
-            onClick={() => onDeleted?.(record.id)}
+            onClick={() => onDeleted(record.id)}
             sx={{ color: 'error.text', mr: -2 }}
           >
             ลบ
@@ -189,7 +189,6 @@ const BehaviorRecordList = ({
   tone,
   records,
   studentLabel,
-  canDelete,
   onDeleted,
   onClose,
   embedded,
@@ -208,7 +207,6 @@ const BehaviorRecordList = ({
             idPrefix={idPrefix}
             subject={subject}
             tone={tone}
-            canDelete={canDelete}
             onDeleted={onDeleted}
           />
         ))}

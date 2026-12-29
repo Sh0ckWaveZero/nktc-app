@@ -13,6 +13,7 @@ import { useStudentGoodnessRecords } from '@/hooks/queries/useGoodness';
 import { useStudentBadnessRecords } from '@/hooks/queries/useBadness';
 import { useAuth } from '@/hooks/useAuth';
 import useGetPDF from '@/hooks/useGetPDF';
+import { buildAbilityFor } from '@/configs/acl';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import StudentViewPage from '../StudentViewPage';
 
@@ -188,9 +189,7 @@ const settings: Settings = {
   skin: 'default',
 };
 
-const renderPage = (canEdit = true) => {
-  const ability = { can: vi.fn(() => canEdit) } as unknown as AnyAbility;
-
+const renderPage = (canEdit = true, ability = { can: vi.fn(() => canEdit) } as unknown as AnyAbility) => {
   return render(<StudentViewPage id='s1' />, {
     wrapper: ({ children }: { children: ReactNode }) => (
       <ThemeComponent settings={settings}>
@@ -304,10 +303,7 @@ describe('StudentViewPage', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ข้อมูลนักเรียน');
     expect(screen.getByText('ไม่พบข้อมูลนักเรียน')).toBeInTheDocument();
     expect(screen.getByText('ไม่พบข้อมูล')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'กลับไปรายชื่อนักเรียน' })).toHaveAttribute(
-      'href',
-      '/apps/student/list',
-    );
+    expect(screen.getByRole('link', { name: 'กลับไปรายชื่อนักเรียน' })).toHaveAttribute('href', '/apps/student/list');
   });
 
   it('renders one loading heading with a busy status when the student query is loading', () => {
@@ -397,7 +393,7 @@ describe('StudentViewPage', () => {
 
   it('shows no delete buttons for Teacher', () => {
     vi.mocked(useAuth).mockReturnValue({ user: { role: 'Teacher' } } as unknown as ReturnType<typeof useAuth>);
-    renderPage(true);
+    renderPage(true, buildAbilityFor('Teacher', 'all'));
 
     expect(screen.queryByText('ลบบันทึก')).not.toBeInTheDocument();
     expect(document.getElementById('goodness-delete-button-goodness-1')).toBeNull();

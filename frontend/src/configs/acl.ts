@@ -1,5 +1,14 @@
 import { AbilityBuilder, Ability } from '@casl/ability';
 
+import {
+  DEFAULT_PERMISSIONS,
+  PERMISSIONS,
+  ROLES,
+  type Permission,
+  type PermissionRole,
+  type Permissions,
+} from './permissions';
+
 export type Subjects = string;
 export type Actions = 'manage' | 'create' | 'read' | 'update' | 'delete';
 
@@ -11,101 +20,118 @@ export type ACLObj = {
   subject: string;
 };
 
-/**
- * Please define your own Ability rules according to your app requirements.
- * We have just shown Admin and Client rules for demo purpose where
- * admin can manage everything and client can just visit ACL page
- */
-const defineRulesFor = (role: string, subject: string) => {
+type Access = (may: (permission: Permission) => boolean) => boolean;
+
+const has =
+  (permission: Permission): Access =>
+  (may) =>
+    may(permission);
+const hasAll =
+  (...permissions: Permission[]): Access =>
+  (may) =>
+    permissions.every(may);
+const hasAny =
+  (...permissions: Permission[]): Access =>
+  (may) =>
+    permissions.some(may);
+
+/** The permission each page needs. Pages that need none are in PERSONAL_PAGES. */
+const PAGES: Record<string, Access> = {
+  'student-page': has('students.read'),
+  'student-list-pages': has('students.read'),
+  'view-student-page': has('students.read'),
+  'add-student-page': has('students.create'),
+  'student-edit-page': has('students.update'),
+  'teacher-page': has('teachers.read'),
+  'teacher-list-pages': has('teachers.read'),
+  'view-user-page': has('teachers.read'),
+  'record-goodness-page': has('goodness.create'),
+  'record-badness-page': has('badness.create'),
+  'report-badness-group-page': has('badness.create'),
+  'admin-report-check-in-page': hasAll('attendance.read', 'attendance.all'),
+  'admin-report-check-in-daily-page': hasAll('attendance.read', 'attendance.all'),
+  'admin-report-check-in-weekly-page': hasAll('attendance.read', 'attendance.all'),
+  'admin-report-check-in-monthly-page': hasAll('attendance.read', 'attendance.all'),
+  'admin-activity-check-in-page': hasAll('activities.read', 'activities.all'),
+  'admin-visit-report-page': hasAll('visits.read', 'visits.all'),
+  'admin-statistics-page': has('statistics.read'),
+  'student-goodness-summary-report': has('rankings.read'),
+  'student-badness-summary-report': has('rankings.read'),
+  'student-academic-performance-report': has('results.read'),
+  'setting-system-page': hasAny(
+    'departments.read',
+    'classrooms.read',
+    'programs.read',
+    'calendar.read',
+    'branding.read',
+  ),
+  'settings-department-list-pages': has('departments.read'),
+  'settings-classroom-list-pages': has('classrooms.read'),
+  'settings-program-list-pages': has('programs.read'),
+  'calendar-page': has('calendar.read'),
+  'settings-branding-page': has('branding.read'),
+  'system-history-page': has('history.read'),
+};
+
+/** Pages built on data only that role has: the classrooms a teacher advises, or the student's own record. */
+const ROLE_PAGES: Partial<Record<PermissionRole, Record<string, Access>>> = {
+  Teacher: {
+    'check-in-page': has('attendance.create'),
+    'report-check-in-page': has('attendance.read'),
+    'report-check-in-daily-page': has('attendance.read'),
+    'report-check-in-summary-page': has('attendance.read'),
+    'activity-check-in-page': has('activities.create'),
+    'daily-check-in-report-activity-page': has('activities.read'),
+    'summary-check-in-report-activity-page': has('activities.read'),
+    'report-goodness-page': has('goodness.read'),
+    'report-badness-page': has('badness.read'),
+    'visit-student-page': has('visits.read'),
+    'visit-student-list-page': has('visits.read'),
+    'create-visit-student-page': hasAll('visits.read', 'visits.create'),
+  },
+  Student: {
+    'student-check-in-report': has('attendance.read'),
+    'student-goodness-report': has('goodness.read'),
+    'student-sorting-goodness-report': has('goodness.read'),
+    'student-badness-report': has('badness.read'),
+  },
+};
+const WITH_ALL_RECORDS: Record<string, Access> = {
+  'report-goodness-page': hasAll('goodness.read', 'goodness.all'),
+  'report-badness-page': hasAll('badness.read', 'badness.all'),
+};
+
+/** The user's own pages, and menu headings, which disappear when nothing is left under them. */
+const SECTIONS = ['manage-data', 'about-the-system', 'report-category', 'security-page'];
+const PERSONAL_PAGES: Record<PermissionRole, string[]> = {
+  Admin: [...SECTIONS, 'home-page', 'account-page', 'history-page', 'settings-permissions-page'],
+  Teacher: [...SECTIONS, 'home-page', 'account-page', 'account-settings', 'history-page'],
+  Student: [...SECTIONS, 'student-overview-page', 'student-change-password'],
+  Parent: [...SECTIONS, 'home-page'],
+};
+
+const isPermissionRole = (role: string): role is PermissionRole => (ROLES as readonly string[]).includes(role);
+
+const defineRulesFor = (role: string, subject: string, permissions?: Permissions) => {
   const { can, rules } = new AbilityBuilder(AppAbilityClass);
 
-  if (role === 'Admin') {
-    can(['create'], 'add-student-page');
-    can(['read'], 'account-page');
-    can(['read'], 'admin-activity-check-in-page');
-    can(['read'], 'admin-report-check-in-daily-page');
-    can(['read'], 'admin-report-check-in-monthly-page');
-    can(['read'], 'admin-report-check-in-page');
-    can(['read'], 'admin-report-check-in-weekly-page');
-    can(['read'], 'admin-visit-report-page');
-    can(['read'], 'history-page');
-    can(['read'], 'home-page');
-    can(['read'], 'manage-data');
-    can(['read'], 'report-category');
-    can(['read'], 'student-list-pages');
-    can(['read'], 'student-page');
-    can(['read'], 'teacher-list-pages');
-    can(['read'], 'teacher-page');
-    can(['read'], 'view-student-page');
-    can(['read'], 'view-user-page');
-    can(['update'], 'student-edit-page');
-    can(['manage'], 'student-goodness-summary-report');
-    can(['manage'], 'student-badness-summary-report');
-    can(['read'], 'setting-system-page');
-    can(['manage'], 'settings-department-list-pages');
-    can(['manage'], 'settings-classroom-list-pages');
-    can(['manage'], 'settings-program-list-pages');
-    can(['manage'], 'settings-branding-page');
-    can(['read'], 'system-history-page');
-    can(['read'], 'calendar-page');
-    can(['read'], 'admin-statistics-page');
-    can(['read'], 'security-page');
-  } else if (role === 'Teacher') {
-    can(['create'], 'add-student-page');
-    can(['read', 'update'], 'account-settings');
-    can(['read'], 'about-the-system');
-    can(['read'], 'account-page');
-    can(['read'], 'security-page');
-    can(['read'], 'activity-check-in-page');
-    can(['read'], 'check-in-page');
-    can(['read'], 'daily-check-in-report-activity-page');
-    can(['read'], 'history-page');
-    can(['read'], 'home-page');
-    can(['read'], 'manage-data');
-    can(['read'], 'record-badness-page');
-    can(['read'], 'record-goodness-page');
-    can(['read'], 'report-badness-group-page');
-    can(['read'], 'report-badness-page');
-    can(['read'], 'report-category');
-    can(['read'], 'report-check-in-daily-page');
-    can(['read'], 'report-check-in-page');
-    can(['read'], 'report-check-in-summary-page');
-    can(['read'], 'report-goodness-page');
-    can(['read'], 'student-list-pages');
-    can(['read'], 'student-page');
-    can(['read'], 'summary-check-in-report-activity-page');
-    can(['read'], 'view-student-page');
-    can(['read'], 'view-user-page');
-    can(['update'], 'student-edit-page');
-    can(['read'], 'student-goodness-summary-report');
-    can(['read'], 'student-badness-summary-report');
-    can(['read'], 'visit-student-page');
-    can(['read'], 'visit-student-list-page');
-    can(['create'], 'create-visit-student-page');
-  } else if (role === 'Student') {
-    can(['read'], 'student-academic-performance-report');
-    can(['read'], 'student-badness-report');
-    can(['read'], 'student-change-password');
-    can(['read'], 'student-check-in-report');
-    can(['read'], 'student-goodness-report');
-    can(['read'], 'student-overview-page');
-    can(['read'], 'student-sorting-goodness-report');
-    can(['read'], 'student-goodness-summary-report');
-    can(['read'], 'student-badness-summary-report');
-    can(['read'], 'security-page');
-  } else if (role === 'Parent') {
-    can(['read'], 'home-page');
-    can(['read'], 'security-page');
-  } else {
-    // User
+  if (!isPermissionRole(role)) {
     can(['read', 'create', 'update', 'delete'], subject);
+    return rules;
   }
+
+  const granted = permissions ?? DEFAULT_PERMISSIONS[role];
+  const may = (permission: Permission) => granted[permission];
+  const pages = [PAGES, WITH_ALL_RECORDS, ROLE_PAGES[role] ?? {}].flatMap((group) =>
+    Object.keys(group).filter((page) => group[page](may)),
+  );
+  can(['manage'], [...PERSONAL_PAGES[role], ...pages, ...PERMISSIONS.filter(may)]);
 
   return rules;
 };
 
-export const buildAbilityFor = (role: string, subject: string): AppAbility => {
-  return new AppAbilityClass(defineRulesFor(role, subject), {
+export const buildAbilityFor = (role: string, subject: string, permissions?: Permissions): AppAbility => {
+  return new AppAbilityClass(defineRulesFor(role, subject, permissions), {
     // https://casl.js.org/v5/en/guide/subject-type-detection
     detectSubjectType: (object: any) => object!.type,
   });

@@ -26,12 +26,12 @@ export const useIndividualRecordSearch = () => {
     enabled: !!searchParams && !!(searchParams.fullName || searchParams.studentId),
   });
 
-  const isAdmin = user?.role?.toLowerCase() === 'admin';
+  const isTeacher = user?.role?.toLowerCase() === 'teacher';
   const teacherOnClassroom = user?.teacherOnClassroom;
 
-  // Admins see every student; teachers only see students from their own classrooms
+  // Teachers only see students from their own classrooms
   const students = useMemo<IndividualRecordStudent[]>(() => {
-    if (isAdmin) return allStudents;
+    if (!isTeacher) return allStudents;
     if (!Array.isArray(teacherOnClassroom)) return EMPTY_STUDENTS;
 
     const classroomIds = new Set<unknown>(teacherOnClassroom);
@@ -39,7 +39,7 @@ export const useIndividualRecordSearch = () => {
       const classroomId = student?.classroomId ?? student?.student?.classroomId;
       return Boolean(classroomId) && classroomIds.has(classroomId);
     });
-  }, [allStudents, isAdmin, teacherOnClassroom]);
+  }, [allStudents, isTeacher, teacherOnClassroom]);
 
   useEffect(() => {
     if (error) {
@@ -53,7 +53,7 @@ export const useIndividualRecordSearch = () => {
       return;
     }
 
-    if (!isAdmin && (!teacherOnClassroom || teacherOnClassroom.length === 0)) {
+    if (isTeacher && (!teacherOnClassroom || teacherOnClassroom.length === 0)) {
       toast.error('คุณยังไม่มีห้องเรียนที่รับผิดชอบ กรุณาติดต่อผู้ดูแลระบบ');
       return;
     }

@@ -1,7 +1,7 @@
+import { useMay } from '@/hooks/useMay';
 import Typography from '@mui/material/Typography';
 
 import { useUserSecurityStatus } from '@/hooks/queries';
-import { useAuth } from '@/hooks/useAuth';
 import { useSecurityReset } from '../hooks/useSecurityReset';
 import SecurityMethodCard from './SecurityMethodCard';
 import SecurityResetDialogs from './SecurityResetDialogs';
@@ -13,9 +13,9 @@ const getMfaStatus = (security?: { twoFactorEnabled?: boolean; twoFactorCount?: 
 };
 
 const UserSecuritySection = ({ userId }: { userId: string }) => {
-  const { user: currentUser } = useAuth();
-  const isAdmin = currentUser?.role?.toLowerCase() === 'admin';
-  const { data: securityRes, isLoading } = useUserSecurityStatus(userId);
+  const mayRead = useMay('accounts.read');
+  const mayReset = useMay('accounts.update');
+  const { data: securityRes, isLoading } = useUserSecurityStatus(mayRead ? userId : '');
   const security = securityRes?.data;
   const { resetTarget, openMfaReset, openPasskeyReset, closeReset, confirmReset, isResettingMfa, isResettingPasskey } =
     useSecurityReset();
@@ -31,7 +31,7 @@ const UserSecuritySection = ({ userId }: { userId: string }) => {
         status={getMfaStatus(security)}
         isLoading={isLoading}
         resetLabel='รีเซ็ต MFA'
-        canReset={isAdmin}
+        canReset={mayReset}
         isResetDisabled={!security?.twoFactorEnabled || isResettingMfa}
         onReset={() => openMfaReset({ id: userId })}
       />
@@ -42,11 +42,11 @@ const UserSecuritySection = ({ userId }: { userId: string }) => {
         status={passkeyStatus}
         isLoading={isLoading}
         resetLabel='รีเซ็ต Passkey'
-        canReset={isAdmin}
+        canReset={mayReset}
         isResetDisabled={!security?.passkeyCount || isResettingPasskey}
         onReset={() => openPasskeyReset({ id: userId })}
       />
-      {!isAdmin && <Typography variant='body2'>เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถรีเซ็ต MFA และ Passkey ได้</Typography>}
+      {!mayReset && <Typography variant='body2'>เฉพาะผู้ที่มีสิทธิ์แก้ไขบัญชีผู้ใช้จึงรีเซ็ต MFA และ Passkey ได้</Typography>}
       <SecurityResetDialogs
         idPrefix='user'
         subject='ผู้ใช้'

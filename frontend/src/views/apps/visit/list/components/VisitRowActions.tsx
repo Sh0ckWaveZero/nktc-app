@@ -7,7 +7,8 @@ import type { TeacherVisitStudentRow } from '@/hooks/queries/useVisits';
 interface VisitRowActionsProps {
   row: TeacherVisitStudentRow;
   onOpenDetail: (row: TeacherVisitStudentRow) => void;
-  onOpenRecord: (row: TeacherVisitStudentRow) => void;
+  /** Left out when the user may not record visits */
+  onOpenRecord?: (row: TeacherVisitStudentRow) => void;
 }
 
 /** เมนู ••• ของแถวในรายการเยี่ยมบ้าน */
@@ -19,12 +20,14 @@ const VisitRowActions = ({ row, onOpenDetail, onOpenRecord }: VisitRowActionsPro
       label='ดูข้อมูล'
       onSelect={() => onOpenDetail(row)}
     />
-    <RowActionMenuItem
-      id={`visit-action-button-${row.id}`}
-      icon={<PencilLine fontSize='small' sx={{ mr: 2 }} />}
-      label={row.visitId ? 'แก้ไขบันทึก' : 'บันทึกเยี่ยมบ้าน'}
-      onSelect={() => onOpenRecord(row)}
-    />
+    {onOpenRecord && (
+      <RowActionMenuItem
+        id={`visit-action-button-${row.id}`}
+        icon={<PencilLine fontSize='small' sx={{ mr: 2 }} />}
+        label={row.visitId ? 'แก้ไขบันทึก' : 'บันทึกเยี่ยมบ้าน'}
+        onSelect={() => onOpenRecord(row)}
+      />
+    )}
   </RowActionsMenu>
 );
 

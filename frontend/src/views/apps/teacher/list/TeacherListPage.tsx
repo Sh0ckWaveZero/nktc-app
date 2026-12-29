@@ -1,5 +1,6 @@
 'use client';
 
+import { useMay } from '@/hooks/useMay';
 import PageHeader from '@/@core/components/page-header';
 import type { PageStat } from '@/@core/components/page-header';
 import Alert from '@mui/material/Alert';
@@ -46,7 +47,8 @@ const getResetErrorMessage = (error: unknown) => getErrorMessage(error, 'เก�
 const TeacherListPage = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const list = useTeacherList();
-  const { searchValue, totalCount, allTeacherCount, activeTeacherCount, classroomAssignedCount, isAdmin } = list;
+  const mayUpdate = useMay('teachers.update');
+  const { searchValue, totalCount, allTeacherCount, activeTeacherCount, classroomAssignedCount } = list;
   const spreadsheet = useTeacherSpreadsheet({ searchValue, totalCount });
   const securityReset = useSecurityReset<Teacher>({
     onSuccess: list.refreshTeachers,
@@ -89,6 +91,7 @@ const TeacherListPage = () => {
             stats={list.isLoadError ? [] : teacherSummaryItems}
             actions={
               <ListAddButton
+                permission='teachers.create'
                 id='add-teacher-button'
                 onClick={list.toggleAddUserDrawer}
                 onMouseEnter={preloadAddTeacherDrawer}
@@ -114,8 +117,8 @@ const TeacherListPage = () => {
             isExporting={spreadsheet.isExporting}
             isImporting={spreadsheet.isImporting}
             canExport={totalCount > 0}
-            showResetLoginDays={isAdmin}
-            canResetLoginDays={isAdmin && allTeacherCount !== 0}
+            showResetLoginDays={mayUpdate}
+            canResetLoginDays={mayUpdate && allTeacherCount !== 0}
           />
           {list.isLoadError ? (
             <AppListCard id='teacher-list-error-card'>

@@ -98,6 +98,7 @@ const DailyCheckInReportCard = ({
             </Card>
           ) : (
             <DailyCheckInDataGrid
+              resource={activityFilter ? 'activities' : 'attendance'}
               rows={students}
               loading={isLoading}
               attendanceLabels={attendanceLabels}

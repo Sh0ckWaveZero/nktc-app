@@ -1,3 +1,4 @@
+import { useMay } from '@/hooks/useMay';
 import { useMemo } from 'react';
 import Box from '@mui/material/Box';
 import type { GridColDef } from '@mui/x-data-grid';
@@ -18,7 +19,8 @@ interface TeacherGridProps {
 }
 
 const TeacherGrid = ({ list, onResetMfa, onResetPasskey }: TeacherGridProps) => {
-  const { handleEdit, handleDelete, handleChangePassword, handleAddClassroom, isAdmin } = list;
+  const mayUpdate = useMay('teachers.update');
+  const { handleEdit, handleDelete, handleChangePassword, handleAddClassroom } = list;
 
   const columns = useMemo(
     () =>
@@ -28,12 +30,11 @@ const TeacherGrid = ({ list, onResetMfa, onResetPasskey }: TeacherGridProps) => 
         handleChangePassword,
         handleResetMfa: onResetMfa,
         handleResetPasskey: onResetPasskey,
-        isAdmin,
-        onAddClassroom: handleAddClassroom,
+        onAddClassroom: mayUpdate ? handleAddClassroom : undefined,
         onAddClassroomIntent: preloadAddClassroomDrawer,
         onRowMenuOpen: preloadRowDialogs,
       }),
-    [handleEdit, handleDelete, handleChangePassword, onResetMfa, onResetPasskey, isAdmin, handleAddClassroom],
+    [handleEdit, handleDelete, handleChangePassword, mayUpdate, onResetMfa, onResetPasskey, handleAddClassroom],
   );
 
   return (

@@ -27,6 +27,7 @@ const VisitListPage = () => {
     handleVisitStatusChange,
     detailRow,
     selectedRow,
+    mayRecord,
     recordSession,
     handleCloseDetail,
     handleDetailRecord,
@@ -68,7 +69,7 @@ const VisitListPage = () => {
         open={Boolean(detailRow)}
         row={detailRow}
         onClose={handleCloseDetail}
-        onRecord={handleDetailRecord}
+        onRecord={mayRecord(detailRow) ? handleDetailRecord : undefined}
       />
 
       <VisitFormDialog key={recordSession} open={Boolean(selectedRow)} row={selectedRow} onClose={handleCloseRecord} />

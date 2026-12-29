@@ -59,6 +59,7 @@ const ACTIVITY_KINDS: Record<string, ActivityKind> = {
   CREATE_VISIT: { label: 'บันทึกการเยี่ยมบ้าน', icon: <HomeHeart />, color: 'success' },
   UPDATE_VISIT: { label: 'แก้ไขบันทึกการเยี่ยมบ้าน', icon: <PencilLine />, color: 'info' },
   CREATE_SDQ: { label: 'บันทึกแบบประเมิน SDQ', icon: <ClipboardCheckOutline />, color: 'success' },
+  UPDATE_PERMISSIONS: { label: 'แก้ไขสิทธิ์การใช้งาน', icon: <LockOutline />, color: 'warning' },
   UPDATE_SETTINGS: { label: 'แก้ไขการตั้งค่าระบบ', icon: <CogOutline />, color: 'info' },
   UPDATE_BRANDING: { label: 'แก้ไขอัตลักษณ์ระบบ', icon: <PaletteOutline />, color: 'info' },
   PROMOTE_CLASSROOM: { label: 'เลื่อนชั้นนักเรียน', icon: <ArrowUp />, color: 'info' },

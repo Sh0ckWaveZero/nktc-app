@@ -1,5 +1,6 @@
 'use client';
 
+import { useMay } from '@/hooks/useMay';
 import PageHeader from '@/@core/components/page-header';
 import React, { useContext, useMemo, useRef, useState } from 'react';
 import { Button, Grid } from '@mui/material';
@@ -7,7 +8,6 @@ import { toast } from 'react-toastify';
 import { shallow } from 'zustand/shallow';
 import ConfirmDialog, { type ConfirmDialogOptions } from '@/@core/components/dialogs/ConfirmDialog';
 import { useAuth } from '@/hooks/useAuth';
-import { useRole } from '@/hooks/useRole';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { badnessIndividualStore } from '@/store/index';
 import TimelineBadness from '@/views/apps/student/view/TimelineBadness';
@@ -33,7 +33,9 @@ const BadnessSummaryReportPage = () => {
   // ** Hooks
   const { user }: any = useAuth();
   const ability = useContext(AbilityContext);
-  const { isAdmin } = useRole();
+  const mayDelete = useMay('badness.delete');
+  const mayManageAll = useMay('badness.all');
+  const mayReset = mayDelete && mayManageAll;
 
   const { deleteBadnessIndividualById, resetAllBadnessRecords }: any = badnessIndividualStore(
     (state: any) => ({
@@ -68,7 +70,7 @@ const BadnessSummaryReportPage = () => {
   };
 
   const handleOpenResetConfirm = () => {
-    if (!isAdmin) {
+    if (!mayReset) {
       return;
     }
 
@@ -170,7 +172,7 @@ const BadnessSummaryReportPage = () => {
                   : []
               }
               actions={
-                isAdmin && (
+                mayReset && (
                   <Button
                     id='reset-all-badness-summary-button'
                     variant='outlined'
@@ -209,7 +211,7 @@ const BadnessSummaryReportPage = () => {
           />
         </Dialog>
         <DeleteBadnessDialog open={openConfirm} onClose={handleCloseConfirm} onConfirm={handleConfirm} />
-        {isAdmin && (
+        {mayReset && (
           <ConfirmDialog
             open={openResetConfirm}
             options={RESET_CONFIRM_OPTIONS}

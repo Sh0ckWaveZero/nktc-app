@@ -1,0 +1,234 @@
+'use client';
+
+import { useState } from 'react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import Skeleton from '@mui/material/Skeleton';
+import Stack from '@mui/material/Stack';
+import Switch from '@mui/material/Switch';
+import Tab from '@mui/material/Tab';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import Tabs from '@mui/material/Tabs';
+import Typography from '@mui/material/Typography';
+import { toast } from 'react-toastify';
+import { LockOutline } from '@/@core/components/icon/lucide';
+import PageHeader from '@/@core/components/page-header';
+import {
+  ACTION_COLUMNS,
+  ACTION_LABELS,
+  PERMISSIONS,
+  PERMISSION_GROUPS,
+  PERMISSION_LABELS,
+  ROLES,
+  ROLE_LABELS,
+  getPermission,
+  isAvailable,
+  type Permission,
+  type PermissionRole,
+} from '@/configs/permissions';
+import { useRolePermissions, useUpdateRolePermissions, type RolePermissions } from '@/hooks/queries/usePermissions';
+
+const ROLE_NOTES: Record<PermissionRole, string> = {
+  Admin: 'ผู้ดูแลระบบเข้าหน้านี้ได้เสมอ จึงเปิดสิทธิ์ที่ปิดไปกลับมาได้ทุกเมื่อ',
+  Teacher:
+    'ครูแก้ไขและลบได้เฉพาะรายการที่ตัวเองบันทึก และแก้การเช็คชื่อของห้องที่ปรึกษาได้ เปิด "ของทุกคน" เพื่อให้จัดการได้ทุกรายการและดูรายงานทั้งวิทยาลัย',
+  Student: 'การเช็คชื่อ ความดี และพฤติกรรม นักเรียนเห็นเฉพาะของตัวเองจนกว่าจะเปิด "ของทุกคน" ส่วนสิทธิ์อื่นเป็นข้อมูลของทั้งวิทยาลัย',
+  Parent: 'ระบบยังไม่ได้เชื่อมผู้ปกครองกับนักเรียน สิทธิ์ที่เปิดที่นี่จึงเป็นข้อมูลของทั้งวิทยาลัย',
+};
+
+const isSame = (left: RolePermissions, right: RolePermissions) =>
+  ROLES.every((role) => PERMISSIONS.every((permission) => left[role][permission] === right[role][permission]));
+
+const PermissionsSettingsPage = () => {
+  const { data, isError, isFetching, refetch } = useRolePermissions();
+  const { mutate, isPending } = useUpdateRolePermissions();
+  const [role, setRole] = useState<PermissionRole>('Teacher');
+  // Set once something is changed, for every role at once so switching tabs keeps it
+  const [draft, setDraft] = useState<RolePermissions>();
+
+  const current = draft ?? data?.roles;
+  const isDirty = Boolean(data && draft && !isSame(draft, data.roles));
+  const isDefault = Boolean(
+    data && current && PERMISSIONS.every((permission) => current[role][permission] === data.defaults[role][permission]),
+  );
+
+  const handleSave = () => {
+    if (!draft) return;
+    mutate(draft, {
+      onSuccess: () => {
+        setDraft(undefined);
+        toast.success('บันทึกสิทธิ์การใช้งานแล้ว');
+      },
+      onError: () => toast.error('บันทึกสิทธิ์ไม่สำเร็จ กรุณาลองใหม่'),
+    });
+  };
+
+  const renderCell = (permission: Permission | undefined) => {
+    if (!permission || !isAvailable(role, permission)) {
+      return (
+        <Box component='span' role='img' aria-label='ไม่มีสิทธิ์นี้' sx={{ color: 'text.secondary' }}>
+          –
+        </Box>
+      );
+    }
+    if (!current) return <Skeleton variant='rounded' width={32} height={20} sx={{ mx: 'auto' }} />;
+
+    return (
+      <Switch
+        id={`permission-${role.toLowerCase()}-${permission.replace('.', '-')}`}
+        size='small'
+        checked={current[role][permission]}
+        disabled={isPending}
+        onChange={(event) => setDraft({ ...current, [role]: { ...current[role], [permission]: event.target.checked } })}
+        slotProps={{ input: { role: 'switch', 'aria-label': PERMISSION_LABELS[permission] } }}
+      />
+    );
+  };
+
+  return (
+    <Stack spacing={4}>
+      <PageHeader
+        title='สิทธิ์การใช้งาน'
+        facts={['กำหนดสิ่งที่แต่ละบทบาททำได้']}
+        icon={<LockOutline />}
+        actions={
+          <Stack direction='row' sx={{ flexWrap: 'wrap', gap: 2 }}>
+            <Button
+              id='permissions-reset-button'
+              variant='text'
+              disabled={!data || isDefault || isPending}
+              onClick={() => data && current && setDraft({ ...current, [role]: data.defaults[role] })}
+            >
+              คืนค่าเริ่มต้นของ{ROLE_LABELS[role]}
+            </Button>
+            <Button
+              id='permissions-cancel-button'
+              variant='outlined'
+              disabled={!isDirty || isPending}
+              onClick={() => setDraft(undefined)}
+            >
+              ยกเลิก
+            </Button>
+            <Button
+              id='permissions-save-button'
+              variant='contained'
+              disabled={!isDirty}
+              loading={isPending}
+              onClick={handleSave}
+            >
+              บันทึก
+            </Button>
+          </Stack>
+        }
+      />
+
+      {isError && !data ? (
+        <Alert
+          severity='error'
+          action={
+            <Button
+              id='permissions-retry-button'
+              color='inherit'
+              size='small'
+              loading={isFetching}
+              onClick={() => void refetch()}
+            >
+              ลองใหม่
+            </Button>
+          }
+        >
+          โหลดสิทธิ์ไม่สำเร็จ
+        </Alert>
+      ) : (
+        <Card aria-busy={!data}>
+          <Tabs
+            id='permissions-role-tabs'
+            value={role}
+            onChange={(_event, value: PermissionRole) => setRole(value)}
+            aria-label='บทบาท'
+            variant='scrollable'
+            scrollButtons='auto'
+            sx={{ borderBottom: 1, borderColor: 'divider' }}
+          >
+            {ROLES.map((value) => (
+              <Tab
+                key={value}
+                id={`permissions-tab-${value}`}
+                aria-controls='permissions-role-panel'
+                value={value}
+                label={ROLE_LABELS[value]}
+              />
+            ))}
+          </Tabs>
+          <Box id='permissions-role-panel' role='tabpanel' aria-labelledby={`permissions-tab-${role}`}>
+            <Typography variant='body2' color='text.secondary' sx={{ px: { xs: 4, sm: 5 }, py: 3, maxWidth: '90ch' }}>
+              {ROLE_NOTES[role]}
+            </Typography>
+            <TableContainer>
+              <Table
+                aria-label={`สิทธิ์ของ${ROLE_LABELS[role]}`}
+                sx={{ minWidth: 480, '& .MuiTableCell-root': { px: { xs: 1, sm: 4 } } }}
+              >
+                <TableHead>
+                  <TableRow>
+                    <TableCell>ข้อมูล</TableCell>
+                    {ACTION_COLUMNS.map((action) => (
+                      <TableCell key={action} align='center' sx={{ width: { xs: 60, sm: 110 }, whiteSpace: 'nowrap' }}>
+                        {ACTION_LABELS[action]}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                </TableHead>
+                {PERMISSION_GROUPS.map(({ title: groupTitle, resources }) => (
+                  <TableBody key={groupTitle}>
+                    <TableRow sx={{ bgcolor: 'action.hover' }}>
+                      <TableCell
+                        component='th'
+                        scope='rowgroup'
+                        colSpan={ACTION_COLUMNS.length + 1}
+                        size='small'
+                        sx={{ py: 2 }}
+                      >
+                        <Typography component='span' variant='subtitle2'>
+                          {groupTitle}
+                        </Typography>
+                      </TableCell>
+                    </TableRow>
+                    {resources.map(({ id, title, note }) => (
+                      <TableRow key={id}>
+                        <TableCell component='th' scope='row' size='small' sx={{ py: 2.5 }}>
+                          <Typography component='span' sx={{ display: 'block' }}>
+                            {title}
+                          </Typography>
+                          {note && (
+                            <Typography component='span' variant='body2' color='text.secondary'>
+                              {note}
+                            </Typography>
+                          )}
+                        </TableCell>
+                        {ACTION_COLUMNS.map((action) => (
+                          <TableCell key={action} align='center' size='small'>
+                            {renderCell(getPermission(id, action))}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                ))}
+              </Table>
+            </TableContainer>
+          </Box>
+        </Card>
+      )}
+    </Stack>
+  );
+};
+
+export default PermissionsSettingsPage;
