@@ -22,6 +22,17 @@ const Button = (theme: Theme) => {
           letterSpacing: '0.3px',
           padding: `${theme.spacing(1, 2.5)}`,
           [theme.breakpoints.down('sm')]: { minHeight: CONTROL_DENSITY.button.mobile },
+          variants: [
+            {
+              // ปุ่มรอง: ค่าเดิมของ MUI ใช้สีตัวหนังสือเป็นสีขอบ จึงเข้มกว่าการ์ดและช่องกรอกรอบข้าง
+              props: { variant: 'outlined', color: 'inherit' },
+              style: {
+                borderColor: theme.palette.divider,
+                backgroundColor: theme.palette.background.paper,
+                '&:hover': { borderColor: theme.palette.divider, backgroundColor: theme.palette.action.hover },
+              },
+            },
+          ],
         },
         contained: {
           boxShadow: theme.shadows[3],

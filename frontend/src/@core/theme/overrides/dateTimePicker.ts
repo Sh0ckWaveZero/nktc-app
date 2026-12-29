@@ -2,6 +2,7 @@
 import { Theme } from '@mui/material/styles';
 import { CONTROL_DENSITY, TYPE_SCALE } from '@/@core/theme/tokens';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import { fieldOutline } from './field-outline';
 
 const DateTimePicker = (theme: Theme) => {
   return {
@@ -34,6 +35,7 @@ const DateTimePicker = (theme: Theme) => {
           height: CONTROL_DENSITY.field.regular,
           minHeight: CONTROL_DENSITY.field.regular,
           borderRadius: SHAPE_TOKENS.control,
+          ...fieldOutline(theme, 'MuiPickersOutlinedInput'),
           '&.MuiPickersInputBase-inputSizeSmall': {
             height: CONTROL_DENSITY.field.compact,
             minHeight: CONTROL_DENSITY.field.compact,

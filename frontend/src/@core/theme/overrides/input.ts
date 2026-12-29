@@ -1,8 +1,9 @@
 import { Theme } from '@mui/material/styles';
 import { CONTROL_DENSITY, FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import { fieldOutline } from './field-outline';
 
-// The idle outline stays visible when it is the only thing marking a field's bounds (WCAG 1.4.11).
+// Outline of the checkbox and the underline of standard and filled fields (WCAG 1.4.11). Outlined fields use `fieldOutline`.
 export const OUTLINE_ALPHA = { light: 0.6, dark: 0.45 } as const;
 const OUTLINE_HOVER_ALPHA_BUMP = 0.1;
 
@@ -121,12 +122,7 @@ const input = (theme: Theme) => {
           },
           '&.MuiInputBase-multiline': { alignItems: 'flex-start' },
           ...mobileDensity,
-          '&:hover:not(.Mui-focused):not(.Mui-disabled) .MuiOutlinedInput-notchedOutline': {
-            borderColor: `rgba(${theme.palette.customColors.main}, ${outlineHoverAlpha})`,
-          },
-          '&:hover.Mui-error .MuiOutlinedInput-notchedOutline': { borderColor: theme.palette.error.main },
-          '& .MuiOutlinedInput-notchedOutline': { borderColor: `rgba(${theme.palette.customColors.main}, ${outlineAlpha})` },
-          '&.Mui-disabled .MuiOutlinedInput-notchedOutline': { borderColor: theme.palette.text.disabled },
+          ...fieldOutline(theme, 'MuiOutlinedInput'),
         },
         input: {
           ...inputTypography,

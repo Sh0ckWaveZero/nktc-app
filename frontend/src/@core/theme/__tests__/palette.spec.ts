@@ -1,6 +1,7 @@
 import { createTheme } from '@mui/material/styles';
 import { describe, expect, it } from 'vitest';
 import type { PaletteMode } from '@mui/material';
+import dateTimePicker from '../overrides/dateTimePicker';
 import input from '../overrides/input';
 import palette, { PRINT_TEXT_SHADES } from '../palette';
 import { textShade } from '../textShade';
@@ -8,9 +9,8 @@ import themeOptions from '../ThemeOptions';
 import { themeSettings } from './fixtures';
 import { COLOR_PRESET_IDS, type ColorPresetId } from '@/@core/theme/appearance';
 
-// WCAG 2.2 AA: 4.5:1 for text, 3:1 for the part of a control that shows where it is
+// WCAG 2.2 AA: 4.5:1 for text
 const TEXT_CONTRAST = 4.5;
-const CONTROL_CONTRAST = 3;
 
 type Rgb = [red: number, green: number, blue: number];
 
@@ -33,16 +33,11 @@ const hexToRgb = (hex: string): Rgb => {
     Number.parseInt(value.slice(4, 6), 16),
   ];
 };
-// Reads the numbers of an `r, g, b` or `rgba(r, g, b, a)` string
-const numbersOf = (color: string) => (color.match(/[\d.]+/g) ?? []).map(Number);
 const blend = (foreground: Rgb, alpha: number, background: Rgb): Rgb => [
   alpha * foreground[0] + (1 - alpha) * background[0],
   alpha * foreground[1] + (1 - alpha) * background[1],
   alpha * foreground[2] + (1 - alpha) * background[2],
 ];
-
-const IDLE_OUTLINE_RULE = '& .MuiOutlinedInput-notchedOutline';
-const HOVER_OUTLINE_RULE = '&:hover:not(.Mui-focused):not(.Mui-disabled) .MuiOutlinedInput-notchedOutline';
 
 // The theme the app builds, after the user options are merged, so a palette duplicated there cannot drift from the core one unnoticed
 const themeFor = (mode: PaletteMode, colorPreset?: ColorPresetId) =>
@@ -123,14 +118,15 @@ describe.each<PaletteMode>(['light', 'dark'])('%s palette', (mode) => {
     for (const surface of surfaces) expect(contrast(primary, surface)).toBeGreaterThanOrEqual(TEXT_CONTRAST);
   });
 
-  it('keeps the input outline visible against a card when idle and on hover', () => {
-    const outlineRules = input(themeFor(mode)).MuiOutlinedInput.styleOverrides.root;
-    const [red = 0, green = 0, blue = 0] = numbersOf(colors.customColors.main);
-    const outline: Rgb = [red, green, blue];
+  it('draws text fields and date fields with the same outline as secondary buttons', () => {
+    const theme = themeFor(mode);
+    const outline = { borderColor: theme.palette.divider };
 
-    for (const { borderColor } of [outlineRules[IDLE_OUTLINE_RULE], outlineRules[HOVER_OUTLINE_RULE]]) {
-      const [outlineAlpha = 1] = numbersOf(borderColor).slice(3);
-      expect(contrast(blend(outline, outlineAlpha, paper), paper)).toBeGreaterThanOrEqual(CONTROL_CONTRAST);
-    }
+    expect(input(theme).MuiOutlinedInput.styleOverrides.root).toMatchObject({
+      '& .MuiOutlinedInput-notchedOutline': outline,
+    });
+    expect(dateTimePicker(theme).MuiPickersOutlinedInput.styleOverrides.root).toMatchObject({
+      '& .MuiPickersOutlinedInput-notchedOutline': outline,
+    });
   });
 });
