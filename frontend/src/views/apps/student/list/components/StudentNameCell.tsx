@@ -1,3 +1,4 @@
+import StudentProfileLink from '@/components/StudentProfileLink';
 import { memo } from 'react';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
@@ -11,27 +12,29 @@ const StudentNameCell = memo(({ row }: { row: StudentListRow }) => {
   const isDropped = row.studentStatus === 'ออกก่อนกำหนด';
 
   return (
-    <Stack direction='row' sx={{ alignItems: 'center', gap: 1.75 }}>
-      <RenderAvatar row={row.user?.account} />
-      <Stack sx={{ minWidth: 0 }}>
-        <Typography noWrap variant='body2' sx={{ fontWeight: 500, color: 'text.primary' }}>
-          {`${row.user?.account?.title ?? ''}${row.user?.account?.firstName ?? ''} ${row.user?.account?.lastName ?? ''}`.trim()}
-        </Typography>
-        <Stack direction='row' sx={{ alignItems: 'center', gap: 0.75, mt: 0.25 }}>
-          <Typography noWrap variant='caption'>
-            {row.user?.username}
+    <StudentProfileLink studentKey={row.id}>
+      <Stack direction='row' sx={{ alignItems: 'center', gap: 1.75 }}>
+        <RenderAvatar row={row.user?.account} />
+        <Stack sx={{ minWidth: 0 }}>
+          <Typography data-student-name noWrap variant='body2' sx={{ fontWeight: 500, color: 'text.primary' }}>
+            {`${row.user?.account?.title ?? ''}${row.user?.account?.firstName ?? ''} ${row.user?.account?.lastName ?? ''}`.trim()}
           </Typography>
-          {(isGrad || isDropped) && (
-            <Chip
-              label={isGrad ? 'จบการศึกษา' : 'ออกก่อนกำหนด'}
-              size='small'
-              color={isGrad ? 'warning' : 'error'}
-              variant='outlined'
-            />
-          )}
+          <Stack direction='row' sx={{ alignItems: 'center', gap: 0.75, mt: 0.25 }}>
+            <Typography noWrap variant='caption'>
+              {row.user?.username}
+            </Typography>
+            {(isGrad || isDropped) && (
+              <Chip
+                label={isGrad ? 'จบการศึกษา' : 'ออกก่อนกำหนด'}
+                size='small'
+                color={isGrad ? 'warning' : 'error'}
+                variant='outlined'
+              />
+            )}
+          </Stack>
         </Stack>
       </Stack>
-    </Stack>
+    </StudentProfileLink>
   );
 });
 

@@ -1,3 +1,4 @@
+import StudentProfileLink from '@/components/StudentProfileLink';
 import { useMemo } from 'react';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -67,9 +68,11 @@ const SdqStudentPicker = ({
         headerName: 'ชื่อ-นามสกุล',
         sortable: false,
         renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => (
-          <Typography noWrap variant='body2' sx={{ fontWeight: 500, color: 'text.primary' }}>
-            {row.fullName}
-          </Typography>
+          <StudentProfileLink studentKey={row.studentKey}>
+            <Typography data-student-name noWrap variant='body2' sx={{ fontWeight: 500, color: 'text.primary' }}>
+              {row.fullName}
+            </Typography>
+          </StudentProfileLink>
         ),
       },
       {

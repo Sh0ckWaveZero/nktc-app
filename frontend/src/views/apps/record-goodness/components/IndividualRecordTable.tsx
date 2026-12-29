@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import StudentProfileLink from '@/components/StudentProfileLink';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import type { GridColDef, GridPaginationModel } from '@mui/x-data-grid';
@@ -43,19 +43,17 @@ const StudentCell = ({ row }: { row: IndividualRecordStudent }) => {
   const account = row.user?.account;
 
   return (
-    <Box
-      component={Link}
-      href={`/apps/student/view/${row.id}`}
-      sx={{ display: 'flex', alignItems: 'center', gap: 1.75, py: 1.5, color: 'inherit', textDecoration: 'none' }}
-    >
-      <RenderAvatar row={{ ...row, account }} />
-      <Box sx={{ minWidth: 0 }}>
-        <Typography sx={{ fontSize: TYPE_SCALE.body.size, fontWeight: FONT_WEIGHTS.medium }}>
-          {`${account?.title ?? ''}${account?.firstName ?? ''} ${account?.lastName ?? ''}`.trim()}
-        </Typography>
-        <Typography variant='caption'>@{row.user?.username}</Typography>
+    <StudentProfileLink studentKey={row.id}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, py: 1.5 }}>
+        <RenderAvatar row={{ ...row, account }} />
+        <Box sx={{ minWidth: 0 }}>
+          <Typography data-student-name sx={{ fontSize: TYPE_SCALE.body.size, fontWeight: FONT_WEIGHTS.medium }}>
+            {`${account?.title ?? ''}${account?.firstName ?? ''} ${account?.lastName ?? ''}`.trim()}
+          </Typography>
+          <Typography variant='caption'>@{row.user?.username}</Typography>
+        </Box>
       </Box>
-    </Box>
+    </StudentProfileLink>
   );
 };
 

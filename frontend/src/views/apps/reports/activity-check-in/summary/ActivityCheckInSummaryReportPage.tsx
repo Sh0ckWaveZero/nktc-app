@@ -1,5 +1,6 @@
 'use client';
 
+import StudentProfileLink from '@/components/StudentProfileLink';
 import PageHeader from '@/@core/components/page-header';
 import React, { useContext, useState } from 'react';
 import { Typography, Card, Grid } from '@mui/material';
@@ -70,14 +71,17 @@ const columns: GridColDef[] = [
       const { account } = row;
       const fullName = `${account.title}${account?.firstName} ${account?.lastName}`;
       return (
-        <Typography
-          noWrap
-          variant='subtitle2'
-          component='span'
-          sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-        >
-          {fullName}
-        </Typography>
+        <StudentProfileLink studentKey={row.student.id}>
+          <Typography
+            data-student-name
+            noWrap
+            variant='subtitle2'
+            component='span'
+            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+          >
+            {fullName}
+          </Typography>
+        </StudentProfileLink>
       );
     },
   },

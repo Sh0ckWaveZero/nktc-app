@@ -1,5 +1,6 @@
 'use client';
 
+import StudentProfileLink from '@/components/StudentProfileLink';
 import type { ReactElement } from 'react';
 import { Typography, alpha, styled } from '@mui/material';
 import { gridClasses, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid';
@@ -137,14 +138,17 @@ const DailyCheckInDataGrid = ({
       renderCell: ({ row }: CellType) => {
         const { account } = row;
         return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            component='span'
-            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-          >
-            {account.title + '' + account.firstName + ' ' + account.lastName}
-          </Typography>
+          <StudentProfileLink studentKey={row.student.id}>
+            <Typography
+              data-student-name
+              noWrap
+              variant='subtitle2'
+              component='span'
+              sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+            >
+              {account.title + '' + account.firstName + ' ' + account.lastName}
+            </Typography>
+          </StudentProfileLink>
         );
       },
     },

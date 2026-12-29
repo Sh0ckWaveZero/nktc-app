@@ -1,3 +1,4 @@
+import StudentProfileLink from '@/components/StudentProfileLink';
 import { useMemo } from 'react';
 import { GridColDef } from '@mui/x-data-grid';
 import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
@@ -59,20 +60,23 @@ export const useGoodnessReportColumns = ({ onDetailClick }: UseGoodnessReportCol
           // Pass row.student to getStudentName since data structure is { student: { user: { account } } }
           const fullName = getStudentName(row.student || row);
           return (
-            <Typography
-              variant='subtitle2'
-              component='span'
-              sx={{
-                fontWeight: FONT_WEIGHTS.medium,
-                color: 'text.primary',
-                textDecoration: 'none',
-                fontSize: TYPE_SCALE.body.size,
-                whiteSpace: 'normal',
-                wordBreak: 'break-word',
-              }}
-            >
-              {fullName}
-            </Typography>
+            <StudentProfileLink studentKey={row.studentKey ?? row.student?.id}>
+              <Typography
+                data-student-name
+                variant='subtitle2'
+                component='span'
+                sx={{
+                  fontWeight: FONT_WEIGHTS.medium,
+                  color: 'text.primary',
+                  textDecoration: 'none',
+                  fontSize: TYPE_SCALE.body.size,
+                  whiteSpace: 'normal',
+                  wordBreak: 'break-word',
+                }}
+              >
+                {fullName}
+              </Typography>
+            </StudentProfileLink>
           );
         },
       },

@@ -1,3 +1,4 @@
+import StudentProfileLink from '@/components/StudentProfileLink';
 import type { GridColDef } from '@mui/x-data-grid';
 import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 import { TableEmptyState } from '@/@core/components/check-in/CustomNoRowsOverlay';
@@ -37,6 +38,12 @@ const GroupStudentTable = ({ idPrefix, students, onRemoveStudent }: GroupStudent
       flex: 1.2,
       minWidth: 180,
       valueGetter: (_value, row) => getStudentName(row),
+      // รายชื่อที่เลือกไว้ยังไม่ได้บันทึก จึงเปิดโปรไฟล์ในแท็บใหม่
+      renderCell: ({ row }) => (
+        <StudentProfileLink studentKey={row.id} newTab>
+          <span data-student-name>{getStudentName(row)}</span>
+        </StudentProfileLink>
+      ),
     },
     {
       ...COLUMN_BASE,

@@ -1,3 +1,4 @@
+import StudentProfileLink from '@/components/StudentProfileLink';
 import { Typography } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 
@@ -5,7 +6,7 @@ import { isEmpty } from '@/@core/utils/utils';
 
 interface CheckInSummaryRow {
   id: string;
-  student: { studentId: string };
+  student: { id: string; studentId: string };
   account: { title: string; firstName: string; lastName: string };
   present: number;
   presentPercent: number;
@@ -61,14 +62,17 @@ export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
       const { account } = row;
       const fullName = `${account.title}${account?.firstName} ${account?.lastName}`;
       return (
-        <Typography
-          noWrap
-          variant='subtitle2'
-          component='span'
-          sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-        >
-          {fullName}
-        </Typography>
+        <StudentProfileLink studentKey={row.student.id}>
+          <Typography
+            data-student-name
+            noWrap
+            variant='subtitle2'
+            component='span'
+            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+          >
+            {fullName}
+          </Typography>
+        </StudentProfileLink>
       );
     },
   },

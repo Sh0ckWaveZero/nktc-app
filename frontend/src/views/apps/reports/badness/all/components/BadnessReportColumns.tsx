@@ -1,3 +1,4 @@
+import StudentProfileLink from '@/components/StudentProfileLink';
 import { GridColDef } from '@mui/x-data-grid';
 import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 import ReportDetailRowAction from '@/views/apps/reports/components/ReportDetailRowAction';
@@ -42,18 +43,21 @@ export const useBadnessReportColumns = ({ onDetailClick }: UseBadnessReportColum
       renderCell: ({ row }: any) => {
         const { fullName } = row;
         return (
-          <Tooltip title={fullName} arrow>
-            <span>
-              <Typography
-                noWrap
-                variant='subtitle2'
-                component='span'
-                sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-              >
-                {fullName}
-              </Typography>
-            </span>
-          </Tooltip>
+          <StudentProfileLink studentKey={row.studentKey}>
+            <Tooltip title={fullName} arrow>
+              <span>
+                <Typography
+                  data-student-name
+                  noWrap
+                  variant='subtitle2'
+                  component='span'
+                  sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+                >
+                  {fullName}
+                </Typography>
+              </span>
+            </Tooltip>
+          </StudentProfileLink>
         );
       },
     },

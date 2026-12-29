@@ -1,3 +1,4 @@
+import StudentProfileLink from '@/components/StudentProfileLink';
 import Box from '@mui/material/Box';
 import { CheckboxOutline, Close } from '@/@core/components/icon/lucide';
 import Button from '@mui/material/Button';
@@ -36,9 +37,16 @@ const columns: GridColDef[] = [
       const studentName = getStudentName(row);
 
       return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
-          {studentName}
-        </Typography>
+        <StudentProfileLink studentKey={row.id} newTab>
+          <Typography
+            data-student-name
+            noWrap
+            variant='subtitle2'
+            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
+          >
+            {studentName}
+          </Typography>
+        </StudentProfileLink>
       );
     },
   },
