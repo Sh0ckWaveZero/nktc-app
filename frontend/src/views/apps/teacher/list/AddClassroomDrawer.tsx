@@ -17,7 +17,7 @@ import { AppTextField } from '@/@core/components/form';
 import { isEmpty } from '@/@core/utils/utils';
 import { Classroom } from '@/types/apps/teacherTypes';
 import { useClassrooms } from '@/hooks/queries/useClassrooms';
-import { Close, MdCheckBox, MdCheckBoxOutlineBlank } from '@/@core/components/icon/lucide';
+import { Close } from '@/@core/components/icon/lucide';
 
 interface SidebarAddClassroomType {
   open: boolean;
@@ -34,10 +34,6 @@ const Header = styled(Box)<BoxProps>(({ theme }) => ({
   justifyContent: 'space-between',
   backgroundColor: theme.palette.background.default,
 }));
-
-// Memoize icons to prevent recreation
-const icon = <MdCheckBoxOutlineBlank />;
-const checkedIcon = <MdCheckBox />;
 
 // Loading fallback component - memoized to prevent unnecessary re-renders
 const LoadingFallback = memo(() => (
@@ -141,13 +137,7 @@ const AddClassroomForm = memo(
         const optionId = option.id || option.classroomId || String(key ?? '') || '';
         return (
           <li key={key} id={`classroom-option-${optionId}`} {...otherProps}>
-            <Checkbox
-              id={`classroom-checkbox-${optionId}`}
-              icon={icon}
-              checkedIcon={checkedIcon}
-              style={{ marginRight: 8 }}
-              checked={selected}
-            />
+            <Checkbox id={`classroom-checkbox-${optionId}`} style={{ marginRight: 8 }} checked={selected} />
             <Typography id={`classroom-name-${optionId}`} variant='body2' sx={{ fontWeight: 500 }}>
               {option.name}
             </Typography>

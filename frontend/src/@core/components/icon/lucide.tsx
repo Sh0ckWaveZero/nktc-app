@@ -112,7 +112,6 @@ import {
   Shield as LucideShield,
   ShieldCheck as LucideShieldCheck,
   Sigma as LucideSigma,
-  Square as LucideSquare,
   SquareCheck as LucideSquareCheck,
   SquarePen as LucideSquarePen,
   Star as LucideStar,
@@ -338,8 +337,6 @@ export const LockReset = withSx(LucideLockKeyhole);
 export const Login = withSx(LucideLogIn);
 export const LogoutVariant = withSx(LucideLogOut);
 export const Magnify = withSx(LucideSearch);
-export const MdCheckBox = withSx(LucideSquareCheck);
-export const MdCheckBoxOutlineBlank = withSx(LucideSquare);
 export const MedalOutline = withSx(LucideMedal);
 export const Menu = withSx(LucideMenu);
 export const MessageOutline = withSx(LucideMessageCircle);

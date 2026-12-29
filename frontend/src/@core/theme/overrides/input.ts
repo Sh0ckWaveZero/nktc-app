@@ -3,7 +3,7 @@ import { CONTROL_DENSITY, FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens'
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
 // The idle outline stays visible when it is the only thing marking a field's bounds (WCAG 1.4.11).
-const OUTLINE_ALPHA = { light: 0.6, dark: 0.45 } as const;
+export const OUTLINE_ALPHA = { light: 0.6, dark: 0.45 } as const;
 const OUTLINE_HOVER_ALPHA_BUMP = 0.1;
 
 // MUI places the resting label for its own 56px/40px fields, so it has to be re-centred for the CONTROL_DENSITY heights.

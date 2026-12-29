@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import React, { ChangeEvent } from 'react';
 import { AppTextField } from '@/@core/components/form';
-import { MdCheckBox, MdCheckBoxOutlineBlank, Close as CloseIcon } from '@/@core/components/icon/lucide';
+import { Close as CloseIcon } from '@/@core/components/icon/lucide';
 
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
   '& .MuiDialogContent-root': {
@@ -22,9 +22,6 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
     padding: theme.spacing(3),
   },
 }));
-
-const icon = <MdCheckBoxOutlineBlank />;
-const checkedIcon = <MdCheckBox />;
 
 interface Student {
   id: string;
@@ -134,8 +131,6 @@ function DialogStudentGroup({
               return (
                 <li key={uniqueKey} {...optionProps}>
                   <Checkbox
-                    icon={icon}
-                    checkedIcon={checkedIcon}
                     style={{
                       marginRight: 8,
                     }}
