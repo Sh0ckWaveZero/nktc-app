@@ -1,11 +1,11 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import { Alert, Box, Button, Skeleton, Stack } from '@mui/material';
 
 import SegmentedControl from '@/@core/components/dashboard/SegmentedControl';
-import WidgetHeader from '@/@core/components/dashboard/WidgetHeader';
+import useFillHeight from '@/@core/components/data-grid/use-fill-height';
 import { ChartBar, FaFileExcel } from '@/@core/components/icon/lucide';
 import FacetFilter from '@/@core/components/list-page/FacetFilter';
 import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
@@ -13,6 +13,7 @@ import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import { formatDateForAPI, formatThaiDate } from '@/@core/components/mui/date-picker-thai/utils';
 import PageHeader from '@/@core/components/page-header';
 import { useDepartments, usePrograms, useTermStatistics } from '@/hooks/queries';
+import type { TermStatisticsResponse } from '@/hooks/queries/useStatistics';
 import { formatCount, getErrorMessage } from '@/views/pages/home/admin-home.utils';
 
 import AttendanceTrendWidget from './components/AttendanceTrendWidget';
@@ -22,6 +23,8 @@ import TeacherActivityTable, { type TeacherStatusFilter } from './components/Tea
 import TeacherUsageWidget from './components/TeacherUsageWidget';
 import { exportStatisticsWorkbook } from './statistics-export.utils';
 import { getActivePreset, getPresetStartDate, type PeriodPreset } from './statistics-page.utils';
+
+type StatisticsView = 'overview' | 'teachers' | 'daily';
 
 const OVERVIEW_GRID_SX = {
   display: 'grid',
@@ -35,8 +38,8 @@ const SIDE_GRID_SX = {
   gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))', lg: 'minmax(0, 1fr)' },
 } as const;
 
-const StatisticsSkeleton = () => (
-  <>
+const StatisticsSkeleton = ({ view }: { view: StatisticsView }) =>
+  view === 'overview' ? (
     <Box sx={OVERVIEW_GRID_SX} aria-busy='true'>
       <Skeleton variant='rounded' height={520} />
       <Box sx={SIDE_GRID_SX}>
@@ -44,9 +47,9 @@ const StatisticsSkeleton = () => (
         <Skeleton variant='rounded' height={248} />
       </Box>
     </Box>
-    <Skeleton variant='rounded' height={420} />
-  </>
-);
+  ) : (
+    <Skeleton variant='rounded' height={520} aria-busy='true' />
+  );
 
 interface ProgramFiltersProps {
   departmentId: string;
@@ -84,68 +87,24 @@ const ProgramFilters = ({ departmentId, programId, onDepartmentChange, onProgram
   );
 };
 
-/** Stays mounted while other dates load, so the chosen view and filter are kept. */
-const StatisticsDetails = ({ statistics }: { statistics: ReturnType<typeof useTermStatistics>['data'] }) => {
-  const [detailView, setDetailView] = useState<'teachers' | 'daily'>('teachers');
-  const [teacherStatus, setTeacherStatus] = useState<TeacherStatusFilter>([]);
-  const detailRef = useRef<HTMLDivElement>(null);
-
-  const handleShowInactive = () => {
-    setDetailView('teachers');
-    setTeacherStatus(['inactive']);
-    detailRef.current?.focus({ preventScroll: true });
-    detailRef.current?.scrollIntoView({ block: 'start' });
-  };
-
-  if (!statistics) return null;
+/** Grows to the bottom of the screen, and the chart takes the space. */
+const StatisticsOverview = ({
+  statistics,
+  onShowInactive,
+}: {
+  statistics: TermStatisticsResponse;
+  onShowInactive: () => void;
+}) => {
+  const { ref, maxHeight } = useFillHeight(true);
 
   return (
-    <>
-      <Box sx={OVERVIEW_GRID_SX}>
-        <AttendanceTrendWidget statistics={statistics} />
-        <Box sx={SIDE_GRID_SX}>
-          <TeacherUsageWidget teacherStats={statistics.teacherUsageStats} onShowInactive={handleShowInactive} />
-          <StudentStatusWidget totals={statistics.studentCheckInStats.totals} />
-        </Box>
+    <Box ref={ref} id='term-statistics-overview' sx={{ ...OVERVIEW_GRID_SX, minHeight: { lg: maxHeight } }}>
+      <AttendanceTrendWidget statistics={statistics} />
+      <Box sx={SIDE_GRID_SX}>
+        <TeacherUsageWidget teacherStats={statistics.teacherUsageStats} onShowInactive={onShowInactive} />
+        <StudentStatusWidget totals={statistics.studentCheckInStats.totals} />
       </Box>
-
-      <Box
-        ref={detailRef}
-        id='term-statistics-detail'
-        role='region'
-        aria-labelledby='term-statistics-detail-title'
-        tabIndex={-1}
-        sx={{ scrollMarginTop: 80, outline: 'none' }}
-      >
-        <Box sx={{ pb: 4 }}>
-          <WidgetHeader
-            id='term-statistics-detail-title'
-            disablePadding
-            title={detailView === 'teachers' ? 'การเช็คชื่อของครู' : 'สถิติรายวัน'}
-            action={
-              <SegmentedControl
-                value={detailView}
-                onChange={setDetailView}
-                aria-label='ข้อมูลในตาราง'
-                options={[
-                  { value: 'teachers', label: 'รายครู', id: 'term-statistics-detail-teachers' },
-                  { value: 'daily', label: 'รายวัน', id: 'term-statistics-detail-daily' },
-                ]}
-              />
-            }
-          />
-        </Box>
-        {detailView === 'teachers' ? (
-          <TeacherActivityTable
-            teachers={statistics.teacherUsageStats.teacherActivityDetails}
-            status={teacherStatus}
-            onStatusChange={setTeacherStatus}
-          />
-        ) : (
-          <DailyBreakdownTable dailyData={statistics.dailyBreakdown} />
-        )}
-      </Box>
-    </>
+    </Box>
   );
 };
 
@@ -157,6 +116,8 @@ const TermStatisticsPage = () => {
   const [departmentId, setDepartmentId] = useState('all');
   const [programId, setProgramId] = useState('all');
   const [isExporting, setIsExporting] = useState(false);
+  const [view, setView] = useState<StatisticsView>('overview');
+  const [teacherStatus, setTeacherStatus] = useState<TeacherStatusFilter>([]);
 
   const startDateParam = formatDateForAPI(startDate);
   const endDateParam = formatDateForAPI(endDate);
@@ -174,6 +135,11 @@ const TermStatisticsPage = () => {
   );
 
   const { data: statistics, error, isLoading } = useTermStatistics(queryParams);
+
+  const handleShowInactive = () => {
+    setTeacherStatus(['inactive']);
+    setView('teachers');
+  };
 
   const handlePresetChange = (nextPreset: PeriodPreset | 'custom') => {
     if (nextPreset === 'custom') return;
@@ -229,7 +195,17 @@ const TermStatisticsPage = () => {
       />
 
       <Box>
-        <Box sx={{ mb: 3, overflowX: 'auto' }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 3, mb: 3 }}>
+          <SegmentedControl<StatisticsView>
+            value={view}
+            onChange={setView}
+            aria-label='มุมมอง'
+            options={[
+              { value: 'overview', label: 'ภาพรวม', id: 'term-statistics-view-overview' },
+              { value: 'teachers', label: 'รายชื่อครู', id: 'term-statistics-view-teachers' },
+              { value: 'daily', label: 'ตารางรายวัน', id: 'term-statistics-view-daily' },
+            ]}
+          />
           <SegmentedControl<PeriodPreset | 'custom'>
             value={getActivePreset(startDate, endDate, today, preset)}
             onChange={handlePresetChange}
@@ -274,9 +250,21 @@ const TermStatisticsPage = () => {
 
       {isRangeReversed && <Alert severity='warning'>วันที่เริ่มต้นต้องไม่อยู่หลังวันที่สิ้นสุด</Alert>}
       {error && <Alert severity='error'>{getErrorMessage(error, 'ไม่สามารถโหลดสถิติการใช้งานระบบได้')}</Alert>}
-      {isLoading && <StatisticsSkeleton />}
+      {isLoading && <StatisticsSkeleton view={view} />}
 
-      <StatisticsDetails statistics={statistics} />
+      {statistics && view === 'overview' && (
+        <StatisticsOverview statistics={statistics} onShowInactive={handleShowInactive} />
+      )}
+      {statistics && view === 'teachers' && (
+        <Box id='term-statistics-teachers'>
+          <TeacherActivityTable
+            teachers={statistics.teacherUsageStats.teacherActivityDetails}
+            status={teacherStatus}
+            onStatusChange={setTeacherStatus}
+          />
+        </Box>
+      )}
+      {statistics && view === 'daily' && <DailyBreakdownTable dailyData={statistics.dailyBreakdown} />}
     </Stack>
   );
 };

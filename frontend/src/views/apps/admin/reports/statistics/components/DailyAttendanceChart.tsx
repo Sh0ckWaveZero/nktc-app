@@ -11,7 +11,7 @@ import { FOLLOW_UP_BELOW_RATE } from '../statistics-page.utils';
 
 interface DailyAttendanceChartProps {
   dailyData: DailyChartDatum[];
-  height: number;
+  height: number | `${number}%`;
 }
 
 const DailyAttendanceChart = ({ dailyData, height }: DailyAttendanceChartProps) => {
@@ -24,8 +24,8 @@ const DailyAttendanceChart = ({ dailyData, height }: DailyAttendanceChartProps) 
   }));
 
   return (
-    <Box role='img' aria-label='อัตราการเข้าแถวรายวัน' sx={{ width: '100%', minWidth: 0 }}>
-      <ResponsiveContainer width='100%' height={height} minWidth={0}>
+    <Box role='img' aria-label='อัตราการเข้าแถวรายวัน' sx={{ width: '100%', height, minWidth: 0 }}>
+      <ResponsiveContainer width='100%' height='100%' minWidth={0}>
         <AreaChart data={chartData} margin={{ top: 12, right: 12, left: -20, bottom: 6 }}>
           <CartesianGrid stroke={theme.palette.divider} vertical={false} />
           <XAxis dataKey='label' tickLine={false} axisLine={false} tick={axisTick} tickMargin={8} minTickGap={24} />

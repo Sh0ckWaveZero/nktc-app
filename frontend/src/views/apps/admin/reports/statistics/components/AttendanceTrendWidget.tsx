@@ -16,15 +16,18 @@ import { formatCount } from '@/views/pages/home/admin-home.utils';
 import { formatThaiShortDate } from '../statistics-format.utils';
 import { FOLLOW_UP_BELOW_RATE, countFollowUpDays, getLowestDay, getMonthlyBars } from '../statistics-page.utils';
 
-const CHART_HEIGHT = 300;
+const MIN_CHART_HEIGHT = 300;
+// The chart takes what is left of the card without making the card taller
+const CHART_AREA_SX = { position: 'relative', flex: 1, minWidth: 0, minHeight: MIN_CHART_HEIGHT } as const;
+const CHART_SX = { position: 'absolute', inset: 0 } as const;
 
 const DailyAttendanceChart = dynamic(() => import('./DailyAttendanceChart'), {
   ssr: false,
-  loading: () => <Skeleton variant='rounded' height={CHART_HEIGHT} />,
+  loading: () => <Skeleton variant='rounded' height='100%' />,
 });
 const PillBarsChart = dynamic(() => import('@/@core/components/dashboard/PillBarsChart'), {
   ssr: false,
-  loading: () => <Skeleton variant='rounded' height={CHART_HEIGHT} />,
+  loading: () => <Skeleton variant='rounded' height='100%' />,
 });
 
 interface AttendanceTrendWidgetProps {
@@ -75,23 +78,39 @@ const AttendanceTrendWidget = ({ statistics }: AttendanceTrendWidgetProps) => {
           },
         ]}
       />
-      <Box sx={{ minHeight: CHART_HEIGHT, display: 'grid', alignItems: 'center' }}>
+      <Box
+        sx={{
+          minHeight: MIN_CHART_HEIGHT,
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+        }}
+      >
         {!hasData && <WidgetMessage tone='empty'>ยังไม่มีการเช็คชื่อในช่วงวันที่นี้</WidgetMessage>}
         {hasData && view === 'daily' && (
-          <Box sx={{ minWidth: 0 }}>
-            <DailyAttendanceChart dailyData={dailyChartData} height={CHART_HEIGHT} />
+          <>
+            <Box sx={CHART_AREA_SX}>
+              <Box sx={CHART_SX}>
+                <DailyAttendanceChart dailyData={dailyChartData} height='100%' />
+              </Box>
+            </Box>
             <Typography component='p' variant='caption' sx={{ mt: 1 }}>
               เส้นประคือเกณฑ์ติดตาม {FOLLOW_UP_BELOW_RATE}%
             </Typography>
-          </Box>
+          </>
         )}
         {hasData && view === 'monthly' && (
-          <PillBarsChart
-            data={monthlyBars}
-            height={CHART_HEIGHT}
-            formatValue={(value) => `อัตราเข้าแถว ${value.toFixed(2)}%`}
-            aria-label='อัตราการเข้าแถวรายเดือน'
-          />
+          <Box sx={CHART_AREA_SX}>
+            <Box sx={CHART_SX}>
+              <PillBarsChart
+                data={monthlyBars}
+                height='100%'
+                formatValue={(value) => `อัตราเข้าแถว ${value.toFixed(2)}%`}
+                aria-label='อัตราการเข้าแถวรายเดือน'
+              />
+            </Box>
+          </Box>
         )}
       </Box>
     </DashboardWidget>

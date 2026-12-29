@@ -66,11 +66,12 @@ const DailyBreakdownTable = ({ dailyData }: { dailyData: DailyBreakdownDatum[] }
 
   return (
     <AppDataGrid
+      fillHeight
       aria-label='สถิติการเช็คชื่อรายวัน'
       rows={newestFirst}
       columns={columns as GridColDef[]}
       getRowId={(row) => row.date}
-      initialState={{ pagination: { paginationModel: { page: 0, pageSize: 10 } } }}
+      initialState={{ pagination: { paginationModel: { page: 0, pageSize: 25 } } }}
       slots={{ noRowsOverlay: NoCheckIns }}
       card={{ title: 'date', subtitle: [], trailing: 'attendanceRate' }}
     />

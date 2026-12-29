@@ -106,12 +106,11 @@ describe('TermStatisticsPage', () => {
   beforeEach(() => {
     mockState.statistics = makeStatistics();
     mockState.error = null;
-    Element.prototype.scrollIntoView = vi.fn();
   });
 
-  it('lists only the teachers without a check-in, from page two as well', () => {
+  it('opens the list of only the teachers without a check-in from the overview', () => {
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'ไปหน้าถัดไป' }));
+    expect(screen.queryByRole('grid')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'ดูครูที่ยังไม่เช็คชื่อ' }));
 
     const rows = within(screen.getByRole('grid')).getAllByRole('row').slice(1);
@@ -121,7 +120,7 @@ describe('TermStatisticsPage', () => {
 
   it('shows the newest day first and marks a day under the follow-up rate', () => {
     renderPage();
-    fireEvent.click(document.getElementById('term-statistics-detail-daily') as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'ตารางรายวัน' }));
 
     const rows = within(screen.getByRole('grid')).getAllByRole('row').slice(1);
     expect(rows[0]).toHaveTextContent('60.00%');

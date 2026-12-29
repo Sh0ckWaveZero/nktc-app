@@ -16,7 +16,7 @@ export interface PillBarDatum {
 interface PillBarsChartProps {
   data: PillBarDatum[];
   formatValue: (value: number) => string;
-  height?: number;
+  height?: number | `${number}%`;
   'aria-label': string;
 }
 
@@ -24,8 +24,8 @@ const PillBarsChart = ({ data, formatValue, height = 256, 'aria-label': ariaLabe
   const theme = useTheme();
 
   return (
-    <Box role='img' aria-label={ariaLabel} sx={{ width: '100%', minWidth: 0 }}>
-      <ResponsiveContainer width='100%' height={height} minWidth={0}>
+    <Box role='img' aria-label={ariaLabel} sx={{ width: '100%', height, minWidth: 0 }}>
+      <ResponsiveContainer width='100%' height='100%' minWidth={0}>
         <BarChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 0 }} barCategoryGap='22%'>
           <XAxis
             dataKey='label'

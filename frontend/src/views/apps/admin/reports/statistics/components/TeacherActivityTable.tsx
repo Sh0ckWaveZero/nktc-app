@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import { Box, Typography } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 
+import TeacherLoginLink from '@/components/teacher-logins/teacher-login-link';
+import { useTeacherLoginDialog, type OpenTeacherLogins } from '@/components/teacher-logins/use-teacher-login-dialog';
 import { TableEmptyState } from '@/@core/components/check-in/CustomNoRowsOverlay';
 import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
@@ -24,7 +26,7 @@ interface TeacherActivityTableProps {
   onStatusChange: (status: TeacherStatusFilter) => void;
 }
 
-const columns: GridColDef<TeacherActivityDetail>[] = [
+const getColumns = (openLogins: OpenTeacherLogins | undefined): GridColDef<TeacherActivityDetail>[] => [
   {
     field: 'teacherName',
     headerName: 'ครู',
@@ -66,7 +68,20 @@ const columns: GridColDef<TeacherActivityDetail>[] = [
     width: 130,
     align: 'right',
     headerAlign: 'right',
-    valueFormatter: (value: number) => value.toLocaleString('th-TH'),
+    renderCell: ({ row }) => {
+      const count = row.checkInCount.toLocaleString('th-TH');
+      return (
+        <TeacherLoginLink
+          id={`teacher-activity-logins-${row.teacherDbId}`}
+          label={`${count} ครั้ง ดูประวัติการใช้งานของ${row.teacherName}`}
+          onClick={
+            openLogins && (() => openLogins({ id: row.teacherDbId, name: row.teacherName, department: row.department }))
+          }
+        >
+          {count}
+        </TeacherLoginLink>
+      );
+    },
   },
   {
     field: 'lastCheckInDate',
@@ -82,8 +97,10 @@ const columns: GridColDef<TeacherActivityDetail>[] = [
 const NoTeachers = () => <TableEmptyState text='ไม่พบครูตามเงื่อนไขที่เลือก' />;
 
 const TeacherActivityTable = ({ teachers, status, onStatusChange }: TeacherActivityTableProps) => {
+  const { openLogins, loginDialog } = useTeacherLoginDialog();
+  const columns = useMemo(() => getColumns(openLogins), [openLogins]);
   const [search, setSearch] = useState('');
-  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 });
+  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 25 });
   const showFirstPage = () => setPaginationModel((model) => ({ ...model, page: 0 }));
 
   const activeCount = teachers.filter((teacher) => teacher.isActive).length;
@@ -139,6 +156,7 @@ const TeacherActivityTable = ({ teachers, status, onStatusChange }: TeacherActiv
         />
       </ListFilterBar>
       <AppDataGrid
+        fillHeight
         aria-label='การเช็คชื่อของครูรายบุคคล'
         rows={filteredTeachers}
         columns={columns as GridColDef[]}
@@ -148,6 +166,7 @@ const TeacherActivityTable = ({ teachers, status, onStatusChange }: TeacherActiv
         slots={{ noRowsOverlay: NoTeachers }}
         card={{ subtitle: [] }}
       />
+      {loginDialog}
     </>
   );
 };
