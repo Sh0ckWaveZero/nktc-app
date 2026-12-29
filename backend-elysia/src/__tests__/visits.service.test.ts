@@ -366,7 +366,7 @@ describe("VisitService", () => {
 
 		const result = await VisitService.create("user-1", payload);
 
-		expect(result).toEqual({ id: "visit-1" });
+		expect(result as unknown).toEqual({ id: "visit-1" });
 		expect(mockVisitCreate).toHaveBeenCalledWith(
 			expect.objectContaining({
 				data: expect.objectContaining({

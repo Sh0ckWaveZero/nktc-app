@@ -2,7 +2,7 @@ import { describe, it, expect, mock } from "bun:test";
 import * as XLSX from "xlsx";
 
 // Mock prisma — importStudentsFromXLSX imports it at module level
-const mockUserFindFirst = mock(() => Promise.resolve(null));
+const mockUserFindFirst = mock<() => Promise<{ id: string; role: string } | null>>(() => Promise.resolve(null));
 const mockStudentFindFirst = mock(() => Promise.resolve(null));
 const mockStudentCreate = mock(() => Promise.resolve({ id: "s-new" }));
 const mockUserCreate = mock(() => Promise.resolve({ id: "u-new" }));

@@ -67,7 +67,9 @@ describe("POST /visits/sdq-assessments", () => {
 		const response = await post({ studentKey: "student-1", assessment });
 
 		expect(response.status).toBe(201);
-		expect(mockVisitCreate.mock.calls[0]?.[0].data.visitDetail).toEqual({ sdqAssessments: [assessment] });
+		expect(mockVisitCreate.mock.calls[0]?.[0].data.visitDetail).toEqual({
+			sdqAssessments: [expect.objectContaining({ ...assessment, id: expect.any(String) })],
+		});
 	});
 
 	it("rejects a request without an assessment", async () => {

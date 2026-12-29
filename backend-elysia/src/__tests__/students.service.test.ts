@@ -138,7 +138,7 @@ describe("StudentService.deleteAllByClassroom", () => {
       }),
     });
 
-    const callArg = mockAuditLogCreate.mock.calls[0][0] as { data: { oldValue: string } };
+    const callArg = (mockAuditLogCreate.mock.calls as unknown[][])[0]?.[0] as { data: { oldValue: string } };
     const oldValue = JSON.parse(callArg.data.oldValue);
     expect(oldValue.studentIds).toEqual(["s1", "s2"]);
     expect(oldValue.userIds).toEqual(["u1", "u2"]);

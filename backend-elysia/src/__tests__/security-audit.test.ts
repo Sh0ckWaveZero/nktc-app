@@ -67,7 +67,7 @@ describe("security audit", () => {
 	it("records MFA changes made through Better Auth, but not failed ones", async () => {
 		const password = "password-1234";
 		await post("/sign-up/email", { email: "a@example.com", name: "a", password });
-		const { data } = await post("/two-factor/enable", { password });
+		const { data } = (await post("/two-factor/enable", { password })) as { data: { totpURI: string } };
 		expect(actions()).toEqual([]);
 
 		const secret = new URL(data.totpURI).searchParams.get("secret")!;

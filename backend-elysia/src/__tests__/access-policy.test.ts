@@ -324,7 +324,9 @@ describe("access policy", () => {
 			expect(await update("Admin", { Nobody: { "students.read": true } })).toBe(400);
 			expect(await update("Admin", { Student: { "attendance.create": true } })).toBe(400);
 			stored = { Teacher: { "nothing.read": true, "students.delete": "yes" } };
-			const { role, permissions } = await call("Teacher", "GET", "/permissions").then((res) => res.json()).then((json) => json.data ?? json);
+			const { role, permissions } = await call("Teacher", "GET", "/permissions")
+				.then((res) => res.json() as Promise<{ data?: { role: string; permissions: Record<string, boolean> }; role: string; permissions: Record<string, boolean> }>)
+				.then((json) => json.data ?? json);
 			expect(role).toBe("Teacher");
 			expect(permissions["nothing.read"]).toBeUndefined();
 			expect(permissions["students.delete"]).toBe(false);

@@ -5,7 +5,7 @@ import { createLogger } from "@/infrastructure/logging";
 import { prisma } from "@/libs/prisma";
 import { extractIp } from "@/middleware/rate-limiter";
 
-const log = createLogger("security-audit");
+const log = createLogger();
 
 /** Better Auth ถูก mount แยกจาก route ของ Elysia จึงไม่ผ่าน activityLog และต้องบันทึกจาก hook ของมันเอง */
 const PATH_ACTIONS: Record<string, string> = {

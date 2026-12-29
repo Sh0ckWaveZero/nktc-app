@@ -40,10 +40,10 @@ const testApp = new Elysia()
     return { ok: true };
   });
 
-async function signToken(payload: Record<string, unknown>): Promise<string> {
+async function signToken(payload: Record<string, string | number | boolean>): Promise<string> {
   const res = await new Elysia()
     .use(jwt({ name: "jwt", secret: process.env.JWT_SECRET! }))
-    .get("/sign", ({ jwt }: { jwt: { sign: (p: unknown) => Promise<string> } }) =>
+    .get("/sign", ({ jwt }) =>
       jwt.sign(payload),
     )
     .handle(new Request("http://localhost/sign"));

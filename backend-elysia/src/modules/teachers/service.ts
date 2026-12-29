@@ -306,15 +306,15 @@ export abstract class TeacherService {
       : undefined;
 
     await prisma.$transaction(async (tx) => {
-      if (teacher && account?.id) {
+      if (account?.id) {
         await tx.account.update({
           where: { id: account.id },
           data: {
-            firstName: teacher.firstName,
-            lastName: teacher.lastName,
-            title: teacher.title,
-            idCard: teacher.idCard || null,
-            birthDate: teacher.birthDate || null,
+            firstName: account.firstName,
+            lastName: account.lastName,
+            title: account.title,
+            idCard: account.idCard || null,
+            birthDate: account.birthDate || null,
             updatedBy: user?.id,
           },
         });

@@ -1,6 +1,6 @@
 import { Elysia } from "elysia";
 import { SystemSettingsService } from "./service";
-import { authGuard } from "@/middleware/auth";
+import { authGuard, requireUser } from "@/middleware/auth";
 
 export const systemSettings = new Elysia({ prefix: "/system-settings" })
   .get("/branding", async () => ({ success: true, data: await SystemSettingsService.getBranding() }), {
@@ -31,7 +31,7 @@ export const systemSettings = new Elysia({ prefix: "/system-settings" })
       },
     })
       .put("/branding", async ({ body, user }) => {
-        const data = await SystemSettingsService.updateBranding(body, user.id);
+        const data = await SystemSettingsService.updateBranding(body, requireUser(user).sub);
         return { success: true, message: "บันทึกอัตลักษณ์ระบบเรียบร้อยแล้ว", data: data.branding };
       }, { detail: { summary: "Publish system branding (Admin only)" } })
   );

@@ -578,7 +578,7 @@ export abstract class VisitService {
 				visitDate: new Date(data.visitDate),
 				images: data.images,
 				academicYear,
-				visitDetail: data.visitDetail ?? null,
+				visitDetail: (data.visitDetail ?? undefined) as Prisma.InputJsonValue | undefined,
 				visitMap: data.visitMap ?? null,
 				visitNo: (latestVisit?.visitNo ?? 0) + 1,
 				createdBy: userId,
