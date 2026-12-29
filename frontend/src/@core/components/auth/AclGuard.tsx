@@ -18,10 +18,11 @@ import { buildAbilityFor } from '@/configs/acl';
 // ** Component Import
 import NotAuthorized from '@/views/pages/misc/401';
 import BlankLayout from '@/@core/layouts/BlankLayout';
+import PageSkeleton from '@/@core/components/skeleton/page-skeleton';
 
 // ** Hooks
 import { useAuth } from '@/hooks/useAuth';
-import { useCurrentPermissions } from '@/hooks/queries/usePermissions';
+import { useCurrentPermissions, useIsLoadingPermissions } from '@/hooks/queries/usePermissions';
 
 interface AclGuardProps {
   children: ReactNode;
@@ -40,6 +41,7 @@ const AclGuard = (props: AclGuardProps) => {
   const auth = useAuth();
   const pathname = usePathname();
   const permissions = useCurrentPermissions();
+  const isLoadingPermissions = useIsLoadingPermissions();
   const ability = useMemo(
     () => (role ? buildAbilityFor(role, aclAbilities.subject, permissions) : undefined),
     [role, aclAbilities.subject, permissions],
@@ -53,6 +55,11 @@ const AclGuard = (props: AclGuardProps) => {
   // User is logged in, build ability for the user based on his role
   if (auth.user?.role && auth.user.role !== role) {
     setRole(auth.user.role);
+  }
+
+  // A page shown with the role's defaults would call APIs that the role may no longer use
+  if (isLoadingPermissions) {
+    return <PageSkeleton />;
   }
 
   // Check the access of current user and render pages

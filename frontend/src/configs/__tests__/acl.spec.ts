@@ -34,6 +34,8 @@ describe('permissions', () => {
     ['Teacher', 'students.create', 'add-student-page'],
     ['Teacher', 'students.update', 'student-edit-page'],
     ['Teacher', 'attendance.create', 'check-in-page'],
+    ['Teacher', 'attendance.read', 'check-in-page'],
+    ['Teacher', 'activities.read', 'activity-check-in-page'],
     ['Teacher', 'activities.read', 'summary-check-in-report-activity-page'],
     ['Teacher', 'goodness.create', 'record-goodness-page'],
     ['Teacher', 'badness.create', 'record-badness-page'],

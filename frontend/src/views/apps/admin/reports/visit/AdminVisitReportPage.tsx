@@ -8,6 +8,7 @@ import FacetFilter from '@/@core/components/list-page/FacetFilter';
 import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
 import ListSearchField from '@/@core/components/list-page/ListSearchField';
 import { useClassrooms, useDepartments, useTeachers } from '@/hooks/queries';
+import { useMay } from '@/hooks/useMay';
 import { useAdminVisitSummaryReport, type AdminVisitSummaryRow } from '@/hooks/queries/useVisits';
 import { getAdvisorScopeStudentTotal } from './advisor-scope.utils';
 import VisitSummaryTable from './components/VisitSummaryTable';
@@ -47,7 +48,8 @@ const AdminVisitReportPage = () => {
   const [isExporting, setIsExporting] = useState(false);
 
   const { data: departments = [], isLoading: isDepartmentsLoading } = useDepartments();
-  const { data: teachers = [] } = useTeachers({ take: 1000 });
+  const mayReadTeachers = useMay('teachers.read');
+  const { data: teachers = [] } = useTeachers({ take: 1000 }, { enabled: mayReadTeachers });
 
   const reportQueryParams = useMemo(
     () => (departmentFilter === ALL_DEPARTMENTS_VALUE ? undefined : { departmentId: departmentFilter }),
@@ -135,7 +137,13 @@ const AdminVisitReportPage = () => {
                   icon: <CheckCircleOutline />,
                   color: 'success',
                 },
-                { label: 'นักเรียนทั้งหมด', value: totalStudents, icon: <AccountGroup />, color: 'info' },
+                // Counted through the advisors, so it is unknown to a role that may not read teachers
+                {
+                  label: 'นักเรียนทั้งหมด',
+                  value: mayReadTeachers ? totalStudents : '-',
+                  icon: <AccountGroup />,
+                  color: 'info',
+                },
               ]
             : []
         }

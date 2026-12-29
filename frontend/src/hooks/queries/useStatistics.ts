@@ -92,7 +92,7 @@ export interface TermStatisticsResponse {
 /**
  * Hook to fetch term statistics with React Query
  */
-export const useTermStatistics = (params: TermStatisticsParams) => {
+export const useTermStatistics = (params: TermStatisticsParams, options?: { enabled?: boolean }) => {
   return useQuery({
     queryKey: queryKeys.statistics.term(params),
     queryFn: async () => {
@@ -110,7 +110,7 @@ export const useTermStatistics = (params: TermStatisticsParams) => {
 
       return data;
     },
-    enabled: !!(params.startDate && params.endDate),
+    enabled: (options?.enabled ?? true) && !!(params.startDate && params.endDate),
     staleTime: 10 * 60 * 1000,
     gcTime: 15 * 60 * 1000,
   });

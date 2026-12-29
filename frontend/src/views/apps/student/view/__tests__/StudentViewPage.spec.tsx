@@ -399,4 +399,17 @@ describe('StudentViewPage', () => {
     expect(document.getElementById('goodness-delete-button-goodness-1')).toBeNull();
     expect(document.getElementById('badness-delete-button-badness-1')).toBeNull();
   });
+
+  it('neither requests nor shows the behavior records that the role may not read', () => {
+    const ability = {
+      can: vi.fn((_action: string, subject: string) => !['goodness.read', 'badness.read'].includes(subject)),
+    } as unknown as AnyAbility;
+    renderPage(true, ability);
+
+    expect(useStudentGoodnessRecords).toHaveBeenCalledWith(expect.any(String), 0, 30, { enabled: false });
+    expect(useStudentBadnessRecords).toHaveBeenCalledWith(expect.any(String), 0, 30, { enabled: false });
+    expect(document.getElementById('student-goodness-section')).toBeNull();
+    expect(document.getElementById('student-badness-section')).toBeNull();
+    expect(document.getElementById('student-personal-section')).not.toBeNull();
+  });
 });

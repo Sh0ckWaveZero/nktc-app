@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_PERMISSIONS } from '@/configs/permissions';
 import { AuthContext } from '@/context/AuthContext';
-import { useCurrentPermissions } from '../usePermissions';
+import { useCurrentPermissions, useIsLoadingPermissions } from '../usePermissions';
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@/@core/utils/http', () => ({ default: { get } }));
@@ -20,7 +20,8 @@ const renderFor = (role?: string) => {
       <AuthContext value={auth}>{children}</AuthContext>
     </QueryClientProvider>
   );
-  return renderHook(() => useCurrentPermissions(), { wrapper }).result;
+  return renderHook(() => ({ permissions: useCurrentPermissions(), isLoading: useIsLoadingPermissions() }), { wrapper })
+    .result;
 };
 
 describe('useCurrentPermissions', () => {
@@ -32,12 +33,18 @@ describe('useCurrentPermissions', () => {
   ])('reads a response %s', async (_case, data) => {
     get.mockResolvedValue({ data });
     const result = renderFor('Teacher');
-    expect(result.current).toBeUndefined();
-    await waitFor(() => expect(result.current).toEqual(permissions));
+    expect(result.current).toEqual({ permissions: undefined, isLoading: true });
+    await waitFor(() => expect(result.current).toEqual({ permissions, isLoading: false }));
+  });
+
+  it('stops loading after a failed request, so the defaults of the role apply', async () => {
+    get.mockRejectedValue(new Error('offline'));
+    const result = renderFor('Teacher');
+    await waitFor(() => expect(result.current).toEqual({ permissions: undefined, isLoading: false }));
   });
 
   it('asks for nothing before the login', () => {
-    renderFor();
+    expect(renderFor().current.isLoading).toBe(false);
     expect(get).not.toHaveBeenCalled();
   });
 });

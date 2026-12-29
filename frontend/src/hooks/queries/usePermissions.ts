@@ -19,8 +19,7 @@ const rolesEndpoint = `${authConfig.permissionsEndpoint}/roles`;
 // The first request can leave before AxiosInterceptor is there to take the data out of the response
 const unwrap = <T extends object>(body: T | { data: T }): T => ('data' in body ? body.data : body);
 
-/** What the signed-in user may do. Undefined until it is known; the ability then uses the defaults of the role. */
-export const useCurrentPermissions = (): Permissions | undefined => {
+const useCurrentPermissionsQuery = () => {
   const role = use(AuthContext).user?.role;
 
   return useQuery({
@@ -31,7 +30,16 @@ export const useCurrentPermissions = (): Permissions | undefined => {
     },
     enabled: Boolean(role),
     staleTime: 60 * 1000,
-  }).data;
+  });
+};
+
+/** What the signed-in user may do. Undefined until it is known; the ability then uses the defaults of the role. */
+export const useCurrentPermissions = (): Permissions | undefined => useCurrentPermissionsQuery().data;
+
+/** True until the first answer. After a failed request the role's defaults are used instead of waiting for the retry. */
+export const useIsLoadingPermissions = (): boolean => {
+  const { isLoading, failureCount } = useCurrentPermissionsQuery();
+  return isLoading && failureCount === 0;
 };
 
 export const useRolePermissions = () =>

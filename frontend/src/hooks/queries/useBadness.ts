@@ -8,14 +8,19 @@ const BADNESS_INDIVIDUAL_ENDPOINT = authConfig.badnessIndividualEndpoint as stri
 /**
  * Hook to fetch badness records for a specific student
  */
-export const useStudentBadnessRecords = (studentId: string, skip: number = 0, take: number = 10) => {
+export const useStudentBadnessRecords = (
+  studentId: string,
+  skip: number = 0,
+  take: number = 10,
+  options?: { enabled?: boolean },
+) => {
   return useQuery({
     queryKey: queryKeys.badness.student(studentId),
     queryFn: async () => {
       const { data } = await httpClient.get(`${BADNESS_INDIVIDUAL_ENDPOINT}/${studentId}?skip=${skip}&take=${take}`);
       return data;
     },
-    enabled: !!studentId,
+    enabled: (options?.enabled ?? true) && !!studentId,
     staleTime: 5 * 60 * 1000,
   });
 };

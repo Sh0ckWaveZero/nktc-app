@@ -4,6 +4,7 @@ import { useCheckInReportsByClassrooms } from '@/hooks/queries/useCheckIn';
 import { useTeacherStudents } from '@/hooks/queries/useTeachers';
 import { useTeacherVisitStudents } from '@/hooks/queries/useVisits';
 import { useAuth } from '@/hooks/useAuth';
+import { useMay } from '@/hooks/useMay';
 import { useRole } from '@/hooks/useRole';
 import { getAdvisorClassroomIds } from '@/utils/advisor-classrooms';
 import { toApiDate } from '@/utils/datetime';
@@ -19,6 +20,8 @@ import {
 export const useTeacherHomeOverview = () => {
   const auth = useAuth();
   const { isTeacher } = useRole();
+  const mayReadVisits = useMay('visits.read');
+  const mayReadAttendance = useMay('attendance.read');
 
   const teacherId = (auth?.user?.teacher?.id ?? '') as string;
   const {
@@ -47,7 +50,7 @@ export const useTeacherHomeOverview = () => {
     isLoading: isLoadingVisits,
     isError: isVisitsError,
   } = useTeacherVisitStudents(undefined, {
-    enabled: Boolean(auth.isInitialized && !auth.loading && isTeacher),
+    enabled: Boolean(mayReadVisits && auth.isInitialized && !auth.loading && isTeacher),
     advisorClassroomIds,
   });
 
@@ -56,7 +59,12 @@ export const useTeacherHomeOverview = () => {
     data: checkIn,
     isLoading: isLoadingCheckIn,
     isError: isCheckInError,
-  } = useCheckInReportsByClassrooms({ teacherId, classroomIds: advisorClassroomIds, date: today });
+  } = useCheckInReportsByClassrooms({
+    teacherId,
+    classroomIds: advisorClassroomIds,
+    date: today,
+    enabled: mayReadAttendance,
+  });
 
   const visitProgress = useMemo(() => getVisitProgress(visitStudents), [visitStudents]);
   const studentsToFollowUp = useMemo(() => getStudentsToFollowUp(students), [students]);

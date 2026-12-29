@@ -128,6 +128,7 @@ export const useCheckInReportsByClassrooms = (params?: {
   teacherId?: string;
   classroomIds?: readonly string[];
   date?: string;
+  enabled?: boolean;
 }) => {
   const classroomIds = getStableClassroomIds(params?.classroomIds);
 
@@ -141,7 +142,7 @@ export const useCheckInReportsByClassrooms = (params?: {
 
         return fetchCheckInReport({ teacherId: params.teacherId, classroomId, date: params.date });
       },
-      enabled: !!(params?.teacherId && classroomId),
+      enabled: (params?.enabled ?? true) && !!(params?.teacherId && classroomId),
       staleTime: 60 * 1000,
     })),
   });

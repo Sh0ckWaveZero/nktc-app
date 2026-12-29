@@ -1,6 +1,7 @@
 'use client';
 
 import { useMay } from '@/hooks/useMay';
+import Can from '@/layouts/components/acl/Can';
 import Alert from '@mui/material/Alert';
 import Grid from '@mui/material/Grid';
 import Skeleton from '@mui/material/Skeleton';
@@ -61,36 +62,39 @@ const AdvisorClassroomSection = ({ overview }: AdvisorClassroomSectionProps) => 
 
   return (
     <>
-      <Grid size={{ xs: 12, md: 6 }}>
-        <TodayCheckInCard today={today} checkIn={checkIn} studentCount={studentCount} isError={isCheckInError} />
-      </Grid>
-
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <ProgressCard
-          id='sdq'
-          title='ประเมิน SDQ'
-          icon={<ClipboardCheck />}
-          color='warning'
-          done={visitProgress.screened}
-          total={visitProgress.total}
-          isError={isVisitsError}
-          actionLabel='เปิดแบบประเมิน SDQ'
-          href={mayScreen ? '/apps/visit/sdq' : undefined}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <ProgressCard
-          id='visit'
-          title='เยี่ยมบ้าน'
-          icon={<HomeHeart />}
-          color='success'
-          done={visitProgress.visited}
-          total={visitProgress.total}
-          isError={isVisitsError}
-          actionLabel='เปิดรายการเยี่ยมบ้าน'
-          href='/apps/visit/list'
-        />
-      </Grid>
+      <Can permission='attendance.read'>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <TodayCheckInCard today={today} checkIn={checkIn} studentCount={studentCount} isError={isCheckInError} />
+        </Grid>
+      </Can>
+      <Can permission='visits.read'>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <ProgressCard
+            id='sdq'
+            title='ประเมิน SDQ'
+            icon={<ClipboardCheck />}
+            color='warning'
+            done={visitProgress.screened}
+            total={visitProgress.total}
+            isError={isVisitsError}
+            actionLabel='เปิดแบบประเมิน SDQ'
+            href={mayScreen ? '/apps/visit/sdq' : undefined}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <ProgressCard
+            id='visit'
+            title='เยี่ยมบ้าน'
+            icon={<HomeHeart />}
+            color='success'
+            done={visitProgress.visited}
+            total={visitProgress.total}
+            isError={isVisitsError}
+            actionLabel='เปิดรายการเยี่ยมบ้าน'
+            href='/apps/visit/list'
+          />
+        </Grid>
+      </Can>
 
       <Grid size={{ xs: 12, md: 6 }}>
         <StudentListCard

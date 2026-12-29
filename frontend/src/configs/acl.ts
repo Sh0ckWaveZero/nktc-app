@@ -76,11 +76,11 @@ const PAGES: Record<string, Access> = {
 /** Pages built on data only that role has: the classrooms a teacher advises, or the student's own record. */
 const ROLE_PAGES: Partial<Record<PermissionRole, Record<string, Access>>> = {
   Teacher: {
-    'check-in-page': has('attendance.create'),
+    'check-in-page': hasAll('attendance.read', 'attendance.create'),
     'report-check-in-page': has('attendance.read'),
     'report-check-in-daily-page': has('attendance.read'),
     'report-check-in-summary-page': has('attendance.read'),
-    'activity-check-in-page': has('activities.create'),
+    'activity-check-in-page': hasAll('activities.read', 'activities.create'),
     'daily-check-in-report-activity-page': has('activities.read'),
     'summary-check-in-report-activity-page': has('activities.read'),
     'report-goodness-page': has('goodness.read'),

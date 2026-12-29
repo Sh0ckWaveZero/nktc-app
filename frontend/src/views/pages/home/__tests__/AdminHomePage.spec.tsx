@@ -20,12 +20,22 @@ const mockState = vi.hoisted(() => ({
   isLoadingVisits: false,
 }));
 
+const { enabledRequests, recordEnabled } = vi.hoisted(() => {
+  const enabledRequests: Record<string, boolean | undefined> = {};
+  const recordEnabled = (name: string, options?: { enabled?: boolean }) => {
+    enabledRequests[name] = options?.enabled;
+    return {};
+  };
+  return { enabledRequests, recordEnabled };
+});
+
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({ user: mockState.user }),
 }));
 
 vi.mock('@/hooks/queries/useStatistics', () => ({
-  useTermStatistics: () => ({
+  useTermStatistics: (_params: unknown, options?: { enabled?: boolean }) => ({
+    ...recordEnabled('statistics', options),
     data: mockState.statistics as TermStatisticsResponse | undefined,
     error: mockState.statisticsError,
     isLoading: mockState.isLoadingStatistics,
@@ -33,7 +43,8 @@ vi.mock('@/hooks/queries/useStatistics', () => ({
 }));
 
 vi.mock('@/hooks/queries/useVisits', () => ({
-  useAdminVisitSummaryReport: () => ({
+  useAdminVisitSummaryReport: (_params: unknown, options?: { enabled?: boolean }) => ({
+    ...recordEnabled('visits', options),
     data: mockState.visitRows as AdminVisitSummaryRow[],
     error: mockState.visitError,
     isLoading: mockState.isLoadingVisits,
@@ -155,17 +166,21 @@ const visitRowsData: AdminVisitSummaryRow[] = [
   },
 ];
 
-const ability = createMongoAbility([
+const pageRules = [
   { action: 'read', subject: 'admin-statistics-page' },
   { action: 'read', subject: 'admin-report-check-in-page' },
   { action: 'read', subject: 'student-page' },
+];
+const ability = createMongoAbility([
+  ...pageRules,
+  { action: 'manage', subject: ['statistics.read', 'visits.read', 'visits.all'] },
 ]);
 
-const renderPage = () =>
+const renderPage = (value = ability) =>
   render(
     <Suspense fallback={null}>
       <ThemeProvider theme={appTheme}>
-        <AbilityContext.Provider value={ability}>
+        <AbilityContext.Provider value={value}>
           <AdminHomePage />
         </AbilityContext.Provider>
       </ThemeProvider>
@@ -227,6 +242,15 @@ describe('AdminHomePage', () => {
     expect(followUpRow).toHaveTextContent('สมหญิง เก่งมาก');
     expect(document.getElementById('admin-home-top-teacher-row-t-1')).toHaveTextContent('สมชาย ใจดี');
     expect(screen.getByText('8 คน')).toBeInTheDocument();
+  });
+
+  it('neither requests nor shows the statistics and visits that the role may not read', () => {
+    renderPage(createMongoAbility(pageRules));
+
+    expect(enabledRequests).toEqual({ statistics: false, visits: false });
+    expect(screen.queryByRole('heading', { name: 'อัตราการเข้าแถวหน้าเสาธง' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'เยี่ยมบ้าน' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'ข้อมูลนักเรียน' })).toBeInTheDocument();
   });
 
   it('shows the statistics and visit alerts when both requests fail', () => {

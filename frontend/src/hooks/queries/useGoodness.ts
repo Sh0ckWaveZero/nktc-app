@@ -81,7 +81,12 @@ export const useGoodnessSearch = (params?: GoodnessQuery, options?: { enabled?: 
 /**
  * Hook to fetch goodness records for a specific student
  */
-export const useStudentGoodnessRecords = (studentId: string, skip: number = 0, take: number = 10) => {
+export const useStudentGoodnessRecords = (
+  studentId: string,
+  skip: number = 0,
+  take: number = 10,
+  options?: { enabled?: boolean },
+) => {
   return useQuery({
     queryKey: queryKeys.goodness.student(studentId),
     queryFn: async () => {
@@ -90,7 +95,7 @@ export const useStudentGoodnessRecords = (studentId: string, skip: number = 0, t
       );
       return data;
     },
-    enabled: !!studentId,
+    enabled: (options?.enabled ?? true) && !!studentId,
     staleTime: 5 * 60 * 1000,
   });
 };

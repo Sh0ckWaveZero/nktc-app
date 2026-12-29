@@ -73,7 +73,7 @@ const fetchTeacherPage = async <TRow>(params: TeacherPageQuery): Promise<Teacher
 /**
  * Hook to fetch teachers list
  */
-export const useTeachers = (params?: TeacherQuery) => {
+export const useTeachers = (params?: TeacherQuery, options?: { enabled?: boolean }) => {
   return useQuery({
     queryKey: queryKeys.teachers.list(params),
     queryFn: async () => {
@@ -82,6 +82,7 @@ export const useTeachers = (params?: TeacherQuery) => {
       });
       return unwrapTeacherRows<any>(data);
     },
+    enabled: options?.enabled ?? true,
     staleTime: STALE_TIME,
   });
 };

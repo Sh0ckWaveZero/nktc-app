@@ -2,6 +2,7 @@
 
 import { useContext } from 'react';
 import Link from 'next/link';
+import { useMay } from '@/hooks/useMay';
 import { useStudentReturnPath } from './useStudentReturnPath';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -20,6 +21,7 @@ import { useStudent, useStudentClassroomTeachers, useStudentTrophyOverview } fro
 import useImageQuery from '@/hooks/useImageQuery';
 import { useAuth } from '@/hooks/useAuth';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
+import Can from '@/layouts/components/acl/Can';
 import type { DetailNavGroup } from '@/@core/components/detail-page';
 import type { StudentBadnessRecord, StudentGoodnessRecord } from '@/types/apps/studentTypes';
 import StudentBadnessSection from './components/StudentBadnessSection';
@@ -94,10 +96,55 @@ const StudentViewError = () => {
   );
 };
 
+interface NavGroupsInput {
+  /** null when the role may not read these records */
+  goodnessCount: number | null;
+  badnessCount: number | null;
+  isEligibleForCertificate: boolean;
+}
+
+const getNavGroups = ({ goodnessCount, badnessCount, isEligibleForCertificate }: NavGroupsInput): DetailNavGroup[] => {
+  const recordItems: DetailNavGroup['items'] = [
+    ...(goodnessCount !== null
+      ? [
+          {
+            id: 'student-goodness-section',
+            label: countLabel('บันทึกความดี', goodnessCount),
+            icon: <HeartHandshake />,
+          },
+        ]
+      : []),
+    ...(badnessCount !== null
+      ? [
+          {
+            id: 'student-badness-section',
+            label: countLabel('บันทึกความประพฤติ', badnessCount),
+            icon: <AlertOutline />,
+          },
+        ]
+      : []),
+  ];
+  return [
+    {
+      label: 'ข้อมูลนักเรียน',
+      items: [
+        { id: 'student-personal-section', label: 'ข้อมูลส่วนตัว', icon: <IdCard /> },
+        { id: 'student-education-section', label: 'ข้อมูลการศึกษา', icon: <School /> },
+      ],
+    },
+    ...(recordItems.length > 0 ? [{ label: 'ความประพฤติ', items: recordItems }] : []),
+    ...(isEligibleForCertificate
+      ? [{ label: 'เอกสาร', items: [{ id: 'student-certificate-section', label: 'เกียรติบัตร', icon: <Trophy /> }] }]
+      : []),
+  ];
+};
+
 /** หน้าดูข้อมูลนักเรียนรายคน ประกอบส่วนหัว การ์ดรายส่วน และเมนูนำทางส่วน */
 const StudentViewPage = ({ id }: StudentViewPageProps) => {
   const ability = useContext(AbilityContext);
   const { user: authUser } = useAuth();
+  const mayReadGoodness = useMay('goodness.read');
+  const mayReadBadness = useMay('badness.read');
   const { data: student, isLoading: isStudentLoading, isError: isStudentError } = useStudent(id);
   const { data: trophyOverview, isLoading: isTrophyLoading } = useStudentTrophyOverview(id);
   const { data: advisorsData = [] } = useStudentClassroomTeachers(student?.classroom?.classroomId ?? '');
@@ -107,12 +154,12 @@ const StudentViewPage = ({ id }: StudentViewPageProps) => {
     data: goodnessData,
     isLoading: isGoodnessLoading,
     isError: isGoodnessError,
-  } = useStudentGoodnessRecords(id, 0, 30);
+  } = useStudentGoodnessRecords(id, 0, 30, { enabled: mayReadGoodness });
   const {
     data: badnessData,
     isLoading: isBadnessLoading,
     isError: isBadnessError,
-  } = useStudentBadnessRecords(id, 0, 30);
+  } = useStudentBadnessRecords(id, 0, 30, { enabled: mayReadBadness });
   const { mutate: deleteGoodness } = useDeleteGoodnessRecord();
   const { mutate: deleteBadness } = useDeleteBadnessRecord();
 
@@ -130,33 +177,11 @@ const StudentViewPage = ({ id }: StudentViewPageProps) => {
     trophyOverview.totalTrophy > 0 &&
     trophyOverview.goodScore > trophyOverview.badScore;
   const canEdit = ability.can('update', 'student-edit-page');
-  const navGroups: DetailNavGroup[] = [
-    {
-      label: 'ข้อมูลนักเรียน',
-      items: [
-        { id: 'student-personal-section', label: 'ข้อมูลส่วนตัว', icon: <IdCard /> },
-        { id: 'student-education-section', label: 'ข้อมูลการศึกษา', icon: <School /> },
-      ],
-    },
-    {
-      label: 'ความประพฤติ',
-      items: [
-        {
-          id: 'student-goodness-section',
-          label: countLabel('บันทึกความดี', goodnessRecords.length),
-          icon: <HeartHandshake />,
-        },
-        {
-          id: 'student-badness-section',
-          label: countLabel('บันทึกความประพฤติ', badnessRecords.length),
-          icon: <AlertOutline />,
-        },
-      ],
-    },
-    ...(isEligibleForCertificate
-      ? [{ label: 'เอกสาร', items: [{ id: 'student-certificate-section', label: 'เกียรติบัตร', icon: <Trophy /> }] }]
-      : []),
-  ];
+  const navGroups = getNavGroups({
+    goodnessCount: mayReadGoodness ? goodnessRecords.length : null,
+    badnessCount: mayReadBadness ? badnessRecords.length : null,
+    isEligibleForCertificate,
+  });
 
   return (
     <Grid id='student-view-container' container spacing={{ xs: 4, md: 6 }}>
@@ -181,20 +206,24 @@ const StudentViewPage = ({ id }: StudentViewPageProps) => {
           >
             <StudentPersonalSection student={student} />
             <StudentEducationSection student={student} advisors={advisorsData} />
-            <StudentGoodnessSection
-              records={goodnessRecords}
-              isLoading={isGoodnessLoading}
-              isError={isGoodnessError}
-              user={authUser}
-              onDeleted={deleteGoodness}
-            />
-            <StudentBadnessSection
-              records={badnessRecords}
-              isLoading={isBadnessLoading}
-              isError={isBadnessError}
-              user={authUser}
-              onDeleted={deleteBadness}
-            />
+            <Can permission='goodness.read'>
+              <StudentGoodnessSection
+                records={goodnessRecords}
+                isLoading={isGoodnessLoading}
+                isError={isGoodnessError}
+                user={authUser}
+                onDeleted={deleteGoodness}
+              />
+            </Can>
+            <Can permission='badness.read'>
+              <StudentBadnessSection
+                records={badnessRecords}
+                isLoading={isBadnessLoading}
+                isError={isBadnessError}
+                user={authUser}
+                onDeleted={deleteBadness}
+              />
+            </Can>
           </Box>
           {isEligibleForCertificate ? (
             <StudentCertificateSection account={student.user.account} trophyOverview={trophyOverview} />
