@@ -1,4 +1,5 @@
 import Button from '@mui/material/Button';
+import { AccountPlus, PencilLine, UsersRound } from '@/@core/components/icon/lucide';
 import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
 
 interface TableHeaderGroupProps {
@@ -25,6 +26,7 @@ const TableHeaderGroup = ({
         size='small'
         sx={{ ...buttonSx, width: { xs: '100%', sm: 'auto' } }}
         disabled={students.length === 0}
+        startIcon={<PencilLine />}
         onClick={onOpenGoodnessDetail}
       >
         เพิ่มรายละเอียด
@@ -36,6 +38,7 @@ const TableHeaderGroup = ({
       variant='outlined'
       size='small'
       sx={buttonSx}
+      startIcon={<AccountPlus />}
       onClick={onOpenSelectStudents}
     >
       เพิ่มชื่อ
@@ -45,6 +48,7 @@ const TableHeaderGroup = ({
       variant='outlined'
       size='small'
       sx={buttonSx}
+      startIcon={<UsersRound />}
       onClick={onOpenClassroom}
     >
       เพิ่มชั้นเรียน
