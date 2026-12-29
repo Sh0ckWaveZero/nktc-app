@@ -157,6 +157,14 @@ describe('term attendance dashboard', () => {
     expect(screen.getByRole('link', { name: 'ตั้งค่าปฏิทินการศึกษา' })).toHaveAttribute('href', '/apps/calendar');
     expect(api.get).toHaveBeenCalledTimes(1);
   });
+  it('does not show the dates of another year for a past year without terms', async () => {
+    useAcademicYearStore.getState().setScope(2567, 2569, 1);
+    api.get.mockResolvedValue({ data: { ...options, currentAcademicYear: 2567 } });
+    renderPage();
+    expect(await screen.findByText('ปีการศึกษา 2567 ไม่มีวันเปิดเทอม จึงสรุปรายภาคเรียนไม่ได้')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'ตั้งค่าปฏิทินการศึกษา' })).not.toBeInTheDocument();
+    expect(api.get).toHaveBeenCalledTimes(1);
+  });
   it('allows retrying calendar options after a request error', async () => {
     api.get.mockRejectedValueOnce(new Error('Unavailable'));
     renderPage();

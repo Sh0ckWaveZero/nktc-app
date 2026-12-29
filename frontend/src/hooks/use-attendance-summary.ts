@@ -19,8 +19,7 @@ export const useAttendanceSummary = () => {
   const defaultYear: number | null = optionsQuery.data?.currentAcademicYear ?? years[0]?.academicYear ?? null;
   const selectedYear: AttendanceSummaryOptions['years'][number] | undefined =
     years.find((year): boolean => year.academicYear === selection?.academicYear) ??
-    years.find((year): boolean => year.academicYear === defaultYear) ??
-    years[0];
+    years.find((year): boolean => year.academicYear === defaultYear);
   const academicYear: number | null = selectedYear?.academicYear ?? null;
   const selectedTerm: AcademicTerm =
     selection?.academicYear === academicYear ? selection.term : (optionsQuery.data?.currentTerm ?? 1);

@@ -18,6 +18,7 @@ import { formatThaiDate } from '@/@core/components/mui/date-picker-thai/utils';
 import PageHeader, { type PageStat } from '@/@core/components/page-header';
 import { useAttendanceSummary } from '@/hooks/use-attendance-summary';
 import Can from '@/layouts/components/acl/Can';
+import { useAcademicYearStore } from '@/store/academic-year';
 import type { AttendanceSummary } from '@/types/apps/attendance-summary';
 import { exportAttendanceSummary, formatAttendanceRate } from '@/utils/attendance-summary';
 
@@ -107,6 +108,40 @@ const PageLoading = () => (
   </Stack>
 );
 
+/** ปีที่ยังไม่มีวันเปิดเทอม ปีเก่ากำหนดย้อนหลังจากหน้านี้ไม่ได้ จึงบอกเหตุผลแทนการพาไปตั้งค่า */
+const YearWithoutTerms = () => {
+  const { academicYear, activeAcademicYear } = useAcademicYearStore();
+  const isHistorical = academicYear !== activeAcademicYear;
+
+  return (
+    <Stack sx={{ gap: { xs: 4, md: 6 } }}>
+      <PageHeader id='attendance-summary-header' title='สรุปการมาเรียนรายภาคเรียน' icon={<TbChartBar />} />
+      <Alert
+        severity='info'
+        action={
+          !isHistorical && (
+            <Can permission='calendar.read'>
+              <Button
+                id='attendance-summary-open-calendar'
+                component={Link}
+                href='/apps/calendar'
+                color='inherit'
+                size='small'
+              >
+                ตั้งค่าปฏิทินการศึกษา
+              </Button>
+            </Can>
+          )
+        }
+      >
+        {isHistorical
+          ? `ปีการศึกษา ${academicYear} ไม่มีวันเปิดเทอม จึงสรุปรายภาคเรียนไม่ได้`
+          : 'กรุณาตั้งค่าปีการศึกษาและวันเปิดเทอมก่อนดูสรุปสถิติ'}
+      </Alert>
+    </Stack>
+  );
+};
+
 const TermAttendanceSummaryPage = () => {
   const state = useAttendanceSummary();
   const { optionsQuery, summaryQuery, academicYear, selectedPeriod } = state;
@@ -121,31 +156,7 @@ const TermAttendanceSummaryPage = () => {
       />
     );
   }
-  if (!state.years.length) {
-    return (
-      <Stack sx={{ gap: { xs: 4, md: 6 } }}>
-        <PageHeader id='attendance-summary-header' title='สรุปการมาเรียนรายภาคเรียน' icon={<TbChartBar />} />
-        <Alert
-          severity='info'
-          action={
-            <Can permission='calendar.read'>
-              <Button
-                id='attendance-summary-open-calendar'
-                component={Link}
-                href='/apps/calendar'
-                color='inherit'
-                size='small'
-              >
-                ตั้งค่าปฏิทินการศึกษา
-              </Button>
-            </Can>
-          }
-        >
-          กรุณาตั้งค่าปีการศึกษาและวันเปิดเทอมก่อนดูสรุปสถิติ
-        </Alert>
-      </Stack>
-    );
-  }
+  if (!state.selectedYear) return <YearWithoutTerms />;
 
   return (
     <Stack id='attendance-summary-page' sx={{ gap: { xs: 4, md: 6 } }}>
