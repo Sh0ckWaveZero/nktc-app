@@ -5,7 +5,6 @@ import navigation from '@/navigation/vertical';
 const ROUTE_TITLES: Record<string, string> = {
   '/': 'หน้าหลัก',
   '/apps/visit/sdq': 'ประเมิน SDQ',
-  '/apps/settings/classroom': 'จัดการห้องเรียน',
   '/apps/admin/reports/statistics': 'สถิติการใช้งานระบบ',
   '/apps/admin/reports/check-in/daily': 'รายงานเสาธงรายวัน',
   '/apps/admin/reports/activity-check-in/daily': 'รายงานกิจกรรมรายวัน',

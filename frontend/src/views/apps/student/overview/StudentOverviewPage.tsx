@@ -34,7 +34,8 @@ const StudentOverviewPage = () => {
   const [trophyOverview, setTrophyOverview] = useState<any>(null);
 
   const [teacherClassroom, setTeacherClassroom] = useState<any>(null);
-  const fullName = user?.account?.title + '' + user?.account?.firstName + ' ' + user?.account?.lastName;
+  const nameBody = [user?.account?.firstName, user?.account?.lastName].filter(Boolean).join(' ');
+  const fullName = [user?.account?.title, nameBody].filter(Boolean).join('') || user?.username || '';
   const classroomName = user?.student?.classroom?.name;
 
   const { isLoading, image } = useImageQuery(user?.account?.avatar as string);

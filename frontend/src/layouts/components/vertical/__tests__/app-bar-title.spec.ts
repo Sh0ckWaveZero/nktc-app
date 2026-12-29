@@ -12,7 +12,11 @@ describe('getAppBarTitle', () => {
   });
 
   it('uses the explicit route title over the navigation entry', () => {
-    expect(getAppBarTitle('/apps/settings/classroom/')).toBe('จัดการห้องเรียน');
+    expect(getAppBarTitle('/apps/visit/sdq/')).toBe('ประเมิน SDQ');
+  });
+
+  it('keeps classroom title aligned with department and program settings', () => {
+    expect(getAppBarTitle('/apps/settings/classroom/')).toBe('ห้องเรียน');
   });
 
   it('never shows a record id for record routes', () => {
