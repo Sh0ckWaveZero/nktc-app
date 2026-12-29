@@ -35,6 +35,11 @@ mock.module("@/infrastructure/logging", () => ({
 
 const { TeacherService } = await import("@/modules/teachers/service");
 
+// Older rows hold "Active", "true" or nothing, and all of them are open
+const NOT_CLOSED = {
+  OR: [{ status: null }, { NOT: { status: { in: ["inactive", "false"], mode: "insensitive" } } }],
+};
+
 describe("TeacherService.search", () => {
   beforeEach(() => {
     mockTeacherFindMany.mockReset();
@@ -176,7 +181,7 @@ describe("TeacherService.stats", () => {
 
     expect(mockTeacherCount.mock.calls.map(([args]) => args)).toEqual([
       { where: undefined },
-      { where: { status: { equals: "active", mode: "insensitive" } } },
+      { where: { AND: [{}, NOT_CLOSED] } },
       { where: { classrooms: { some: {} } } },
     ]);
     expect(result).toEqual({ total: 134, active: 7, withClassrooms: 80 });
@@ -196,10 +201,7 @@ describe("TeacherService.stats", () => {
       .map(([args]) => args.where);
 
     expect(statsWheres[0]).toEqual(searchWhere);
-    expect(statsWheres[1]).toEqual({
-      ...searchWhere,
-      status: { equals: "active", mode: "insensitive" },
-    });
+    expect(statsWheres[1]).toEqual({ AND: [searchWhere, NOT_CLOSED] });
     expect(statsWheres[2]).toEqual({
       ...searchWhere,
       classrooms: { some: {} },

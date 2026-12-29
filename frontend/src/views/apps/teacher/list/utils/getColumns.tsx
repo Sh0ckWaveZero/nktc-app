@@ -1,4 +1,3 @@
-import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
 import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 import { Fragment } from 'react';
@@ -6,8 +5,8 @@ import { Box, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import Link from 'next/link';
 import { styled } from '@mui/material/styles';
 import RenderAvatar from '@/@core/components/avatar';
-import { userRoleType, userStatusType } from '@/@core/utils/types';
-import { USER_STATUS_COLORS } from '../constants';
+import { userRoleType } from '@/@core/utils/types';
+import StatusCell from '@/views/apps/settings/components/StatusCell';
 import {
   Teacher,
   getClassroomListText,
@@ -96,6 +95,7 @@ export const getColumns = ({
     sortable: false,
     hideSortIcons: true,
     align: 'center',
+    headerAlign: 'center',
     renderCell: (params: GridRenderCellParams<Teacher>) => {
       const teacherOnClassroom = params.row.teacherOnClassroom || [];
       const classrooms = params.row.classroomNames || params.row.classrooms || [];
@@ -185,6 +185,7 @@ export const getColumns = ({
     sortable: false,
     hideSortIcons: true,
     align: 'center',
+    headerAlign: 'center',
     renderCell: (params: GridRenderCellParams<Teacher>) => {
       const loginCount = params.row.loginCountByUser?.length || 0;
       return (
@@ -203,14 +204,8 @@ export const getColumns = ({
     sortable: false,
     hideSortIcons: true,
     align: 'center',
-    renderCell: (params: GridRenderCellParams<Teacher>) => {
-      const status = typeof params.row.status === 'string' ? params.row.status.toLowerCase() : '';
-      const label = userStatusType[params.row.status as string];
-
-      if (status === 'active') return <Typography variant='body2'>{label}</Typography>;
-
-      return <StatusBadge label={label} tone={USER_STATUS_COLORS[status]} />;
-    },
+    headerAlign: 'center',
+    renderCell: ({ row }: GridRenderCellParams<Teacher>) => <StatusCell status={row.status} />,
   },
   {
     ...ROW_ACTIONS_COLUMN,

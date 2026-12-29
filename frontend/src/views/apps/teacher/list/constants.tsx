@@ -1,13 +1,3 @@
-import { ThemeColor } from '@/@core/layouts/types';
-
-export const USER_STATUS_COLORS: Record<string, ThemeColor> = {
-  active: 'success',
-  pending: 'warning',
-  inactive: 'secondary',
-  true: 'success',
-  false: 'secondary',
-};
-
 export const DEFAULT_PAGE_SIZE = 10;
 export const PAGE_SIZE_OPTIONS = [10, 25, 50];
 /** เวลาที่รอให้ผู้ใช้หยุดพิมพ์ก่อนส่งคำค้นหาไปที่ server */

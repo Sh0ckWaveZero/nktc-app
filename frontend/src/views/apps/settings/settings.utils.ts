@@ -28,7 +28,9 @@ export const getErrorMessage = (error: unknown, fallback: string): string => {
   return fallback;
 };
 
-export const isActiveStatus = (status?: string | null) => status !== 'inactive';
+/** ข้อมูลเดิมเก็บสถานะไว้หลายแบบ เช่น Active, true หรือเว้นว่าง ทั้งหมดคือเปิดใช้งาน */
+export const isActiveStatus = (status?: string | null) =>
+  !['inactive', 'false'].includes(status?.trim().toLowerCase() ?? '');
 
 export const getStatusLabel = (status?: string | null) => (isActiveStatus(status) ? 'เปิดใช้งาน' : 'ปิดใช้งาน');
 

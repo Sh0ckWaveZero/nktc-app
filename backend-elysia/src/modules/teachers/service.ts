@@ -1,3 +1,4 @@
+import type { Prisma } from "../../../generated/client";
 import { prisma } from "@/libs/prisma";
 import { teacherInclude, type TeacherModel } from "./model";
 import { userMinimalSelect } from "@/libs/prisma/userSelectExclude";
@@ -104,6 +105,11 @@ const buildSearchWhere = (q?: string) =>
       }
     : undefined;
 
+/** ข้อมูลเดิมเก็บสถานะไว้หลายแบบ เช่น Active, true หรือเว้นว่าง จึงนับทุกคนที่ไม่ได้ปิดใช้งาน */
+const ACTIVE_TEACHER: Prisma.TeacherWhereInput = {
+  OR: [{ status: null }, { NOT: { status: { in: ["inactive", "false"], mode: "insensitive" } } }],
+};
+
 export abstract class TeacherService {
   static async search(params: TeacherModel["searchQuery"]) {
     const { q, skip = 0, take = 20 } = params;
@@ -167,10 +173,7 @@ export abstract class TeacherService {
     const [total, active, withClassrooms] = await Promise.all([
       prisma.teacher.count({ where: whereCondition }),
       prisma.teacher.count({
-        where: {
-          ...whereCondition,
-          status: { equals: "active", mode: "insensitive" },
-        },
+        where: { AND: [whereCondition ?? {}, ACTIVE_TEACHER] },
       }),
       prisma.teacher.count({
         where: { ...whereCondition, classrooms: { some: {} } },

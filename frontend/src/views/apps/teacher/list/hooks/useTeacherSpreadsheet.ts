@@ -5,6 +5,7 @@ import httpClient from '@/@core/utils/http';
 import { authConfig } from '@/configs/auth';
 import { fetchAllTeachers, useImportTeachers, type TeacherImportResult } from '@/hooks/queries';
 import { getErrorMessage } from '@/views/apps/teacher/list/utils/getErrorMessage';
+import { getStatusLabel } from '@/views/apps/settings/settings.utils';
 import type { Teacher } from '@/views/apps/teacher/list/utils/teacherUtils';
 
 const fileToBase64 = (file: File) =>
@@ -107,7 +108,7 @@ export const useTeacherSpreadsheet = ({ searchValue, totalCount }: UseTeacherSpr
           เบอร์โทร: teacher.user?.account?.phone || '',
           ตำแหน่ง: teacher.jobTitle || '',
           วิทยฐานะ: teacher.academicStanding || '',
-          สถานะ: teacher.status === 'inactive' ? 'ปิดใช้งาน' : 'เปิดใช้งาน',
+          สถานะ: getStatusLabel(teacher.status),
         })),
       );
       const workbook = XLSX.utils.book_new();
