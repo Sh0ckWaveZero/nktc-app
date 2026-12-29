@@ -4,7 +4,6 @@ import PageHeader from '@/@core/components/page-header';
 import { useMemo, useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
 import { getAdvisorClassroomIds } from '@/utils/advisor-classrooms';
 import { useAuth } from '@/hooks/useAuth';
 import { type TeacherVisitStudentRow, useTeacherVisitStudents } from '@/hooks/queries/useVisits';
@@ -54,7 +53,7 @@ const SdqAssessmentPage = () => {
   }
 
   return (
-    <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
+    <>
       <Box sx={{ mb: { xs: 4, md: 6 } }}>
         <PageHeader
           title='แบบประเมินคัดกรอง SDQ'
@@ -108,7 +107,7 @@ const SdqAssessmentPage = () => {
         records={getSdqRecords(historyStudent)}
         studentName={historyStudent?.fullName ?? ''}
       />
-    </Box>
+    </>
   );
 };
 

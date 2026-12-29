@@ -1,4 +1,4 @@
-import StudentProfileLink from '@/components/StudentProfileLink';
+import StudentIdentity from '@/components/student-identity';
 import { useMemo } from 'react';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -10,6 +10,7 @@ import FacetFilter from '@/@core/components/list-page/FacetFilter';
 import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
 import ListSearchField from '@/@core/components/list-page/ListSearchField';
 import type { TeacherVisitStudentRow } from '@/hooks/queries/useVisits';
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import ClassificationLabel from '@/views/apps/visit/sdq/components/ClassificationLabel';
 import SdqRowActions from '@/views/apps/visit/sdq/components/SdqRowActions';
 import { getSdqRecords } from '@/views/apps/visit/sdq/sdq-records';
@@ -18,7 +19,7 @@ const SdqLatestResult = ({ row }: { row: TeacherVisitStudentRow }) => {
   const latestRecord = getSdqRecords(row).at(-1);
 
   if (!latestRecord) {
-    return <Typography variant='body2'>ยังไม่ได้ประเมิน</Typography>;
+    return <StatusBadge tone='warning' label='ยังไม่ได้ประเมิน' />;
   }
 
   return (
@@ -55,24 +56,18 @@ const SdqStudentPicker = ({
   const columns = useMemo<GridColDef<TeacherVisitStudentRow>[]>(
     () => [
       {
-        flex: 0.15,
-        minWidth: 130,
-        field: 'studentId',
-        headerName: 'รหัสนักเรียน',
-        sortable: false,
-      },
-      {
-        flex: 0.28,
-        minWidth: 220,
+        flex: 0.3,
+        minWidth: 240,
         field: 'fullName',
         headerName: 'ชื่อ-นามสกุล',
         sortable: false,
         renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => (
-          <StudentProfileLink studentKey={row.studentKey}>
-            <Typography data-student-name noWrap variant='body2' sx={{ fontWeight: 500, color: 'text.primary' }}>
-              {row.fullName}
-            </Typography>
-          </StudentProfileLink>
+          <StudentIdentity
+            studentKey={row.studentKey}
+            fullName={row.fullName}
+            studentId={row.studentId}
+            mobileClassroom={row.classroomName}
+          />
         ),
       },
       {

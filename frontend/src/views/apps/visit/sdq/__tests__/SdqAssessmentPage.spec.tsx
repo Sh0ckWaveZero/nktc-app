@@ -51,10 +51,18 @@ const click = (id: string) => fireEvent.click(document.getElementById(id) as HTM
 const saveButton = () => document.getElementById('sdq-save-result-button') as HTMLButtonElement;
 
 const completeAssessment = () => {
+  let displayNumber = 0;
   SDQ_SUBSCALE_ORDER.forEach((key, step) => {
-    getSubscaleQuestions(key).forEach(({ number }) => click(`sdq-question-${number}-option-1`));
+    getSubscaleQuestions(key).forEach(({ number }) => {
+      displayNumber += 1;
+      expect(document.getElementById(`sdq-question-label-${number}`)?.textContent).toMatch(
+        new RegExp(`^${displayNumber}\\.`),
+      );
+      click(`sdq-question-${number}-option-1`);
+    });
     click(step < SDQ_SUBSCALE_ORDER.length - 1 ? 'sdq-step-next-button' : 'sdq-calculate-button');
   });
+  expect(displayNumber).toBe(25);
 };
 
 describe('SdqAssessmentPage', () => {
@@ -82,5 +90,6 @@ describe('SdqAssessmentPage', () => {
     click('sdq-reset-button');
     completeAssessment();
     expect(saveButton().disabled).toBe(false);
-  });
+    // Answering all 25 questions twice is slow when the whole suite runs.
+  }, 30_000);
 });
