@@ -72,6 +72,101 @@ interface PageHeaderAvatarProps extends PageHeaderBaseProps {
 
 type PageHeaderProps = PageHeaderIconProps | PageHeaderAvatarProps;
 
+const HeaderBreadcrumbs = ({ id, items }: { id?: string; items: PageBreadcrumbItem[] }) => {
+  if (items.length === 0) return null;
+
+  return (
+    <Breadcrumbs aria-label='เส้นทาง' maxItems={3} itemsBeforeCollapse={1} itemsAfterCollapse={1} sx={{ mb: 1.5 }}>
+      {items.map((item, index) => {
+        const isLast = index === items.length - 1;
+        const itemKey = `${item.href ?? 'current'}:${item.label}`;
+        if (!isLast && item.href) {
+          return (
+            <Typography
+              key={itemKey}
+              id={id ? `${id}-breadcrumb-${index}` : undefined}
+              component={Link}
+              href={item.href}
+              color='text.secondary'
+              sx={{ display: 'inline-flex', alignItems: 'center', minHeight: 24, textDecoration: 'none' }}
+            >
+              {item.label}
+            </Typography>
+          );
+        }
+        return (
+          <Typography
+            key={itemKey}
+            id={id ? `${id}-breadcrumb-${index}` : undefined}
+            color='text.primary'
+            sx={{ fontWeight: 500 }}
+          >
+            {item.label}
+          </Typography>
+        );
+      })}
+    </Breadcrumbs>
+  );
+};
+
+const HeaderMark = ({ avatar, icon, color }: { avatar?: PageAvatar; icon?: ReactNode; color: ThemeColor }) => {
+  if (!avatar) {
+    return (
+      <CustomAvatar
+        aria-hidden
+        variant='rounded'
+        color={color}
+        sx={{ width: { xs: 36, sm: 40 }, height: { xs: 36, sm: 40 } }}
+      >
+        {icon}
+      </CustomAvatar>
+    );
+  }
+
+  return (
+    <CustomAvatar
+      variant='rounded'
+      alt={avatar.alt}
+      src={avatar.src || undefined}
+      sx={{
+        width: { xs: 56, sm: 72 },
+        height: { xs: 56, sm: 72 },
+        flexShrink: 0,
+        ...(!avatar.src && {
+          bgcolor: 'action.hover',
+          color: 'text.secondary',
+          fontWeight: 600,
+          fontSize: '1.375rem',
+        }),
+      }}
+    >
+      {avatar.src ? null : avatar.fallback}
+    </CustomAvatar>
+  );
+};
+
+const HeaderStats = ({ stats, isLoading }: { stats: PageStat[]; isLoading: boolean }) => {
+  if (stats.length === 0) return null;
+
+  return (
+    <Card
+      sx={{
+        p: { xs: 3, sm: 4 },
+        display: 'grid',
+        gap: 3,
+        gridTemplateColumns: {
+          xs: 'repeat(2, minmax(0, 1fr))',
+          [stats.length <= 3 ? 'sm' : 'md']: `repeat(${stats.length}, minmax(0, 1fr))`,
+        },
+      }}
+    >
+      {stats.map((stat) => (
+        <StatItem key={stat.label} {...stat} isLoading={isLoading || stat.isLoading} />
+      ))}
+    </Card>
+  );
+};
+
 /** ส่วนหัวมาตรฐานของหน้า breadcrumb ไอคอนหรือรูป หัวข้อ ป้ายสถานะ ข้อมูลย่อ ปุ่ม และแถวสถิติ */
 const PageHeader = ({
   id,
@@ -79,7 +174,7 @@ const PageHeader = ({
   icon,
   avatar,
   color = 'primary',
-  breadcrumb,
+  breadcrumb = [],
   chip,
   facts = [],
   actions,
@@ -90,68 +185,9 @@ const PageHeader = ({
 
   return (
     <Stack id={id} component='header' sx={{ gap: { xs: 3, md: 4 } }}>
-      {breadcrumb && breadcrumb.length > 0 && (
-        <Breadcrumbs aria-label='เส้นทาง' maxItems={3} itemsBeforeCollapse={1} itemsAfterCollapse={1} sx={{ mb: 1.5 }}>
-          {breadcrumb.map((item, index) => {
-            const isLast = index === breadcrumb.length - 1;
-            const itemKey = `${item.href ?? 'current'}:${item.label}`;
-            if (!isLast && item.href) {
-              return (
-                <Typography
-                  key={itemKey}
-                  id={id ? `${id}-breadcrumb-${index}` : undefined}
-                  component={Link}
-                  href={item.href}
-                  color='text.secondary'
-                  sx={{ display: 'inline-flex', alignItems: 'center', minHeight: 24, textDecoration: 'none' }}
-                >
-                  {item.label}
-                </Typography>
-              );
-            }
-            return (
-              <Typography
-                key={itemKey}
-                id={id ? `${id}-breadcrumb-${index}` : undefined}
-                color='text.primary'
-                sx={{ fontWeight: 500 }}
-              >
-                {item.label}
-              </Typography>
-            );
-          })}
-        </Breadcrumbs>
-      )}
+      <HeaderBreadcrumbs id={id} items={breadcrumb} />
       <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 3, rowGap: 2 }}>
-        {avatar ? (
-          <CustomAvatar
-            variant='rounded'
-            alt={avatar.alt}
-            src={avatar.src || undefined}
-            sx={{
-              width: { xs: 56, sm: 72 },
-              height: { xs: 56, sm: 72 },
-              flexShrink: 0,
-              ...(!avatar.src && {
-                bgcolor: 'action.hover',
-                color: 'text.secondary',
-                fontWeight: 600,
-                fontSize: '1.375rem',
-              }),
-            }}
-          >
-            {avatar.src ? null : avatar.fallback}
-          </CustomAvatar>
-        ) : (
-          <CustomAvatar
-            aria-hidden
-            variant='rounded'
-            color={color}
-            sx={{ width: { xs: 36, sm: 40 }, height: { xs: 36, sm: 40 } }}
-          >
-            {icon}
-          </CustomAvatar>
-        )}
+        <HeaderMark avatar={avatar} icon={icon} color={color} />
         <Box sx={{ flex: '1 1 0', minWidth: 0 }}>
           <Stack
             direction='row'
@@ -197,23 +233,7 @@ const PageHeader = ({
           </Stack>
         )}
       </Box>
-      {stats.length > 0 && (
-        <Card
-          sx={{
-            p: { xs: 3, sm: 4 },
-            display: 'grid',
-            gap: 3,
-            gridTemplateColumns: {
-              xs: 'repeat(2, minmax(0, 1fr))',
-              [stats.length <= 3 ? 'sm' : 'md']: `repeat(${stats.length}, minmax(0, 1fr))`,
-            },
-          }}
-        >
-          {stats.map((stat) => (
-            <StatItem key={stat.label} {...stat} isLoading={isLoading || stat.isLoading} />
-          ))}
-        </Card>
-      )}
+      <HeaderStats stats={stats} isLoading={isLoading} />
     </Stack>
   );
 };

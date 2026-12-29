@@ -13,7 +13,8 @@ import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 
 import { fitPageSize, PAGE_SIZE_OPTIONS } from '../utils/page-size';
 import CheckInStudentList from './CheckInStudentList';
-import StudentName, { hasUnsavedCheckIn } from './StudentName';
+import StudentName from './StudentName';
+import { hasUnsavedCheckIn } from './unsaved-check-in';
 
 export interface CheckInStatusColumn {
   field: string;

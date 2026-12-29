@@ -53,6 +53,7 @@ export const getReportRooms = (rooms: CheckInClassroom[] = []): CheckInClassroom
 export const buildReportView = (rooms: CheckInClassroom[], filters: ReportFilters, statuses: ReportStatuses) => {
   const { isPendingOnly, expanded } = filters;
   const query = normalize(filters.search);
+  const selectedDepartments = new Set(filters.departments);
   const selectedStatus = statuses.find(([key]) => key === filters.status);
   const groups = groupRooms(rooms, levelOf);
   const years = [...groups.keys()].sort((a, b) => a.localeCompare(b, 'th', { numeric: true }));
@@ -97,7 +98,7 @@ export const buildReportView = (rooms: CheckInClassroom[], filters: ReportFilter
     scopeLabel: [
       filters.years.join(', '),
       departments
-        .filter(([id]) => filters.departments.includes(id))
+        .filter(([id]) => selectedDepartments.has(id))
         .map(([, name]) => name)
         .join(', '),
       filters.search.trim(),

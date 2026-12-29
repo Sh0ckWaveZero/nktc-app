@@ -24,6 +24,44 @@ type PropsTypes = {
   classroomName: string;
 };
 
+interface ProfileImageProps {
+  account?: { avatar?: string | null; firstName?: string; lastName?: string };
+  image: string;
+  alt: string;
+  isLoading: boolean;
+}
+
+const ProfileImage = ({ account, image, alt, isLoading }: ProfileImageProps) => {
+  if (!account?.avatar) {
+    return (
+      <CustomAvatar
+        skin='light'
+        variant='rounded'
+        color='info'
+        sx={{ width: 120, height: 120, fontWeight: 600, mb: 4, fontSize: '3rem' }}
+      >
+        {getInitials(account?.firstName + ' ' + account?.lastName)}
+      </CustomAvatar>
+    );
+  }
+  if (isLoading) return <Skeleton variant='rounded' width={120} height={120} sx={{ mb: 4 }} />;
+
+  return (
+    <CustomAvatar src={image} variant='rounded' alt={alt} sx={{ width: 120, height: 120, fontWeight: 600, mb: 4 }} />
+  );
+};
+
+const signed = (sign: '+' | '-', score?: number) => (score && score > 0 ? `${sign}${score}` : 0);
+
+const Score = ({ label, value, isLoading }: { label: string; value: string | number; isLoading: boolean }) => (
+  <Box>
+    <Typography variant='h5' component='p'>
+      {isLoading ? <Skeleton width={32} sx={{ mx: 'auto' }} /> : value}
+    </Typography>
+    <Typography variant='body2'>{label}</Typography>
+  </Box>
+);
+
 const UserViewLeft = ({
   classroomName,
   fullName,
@@ -44,63 +82,16 @@ const UserViewLeft = ({
           <Grid size={12}>
             <Card>
               <CardContent sx={{ pt: 15, display: 'flex', alignItems: 'center', flexDirection: 'column' }}>
-                {user?.account?.avatar ? (
-                  isLoading ? (
-                    <Skeleton variant='rounded' width={120} height={120} sx={{ mb: 4 }} />
-                  ) : (
-                    <CustomAvatar
-                      src={image as string}
-                      variant='rounded'
-                      alt={fullName}
-                      sx={{ width: 120, height: 120, fontWeight: 600, mb: 4 }}
-                    />
-                  )
-                ) : (
-                  <CustomAvatar
-                    skin='light'
-                    variant='rounded'
-                    color={'info'}
-                    sx={{ width: 120, height: 120, fontWeight: 600, mb: 4, fontSize: '3rem' }}
-                  >
-                    {getInitials(user?.account?.firstName + ' ' + user?.account?.lastName)}
-                  </CustomAvatar>
-                )}
+                <ProfileImage account={user.account} image={image} alt={fullName} isLoading={isLoading} />
                 <Typography component='h1' variant='h6'>
                   {fullName}
                 </Typography>
               </CardContent>
               <CardContent>
                 <Box sx={{ display: 'flex', justifyContent: 'center', gap: 8, textAlign: 'center' }}>
-                  <Box>
-                    <Typography variant='h5' component='p'>
-                      {isTrophyLoading ? <Skeleton width={32} sx={{ mx: 'auto' }} /> : trophyOverview?.totalTrophy || 0}
-                    </Typography>
-                    <Typography variant='body2'>โล่</Typography>
-                  </Box>
-                  <Box>
-                    <Typography variant='h5' component='p'>
-                      {isTrophyLoading ? (
-                        <Skeleton width={32} sx={{ mx: 'auto' }} />
-                      ) : trophyOverview?.goodScore > 0 ? (
-                        `+${trophyOverview?.goodScore}`
-                      ) : (
-                        0
-                      )}
-                    </Typography>
-                    <Typography variant='body2'>ความดี</Typography>
-                  </Box>
-                  <Box>
-                    <Typography variant='h5' component='p'>
-                      {isTrophyLoading ? (
-                        <Skeleton width={32} sx={{ mx: 'auto' }} />
-                      ) : trophyOverview?.badScore > 0 ? (
-                        `-${trophyOverview?.badScore}`
-                      ) : (
-                        0
-                      )}
-                    </Typography>
-                    <Typography variant='body2'>ความประพฤติ</Typography>
-                  </Box>
+                  <Score label='โล่' value={trophyOverview?.totalTrophy || 0} isLoading={isTrophyLoading} />
+                  <Score label='ความดี' value={signed('+', trophyOverview?.goodScore)} isLoading={isTrophyLoading} />
+                  <Score label='ความประพฤติ' value={signed('-', trophyOverview?.badScore)} isLoading={isTrophyLoading} />
                 </Box>
               </CardContent>
 

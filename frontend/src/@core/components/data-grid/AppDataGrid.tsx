@@ -10,7 +10,8 @@ import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay
 import { ArrowDown, ArrowUp, ChevronsUpDown } from '@/@core/components/icon/lucide';
 import { CONTROL_DENSITY, FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 import DataGridCards, { type CardLayout } from './DataGridCards';
-import { DEFAULT_PAGE_SIZE_OPTIONS, GridPager } from './TablePager';
+import { DEFAULT_PAGE_SIZE_OPTIONS } from './page-size-options';
+import { GridPager } from './TablePager';
 import useFillHeight from './use-fill-height';
 import GridCheckbox from './GridCheckbox';
 

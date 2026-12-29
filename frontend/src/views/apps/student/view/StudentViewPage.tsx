@@ -2,8 +2,7 @@
 
 import { useContext } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { studentReturnPath } from '@/utils/student-profile-navigation';
+import { useStudentReturnPath } from './useStudentReturnPath';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
@@ -68,7 +67,7 @@ const StudentViewSkeleton = () => (
 
 /** หน้าเมื่อโหลดข้อมูลนักเรียนไม่สำเร็จ */
 const StudentViewError = () => {
-  const backPath = studentReturnPath(useSearchParams()?.get('returnTo'));
+  const backPath = useStudentReturnPath();
   return (
     <Grid container spacing={{ xs: 4, md: 6 }}>
       <Grid size={12}>

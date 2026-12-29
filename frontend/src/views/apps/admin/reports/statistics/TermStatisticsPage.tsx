@@ -48,6 +48,107 @@ const StatisticsSkeleton = () => (
   </>
 );
 
+interface ProgramFiltersProps {
+  departmentId: string;
+  programId: string;
+  onDepartmentChange: (id: string) => void;
+  onProgramChange: (id: string) => void;
+}
+
+const ProgramFilters = ({ departmentId, programId, onDepartmentChange, onProgramChange }: ProgramFiltersProps) => {
+  const { data: departments = [] } = useDepartments();
+  const { data: programs = [] } = usePrograms();
+
+  const departmentPrograms =
+    departmentId === 'all' ? programs : programs.filter((program) => program.departmentId === departmentId);
+
+  return (
+    <>
+      <FacetFilter
+        id='term-statistics-department-filter'
+        label='แผนก'
+        single
+        options={departments.map(({ id, name }) => ({ value: id, label: name }))}
+        value={departmentId === 'all' ? [] : [departmentId]}
+        onChange={([id = 'all']) => onDepartmentChange(id)}
+      />
+      <FacetFilter
+        id='term-statistics-program-filter'
+        label='สาขา'
+        single
+        options={departmentPrograms.map(({ id, name }) => ({ value: id, label: name }))}
+        value={programId === 'all' ? [] : [programId]}
+        onChange={([id = 'all']) => onProgramChange(id)}
+      />
+    </>
+  );
+};
+
+/** Stays mounted while other dates load, so the chosen view and filter are kept. */
+const StatisticsDetails = ({ statistics }: { statistics: ReturnType<typeof useTermStatistics>['data'] }) => {
+  const [detailView, setDetailView] = useState<'teachers' | 'daily'>('teachers');
+  const [teacherStatus, setTeacherStatus] = useState<TeacherStatusFilter>([]);
+  const detailRef = useRef<HTMLDivElement>(null);
+
+  const handleShowInactive = () => {
+    setDetailView('teachers');
+    setTeacherStatus(['inactive']);
+    detailRef.current?.focus({ preventScroll: true });
+    detailRef.current?.scrollIntoView({ block: 'start' });
+  };
+
+  if (!statistics) return null;
+
+  return (
+    <>
+      <Box sx={OVERVIEW_GRID_SX}>
+        <AttendanceTrendWidget statistics={statistics} />
+        <Box sx={SIDE_GRID_SX}>
+          <TeacherUsageWidget teacherStats={statistics.teacherUsageStats} onShowInactive={handleShowInactive} />
+          <StudentStatusWidget totals={statistics.studentCheckInStats.totals} />
+        </Box>
+      </Box>
+
+      <Box
+        ref={detailRef}
+        id='term-statistics-detail'
+        role='region'
+        aria-labelledby='term-statistics-detail-title'
+        tabIndex={-1}
+        sx={{ scrollMarginTop: 80, outline: 'none' }}
+      >
+        <Box sx={{ pb: 4 }}>
+          <WidgetHeader
+            id='term-statistics-detail-title'
+            disablePadding
+            title={detailView === 'teachers' ? 'การเช็คชื่อของครู' : 'สถิติรายวัน'}
+            action={
+              <SegmentedControl
+                value={detailView}
+                onChange={setDetailView}
+                aria-label='ข้อมูลในตาราง'
+                options={[
+                  { value: 'teachers', label: 'รายครู', id: 'term-statistics-detail-teachers' },
+                  { value: 'daily', label: 'รายวัน', id: 'term-statistics-detail-daily' },
+                ]}
+              />
+            }
+          />
+        </Box>
+        {detailView === 'teachers' ? (
+          <TeacherActivityTable
+            teachers={statistics.teacherUsageStats.teacherActivityDetails}
+            status={teacherStatus}
+            onStatusChange={setTeacherStatus}
+          />
+        ) : (
+          <DailyBreakdownTable dailyData={statistics.dailyBreakdown} />
+        )}
+      </Box>
+    </>
+  );
+};
+
 const TermStatisticsPage = () => {
   const [today] = useState(() => new Date());
   const [preset, setPreset] = useState<PeriodPreset>('year');
@@ -55,16 +156,7 @@ const TermStatisticsPage = () => {
   const [endDate, setEndDate] = useState<Date | null>(today);
   const [departmentId, setDepartmentId] = useState('all');
   const [programId, setProgramId] = useState('all');
-  const [detailView, setDetailView] = useState<'teachers' | 'daily'>('teachers');
-  const [teacherStatus, setTeacherStatus] = useState<TeacherStatusFilter>([]);
   const [isExporting, setIsExporting] = useState(false);
-  const detailRef = useRef<HTMLDivElement>(null);
-
-  const { data: departments = [] } = useDepartments();
-  const { data: programs = [] } = usePrograms();
-
-  const departmentPrograms =
-    departmentId === 'all' ? programs : programs.filter((program) => program.departmentId === departmentId);
 
   const startDateParam = formatDateForAPI(startDate);
   const endDateParam = formatDateForAPI(endDate);
@@ -94,13 +186,6 @@ const TermStatisticsPage = () => {
   const handleDepartmentChange = (nextDepartmentId: string) => {
     setDepartmentId(nextDepartmentId);
     setProgramId('all');
-  };
-
-  const handleShowInactive = () => {
-    setDetailView('teachers');
-    setTeacherStatus(['inactive']);
-    detailRef.current?.focus({ preventScroll: true });
-    detailRef.current?.scrollIntoView({ block: 'start' });
   };
 
   const handleExportExcel = async () => {
@@ -178,21 +263,11 @@ const TermStatisticsPage = () => {
             format='dd/MM/yyyy'
             placeholder='วัน เดือน ปี'
           />
-          <FacetFilter
-            id='term-statistics-department-filter'
-            label='แผนก'
-            single
-            options={departments.map(({ id, name }) => ({ value: id, label: name }))}
-            value={departmentId === 'all' ? [] : [departmentId]}
-            onChange={([id = 'all']) => handleDepartmentChange(id)}
-          />
-          <FacetFilter
-            id='term-statistics-program-filter'
-            label='สาขา'
-            single
-            options={departmentPrograms.map(({ id, name }) => ({ value: id, label: name }))}
-            value={programId === 'all' ? [] : [programId]}
-            onChange={([id = 'all']) => setProgramId(id)}
+          <ProgramFilters
+            departmentId={departmentId}
+            programId={programId}
+            onDepartmentChange={handleDepartmentChange}
+            onProgramChange={setProgramId}
           />
         </ListFilterBar>
       </Box>
@@ -201,54 +276,7 @@ const TermStatisticsPage = () => {
       {error && <Alert severity='error'>{getErrorMessage(error, 'ไม่สามารถโหลดสถิติการใช้งานระบบได้')}</Alert>}
       {isLoading && <StatisticsSkeleton />}
 
-      {statistics && (
-        <>
-          <Box sx={OVERVIEW_GRID_SX}>
-            <AttendanceTrendWidget statistics={statistics} />
-            <Box sx={SIDE_GRID_SX}>
-              <TeacherUsageWidget teacherStats={statistics.teacherUsageStats} onShowInactive={handleShowInactive} />
-              <StudentStatusWidget totals={statistics.studentCheckInStats.totals} />
-            </Box>
-          </Box>
-
-          <Box
-            ref={detailRef}
-            id='term-statistics-detail'
-            role='region'
-            aria-labelledby='term-statistics-detail-title'
-            tabIndex={-1}
-            sx={{ scrollMarginTop: 80, outline: 'none' }}
-          >
-            <Box sx={{ pb: 4 }}>
-              <WidgetHeader
-                id='term-statistics-detail-title'
-                disablePadding
-                title={detailView === 'teachers' ? 'การเช็คชื่อของครู' : 'สถิติรายวัน'}
-                action={
-                  <SegmentedControl
-                    value={detailView}
-                    onChange={setDetailView}
-                    aria-label='ข้อมูลในตาราง'
-                    options={[
-                      { value: 'teachers', label: 'รายครู', id: 'term-statistics-detail-teachers' },
-                      { value: 'daily', label: 'รายวัน', id: 'term-statistics-detail-daily' },
-                    ]}
-                  />
-                }
-              />
-            </Box>
-            {detailView === 'teachers' ? (
-              <TeacherActivityTable
-                teachers={statistics.teacherUsageStats.teacherActivityDetails}
-                status={teacherStatus}
-                onStatusChange={setTeacherStatus}
-              />
-            ) : (
-              <DailyBreakdownTable dailyData={statistics.dailyBreakdown} />
-            )}
-          </Box>
-        </>
-      )}
+      <StatisticsDetails statistics={statistics} />
     </Stack>
   );
 };

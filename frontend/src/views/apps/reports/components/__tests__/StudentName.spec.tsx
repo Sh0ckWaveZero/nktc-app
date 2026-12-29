@@ -7,7 +7,8 @@ import { buildAbilityFor } from '@/configs/acl';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 
 import type { CheckInRow } from '../CheckInStatusGrid';
-import StudentName, { hasUnsavedCheckIn } from '../StudentName';
+import StudentName from '../StudentName';
+import { hasUnsavedCheckIn } from '../unsaved-check-in';
 
 const createRow = (isLocked: boolean): CheckInRow => ({
   id: 's-1',

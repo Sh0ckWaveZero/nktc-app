@@ -1,13 +1,15 @@
 'use client';
 
-import { useCallback, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import httpClient from '@/@core/utils/http';
 import { apiConfig } from '@/configs/api';
 import { queryKeys } from '@/libs/react-query/queryKeys';
-import type { Appearance } from './appearance-preference';
+import { pickAppearance, type Appearance } from './appearance-preference';
 import { SettingsProvider } from './SettingsProvider';
+import { restoreSettings } from './settings-storage';
+import { initialSettings } from './settingsContext';
 
 const endpoint = apiConfig.endpoint('/auth/me/appearance');
 
@@ -62,12 +64,19 @@ const AccountSettingsProvider = ({ userId, storageKey, children }: AccountSettin
     },
     [mutate],
   );
+  const remote = isPending || isError ? undefined : data?.appearance;
+
+  useEffect(() => {
+    // Nothing is saved for this account yet, so what this browser has becomes its first saved appearance.
+    if (remote === null) save(pickAppearance(restoreSettings(storageKey) ?? initialSettings));
+  }, [remote, save, storageKey]);
+
   return (
     <SettingsProvider
       storageKey={storageKey}
       // The user is only known after hydration, so storage is safe to read on the first render.
       restoreOnFirstRender
-      remote={isPending || isError ? undefined : data?.appearance}
+      remote={remote}
       onSave={save}
     >
       {children}

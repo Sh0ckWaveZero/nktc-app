@@ -1,7 +1,6 @@
 'use client';
 
 import PageHeader from '@/@core/components/page-header';
-import { Card, CardHeader } from '@mui/material';
 import React, { useCallback, useContext, useDeferredValue, useRef, useState } from 'react';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import DialogAddGroup from '@/views/apps/record-goodness/DialogAddGroup';
@@ -28,8 +27,6 @@ const RecordGoodnessGroupPage = () => {
 
   // ** Local State
   const [students, setStudents] = useState<any>([]);
-  const [pageSize, setPageSize] = useState<number>(10);
-  const [currentPage, setCurrentPage] = useState<number>(0);
   const [defaultClassroom, setDefaultClassroom] = useState<any>(null);
   const selectedStudentsRef = useRef<Array<{ id: string }>>([]);
   const [searchValue, setSearchValue] = useState<any>(undefined);
@@ -153,13 +150,7 @@ const RecordGoodnessGroupPage = () => {
     setStudents([]);
     setDefaultClassroom(null);
     setSearchValue({ fullName: null });
-    setCurrentPage(0);
   }, []);
-
-  const handlePageSizeChange = (newPageSize: number) => {
-    setPageSize(newPageSize);
-    setCurrentPage(0);
-  };
 
   return (
     ability?.can('read', 'record-goodness-page') && (

@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Grid from '@mui/material/Grid';
-import type { GridPaginationModel, GridRowId } from '@mui/x-data-grid';
+import type { GridRowId } from '@mui/x-data-grid';
 
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
 import { History } from '@/@core/components/icon/lucide';
@@ -13,17 +13,14 @@ import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
 import ListSearchField from '@/@core/components/list-page/ListSearchField';
 import SegmentedFilter, { type SegmentOption } from '@/@core/components/list-page/SegmentedFilter';
 import PageHeader from '@/@core/components/page-header';
-import { useDebouncedValue } from '@/@core/hooks/useDebouncedValue';
 import { useAuditLogs } from '@/hooks/queries/useUser';
 import { useAuth } from '@/hooks/useAuth';
-import type { AuditLog, AuditLogType } from '@/types/apps/userTypes';
-import { toApiDate } from '@/utils/datetime';
+import type { AuditLog } from '@/types/apps/userTypes';
 import ReportDatePicker from '@/views/apps/reports/components/ReportDatePicker';
 
 import HistoryDetailDialog from './HistoryDetailDialog';
 import { getHistoryColumns } from './history-columns';
-
-type TypeFilter = 'all' | AuditLogType;
+import { useHistoryFilters, type TypeFilter } from './useHistoryFilters';
 
 const TYPE_OPTIONS: SegmentOption<TypeFilter>[] = [
   { value: 'all', label: 'ทั้งหมด' },
@@ -31,7 +28,6 @@ const TYPE_OPTIONS: SegmentOption<TypeFilter>[] = [
   { value: 'other', label: 'จัดการข้อมูล' },
 ];
 const PAGE_SIZE_OPTIONS = [10, 20, 50];
-const SEARCH_DELAY_MS = 300;
 const NO_LOGS: AuditLog[] = [];
 const getRowHeight = (): 'auto' => 'auto';
 
@@ -42,13 +38,7 @@ interface HistoryPageProps {
 
 const HistoryPage = ({ isSystemWide = false }: HistoryPageProps) => {
   const { user } = useAuth();
-  const [pagination, setPagination] = useState<GridPaginationModel>({ page: 0, pageSize: 20 });
-  const [type, setType] = useState<TypeFilter>('all');
-  const [date, setDate] = useState<Date | null>(null);
-  const [searchText, setSearchText] = useState('');
-  const keyword = useDebouncedValue(searchText.trim(), SEARCH_DELAY_MS);
-  const [actorText, setActorText] = useState('');
-  const actor = useDebouncedValue(actorText.trim(), SEARCH_DELAY_MS);
+  const filters = useHistoryFilters();
   const [detail, setDetail] = useState<{ log: AuditLog; open: boolean } | null>(null);
   const columns = useMemo(
     () => getHistoryColumns((log) => setDetail({ log, open: true }), isSystemWide),
@@ -57,48 +47,13 @@ const HistoryPage = ({ isSystemWide = false }: HistoryPageProps) => {
 
   const { data, isLoading, isPlaceholderData, isError, refetch } = useAuditLogs({
     userName: isSystemWide ? null : (user?.username ?? ''),
-    skip: pagination.page * pagination.pageSize,
-    take: pagination.pageSize,
-    type: type === 'all' ? undefined : type,
-    date: date ? toApiDate(date) : undefined,
-    q: keyword || undefined,
-    actor: actor || undefined,
+    ...filters.query,
   });
   const total = data?.total ?? 0;
-  const isFiltered = type !== 'all' || date !== null || searchText !== '' || actorText !== '';
-
-  const showFirstPage = () => setPagination((current) => ({ ...current, page: 0 }));
 
   const openDetailById = (id: GridRowId) => {
     const log = data?.data.find((item) => item.id === id);
     if (log) setDetail({ log, open: true });
-  };
-
-  const changeType = (next: TypeFilter) => {
-    setType(next);
-    showFirstPage();
-  };
-
-  const changeDate = (next: Date | null) => {
-    setDate(next);
-    showFirstPage();
-  };
-
-  const changeSearch = (next: string) => {
-    setSearchText(next);
-    showFirstPage();
-  };
-
-  const changeActor = (next: string) => {
-    setActorText(next);
-    showFirstPage();
-  };
-
-  const resetFilters = () => {
-    setActorText('');
-    setSearchText('');
-    setType('all');
-    changeDate(null);
   };
 
   return (
@@ -113,31 +68,31 @@ const HistoryPage = ({ isSystemWide = false }: HistoryPageProps) => {
         />
       </Grid>
       <Grid size={12}>
-        <ListFilterBar id='history-filter-bar' onReset={isFiltered ? resetFilters : undefined}>
+        <ListFilterBar id='history-filter-bar' onReset={filters.isFiltered ? filters.reset : undefined}>
           <SegmentedFilter
             id='history-type-filter'
             label='ประเภทกิจกรรม'
             options={TYPE_OPTIONS}
-            value={type}
-            onChange={changeType}
+            value={filters.type}
+            onChange={filters.changeType}
           />
           {isSystemWide && (
             <ListSearchField
               id='history-actor-input'
               label='ค้นหาผู้ใช้'
               placeholder='ชื่อหรือชื่อผู้ใช้ที่ทำ'
-              value={actorText}
-              onChange={changeActor}
+              value={filters.actorText}
+              onChange={filters.changeActor}
             />
           )}
           <ListSearchField
             id='history-search-input'
             label='ค้นหาประวัติ'
             placeholder='ชื่อหรือรหัสที่ถูกแก้'
-            value={searchText}
-            onChange={changeSearch}
+            value={filters.searchText}
+            onChange={filters.changeSearch}
           />
-          <ReportDatePicker label='วันที่' value={date} onChange={changeDate} />
+          <ReportDatePicker label='วันที่' value={filters.date} onChange={filters.changeDate} />
         </ListFilterBar>
         {isError ? (
           <Alert
@@ -159,8 +114,8 @@ const HistoryPage = ({ isSystemWide = false }: HistoryPageProps) => {
             getRowHeight={getRowHeight}
             paginationMode='server'
             rowCount={total}
-            paginationModel={pagination}
-            onPaginationModelChange={setPagination}
+            paginationModel={filters.pagination}
+            onPaginationModelChange={filters.setPagination}
             pageSizeOptions={PAGE_SIZE_OPTIONS}
             card={{
               title: 'action',

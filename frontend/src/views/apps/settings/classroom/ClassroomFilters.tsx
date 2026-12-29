@@ -21,9 +21,9 @@ const ClassroomFilters = ({ filters, departments, programs, levels, onChange }: 
     programs.filter((program) => !program.departmentId || matchesFacet(departmentIds, program.departmentId));
 
   const changeDepartments = (departmentIds: string[]) => {
-    const availableIds = getAvailablePrograms(departmentIds).map(({ id }) => id);
+    const availableIds = new Set(getAvailablePrograms(departmentIds).map(({ id }) => id));
     // สาขาที่ไม่อยู่ในแผนกที่เหลือต้องหลุดจากตัวกรองด้วย ไม่งั้นตารางจะว่างโดยไม่รู้สาเหตุ
-    onChange({ departmentIds, programIds: filters.programIds.filter((id) => availableIds.includes(id)) });
+    onChange({ departmentIds, programIds: filters.programIds.filter((id) => availableIds.has(id)) });
   };
 
   return (

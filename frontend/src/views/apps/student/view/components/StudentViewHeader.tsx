@@ -3,14 +3,13 @@
 import Link from 'next/link';
 import Button from '@mui/material/Button';
 
-import { useSearchParams } from 'next/navigation';
 import { Avatar, Box, Card, Skeleton, Stack, Typography } from '@mui/material';
 import { ArrowLeft } from 'lucide-react';
 import StatusBadge from '@/@core/components/dashboard/StatusBadge';
-import { studentReturnPath } from '@/utils/student-profile-navigation';
 import { AlertCircle, HandHeart, PencilLine, Trophy } from '@/@core/components/icon/lucide';
 import { getInitials } from '@/@core/utils/get-initials';
 import type { StudentData, StudentTrophyOverview } from '@/types/apps/studentTypes';
+import { useStudentReturnPath } from '../useStudentReturnPath';
 import { getClassroomLabel, getStudentFullName, getStudentStatusInfo } from '../utils/studentViewFormat';
 
 interface StudentViewHeaderProps {
@@ -37,7 +36,7 @@ const StudentViewHeader = ({
   const goodScore = trophyOverview?.goodScore;
   const badScore = trophyOverview?.badScore;
 
-  const backPath = studentReturnPath(useSearchParams()?.get('returnTo'));
+  const backPath = useStudentReturnPath();
   const room = getClassroomLabel(student);
   const program = student.program?.name;
   const stats = [

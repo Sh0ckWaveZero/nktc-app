@@ -17,8 +17,7 @@ import {
 import { useId } from 'react';
 import { ChevronLeft, ChevronRight } from '@/@core/components/icon/lucide';
 import { TYPE_SCALE } from '@/@core/theme/tokens';
-
-export const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50];
+import { DEFAULT_PAGE_SIZE_OPTIONS } from './page-size-options';
 
 interface TablePagerProps {
   page: number;
