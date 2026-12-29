@@ -3,6 +3,39 @@ import { authConfig } from '@/configs/auth';
 import httpClient from '@/@core/utils/http';
 import { queryKeys } from '@/libs/react-query/queryKeys';
 
+export interface TeacherLoginDay {
+  /** YYYY-MM-DD ตามเวลาไทย */
+  date: string;
+  /** เวลาที่ลงชื่อเข้าใช้สำเร็จ เรียงจากเช้าไปเย็น */
+  logins: string[];
+  /** รายการที่ทำ เช่น เช็คชื่อหรือแก้ข้อมูล ไม่รวมการลงชื่อเข้าใช้ */
+  actionCount: number;
+  failedCount: number;
+}
+
+export interface TeacherLoginHistory {
+  from: string;
+  to: string;
+  /** ปี ค.ศ. ที่เลือกดูได้ ใหม่ไปเก่า */
+  years: number[];
+  /** เฉพาะวันที่มีบันทึก */
+  days: TeacherLoginDay[];
+}
+
+/** ไม่ส่งปีคือ 365 วันล่าสุด */
+export const useTeacherLoginHistory = (teacherId: string, year?: number) =>
+  useQuery({
+    queryKey: queryKeys.teachers.logins(teacherId, year),
+    queryFn: async () =>
+      (
+        await httpClient.get<TeacherLoginHistory>(`${authConfig.teacherEndpoint}/${teacherId}/logins`, {
+          params: { year },
+        })
+      ).data,
+    // The year on screen stays until the next one is loaded
+    placeholderData: keepPreviousData,
+  });
+
 interface TeacherQuery {
   q?: string;
   search?: string;

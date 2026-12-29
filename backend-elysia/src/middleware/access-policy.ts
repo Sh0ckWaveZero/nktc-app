@@ -206,6 +206,7 @@ export const ACCESS_POLICY: Record<string, Rule> = {
 	"DELETE /teachers/:id": "teachers.delete",
 	"PUT /teachers/:id/profile": orOwn("teachers.update", ownTeacherProfile),
 	"PUT /teachers/:id/classrooms": "teachers.update",
+	"GET /teachers/:id/logins": "history.read",
 	"GET /teachers/:id/students": usesSchoolData,
 	"GET /teachers/:id/classrooms-and-students": usesSchoolData,
 

@@ -10,7 +10,8 @@ import { PAGE_SIZE_OPTIONS } from '@/views/apps/teacher/list/constants';
 import type { useTeacherList } from '@/views/apps/teacher/list/hooks/useTeacherList';
 import { getColumns } from '@/views/apps/teacher/list/utils/getColumns';
 import { preloadAddClassroomDrawer, preloadRowDialogs } from '@/views/apps/teacher/list/utils/lazyDialogs';
-import type { Teacher } from '@/views/apps/teacher/list/utils/teacherUtils';
+import { getFullName, type Teacher } from '@/views/apps/teacher/list/utils/teacherUtils';
+import { useTeacherLoginDialog } from '@/components/teacher-logins/use-teacher-login-dialog';
 
 interface TeacherGridProps {
   list: ReturnType<typeof useTeacherList>;
@@ -20,6 +21,7 @@ interface TeacherGridProps {
 
 const TeacherGrid = ({ list, onResetMfa, onResetPasskey }: TeacherGridProps) => {
   const mayUpdate = useMay('teachers.update');
+  const { openLogins, loginDialog } = useTeacherLoginDialog();
   const { handleEdit, handleDelete, handleChangePassword, handleAddClassroom } = list;
 
   const columns = useMemo(
@@ -32,9 +34,22 @@ const TeacherGrid = ({ list, onResetMfa, onResetPasskey }: TeacherGridProps) => 
         handleResetPasskey: onResetPasskey,
         onAddClassroom: mayUpdate ? handleAddClassroom : undefined,
         onAddClassroomIntent: preloadAddClassroomDrawer,
+        onShowLogins:
+          openLogins &&
+          ((teacher) =>
+            openLogins({ id: teacher.id, name: getFullName(teacher), department: teacher.department?.name })),
         onRowMenuOpen: preloadRowDialogs,
       }),
-    [handleEdit, handleDelete, handleChangePassword, mayUpdate, onResetMfa, onResetPasskey, handleAddClassroom],
+    [
+      handleEdit,
+      handleDelete,
+      handleChangePassword,
+      mayUpdate,
+      onResetMfa,
+      onResetPasskey,
+      handleAddClassroom,
+      openLogins,
+    ],
   );
 
   return (
@@ -54,6 +69,7 @@ const TeacherGrid = ({ list, onResetMfa, onResetPasskey }: TeacherGridProps) => 
         localeText={{ ...THAI_GRID_PAGINATION, noRowsLabel: 'ไม่มีข้อมูล' }}
         card={{ subtitle: ['role'] }}
       />
+      {loginDialog}
     </Box>
   );
 };

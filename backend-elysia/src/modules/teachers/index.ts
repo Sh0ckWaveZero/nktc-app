@@ -149,6 +149,18 @@ export const teachers = new Elysia({ prefix: "/teachers" })
           },
         )
         .get(
+          "/:id/logins",
+          async ({ params: { id }, query: { year } }) => {
+            return TeacherService.getLoginHistory(id, year);
+          },
+          {
+            query: TeacherModel.loginHistoryQuery,
+            detail: {
+              summary: "Get a teacher's logins and recorded actions per day, for one year or the last 365 days",
+            },
+          },
+        )
+        .get(
           "/:id/students",
           async ({ params: { id } }) => {
             return TeacherService.getStudents(id);

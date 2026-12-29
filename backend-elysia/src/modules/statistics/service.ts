@@ -314,7 +314,7 @@ export abstract class StatisticsService {
 				);
 				const lastName = normalizeNullableLabel(teacher.user?.account?.lastName);
 				const teacherName =
-					[title, firstName, lastName].filter(Boolean).join("") ||
+					[[title, firstName].filter(Boolean).join(""), lastName].filter(Boolean).join(" ") ||
 					teacher.user?.username ||
 					teacher.teacherId ||
 					"-";

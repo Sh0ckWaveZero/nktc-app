@@ -3,7 +3,7 @@ import { prisma } from "@/libs/prisma";
 import { teacherInclude, type TeacherModel } from "./model";
 import { userMinimalSelect } from "@/libs/prisma/userSelectExclude";
 import { hash } from "bcryptjs";
-import { BadRequestError, ConflictError } from "@/libs/errors";
+import { BadRequestError, ConflictError, NotFoundError } from "@/libs/errors";
 import { Role } from "../../../generated/client";
 import { createLogger } from "@/infrastructure/logging";
 import * as XLSX from "xlsx";
@@ -38,6 +38,9 @@ const loginsSinceReset = (usernames: string[], lastReset?: Date) => ({
   action: { equals: "Login", mode: "insensitive" as const },
   ...(lastReset && { createdAt: { gt: lastReset } }),
 });
+
+const LOGIN_HISTORY_DAYS = 365;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const buildLoginCountByUsername = (
   auditLogs: Array<{ createdAt: Date; createdBy: string | null }>,
@@ -452,6 +455,64 @@ export abstract class TeacherService {
       added: classrooms?.length || 0,
     });
     return updated ? stripSensitive(updated) : null;
+  }
+
+  /** การใช้งานรายวันตามเวลาไทย ทั้งลงชื่อเข้าใช้และรายการที่ทำ ไม่ขึ้นกับการรีเซ็ตจำนวนวัน */
+  static async getLoginHistory(id: string, year?: number, now = new Date()) {
+    const teacher = await prisma.teacher.findUnique({
+      where: { id },
+      select: { user: { select: { id: true, username: true } } },
+    });
+    if (!teacher) throw new NotFoundError("Teacher not found");
+
+    const today = bangkokDateFormatter.format(now);
+    const currentYear = Number(today.slice(0, 4));
+    if (year !== undefined && year > currentYear) throw new BadRequestError("Year is in the future");
+    const from = year
+      ? `${year}-01-01`
+      : bangkokDateFormatter.format(new Date(now.getTime() - (LOGIN_HISTORY_DAYS - 1) * DAY_MS));
+    const to = year && year < currentYear ? `${year}-12-31` : today;
+
+    const user = teacher.user;
+    // รายการเก่าบางส่วนเก็บ id แทนชื่อผู้ใช้
+    const createdBy = { in: user ? [user.username, user.id] : [] };
+    const firstLog = user
+      ? await prisma.auditLog.findFirst({
+          where: { createdBy },
+          orderBy: { createdAt: "asc" },
+          select: { createdAt: true },
+        })
+      : null;
+    const firstYear = firstLog ? Number(bangkokDateFormatter.format(firstLog.createdAt).slice(0, 4)) : currentYear;
+    const years = Array.from({ length: currentYear - firstYear + 1 }, (_, index) => currentYear - index);
+
+    const logs = user
+      ? await prisma.auditLog.findMany({
+          where: {
+            createdBy,
+            createdAt: {
+              gte: new Date(`${from}T00:00:00+07:00`),
+              lt: new Date(Date.parse(`${to}T00:00:00+07:00`) + DAY_MS),
+            },
+          },
+          orderBy: { createdAt: "asc" },
+          select: { action: true, createdAt: true },
+        })
+      : [];
+
+    const days = new Map<string, { date: string; logins: string[]; actionCount: number; failedCount: number }>();
+    for (const { action, createdAt } of logs) {
+      const type = action?.toLowerCase();
+      if (type === "logout") continue;
+      const date = bangkokDateFormatter.format(createdAt);
+      const day = days.get(date) ?? { date, logins: [], actionCount: 0, failedCount: 0 };
+      if (type === "login") day.logins.push(createdAt.toISOString());
+      else if (type === "loginfailed") day.failedCount += 1;
+      else day.actionCount += 1;
+      days.set(date, day);
+    }
+
+    return { from, to, years, days: [...days.values()] };
   }
 
   static async getStudents(teacherId: string) {

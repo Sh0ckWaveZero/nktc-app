@@ -14,6 +14,7 @@ import {
   getFullName,
   getTeacherDisplayData,
 } from './teacherUtils';
+import TeacherLoginLink from '@/components/teacher-logins/teacher-login-link';
 import TeacherRowActions from '../components/TeacherRowActions';
 import { BriefcasePlusOutline } from '@/@core/components/icon/lucide';
 
@@ -34,6 +35,8 @@ interface GetColumnsParams {
   /** Left out when the user may not change advisers */
   onAddClassroom?: (teacher: Teacher) => void;
   onAddClassroomIntent?: () => void;
+  /** Left out when the user may not see the history of others */
+  onShowLogins?: (teacher: Teacher) => void;
   onRowMenuOpen?: () => void;
 }
 
@@ -45,6 +48,7 @@ export const getColumns = ({
   handleResetPasskey,
   onAddClassroom,
   onAddClassroomIntent,
+  onShowLogins,
   onRowMenuOpen,
 }: GetColumnsParams): GridColDef<Teacher>[] => [
   {
@@ -189,8 +193,19 @@ export const getColumns = ({
     renderCell: (params: GridRenderCellParams<Teacher>) => {
       const loginCount = params.row.loginCountByUser?.length || 0;
       return (
-        <Typography variant='body2' noWrap sx={{ color: loginCount > 0 ? 'text.primary' : 'text.secondary' }}>
-          {loginCount}
+        <Typography
+          component='div'
+          variant='body2'
+          noWrap
+          sx={{ color: loginCount > 0 ? 'text.primary' : 'text.secondary' }}
+        >
+          <TeacherLoginLink
+            id={`teacher-logins-${params.row.id}`}
+            label={`${loginCount} วัน ดูประวัติการใช้งานของ${getFullName(params.row)}`}
+            onClick={onShowLogins && (() => onShowLogins(params.row))}
+          >
+            {loginCount}
+          </TeacherLoginLink>
         </Typography>
       );
     },

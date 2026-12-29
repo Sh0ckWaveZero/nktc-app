@@ -88,6 +88,7 @@ export const teacherKeys = {
   details: () => [...teacherKeys.all, 'detail'] as const,
   detail: (id: string) => [...teacherKeys.details(), id] as const,
   classrooms: (id: string) => [...teacherKeys.detail(id), 'classrooms'] as const,
+  logins: (id: string, year?: number) => [...teacherKeys.detail(id), 'logins', year] as const,
   students: (id: string) => [...teacherKeys.detail(id), 'students'] as const,
 };
 

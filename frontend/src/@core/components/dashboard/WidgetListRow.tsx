@@ -14,6 +14,8 @@ interface WidgetListRowProps {
   badge?: ReactNode;
   trailing?: ReactNode;
   href?: string;
+  /** เปิดรายละเอียดของแถวในหน้าเดิม */
+  onClick?: () => void;
 }
 
 const ROW_SX = {
@@ -28,7 +30,7 @@ const ROW_SX = {
   },
 } as const;
 
-const WidgetListRow = ({ id, leading, primary, secondary, badge, trailing, href }: WidgetListRowProps) => {
+const WidgetListRow = ({ id, leading, primary, secondary, badge, trailing, href, onClick }: WidgetListRowProps) => {
   const content = (
     <>
       {leading}
@@ -43,11 +45,7 @@ const WidgetListRow = ({ id, leading, primary, secondary, badge, trailing, href 
         )}
       </Stack>
       {badge}
-      {trailing && (
-        <Box sx={{ flexShrink: 0, textAlign: 'right' }}>
-          {trailing}
-        </Box>
-      )}
+      {trailing && <Box sx={{ flexShrink: 0, textAlign: 'right' }}>{trailing}</Box>}
     </>
   );
 
@@ -55,6 +53,16 @@ const WidgetListRow = ({ id, leading, primary, secondary, badge, trailing, href 
     return (
       <ListItem disablePadding>
         <ListItemButton id={id} component={NextLink} href={href} sx={ROW_SX}>
+          {content}
+        </ListItemButton>
+      </ListItem>
+    );
+  }
+
+  if (onClick) {
+    return (
+      <ListItem disablePadding>
+        <ListItemButton id={id} aria-haspopup='dialog' onClick={onClick} sx={ROW_SX}>
           {content}
         </ListItemButton>
       </ListItem>
