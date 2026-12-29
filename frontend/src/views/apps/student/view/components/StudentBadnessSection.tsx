@@ -44,12 +44,7 @@ const StudentBadnessSection = ({ records, isLoading, isError, user, onDeleted }:
   }
 
   return (
-    <DetailSection
-      id='student-badness-section'
-      icon={<AlertOutline />}
-      title='บันทึกความประพฤติ'
-      description='ประวัติความประพฤติที่ครูบันทึกให้นักเรียน'
-    >
+    <DetailSection id='student-badness-section' icon={<AlertOutline />} title='บันทึกความประพฤติ'>
       {body}
     </DetailSection>
   );

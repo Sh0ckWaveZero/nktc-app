@@ -8,6 +8,7 @@ export interface StudentStatusInfo {
 }
 
 const STATUS_INFO: Record<string, StudentStatusInfo> = {
+  normal: { label: 'กำลังศึกษา', chipColor: 'success' },
   active: { label: 'กำลังศึกษา', chipColor: 'success' },
   inactive: { label: 'ไม่ได้ศึกษา', chipColor: 'error' },
   graduated: { label: 'สำเร็จการศึกษา', chipColor: 'info' },
@@ -45,8 +46,11 @@ export const getStudentFullName = (student: StudentData): string => {
 };
 
 /** ชื่อห้องเรียนย่อ เช่น ปวช.1/1 */
-export const getClassroomLabel = (student: StudentData): string =>
-  `${student.classroom?.level?.levelName ?? ''} ${student.classroom?.name ?? ''}`.trim();
+export const getClassroomLabel = (student: StudentData): string => {
+  const level = student.classroom?.level?.levelName?.trim() ?? '';
+  const room = student.classroom?.name?.trim() ?? '';
+  return room.startsWith(level) ? room : `${level} ${room}`.trim();
+};
 
 /** วันเกิดรูปแบบไทย พ.ศ. ค่าที่ไม่ใช่วันที่แสดงเป็นยัติภังค์ */
 export const formatBirthDateThai = (value: string | null | undefined): string => {

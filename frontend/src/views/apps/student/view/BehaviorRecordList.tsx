@@ -58,7 +58,7 @@ const formatRecordDate = (value?: string | null) => {
   const date = value ? new Date(value) : null;
 
   return date && !Number.isNaN(date.getTime())
-    ? `${dateFormatter.format(date)} · ${timeFormatter.format(date)} น.`
+    ? `${dateFormatter.format(date)} เวลา ${timeFormatter.format(date)} น.`
     : 'ไม่ระบุวันที่';
 };
 

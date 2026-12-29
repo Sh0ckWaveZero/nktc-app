@@ -91,6 +91,6 @@ describe('TimelineBadness', () => {
     expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('แต่งกายผิดระเบียบ');
     expect(screen.getByText('นายตัวอย่าง ทดสอบ')).toBeInTheDocument();
     expect(screen.getByText('2 ครั้ง รวม 10 คะแนน')).toBeInTheDocument();
-    expect(screen.getByText(/ · 16:00 น\.$/, { selector: 'li:first-of-type p' })).toBeInTheDocument();
+    expect(screen.getByText(/ เวลา 16:00 น\.$/, { selector: 'li:first-of-type p' })).toBeInTheDocument();
   });
 });

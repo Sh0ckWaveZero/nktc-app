@@ -2,6 +2,8 @@
 
 import { useContext } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { studentReturnPath } from '@/utils/student-profile-navigation';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
@@ -41,12 +43,7 @@ const StudentViewSkeleton = () => (
         <CardContent sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 3, rowGap: 2 }}>
           <Skeleton variant='rounded' sx={{ width: { xs: 56, sm: 72 }, height: { xs: 56, sm: 72 } }} />
           <Box sx={{ flex: '1 1 0', minWidth: 0 }}>
-            <Typography
-              component='h1'
-              variant='h6'
-              aria-label='กำลังโหลดข้อมูลนักเรียน'
-              sx={{ lineHeight: 1.35 }}
-            >
+            <Typography component='h1' variant='h6' aria-label='กำลังโหลดข้อมูลนักเรียน' sx={{ lineHeight: 1.35 }}>
               <Skeleton variant='text' width='40%' sx={{ mb: 1 }} />
             </Typography>
             <Skeleton variant='text' width='60%' />
@@ -70,30 +67,33 @@ const StudentViewSkeleton = () => (
 );
 
 /** หน้าเมื่อโหลดข้อมูลนักเรียนไม่สำเร็จ */
-const StudentViewError = () => (
-  <Grid container spacing={{ xs: 4, md: 6 }}>
-    <Grid size={12}>
-      <PageHeader
-        id='student-view-error-header'
-        icon={<AccountOutline />}
-        title='ข้อมูลนักเรียน'
-        breadcrumb={[{ label: 'รายชื่อนักเรียน', href: '/apps/student/list' }, { label: 'ไม่พบข้อมูล' }]}
-      />
+const StudentViewError = () => {
+  const backPath = studentReturnPath(useSearchParams()?.get('returnTo'));
+  return (
+    <Grid container spacing={{ xs: 4, md: 6 }}>
+      <Grid size={12}>
+        <PageHeader
+          id='student-view-error-header'
+          icon={<AccountOutline />}
+          title='ข้อมูลนักเรียน'
+          breadcrumb={[{ label: 'รายชื่อนักเรียน', href: '/apps/student/list' }, { label: 'ไม่พบข้อมูล' }]}
+        />
+      </Grid>
+      <Grid size={12}>
+        <Card>
+          <CardContent>
+            <Typography variant='body1' sx={{ mb: 3 }}>
+              ไม่พบข้อมูลนักเรียน
+            </Typography>
+            <Button id='student-view-back-button' component={Link} replace href={backPath} variant='outlined'>
+              {backPath === '/apps/student/list' ? 'กลับไปรายชื่อนักเรียน' : 'ย้อนกลับ'}
+            </Button>
+          </CardContent>
+        </Card>
+      </Grid>
     </Grid>
-    <Grid size={12}>
-      <Card>
-        <CardContent>
-          <Typography variant='body1' sx={{ mb: 3 }}>
-            ไม่พบข้อมูลนักเรียน
-          </Typography>
-          <Button id='student-view-back-button' component={Link} href='/apps/student/list' variant='outlined'>
-            กลับไปรายชื่อนักเรียน
-          </Button>
-        </CardContent>
-      </Card>
-    </Grid>
-  </Grid>
-);
+  );
+};
 
 /** หน้าดูข้อมูลนักเรียนรายคน ประกอบส่วนหัว การ์ดรายส่วน และเมนูนำทางส่วน */
 const StudentViewPage = ({ id }: StudentViewPageProps) => {
@@ -104,12 +104,16 @@ const StudentViewPage = ({ id }: StudentViewPageProps) => {
   const { data: advisorsData = [] } = useStudentClassroomTeachers(student?.classroom?.classroomId ?? '');
   const avatarUrl = student?.user?.account?.avatar ?? '';
   const { image, isLoading: isImageLoading } = useImageQuery(avatarUrl);
-  const { data: goodnessData, isLoading: isGoodnessLoading, isError: isGoodnessError } = useStudentGoodnessRecords(
-    id,
-    0,
-    30,
-  );
-  const { data: badnessData, isLoading: isBadnessLoading, isError: isBadnessError } = useStudentBadnessRecords(id, 0, 30);
+  const {
+    data: goodnessData,
+    isLoading: isGoodnessLoading,
+    isError: isGoodnessError,
+  } = useStudentGoodnessRecords(id, 0, 30);
+  const {
+    data: badnessData,
+    isLoading: isBadnessLoading,
+    isError: isBadnessError,
+  } = useStudentBadnessRecords(id, 0, 30);
   const { mutate: deleteGoodness } = useDeleteGoodnessRecord();
   const { mutate: deleteBadness } = useDeleteBadnessRecord();
 
@@ -123,7 +127,9 @@ const StudentViewPage = ({ id }: StudentViewPageProps) => {
   const goodnessRecords = toRecordList<StudentGoodnessRecord>(goodnessData);
   const badnessRecords = toRecordList<StudentBadnessRecord>(badnessData);
   const isEligibleForCertificate =
-    trophyOverview !== undefined && trophyOverview.totalTrophy > 0 && trophyOverview.goodScore > trophyOverview.badScore;
+    trophyOverview !== undefined &&
+    trophyOverview.totalTrophy > 0 &&
+    trophyOverview.goodScore > trophyOverview.badScore;
   const canEdit = ability.can('update', 'student-edit-page');
   const navGroups: DetailNavGroup[] = [
     {
@@ -166,22 +172,30 @@ const StudentViewPage = ({ id }: StudentViewPageProps) => {
       </Grid>
       <Grid size={12}>
         <DetailLayout id='student-view-sections' ariaLabel='ส่วนของหน้าข้อมูลนักเรียน' groups={navGroups}>
-          <StudentPersonalSection student={student} />
-          <StudentEducationSection student={student} advisors={advisorsData} />
-          <StudentGoodnessSection
-            records={goodnessRecords}
-            isLoading={isGoodnessLoading}
-            isError={isGoodnessError}
-            user={authUser}
-            onDeleted={deleteGoodness}
-          />
-          <StudentBadnessSection
-            records={badnessRecords}
-            isLoading={isBadnessLoading}
-            isError={isBadnessError}
-            user={authUser}
-            onDeleted={deleteBadness}
-          />
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'repeat(2,minmax(0,1fr))' },
+              gap: 4,
+            }}
+          >
+            <StudentPersonalSection student={student} />
+            <StudentEducationSection student={student} advisors={advisorsData} />
+            <StudentGoodnessSection
+              records={goodnessRecords}
+              isLoading={isGoodnessLoading}
+              isError={isGoodnessError}
+              user={authUser}
+              onDeleted={deleteGoodness}
+            />
+            <StudentBadnessSection
+              records={badnessRecords}
+              isLoading={isBadnessLoading}
+              isError={isBadnessError}
+              user={authUser}
+              onDeleted={deleteBadness}
+            />
+          </Box>
           {isEligibleForCertificate ? (
             <StudentCertificateSection account={student.user.account} trophyOverview={trophyOverview} />
           ) : null}

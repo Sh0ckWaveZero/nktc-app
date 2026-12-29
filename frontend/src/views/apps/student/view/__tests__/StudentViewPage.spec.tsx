@@ -217,14 +217,14 @@ describe('StudentViewPage', () => {
     vi.mocked(useAuth).mockReturnValue({ user: { role: 'Admin' } } as unknown as ReturnType<typeof useAuth>);
   });
 
-  it('renders one h1 with the student name, breadcrumb, status chip, edit link, ordered regions, nav links and stats', () => {
+  it('renders one h1 with the student name, back link, status chip, edit link, ordered regions, nav links and stats', () => {
     renderPage(true);
 
     const headings = screen.getAllByRole('heading', { level: 1 });
     expect(headings).toHaveLength(1);
     expect(headings[0]).toHaveTextContent('นายสมชาย ใจดี');
-    expect(screen.getByRole('link', { name: 'รายชื่อนักเรียน' })).toHaveAttribute('href', '/apps/student/list');
-    expect(screen.getAllByText('กำลังศึกษา')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: 'ย้อนกลับ' })).toHaveAttribute('href', '/apps/student/list');
+    expect(screen.getAllByText('กำลังศึกษา')).toHaveLength(1);
     expect(document.getElementById('student-status-chip')).not.toBeNull();
     expect(screen.getByRole('link', { name: 'แก้ไขข้อมูล' })).toHaveAttribute('href', '/apps/student/edit/s1');
 

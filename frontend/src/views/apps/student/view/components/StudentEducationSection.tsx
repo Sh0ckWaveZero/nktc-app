@@ -22,12 +22,7 @@ const StudentEducationSection = ({ student, advisors }: StudentEducationSectionP
   ];
 
   return (
-    <DetailSection
-      id='student-education-section'
-      icon={<School />}
-      title='ข้อมูลการศึกษา'
-      description='ระดับชั้น สาขาวิชา และครูที่ปรึกษา'
-    >
+    <DetailSection id='student-education-section' icon={<School />} title='ข้อมูลการศึกษา'>
       <DetailFields items={fields} />
     </DetailSection>
   );

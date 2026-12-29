@@ -44,12 +44,7 @@ const StudentGoodnessSection = ({ records, isLoading, isError, user, onDeleted }
   }
 
   return (
-    <DetailSection
-      id='student-goodness-section'
-      icon={<HeartHandshake />}
-      title='บันทึกความดี'
-      description='ประวัติความดีที่ครูบันทึกให้นักเรียน'
-    >
+    <DetailSection id='student-goodness-section' icon={<HeartHandshake />} title='บันทึกความดี'>
       {body}
     </DetailSection>
   );
