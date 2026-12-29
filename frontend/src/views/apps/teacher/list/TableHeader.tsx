@@ -1,7 +1,9 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
+import Stack from '@mui/material/Stack';
 import { visuallyHidden } from '@mui/utils';
 import {
   CalendarRefreshOutline,
@@ -28,6 +30,7 @@ interface TableHeaderProps {
   showResetLoginDays: boolean;
   canExport: boolean;
   canResetLoginDays: boolean;
+  primaryAction?: ReactNode;
 }
 
 // MenuItemBody ของ RowActionMenuItem เป็น flex row ที่ไม่มี gap ไอคอนจึงต้องมี margin ขวาเอง
@@ -65,6 +68,7 @@ const TableHeader = ({
   showResetLoginDays,
   canExport,
   canResetLoginDays,
+  primaryAction,
 }: TableHeaderProps) => {
   const busy = isDownloadingTemplate || isResettingLoginDays || isExporting || isImporting;
 
@@ -85,48 +89,60 @@ const TableHeader = ({
       <ListFilterBar
         id='teacher-list-toolbar-row'
         tools={
-          <ListToolsMenu id='teacher-tools-menu-button'>
-            <RowActionMenuItem
-              permission='teachers.create'
-              id='download-teacher-template-button'
-              enabled={!busy}
-              disabledReason={OTHER_TOOL_BUSY_REASON}
-              icon={<FileDownloadOutline fontSize='small' sx={TOOL_ICON_SX} />}
-              label='ดาวน์โหลดแบบฟอร์ม'
-              onSelect={onDownloadTemplate}
-            />
-            <RowActionMenuItem
-              permission='teachers.create'
-              id='import-teacher-button'
-              enabled={!busy}
-              disabledReason={OTHER_TOOL_BUSY_REASON}
-              icon={<FileImportOutline fontSize='small' sx={TOOL_ICON_SX} />}
-              label='นำเข้าข้อมูลครู (.xlsx)'
-              onSelect={onImportClick}
-            />
-            <RowActionMenuItem
-              id='export-teacher-button'
-              enabled={!busy && canExport}
-              disabledReason={exportDisabledReason}
-              icon={<DatabaseExportOutline fontSize='small' sx={TOOL_ICON_SX} />}
-              label='ส่งออกข้อมูลครู (.xlsx)'
-              onSelect={onExport}
-            />
-            {showResetLoginDays && (
-              <>
-                {/* เส้นแบ่งต้องเป็น li ที่ไม่มีบทบาท ไม่งั้น ul[role="menu"] จะมี hr เป็นลูก ธีมให้ margin 16px จึงลดเหลือ 4px ให้พอดีเมนู */}
-                <Divider component='li' role='presentation' sx={{ my: 1 }} />
-                <RowActionMenuItem
-                  id='reset-teacher-login-days-button'
-                  enabled={!busy && canResetLoginDays}
-                  disabledReason={resetDisabledReason}
-                  icon={<CalendarRefreshOutline fontSize='small' sx={TOOL_ICON_SX} />}
-                  label='รีเซ็ตวันเข้าใช้งาน'
-                  onSelect={onResetLoginDays}
-                />
-              </>
-            )}
-          </ListToolsMenu>
+          <Stack
+            direction='row'
+            spacing={2}
+            sx={{
+              alignItems: 'center',
+              justifyContent: { xs: 'stretch', sm: 'flex-end' },
+              flexWrap: 'wrap',
+              '& > .MuiButton-root': { flex: { xs: '1 1 auto', sm: '0 0 auto' } },
+            }}
+          >
+            <ListToolsMenu id='teacher-tools-menu-button'>
+              <RowActionMenuItem
+                permission='teachers.create'
+                id='download-teacher-template-button'
+                enabled={!busy}
+                disabledReason={OTHER_TOOL_BUSY_REASON}
+                icon={<FileDownloadOutline fontSize='small' sx={TOOL_ICON_SX} />}
+                label='ดาวน์โหลดแบบฟอร์ม'
+                onSelect={onDownloadTemplate}
+              />
+              <RowActionMenuItem
+                permission='teachers.create'
+                id='import-teacher-button'
+                enabled={!busy}
+                disabledReason={OTHER_TOOL_BUSY_REASON}
+                icon={<FileImportOutline fontSize='small' sx={TOOL_ICON_SX} />}
+                label='นำเข้าข้อมูลครู (.xlsx)'
+                onSelect={onImportClick}
+              />
+              <RowActionMenuItem
+                id='export-teacher-button'
+                enabled={!busy && canExport}
+                disabledReason={exportDisabledReason}
+                icon={<DatabaseExportOutline fontSize='small' sx={TOOL_ICON_SX} />}
+                label='ส่งออกข้อมูลครู (.xlsx)'
+                onSelect={onExport}
+              />
+              {showResetLoginDays && (
+                <>
+                  {/* เส้นแบ่งต้องเป็น li ที่ไม่มีบทบาท ไม่งั้น ul[role="menu"] จะมี hr เป็นลูก ธีมให้ margin 16px จึงลดเหลือ 4px ให้พอดีเมนู */}
+                  <Divider component='li' role='presentation' sx={{ my: 1 }} />
+                  <RowActionMenuItem
+                    id='reset-teacher-login-days-button'
+                    enabled={!busy && canResetLoginDays}
+                    disabledReason={resetDisabledReason}
+                    icon={<CalendarRefreshOutline fontSize='small' sx={TOOL_ICON_SX} />}
+                    label='รีเซ็ตวันเข้าใช้งาน'
+                    onSelect={onResetLoginDays}
+                  />
+                </>
+              )}
+            </ListToolsMenu>
+            {primaryAction}
+          </Stack>
         }
       >
         <ListSearchField

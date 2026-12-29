@@ -1,7 +1,7 @@
 'use client';
 
 import { useMay } from '@/hooks/useMay';
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { Dialog, Button, DialogActions } from '@mui/material';
 import type { DataGridProps, GridPaginationModel, GridRowId } from '@mui/x-data-grid';
 import { useQueryClient } from '@tanstack/react-query';
@@ -26,7 +26,7 @@ import { getScoreSummaryColumns } from '../../components/score-summary-columns';
 import GoodnessLeaders from './components/GoodnessLeaders';
 import { getGoodnessFullName } from './goodness-summary.utils';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
-import { Trophy, DeleteOutline } from '@/@core/components/icon/lucide';
+import { DeleteOutline } from '@/@core/components/icon/lucide';
 import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -215,10 +215,8 @@ const GoodnessSummaryReportPage = () => {
       <React.Fragment>
         <Grid container spacing={{ xs: 4, md: 6 }}>
           <Grid size={12}>
-            <PageHeader
-              icon={<Trophy />}
-              color='success'
-              title='ลำดับคะแนนความดี'
+            <PageSummaryBar
+              screenReaderTitle='ลำดับคะแนนความดี'
               isLoading={isLeadersLoading}
               facts={[total > 0 && `นักเรียนที่มีบันทึกความดี ${total.toLocaleString('th-TH')} คน`]}
               actions={

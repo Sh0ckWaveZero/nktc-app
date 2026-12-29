@@ -6,12 +6,12 @@ import { Alert, Box, Button, Skeleton, Stack } from '@mui/material';
 
 import SegmentedControl from '@/@core/components/dashboard/SegmentedControl';
 import useFillHeight from '@/@core/components/data-grid/use-fill-height';
-import { ChartBar, FaFileExcel } from '@/@core/components/icon/lucide';
+import { FaFileExcel } from '@/@core/components/icon/lucide';
 import FacetFilter from '@/@core/components/list-page/FacetFilter';
 import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import { formatDateForAPI, formatThaiDate } from '@/@core/components/mui/date-picker-thai/utils';
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { useDepartments, usePrograms, useTermStatistics } from '@/hooks/queries';
 import type { TermStatisticsResponse } from '@/hooks/queries/useStatistics';
 import { formatCount, getErrorMessage } from '@/views/pages/home/admin-home.utils';
@@ -108,6 +108,46 @@ const StatisticsOverview = ({
   );
 };
 
+const getHeaderFacts = (
+  startDate: Date | null,
+  endDate: Date | null,
+  isRangeReversed: boolean,
+  scope?: TermStatisticsResponse['summary']['scope'],
+) => [
+  startDate && endDate && !isRangeReversed && `${formatThaiDate(startDate)} ถึง ${formatThaiDate(endDate)}`,
+  scope && `นักเรียน ${formatCount(scope.totalStudents)} คน`,
+  scope && `ครู ${formatCount(scope.totalTeachers)} คน`,
+];
+
+const StatisticsContent = ({
+  statistics,
+  view,
+  teacherStatus,
+  onStatusChange,
+  onShowInactive,
+}: {
+  statistics?: TermStatisticsResponse;
+  view: StatisticsView;
+  teacherStatus: TeacherStatusFilter;
+  onStatusChange: (status: TeacherStatusFilter) => void;
+  onShowInactive: () => void;
+}) => {
+  if (!statistics) return null;
+  if (view === 'overview') return <StatisticsOverview statistics={statistics} onShowInactive={onShowInactive} />;
+  if (view === 'teachers') {
+    return (
+      <Box id='term-statistics-teachers'>
+        <TeacherActivityTable
+          teachers={statistics.teacherUsageStats.teacherActivityDetails}
+          status={teacherStatus}
+          onStatusChange={onStatusChange}
+        />
+      </Box>
+    );
+  }
+  return <DailyBreakdownTable dailyData={statistics.dailyBreakdown} />;
+};
+
 const TermStatisticsPage = () => {
   const [today] = useState(() => new Date());
   const [preset, setPreset] = useState<PeriodPreset>('year');
@@ -171,15 +211,10 @@ const TermStatisticsPage = () => {
 
   return (
     <Stack id='term-statistics-page' sx={{ gap: { xs: 4, md: 6 } }}>
-      <PageHeader
+      <PageSummaryBar
         id='term-statistics-header'
-        title='สถิติการใช้งานระบบ'
-        icon={<ChartBar />}
-        facts={[
-          startDate && endDate && !isRangeReversed && `${formatThaiDate(startDate)} ถึง ${formatThaiDate(endDate)}`,
-          scope && `นักเรียน ${formatCount(scope.totalStudents)} คน`,
-          scope && `ครู ${formatCount(scope.totalTeachers)} คน`,
-        ]}
+        screenReaderTitle='สถิติการใช้งานระบบ'
+        facts={getHeaderFacts(startDate, endDate, isRangeReversed, scope)}
         actions={
           <Button
             id='term-statistics-export-button'
@@ -252,19 +287,13 @@ const TermStatisticsPage = () => {
       {error && <Alert severity='error'>{getErrorMessage(error, 'ไม่สามารถโหลดสถิติการใช้งานระบบได้')}</Alert>}
       {isLoading && <StatisticsSkeleton view={view} />}
 
-      {statistics && view === 'overview' && (
-        <StatisticsOverview statistics={statistics} onShowInactive={handleShowInactive} />
-      )}
-      {statistics && view === 'teachers' && (
-        <Box id='term-statistics-teachers'>
-          <TeacherActivityTable
-            teachers={statistics.teacherUsageStats.teacherActivityDetails}
-            status={teacherStatus}
-            onStatusChange={setTeacherStatus}
-          />
-        </Box>
-      )}
-      {statistics && view === 'daily' && <DailyBreakdownTable dailyData={statistics.dailyBreakdown} />}
+      <StatisticsContent
+        statistics={statistics}
+        view={view}
+        teacherStatus={teacherStatus}
+        onStatusChange={setTeacherStatus}
+        onShowInactive={handleShowInactive}
+      />
     </Stack>
   );
 };

@@ -1,6 +1,6 @@
 'use client';
 
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { useState } from 'react';
 import Grid from '@mui/material/Grid';
 import DialogAddCard from '@/views/apps/record-goodness/DialogAddCard';
@@ -8,7 +8,6 @@ import TableHeader from '@/views/apps/record-goodness/TableHeader';
 import IndividualRecordTable from '@/views/apps/record-goodness/components/IndividualRecordTable';
 import { useIndividualRecordSearch } from '@/views/apps/record-goodness/hooks/useIndividualRecordSearch';
 import type { IndividualRecordStudent } from '@/views/apps/record-goodness/types';
-import { Star } from '@/@core/components/icon/lucide';
 
 const RecordGoodnessIndividualPage = () => {
   const search = useIndividualRecordSearch();
@@ -16,10 +15,8 @@ const RecordGoodnessIndividualPage = () => {
 
   return (
     <>
+      <PageSummaryBar screenReaderTitle='บันทึกความดี' />
       <Grid container spacing={{ xs: 4, md: 6 }}>
-        <Grid size={12}>
-          <PageHeader icon={<Star />} color='success' title='บันทึกความดี' />
-        </Grid>
         <Grid size={12}>
           <TableHeader
             fullName={search.fullName}

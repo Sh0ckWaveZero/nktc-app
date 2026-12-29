@@ -1,7 +1,7 @@
 'use client';
 
 import StudentIdentity from '@/components/student-identity';
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import React, { useContext, useState } from 'react';
 import { Typography, Card, Grid } from '@mui/material';
 import Box from '@mui/material/Box';
@@ -18,7 +18,6 @@ import { toast } from 'react-toastify';
 import ReportLoadError from '@/views/apps/reports/components/ReportLoadError';
 import { sortStudentRecordsByStudentId } from '@/utils/student-sort';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
-import { ChartBar } from '@/@core/components/icon/lucide';
 
 interface CellType {
   row: any;
@@ -272,14 +271,16 @@ const ActivityCheckInSummaryReportPage = () => {
     ability?.can('read', 'summary-check-in-report-activity-page') && (
       <React.Fragment>
         <Grid container spacing={{ xs: 4, md: 6 }}>
-          <Grid size={12}>
-            <PageHeader
-              icon={<ChartBar />}
-              color='info'
-              title='รายงานสรุปการเช็คชื่อกิจกรรม'
-              facts={[classroomName?.name && `ชั้น ${classroomName.name}`]}
-            />
-          </Grid>
+          {classroomName?.name ? (
+            <Grid size={12}>
+              <PageSummaryBar
+                screenReaderTitle='รายงานสรุปการเช็คชื่อกิจกรรม'
+                facts={[`ชั้น ${classroomName.name}`]}
+              />
+            </Grid>
+          ) : (
+            <PageSummaryBar screenReaderTitle='รายงานสรุปการเช็คชื่อกิจกรรม' />
+          )}
           <Grid size={12}>
             <Box>
               <TableHeaderSummary

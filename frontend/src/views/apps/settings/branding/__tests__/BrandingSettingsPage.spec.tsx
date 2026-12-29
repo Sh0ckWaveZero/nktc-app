@@ -28,10 +28,10 @@ vi.mock('@/hooks/queries/useSystemSettings', async (importOriginal) => {
 });
 vi.mock('@/@core/utils/http', () => ({ default: { put: testState.httpPut } }));
 
-vi.mock('@/@core/components/page-header', () => ({
-  default: ({ title, actions }: { title: string; actions: React.ReactNode }) => (
+vi.mock('@/@core/components/page-header/page-summary-bar', () => ({
+  default: ({ screenReaderTitle, actions }: { screenReaderTitle?: string; actions: React.ReactNode }) => (
     <header>
-      <h1>{title}</h1>
+      {screenReaderTitle && <h1>{screenReaderTitle}</h1>}
       {actions}
     </header>
   ),

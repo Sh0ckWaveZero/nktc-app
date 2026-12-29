@@ -1,5 +1,4 @@
-import PageHeader from '@/@core/components/page-header';
-import { StarOutline } from '@/@core/components/icon/lucide';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 
 interface GoodnessReportHeaderProps {
   selectedClassroomName: string | null;
@@ -12,11 +11,9 @@ export const GoodnessReportHeader = ({
   selectedDate,
   totalItems,
 }: GoodnessReportHeaderProps) => (
-  <PageHeader
+  <PageSummaryBar
     id='goodness-report-header'
-    title='รายงานสรุปผลการบันทึกความดี'
-    icon={<StarOutline />}
-    color='success'
+    screenReaderTitle='รายงานสรุปผลการบันทึกความดี'
     facts={[
       selectedClassroomName && `ชั้น ${selectedClassroomName}`,
       `${totalItems} รายการ`,

@@ -1,6 +1,6 @@
 'use client';
 
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import { useQueryClient } from '@tanstack/react-query';
@@ -18,7 +18,6 @@ import SecurityResetDialogs from '@/views/apps/user/view/components/SecurityRese
 import { useSecurityReset } from '@/views/apps/user/view/hooks/useSecurityReset';
 import { useMay } from '@/hooks/useMay';
 import { ListAddButton } from '@/@core/components/toolbar';
-import { AccountSchool } from '@/@core/components/icon/lucide';
 
 const getAccountName = (student?: StudentListRow): string => {
   const account = student?.user?.account;
@@ -79,10 +78,9 @@ const StudentListPage = () => {
     <React.Fragment>
       <Grid id='student-list-container' container spacing={{ xs: 4, md: 6 }}>
         <Grid size={12}>
-          <PageHeader
+          <PageSummaryBar
             id='student-list-header'
-            title='รายชื่อนักเรียน'
-            icon={<AccountSchool />}
+            screenReaderTitle='รายชื่อนักเรียน'
             isLoading={list.loadingStudent}
             stats={studentSummaryItems}
             actions={

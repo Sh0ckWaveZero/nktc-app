@@ -2,12 +2,11 @@
 
 import Stack from '@mui/material/Stack';
 import { Typography, Card, CardContent } from '@mui/material';
-import PageHeader from '@/@core/components/page-header';
-import { StarOutline } from '@/@core/components/icon/lucide';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 
 const StudentGoodnessReportPage = () => (
   <Stack sx={{ gap: { xs: 4, md: 6 } }}>
-    <PageHeader title='รายงานความดีของนักเรียน' icon={<StarOutline />} color='success' />
+    <PageSummaryBar screenReaderTitle='รายงานความดีของนักเรียน' />
     <Card>
       <CardContent>
         <Typography>หน้านี้ยังไม่เปิดใช้งาน</Typography>

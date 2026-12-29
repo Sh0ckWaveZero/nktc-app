@@ -16,7 +16,7 @@ import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import Typography from '@mui/material/Typography';
 import { toast } from 'react-toastify';
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import Icon from '@/@core/components/icon';
 import { useSystemSettings, type BrandingBackground, type BrandingSettings } from '@/hooks/queries/useSystemSettings';
 import LoginArtwork from '@/views/pages/auth/components/login-artwork';
@@ -117,7 +117,7 @@ const BrandingSettingsPage = () => {
 
   return (
     <Stack spacing={4} sx={{ '& button': { minHeight: 44 }, '& :focus-visible': { outline: '3px solid var(--mui-palette-primary-main)', outlineOffset: 2 } }}>
-      <PageHeader title='อัตลักษณ์เว็บไซต์' facts={['จัดการอัตลักษณ์และประสบการณ์หน้าเข้าสู่ระบบของวิทยาลัย']} icon={<Icon icon='tabler:palette' />} actions={<Stack direction='row' spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}><Button variant='outlined' onClick={handleReset}>คืนค่าเริ่มต้น</Button><Button variant='contained' onClick={handlePublish} disabled={isUpdatingBranding || !mayUpdate} startIcon={<Icon icon='tabler:world-upload' />}>{isUpdatingBranding ? 'กำลังเผยแพร่…' : 'เผยแพร่การเปลี่ยนแปลง'}</Button></Stack>} />
+      <PageSummaryBar screenReaderTitle='อัตลักษณ์เว็บไซต์' facts={['จัดการอัตลักษณ์และประสบการณ์หน้าเข้าสู่ระบบของวิทยาลัย']} actions={<Stack direction='row' spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}><Button variant='outlined' onClick={handleReset}>คืนค่าเริ่มต้น</Button><Button variant='contained' onClick={handlePublish} disabled={isUpdatingBranding || !mayUpdate} startIcon={<Icon icon='tabler:world-upload' />}>{isUpdatingBranding ? 'กำลังเผยแพร่…' : 'เผยแพร่การเปลี่ยนแปลง'}</Button></Stack>} />
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: 'minmax(0, 1.1fr) minmax(360px, .9fr)' }, gap: 3, alignItems: 'start' }}>
         <Stack spacing={3}>
           <Card><CardContent component='section' aria-labelledby='branding-logos-heading'>

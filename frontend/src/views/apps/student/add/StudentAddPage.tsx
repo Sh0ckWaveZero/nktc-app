@@ -1,6 +1,6 @@
 'use client';
 
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import Autocomplete from '@mui/material/Autocomplete';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
@@ -37,7 +37,7 @@ import useImageCompression from '@/hooks/useImageCompression';
 import { useRouter } from 'next/navigation';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import { useStudentAddForm, STUDENT_STATUS_OPTIONS, type StudentAddFormData } from '@/hooks/features/student';
-import { FcCalendar, AccountPlus } from '@/@core/components/icon/lucide';
+import { FcCalendar } from '@/@core/components/icon/lucide';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
 interface ClassroomOption {
@@ -590,7 +590,7 @@ const StudentAddPage = () => {
         >
           ย้อนกลับ
         </Button>
-        <PageHeader title='เพิ่มนักเรียน' icon={<AccountPlus />} />
+        <PageSummaryBar screenReaderTitle='เพิ่มนักเรียน' />
       </Grid>
       <Grid size={12}>
         <Card id='student-add-card'>

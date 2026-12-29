@@ -1,6 +1,6 @@
 'use client';
 
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Link from 'next/link';
@@ -12,7 +12,6 @@ import type { DailyCheckInReport } from '../hooks/useDailyCheckInReport';
 import { formatThaiFullDate } from '../utils/format-thai-full-date';
 import DailyCheckInDataGrid from './DailyCheckInDataGrid';
 import ReportLoadError from './ReportLoadError';
-import { ClipboardTextClock } from '@/@core/components/icon/lucide';
 
 interface DailyCheckInReportCardProps {
   title: string;
@@ -44,7 +43,7 @@ const DailyCheckInReportCard = ({
   if (report.hasNoClassroom) {
     return (
       <Stack sx={{ gap: { xs: 4, md: 6 } }}>
-        <PageHeader title={title} icon={<ClipboardTextClock />} />
+        <PageSummaryBar screenReaderTitle={title} />
         <Card>
           <CardContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
             <Typography>ไม่พบข้อมูลห้องเรียนที่รับผิดชอบ เลือกห้องเรียนก่อนจึงจะดูรายงานได้</Typography>
@@ -65,9 +64,8 @@ const DailyCheckInReportCard = ({
   return (
     <Grid container spacing={{ xs: 4, md: 6 }}>
       <Grid size={12}>
-        <PageHeader
-          title={title}
-          icon={<ClipboardTextClock />}
+        <PageSummaryBar
+          screenReaderTitle={title}
           facts={[
             formatThaiFullDate(selectedDate),
             hasStudents && `ชั้น ${classroom?.name}`,

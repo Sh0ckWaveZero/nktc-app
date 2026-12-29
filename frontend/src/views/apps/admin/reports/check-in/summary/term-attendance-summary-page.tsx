@@ -6,16 +6,9 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'react-toastify';
 
-import {
-  AccountGroup,
-  AccountOff,
-  CalendarRange,
-  CheckCircleOutline,
-  FaFileExcel,
-  TbChartBar,
-} from '@/@core/components/icon/lucide';
+import { FaFileExcel } from '@/@core/components/icon/lucide';
 import { formatThaiDate } from '@/@core/components/mui/date-picker-thai/utils';
-import PageHeader, { type PageStat } from '@/@core/components/page-header';
+import PageSummaryBar, { type SummaryStat } from '@/@core/components/page-header/page-summary-bar';
 import { useAttendanceSummary } from '@/hooks/use-attendance-summary';
 import Can from '@/layouts/components/acl/Can';
 import { useAcademicYearStore } from '@/store/academic-year';
@@ -26,35 +19,31 @@ import ResetAttendanceTermButton from '../reset-attendance-term-button';
 import AttendanceSummaryDashboard from './attendance-summary-dashboard';
 import AttendanceSummaryFilters from './attendance-summary-filters';
 
-const getStats = (data: AttendanceSummary | undefined): PageStat[] => {
+const getStats = (data: AttendanceSummary | undefined): SummaryStat[] => {
   const isLoading = !data;
   return [
     {
       label: 'อัตรามาตรงเวลา',
       value: formatAttendanceRate(data?.totals.punctualityRate ?? null),
-      icon: <CheckCircleOutline />,
-      color: 'success',
+      dotColor: 'success.main',
       isLoading,
     },
     {
       label: 'นักเรียนที่มีข้อมูล',
       value: `${(data?.uniqueStudents ?? 0).toLocaleString('th-TH')} คน`,
-      icon: <AccountGroup />,
-      color: 'primary',
+      dotColor: 'primary.main',
       isLoading,
     },
     {
       label: 'ขาดเรียนสะสม',
       value: `${(data?.totals.absent ?? 0).toLocaleString('th-TH')} ครั้ง`,
-      icon: <AccountOff />,
-      color: 'error',
+      dotColor: 'error.main',
       isLoading,
     },
     {
       label: 'วันที่เช็คชื่อแล้ว',
       value: `${(data?.recordedDays ?? 0).toLocaleString('th-TH')} วัน`,
-      icon: <CalendarRange />,
-      color: 'info',
+      dotColor: 'info.main',
       isLoading,
     },
   ];
@@ -115,7 +104,7 @@ const YearWithoutTerms = () => {
 
   return (
     <Stack sx={{ gap: { xs: 4, md: 6 } }}>
-      <PageHeader id='attendance-summary-header' title='สรุปการมาเรียนรายภาคเรียน' icon={<TbChartBar />} />
+      <PageSummaryBar id='attendance-summary-header' screenReaderTitle='สรุปการมาเรียนรายภาคเรียน' />
       <Alert
         severity='info'
         action={
@@ -160,10 +149,9 @@ const TermAttendanceSummaryPage = () => {
 
   return (
     <Stack id='attendance-summary-page' sx={{ gap: { xs: 4, md: 6 } }}>
-      <PageHeader
+      <PageSummaryBar
         id='attendance-summary-header'
-        title='สรุปการมาเรียนรายภาคเรียน'
-        icon={<TbChartBar />}
+        screenReaderTitle='สรุปการมาเรียนรายภาคเรียน'
         facts={[
           selectedPeriod &&
             `${formatThaiDate(parseISO(selectedPeriod.startDate))} ถึง ${formatThaiDate(parseISO(selectedPeriod.endDate))}`,

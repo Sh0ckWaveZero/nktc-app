@@ -1,12 +1,11 @@
 'use client';
 
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import Grid from '@mui/material/Grid';
 import VisitDetailDialog from '@/views/apps/visit/list/VisitDetailDialog';
 import VisitFormDialog from '@/views/apps/visit/list/VisitFormDialog';
 import VisitListCardBody from '@/views/apps/visit/list/components/visit-list-card-body';
 import { useVisitList } from '@/views/apps/visit/list/hooks/use-visit-list';
-import { HomeHeart } from '@/@core/components/icon/lucide';
 
 /** หน้ารายการเยี่ยมบ้านนักเรียนของครูที่ปรึกษา (visit list page) */
 const VisitListPage = () => {
@@ -34,19 +33,22 @@ const VisitListPage = () => {
     handleCloseRecord,
   } = useVisitList();
 
+  const showSummary = isTeacher && hasAdvisorClassrooms;
+
   return (
     <Grid container spacing={{ xs: 4, md: 6 }} id='visit-list-page-container'>
-      <Grid size={12}>
-        <PageHeader
-          id='visit-list-header'
-          title='เยี่ยมบ้านนักเรียน'
-          icon={<HomeHeart />}
-          isLoading={isGridLoading}
-          facts={[
-            isTeacher && hasAdvisorClassrooms && `บันทึกแล้ว ${visitProgress.recorded} จาก ${visitProgress.total} คน`,
-          ]}
-        />
-      </Grid>
+      {showSummary ? (
+        <Grid size={12}>
+          <PageSummaryBar
+            id='visit-list-header'
+            screenReaderTitle='เยี่ยมบ้านนักเรียน'
+            isLoading={isGridLoading}
+            facts={[`บันทึกแล้ว ${visitProgress.recorded} จาก ${visitProgress.total} คน`]}
+          />
+        </Grid>
+      ) : (
+        <PageSummaryBar id='visit-list-header' screenReaderTitle='เยี่ยมบ้านนักเรียน' />
+      )}
       <Grid size={12}>
         <VisitListCardBody
           isTeacher={isTeacher}

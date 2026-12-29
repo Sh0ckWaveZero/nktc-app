@@ -1,6 +1,5 @@
 import { formatThaiFullDate } from '../../utils/format-thai-full-date';
-import PageHeader from '@/@core/components/page-header';
-import { FlagOutline } from '@/@core/components/icon/lucide';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 
 interface CheckInPageHeaderProps {
   studentCount: number;
@@ -9,10 +8,9 @@ interface CheckInPageHeaderProps {
 }
 
 const CheckInPageHeader = ({ studentCount, date, isLoading }: CheckInPageHeaderProps) => (
-  <PageHeader
+  <PageSummaryBar
     id='checkin-header'
-    title='เช็คชื่อกิจกรรมหน้าเสาธง'
-    icon={<FlagOutline />}
+    screenReaderTitle='เช็คชื่อกิจกรรมหน้าเสาธง'
     isLoading={isLoading}
     facts={[`${studentCount} คน`, formatThaiFullDate(date)]}
   />

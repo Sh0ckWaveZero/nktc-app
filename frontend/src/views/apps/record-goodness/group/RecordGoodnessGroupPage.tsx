@@ -1,6 +1,6 @@
 'use client';
 
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import React, { useCallback, useContext, useDeferredValue, useRef, useState } from 'react';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import DialogAddGroup from '@/views/apps/record-goodness/DialogAddGroup';
@@ -12,7 +12,6 @@ import GroupStudentTable from '@/views/apps/record-goodness/components/GroupStud
 import { useAuth } from '@/hooks/useAuth';
 import { useClassrooms, useStudents } from '@/hooks/queries';
 import { toast } from 'react-toastify';
-import { Star } from '@/@core/components/icon/lucide';
 
 const RecordGoodnessGroupPage = () => {
   // ** Hooks
@@ -150,14 +149,16 @@ const RecordGoodnessGroupPage = () => {
     ability?.can('read', 'record-goodness-page') && (
       <React.Fragment>
         <Grid container spacing={{ xs: 4, md: 6 }}>
-          <Grid size={12}>
-            <PageHeader
-              icon={<Star />}
-              color='success'
-              title='บันทึกการทำความดีแบบกลุ่ม'
-              facts={[students.length > 0 && `เลือกแล้ว ${students.length} คน`]}
-            />
-          </Grid>
+          {students.length > 0 ? (
+            <Grid size={12}>
+              <PageSummaryBar
+                screenReaderTitle='บันทึกการทำความดีแบบกลุ่ม'
+                facts={[`เลือกแล้ว ${students.length} คน`]}
+              />
+            </Grid>
+          ) : (
+            <PageSummaryBar screenReaderTitle='บันทึกการทำความดีแบบกลุ่ม' />
+          )}
           <Grid size={12}>
             <TableHeaderGroup
               onOpenClassroom={onOpenSelectClassroom}

@@ -8,11 +8,10 @@ import Grid from '@mui/material/Grid';
 import type { GridRowId } from '@mui/x-data-grid';
 
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
-import { History } from '@/@core/components/icon/lucide';
 import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
 import ListSearchField from '@/@core/components/list-page/ListSearchField';
 import SegmentedFilter, { type SegmentOption } from '@/@core/components/list-page/SegmentedFilter';
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { useAuditLogs } from '@/hooks/queries/useUser';
 import { useAuth } from '@/hooks/useAuth';
 import type { AuditLog } from '@/types/apps/userTypes';
@@ -59,10 +58,9 @@ const HistoryPage = ({ isSystemWide = false }: HistoryPageProps) => {
   return (
     <Grid container spacing={{ xs: 4, md: 6 }} id='history-page'>
       <Grid size={12}>
-        <PageHeader
+        <PageSummaryBar
           id='history-header'
-          icon={<History />}
-          title={isSystemWide ? 'ประวัติทั้งระบบ' : 'ประวัติการใช้งาน'}
+          screenReaderTitle={isSystemWide ? 'ประวัติทั้งระบบ' : 'ประวัติการใช้งาน'}
           isLoading={isLoading}
           facts={[!isError && `${total.toLocaleString('th-TH')} รายการ`]}
         />

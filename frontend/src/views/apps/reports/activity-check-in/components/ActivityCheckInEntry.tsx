@@ -1,6 +1,6 @@
 'use client';
 
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { Box, Grid, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { ACTIVITY_TYPES } from '../../activity-types';
 import CheckInControls from '../../check-in/components/CheckInControls';
@@ -8,7 +8,6 @@ import { formatThaiFullDate } from '../../utils/format-thai-full-date';
 import { useActivityCheckInEntry } from '../hooks/useActivityCheckInEntry';
 import CheckInControlsSkeleton from '../../check-in/components/CheckInControlsSkeleton';
 import ActivityCheckInDataGrid from './ActivityCheckInDataGrid';
-import { ClipboardCheckOutline } from '@/@core/components/icon/lucide';
 
 const ActivityCheckInEntry = () => {
   const theme = useTheme();
@@ -20,10 +19,9 @@ const ActivityCheckInEntry = () => {
     <div id='activity-checkin-page-fragment'>
       <Grid id='activity-checkin-main-container' container spacing={isMobile ? 4 : 6}>
         <Grid size={12}>
-          <PageHeader
+          <PageSummaryBar
             id='activity-checkin-header'
-            title='เช็คชื่อกิจกรรม'
-            icon={<ClipboardCheckOutline />}
+            screenReaderTitle='เช็คชื่อกิจกรรม'
             isLoading={isLoading && classrooms.length === 0}
             facts={[`ชั้น ${classroom?.name || 'ไม่ระบุ'}`, `${students.length} คน`, formatThaiFullDate(entry.entryDate)]}
           />

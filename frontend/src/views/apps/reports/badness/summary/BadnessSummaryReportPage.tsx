@@ -1,7 +1,7 @@
 'use client';
 
 import { useMay } from '@/hooks/useMay';
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import React, { useContext, useMemo, useRef, useState } from 'react';
 import { Button, Grid } from '@mui/material';
 import { toast } from 'react-toastify';
@@ -16,7 +16,6 @@ import { getScoreSummaryColumns } from '../../components/score-summary-columns';
 import DeleteBadnessDialog from './components/DeleteBadnessDialog';
 import { useBadnessSummary } from './hooks/useBadnessSummary';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
-import { AccountGroup, AlertCircle, ClipboardCheckOutline } from '@/@core/components/icon/lucide';
 import Dialog from '@mui/material/Dialog';
 
 const RESET_CONFIRM_OPTIONS: ConfirmDialogOptions = {
@@ -157,17 +156,15 @@ const BadnessSummaryReportPage = () => {
       <React.Fragment>
         <Grid container spacing={{ xs: 4, md: 6 }}>
           <Grid size={12}>
-            <PageHeader
-              icon={<AlertCircle />}
-              color='error'
-              title='สรุปคะแนนความประพฤติ'
+            <PageSummaryBar
+              screenReaderTitle='สรุปคะแนนความประพฤติ'
               isLoading={loading && total === 0}
               stats={
                 loading || total > 0
                   ? [
-                      { label: 'นักเรียนที่มีบันทึก', value: total, icon: <AccountGroup />, color: 'primary' },
-                      { label: 'บันทึกทั้งหมด', value: recordCount, icon: <ClipboardCheckOutline />, color: 'info' },
-                      { label: 'คะแนนรวมสูงสุด', value: maxScore, icon: <AlertCircle />, color: 'error' },
+                      { label: 'นักเรียนที่มีบันทึก', value: total, dotColor: 'primary.main' },
+                      { label: 'บันทึกทั้งหมด', value: recordCount, dotColor: 'info.main' },
+                      { label: 'คะแนนรวมสูงสุด', value: maxScore, dotColor: 'error.main' },
                     ]
                   : []
               }

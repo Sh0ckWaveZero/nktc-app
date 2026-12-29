@@ -1,6 +1,6 @@
 'use client';
 
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { Grid } from '@mui/material';
 import React, { useCallback, useContext, useDeferredValue, useRef, useState } from 'react';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
@@ -12,7 +12,6 @@ import { useClassrooms, useStudents } from '@/hooks/queries';
 import DialogAddGroup from '@/views/apps/record-badness/DialogAddGroup';
 import GroupStudentTable from '@/views/apps/record-goodness/components/GroupStudentTable';
 import { toast } from 'react-toastify';
-import { AlertCircle } from '@/@core/components/icon/lucide';
 
 const RecordBadnessGroupPage = () => {
   const auth = useAuth();
@@ -135,14 +134,16 @@ const RecordBadnessGroupPage = () => {
     ability?.can('read', 'report-badness-group-page') && (
       <React.Fragment>
         <Grid container spacing={{ xs: 4, md: 6 }}>
-          <Grid size={12}>
-            <PageHeader
-              icon={<AlertCircle />}
-              color='error'
-              title='บันทึกพฤติกรรมที่ไม่เหมาะสมแบบกลุ่ม'
-              facts={[students.length > 0 && `เลือกแล้ว ${students.length} คน`]}
-            />
-          </Grid>
+          {students.length > 0 ? (
+            <Grid size={12}>
+              <PageSummaryBar
+                screenReaderTitle='บันทึกพฤติกรรมที่ไม่เหมาะสมแบบกลุ่ม'
+                facts={[`เลือกแล้ว ${students.length} คน`]}
+              />
+            </Grid>
+          ) : (
+            <PageSummaryBar screenReaderTitle='บันทึกพฤติกรรมที่ไม่เหมาะสมแบบกลุ่ม' />
+          )}
           <Grid size={12}>
             <TableHeaderGroup
               onOpenClassroom={onOpenSelectClassroom}

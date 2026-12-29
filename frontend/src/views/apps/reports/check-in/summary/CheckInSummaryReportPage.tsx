@@ -1,6 +1,6 @@
 'use client';
 
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import React, { useContext, useState } from 'react';
 import { Card, Grid } from '@mui/material';
 import Box from '@mui/material/Box';
@@ -17,7 +17,6 @@ import ReportLoadError from '@/views/apps/reports/components/ReportLoadError';
 import { sortStudentRecordsByStudentId } from '@/utils/student-sort';
 import { CHECK_IN_SUMMARY_COLUMNS } from './CheckInSummaryColumns';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
-import { ChartBar } from '@/@core/components/icon/lucide';
 
 const CheckInSummaryReportPage = () => {
   // ** Hooks
@@ -118,14 +117,16 @@ const CheckInSummaryReportPage = () => {
     ability?.can('read', 'report-check-in-summary-page') && (
       <React.Fragment>
         <Grid container spacing={{ xs: 4, md: 6 }}>
-          <Grid size={12}>
-            <PageHeader
-              icon={<ChartBar />}
-              color='info'
-              title='รายงานสรุปการเช็คชื่อกิจกรรมหน้าเสาธง'
-              facts={[classroomName?.name && `ชั้น ${classroomName.name}`]}
-            />
-          </Grid>
+          {classroomName?.name ? (
+            <Grid size={12}>
+              <PageSummaryBar
+                screenReaderTitle='รายงานสรุปการเช็คชื่อกิจกรรมหน้าเสาธง'
+                facts={[`ชั้น ${classroomName.name}`]}
+              />
+            </Grid>
+          ) : (
+            <PageSummaryBar screenReaderTitle='รายงานสรุปการเช็คชื่อกิจกรรมหน้าเสาธง' />
+          )}
           <Grid size={12}>
             <Box>
               <TableHeaderSummary

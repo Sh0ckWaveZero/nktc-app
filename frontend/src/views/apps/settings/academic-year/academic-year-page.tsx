@@ -7,8 +7,8 @@ import type { GridColDef } from '@mui/x-data-grid';
 import { toast } from 'react-toastify';
 
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
-import { CalendarRange, FcCalendar } from '@/@core/components/icon/lucide';
-import PageHeader from '@/@core/components/page-header';
+import { FcCalendar } from '@/@core/components/icon/lucide';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { ListAddButton } from '@/@core/components/toolbar';
 import { useAcademicYear } from '@/context/academic-year-context';
 import {
@@ -172,10 +172,9 @@ const AcademicYearPage = () => {
 
   return (
     <Stack id='academic-year-page' sx={PAGE_SX}>
-      <PageHeader
+      <PageSummaryBar
         id='academic-year-header'
-        title='ปีการศึกษา'
-        icon={<CalendarRange />}
+        screenReaderTitle='ปีการศึกษา'
         facts={[
           `ปีที่ใช้งาน ${activeAcademicYear}`,
           'การเช็คชื่อ กิจกรรม เยี่ยมบ้าน และคะแนนแยกเก็บตามปี ส่วนรายชื่อและห้องเรียนใช้ร่วมกันทุกปี',

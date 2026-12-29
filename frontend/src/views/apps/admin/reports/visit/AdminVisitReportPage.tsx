@@ -1,6 +1,6 @@
 'use client';
 
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { useMemo, useState } from 'react';
 import { Alert, Box, Button } from '@mui/material';
 import { toast } from 'react-toastify';
@@ -21,13 +21,7 @@ import {
   isVisitComplete,
   type VisitProgressFilter,
 } from './visit-report.utils';
-import {
-  AccountGroup,
-  CheckCircleOutline,
-  FileDownloadOutlined as FileDownloadOutlinedIcon,
-  HomeHeart,
-  HumanMaleBoard,
-} from '@/@core/components/icon/lucide';
+import { FileDownloadOutlined as FileDownloadOutlinedIcon } from '@/@core/components/icon/lucide';
 
 const ALL_DEPARTMENTS_VALUE = 'all';
 const EMPTY_ROWS: AdminVisitSummaryRow[] = [];
@@ -121,28 +115,25 @@ const AdminVisitReportPage = () => {
 
   return (
     <Box id='admin-visit-report-page' sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 4, md: 6 } }}>
-      <PageHeader
+      <PageSummaryBar
         id='admin-visit-report-header'
-        title='รายงานการเยี่ยมบ้าน'
-        icon={<HomeHeart />}
+        screenReaderTitle='รายงานการเยี่ยมบ้าน'
         facts={[selectedDepartmentName]}
         isLoading={isLoading}
         stats={
           isLoading || data.length > 0
             ? [
-                { label: 'ครูที่บันทึกแล้ว', value: teacherCounts.total, icon: <HumanMaleBoard />, color: 'primary' },
+                { label: 'ครูที่บันทึกแล้ว', value: teacherCounts.total, dotColor: 'primary.main' },
                 {
                   label: 'ครูที่บันทึกครบทุกคน',
                   value: teacherCounts.complete,
-                  icon: <CheckCircleOutline />,
-                  color: 'success',
+                  dotColor: 'success.main',
                 },
                 // Counted through the advisors, so it is unknown to a role that may not read teachers
                 {
                   label: 'นักเรียนทั้งหมด',
                   value: mayReadTeachers ? totalStudents : '-',
-                  icon: <AccountGroup />,
-                  color: 'info',
+                  dotColor: 'info.main',
                 },
               ]
             : []

@@ -1,9 +1,9 @@
 import { Button } from '@mui/material';
 import { parseISO } from 'date-fns';
 
-import { CogOutline, FcCalendar, FileImportOutline } from '@/@core/components/icon/lucide';
+import { CogOutline, FileImportOutline } from '@/@core/components/icon/lucide';
 import { formatThaiDate } from '@/@core/components/mui/date-picker-thai/utils';
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { ListAddButton } from '@/@core/components/toolbar';
 import type { AcademicCalendarSettings } from '@/types/apps/academic-calendar';
 import { getAcademicProgress, getTermName } from '@/utils/academic-calendar';
@@ -29,10 +29,9 @@ const AcademicCalendarHeader = ({
   onImport,
   onAddEvent,
 }: AcademicCalendarHeaderProps) => (
-  <PageHeader
+  <PageSummaryBar
     id='academic-calendar-header'
-    title='ปฏิทินการศึกษา'
-    icon={<FcCalendar />}
+    screenReaderTitle='ปฏิทินการศึกษา'
     facts={
       settings
         ? [getTermName(settings), getOtherTermFact(settings), `ผ่านไปแล้ว ${getAcademicProgress(settings, today)}%`]

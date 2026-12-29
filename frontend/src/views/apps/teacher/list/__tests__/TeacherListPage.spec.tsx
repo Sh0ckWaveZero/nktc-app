@@ -252,14 +252,13 @@ describe('TeacherListPage', () => {
     await waitFor(() => expect(screen.getByTestId('add-teacher-drawer')).toBeInTheDocument());
   });
 
-  it('should keep the add button in the page header and outside the filter bar', () => {
+  it('should place the add button in the unified toolbar row without duplicating the page title', () => {
     renderPage();
 
-    const header = within(document.getElementById('teacher-list-header') as HTMLElement);
-    const addButton = header.getByRole('button', { name: 'เพิ่มครู / บุคลากร' });
+    const toolbar = within(document.getElementById('teacher-list-toolbar-row') as HTMLElement);
+    const addButton = toolbar.getByRole('button', { name: 'เพิ่มครู / บุคลากร' });
 
     expect(addButton).toHaveAttribute('id', 'add-teacher-button');
-    expect(document.getElementById('teacher-list-toolbar-row')).not.toContainElement(addButton);
 
     fireEvent.click(addButton);
 

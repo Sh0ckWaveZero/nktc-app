@@ -17,9 +17,8 @@ import {
   EmailOutline,
   History,
   LockOutline,
-  ShieldCheckOutline,
 } from '@/@core/components/icon/lucide';
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { useSystemSettings } from '@/hooks/queries';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 
@@ -68,7 +67,7 @@ const SecurityTrustCenterPage = () => {
 
   return (
     <Stack id='security-page' sx={{ gap: { xs: 4, md: 6 } }}>
-      <PageHeader title='ความปลอดภัยของข้อมูล' icon={<ShieldCheckOutline />} color='success' />
+      <PageSummaryBar screenReaderTitle='ความปลอดภัยของข้อมูล' />
       <Box
         sx={{
           display: 'grid',

@@ -1,5 +1,4 @@
-import PageHeader from '@/@core/components/page-header';
-import { AlertCircleOutline } from '@/@core/components/icon/lucide';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 
 interface BadnessReportHeaderProps {
   selectedClassroomName: string | null;
@@ -8,11 +7,9 @@ interface BadnessReportHeaderProps {
 }
 
 export const BadnessReportHeader = ({ selectedClassroomName, selectedDate, totalItems }: BadnessReportHeaderProps) => (
-  <PageHeader
+  <PageSummaryBar
     id='badness-report-header'
-    title='รายงานการบันทึกพฤติกรรมที่ไม่เหมาะสม'
-    icon={<AlertCircleOutline />}
-    color='error'
+    screenReaderTitle='รายงานการบันทึกพฤติกรรมที่ไม่เหมาะสม'
     facts={[
       selectedClassroomName && `ชั้น ${selectedClassroomName}`,
       `${totalItems} รายการ`,

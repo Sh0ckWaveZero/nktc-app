@@ -16,8 +16,7 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import { toast } from 'react-toastify';
-import { LockOutline } from '@/@core/components/icon/lucide';
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import {
   ACTION_COLUMNS,
   ACTION_LABELS,
@@ -93,10 +92,9 @@ const PermissionsSettingsPage = () => {
 
   return (
     <Stack spacing={4}>
-      <PageHeader
-        title='สิทธิ์การใช้งาน'
+      <PageSummaryBar
+        screenReaderTitle='สิทธิ์การใช้งาน'
         facts={['กำหนดสิ่งที่แต่ละบทบาททำได้']}
-        icon={<LockOutline />}
         actions={
           <Stack direction='row' sx={{ flexWrap: 'wrap', gap: 2 }}>
             <Button

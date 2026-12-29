@@ -1,6 +1,6 @@
 'use client';
 
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { useMemo, useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -15,7 +15,6 @@ import SdqStudentSummary from '@/views/apps/visit/sdq/components/SdqStudentSumma
 import { useSdqAssessment } from '@/views/apps/visit/sdq/hooks/useSdqAssessment';
 import { useSdqStudentFilters } from '@/views/apps/visit/sdq/hooks/useSdqStudentFilters';
 import { getSdqRecords } from '@/views/apps/visit/sdq/sdq-records';
-import { ClipboardTextOutline } from '@/@core/components/icon/lucide';
 
 const EMPTY_STUDENTS: TeacherVisitStudentRow[] = [];
 
@@ -54,10 +53,9 @@ const SdqAssessmentPage = () => {
 
   return (
     <>
-      <Box sx={{ mb: { xs: 4, md: 6 } }}>
-        <PageHeader
-          title='แบบประเมินคัดกรอง SDQ'
-          icon={<ClipboardTextOutline />}
+      <Box sx={{ mb: { xs: 3, md: 4 } }}>
+        <PageSummaryBar
+          screenReaderTitle='แบบประเมินคัดกรอง SDQ'
           facts={['ฉบับครูประเมินนักเรียน กรมสุขภาพจิต']}
         />
       </Box>

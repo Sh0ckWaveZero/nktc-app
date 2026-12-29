@@ -1,13 +1,15 @@
 'use client';
 
 import { useMay } from '@/hooks/useMay';
-import PageHeader from '@/@core/components/page-header';
-import type { PageStat } from '@/@core/components/page-header';
 import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Grid from '@mui/material/Grid';
+import Divider from '@mui/material/Divider';
+import Skeleton from '@mui/material/Skeleton';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { visuallyHidden } from '@mui/utils';
 import { Fragment, useMemo, useRef } from 'react';
 import TableHeader from '@/views/apps/teacher/list/TableHeader';
 import TeacherGrid from '@/views/apps/teacher/list/components/TeacherGrid';
@@ -22,13 +24,14 @@ import SecurityResetDialogs from '@/views/apps/user/view/components/SecurityRese
 import { useSecurityReset } from '@/views/apps/user/view/hooks/useSecurityReset';
 import AppListCard from '@/@core/components/list-page/AppListCard';
 import { ListAddButton } from '@/@core/components/toolbar';
-import {
-  AccountCheck,
-  AccountPlusOutline,
-  GoogleClassroom,
-  HumanMaleBoard,
-  AccountGroup,
-} from '@/@core/components/icon/lucide';
+import { AccountPlusOutline } from '@/@core/components/icon/lucide';
+
+interface TeacherStatSummary {
+  label: string;
+  value: number | string;
+  dotColor?: 'success.main' | 'info.main';
+  isLoading: boolean;
+}
 
 const TeacherListLoadError = ({ onRetry }: { onRetry: () => void }) => (
   <Box sx={{ px: { xs: 3, sm: 4, lg: 5 }, py: 6, textAlign: 'center' }}>
@@ -59,21 +62,19 @@ const TeacherListPage = () => {
   const isTotalLoading = list.isLoadingTeachers && totalCount === 0;
   const { isLoadingStats } = list;
 
-  const teacherSummaryItems = useMemo<PageStat[]>(
+  const teacherSummaryItems = useMemo<TeacherStatSummary[]>(
     () => [
-      { label: 'ทั้งหมด', value: totalCount, icon: <AccountGroup />, color: 'primary', isLoading: isTotalLoading },
+      { label: 'ทั้งหมด', value: totalCount, isLoading: isTotalLoading },
       {
         label: 'เปิดใช้งาน',
         value: activeTeacherCount ?? '-',
-        icon: <AccountCheck />,
-        color: 'success',
+        dotColor: 'success.main',
         isLoading: isLoadingStats,
       },
       {
         label: 'มีห้องที่ปรึกษา',
         value: classroomAssignedCount ?? '-',
-        icon: <GoogleClassroom />,
-        color: 'info',
+        dotColor: 'info.main',
         isLoading: isLoadingStats,
       },
     ],
@@ -82,57 +83,91 @@ const TeacherListPage = () => {
 
   return (
     <Fragment>
-      <Grid container spacing={{ xs: 4, md: 6 }} id='teacher-list-container'>
-        <Grid size={12}>
-          <PageHeader
+      <Box id='teacher-list-container' sx={{ minWidth: 0 }}>
+        {/* คงหัวข้อระดับ 1 ไว้สำหรับ screen reader และ aria-labelledby โดยไม่แสดงซ้ำกับ App Bar */}
+        <Box id='teacher-list-header-title' component='h1' sx={visuallyHidden}>
+          ครู / บุคลากร
+        </Box>
+        <TableHeader
+          value={searchValue}
+          handleFilter={list.handleFilter}
+          onDownloadTemplate={spreadsheet.handleDownloadTemplate}
+          onResetLoginDays={list.handleOpenResetLoginDays}
+          onExport={spreadsheet.handleExport}
+          onImportClick={() => fileInputRef.current?.click()}
+          isDownloadingTemplate={spreadsheet.isDownloadingTemplate}
+          isResettingLoginDays={list.isResettingLoginDays}
+          isExporting={spreadsheet.isExporting}
+          isImporting={spreadsheet.isImporting}
+          canExport={totalCount > 0}
+          showResetLoginDays={mayUpdate}
+          canResetLoginDays={mayUpdate && allTeacherCount !== 0}
+          primaryAction={
+            <ListAddButton
+              permission='teachers.create'
+              id='add-teacher-button'
+              onClick={list.toggleAddUserDrawer}
+              onMouseEnter={preloadAddTeacherDrawer}
+              onFocus={preloadAddTeacherDrawer}
+              onTouchStart={preloadAddTeacherDrawer}
+              startIcon={<AccountPlusOutline />}
+            >
+              เพิ่มครู / บุคลากร
+            </ListAddButton>
+          }
+        />
+        {!list.isLoadError && (
+          <Stack
             id='teacher-list-header'
-            title='ครู / บุคลากร'
-            icon={<HumanMaleBoard />}
-            stats={list.isLoadError ? [] : teacherSummaryItems}
-            actions={
-              <ListAddButton
-                permission='teachers.create'
-                id='add-teacher-button'
-                onClick={list.toggleAddUserDrawer}
-                onMouseEnter={preloadAddTeacherDrawer}
-                onFocus={preloadAddTeacherDrawer}
-                onTouchStart={preloadAddTeacherDrawer}
-                startIcon={<AccountPlusOutline />}
-              >
-                เพิ่มครู / บุคลากร
-              </ListAddButton>
-            }
+            direction='row'
+            divider={<Divider orientation='vertical' flexItem sx={{ height: 14, alignSelf: 'center' }} />}
+            sx={{
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              columnGap: 3,
+              rowGap: 1.5,
+              mb: 3,
+            }}
+            aria-live='polite'
+          >
+            {teacherSummaryItems.map((stat) => (
+              <Stack key={stat.label} direction='row' spacing={1.5} sx={{ alignItems: 'center' }}>
+                {stat.dotColor && (
+                  <Box
+                    aria-hidden='true'
+                    sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: stat.dotColor, flexShrink: 0 }}
+                  />
+                )}
+                <Typography component='span' variant='body2' color='text.secondary'>
+                  {stat.label}
+                </Typography>
+                {stat.isLoading ? (
+                  <Skeleton role='status' aria-label={`กำลังโหลดจำนวน${stat.label}`} width={32} height={20} />
+                ) : (
+                  <Typography
+                    component='span'
+                    variant='body2'
+                    sx={{ fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}
+                  >
+                    {typeof stat.value === 'number' ? stat.value.toLocaleString('th-TH') : stat.value}
+                  </Typography>
+                )}
+              </Stack>
+            ))}
+          </Stack>
+        )}
+        {list.isLoadError ? (
+          <AppListCard id='teacher-list-error-card'>
+            <TeacherListLoadError onRetry={list.retryLoadTeachers} />
+          </AppListCard>
+        ) : (
+          <TeacherGrid
+            list={list}
+            onResetMfa={securityReset.openMfaReset}
+            onResetPasskey={securityReset.openPasskeyReset}
           />
-        </Grid>
-        <Grid size={12}>
-          <TableHeader
-            value={searchValue}
-            handleFilter={list.handleFilter}
-            onDownloadTemplate={spreadsheet.handleDownloadTemplate}
-            onResetLoginDays={list.handleOpenResetLoginDays}
-            onExport={spreadsheet.handleExport}
-            onImportClick={() => fileInputRef.current?.click()}
-            isDownloadingTemplate={spreadsheet.isDownloadingTemplate}
-            isResettingLoginDays={list.isResettingLoginDays}
-            isExporting={spreadsheet.isExporting}
-            isImporting={spreadsheet.isImporting}
-            canExport={totalCount > 0}
-            showResetLoginDays={mayUpdate}
-            canResetLoginDays={mayUpdate && allTeacherCount !== 0}
-          />
-          {list.isLoadError ? (
-            <AppListCard id='teacher-list-error-card'>
-              <TeacherListLoadError onRetry={list.retryLoadTeachers} />
-            </AppListCard>
-          ) : (
-            <TeacherGrid
-              list={list}
-              onResetMfa={securityReset.openMfaReset}
-              onResetPasskey={securityReset.openPasskeyReset}
-            />
-          )}
-        </Grid>
-      </Grid>
+        )}
+      </Box>
       <TeacherListDialogs list={list} />
       <SecurityResetDialogs
         idPrefix='teacher'

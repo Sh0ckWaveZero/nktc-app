@@ -1,6 +1,6 @@
 'use client';
 
-import PageHeader from '@/@core/components/page-header';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import type { ReactNode } from 'react';
 import Grid from '@mui/material/Grid';
 import type { GridColDef, GridValidRowModel } from '@mui/x-data-grid';
@@ -8,13 +8,6 @@ import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
 import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
 import { ListAddButton } from '@/@core/components/toolbar';
 import type { SettingsEntity } from '../settings.utils';
-import { OfficeBuilding, BookOpenVariant, GoogleClassroom } from '@/@core/components/icon/lucide';
-
-const ENTITY_ICONS: Record<SettingsEntity['key'], ReactNode> = {
-  classroom: <GoogleClassroom />,
-  department: <OfficeBuilding />,
-  program: <BookOpenVariant />,
-};
 
 interface SettingsListCardProps {
   entity: SettingsEntity;
@@ -45,10 +38,9 @@ const SettingsListCard = ({
   return (
     <Grid container spacing={{ xs: 4, md: 6 }}>
       <Grid size={12}>
-        <PageHeader
+        <PageSummaryBar
           id={`${entity.key}-list-header`}
-          title={`จัดการ${entity.fullLabel}`}
-          icon={ENTITY_ICONS[entity.key]}
+          screenReaderTitle={`จัดการ${entity.fullLabel}`}
           isLoading={loading && totalCount === 0}
           facts={[`${totalCount} รายการ`]}
           actions={
