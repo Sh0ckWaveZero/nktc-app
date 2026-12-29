@@ -31,9 +31,9 @@ export const getClassroomColumns = ({ onEdit, onDelete }: ClassroomColumnActions
     field: 'name',
     headerName: 'ห้องเรียน',
     flex: 0.31,
-    minWidth: 260,
+    minWidth: 180,
     renderCell: ({ row }) => (
-      <Box sx={{ py: 1.5, width: '100%' }}>
+      <Box sx={{ py: 1.5, width: '100%', minWidth: 0 }}>
         <Typography
           variant='body2'
           sx={{
@@ -56,7 +56,7 @@ export const getClassroomColumns = ({ onEdit, onDelete }: ClassroomColumnActions
     field: 'structure',
     headerName: 'แผนก สาขา และระดับ',
     flex: 0.23,
-    minWidth: 200,
+    minWidth: 150,
     sortable: false,
     renderCell: ({ row }) => (
       <Box sx={{ py: 1.5, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
@@ -70,7 +70,7 @@ export const getClassroomColumns = ({ onEdit, onDelete }: ClassroomColumnActions
     field: 'usage',
     headerName: 'การใช้งาน',
     flex: 0.18,
-    minWidth: 160,
+    minWidth: 110,
     sortable: false,
     renderCell: ({ row }) => (
       <Box sx={{ py: 1.5, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
@@ -90,14 +90,14 @@ export const getClassroomColumns = ({ onEdit, onDelete }: ClassroomColumnActions
     field: 'status',
     headerName: 'สถานะ',
     flex: 0.12,
-    minWidth: 120,
+    minWidth: 112,
     renderCell: ({ row }) => <StatusCell status={row.status} />,
   },
   {
     field: 'updatedAt',
     headerName: 'อัปเดตล่าสุด',
     flex: 0.14,
-    minWidth: 150,
+    minWidth: 116,
     renderCell: ({ row }) => <UpdatedAtCell value={row.updatedAt} />,
   },
   {

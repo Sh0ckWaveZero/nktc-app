@@ -34,6 +34,10 @@ const SegmentedControl = <T extends string,>({
     sx={(theme) => ({
       '--segmented-inset': SHAPE_TOKENS.inset,
       '--segmented-radius': SHAPE_TOKENS.surface,
+      maxWidth: '100%',
+      overflowX: 'auto',
+      scrollbarWidth: 'none',
+      '&::-webkit-scrollbar': { display: 'none' },
       gap: 'var(--segmented-inset)',
       p: 'var(--segmented-inset)',
       borderRadius: 'var(--segmented-radius)',
@@ -41,6 +45,8 @@ const SegmentedControl = <T extends string,>({
       '& .MuiToggleButtonGroup-grouped': {
         minHeight: 32,
         px: 2.5,
+        whiteSpace: 'nowrap',
+        flexShrink: 0,
         border: '0 !important',
         borderRadius: 'max(0px, calc(var(--segmented-radius) - var(--segmented-inset))) !important',
         color: 'text.secondary',

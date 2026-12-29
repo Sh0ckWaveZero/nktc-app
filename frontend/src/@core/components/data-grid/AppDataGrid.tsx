@@ -57,7 +57,7 @@ const StyledDataGrid = styled(DataGrid)(({ theme }) => ({
     fontSize: TYPE_SCALE.body.size,
     lineHeight: 'unset !important',
     maxHeight: 'none !important',
-    overflow: 'visible',
+    overflow: 'hidden',
     whiteSpace: 'normal',
     wordWrap: 'break-word',
   },

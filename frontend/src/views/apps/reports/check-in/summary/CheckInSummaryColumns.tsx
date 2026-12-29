@@ -30,7 +30,7 @@ const formatPercent = (value: number) => (isNaN(value) || isEmpty(value) ? '0.00
 export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
   {
     flex: 0.3,
-    minWidth: 240,
+    minWidth: 190,
     field: 'fullName',
     headerName: 'ชื่อ-นามสกุล',
     editable: false,

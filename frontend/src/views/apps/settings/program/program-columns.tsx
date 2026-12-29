@@ -30,9 +30,9 @@ export const getProgramColumns = ({ onEdit, onDelete }: ProgramColumnActions): G
     field: 'name',
     headerName: 'สาขาวิชา',
     flex: 0.32,
-    minWidth: 280,
+    minWidth: 180,
     renderCell: ({ row }) => (
-      <Box sx={{ py: 1.5, width: '100%' }}>
+      <Box sx={{ py: 1.5, width: '100%', minWidth: 0 }}>
         <Typography
           variant='body2'
           sx={{
@@ -55,7 +55,7 @@ export const getProgramColumns = ({ onEdit, onDelete }: ProgramColumnActions): G
     field: 'relations',
     headerName: 'แผนก / ระดับ',
     flex: 0.19,
-    minWidth: 190,
+    minWidth: 150,
     sortable: false,
     renderCell: ({ row }) => (
       <Box sx={{ py: 1.5, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
@@ -70,7 +70,7 @@ export const getProgramColumns = ({ onEdit, onDelete }: ProgramColumnActions): G
     field: 'usage',
     headerName: 'การใช้งาน',
     flex: 0.17,
-    minWidth: 175,
+    minWidth: 120,
     sortable: false,
     renderCell: ({ row }) => (
       <Box sx={{ py: 1.5, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
@@ -90,14 +90,14 @@ export const getProgramColumns = ({ onEdit, onDelete }: ProgramColumnActions): G
     field: 'status',
     headerName: 'สถานะ',
     flex: 0.12,
-    minWidth: 120,
+    minWidth: 112,
     renderCell: ({ row }) => <StatusCell status={row.status} />,
   },
   {
     field: 'updatedAt',
     headerName: 'อัปเดตล่าสุด',
     flex: 0.14,
-    minWidth: 165,
+    minWidth: 120,
     renderCell: ({ row }) => <UpdatedAtCell value={row.updatedAt} />,
   },
   {

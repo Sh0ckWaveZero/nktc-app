@@ -136,12 +136,13 @@ const PageSummaryBar = ({
               direction='row'
               useFlexGap
               sx={{
-                flexWrap: 'wrap',
+                flexShrink: 0,
+                flexWrap: { xs: 'wrap', sm: 'nowrap' },
                 gap: 1.5,
                 ml: { xs: 0, sm: 'auto' },
                 width: { xs: '100%', sm: 'auto' },
                 '&:empty': { display: 'none' },
-                '& > .MuiButton-root': { flex: { xs: '1 1 auto', sm: '0 0 auto' } },
+                '& > .MuiButton-root': { whiteSpace: 'nowrap', flex: { xs: '1 1 auto', sm: '0 0 auto' } },
               }}
             >
               {actions}

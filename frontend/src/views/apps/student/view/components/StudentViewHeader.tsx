@@ -50,7 +50,7 @@ const StudentViewHeader = ({
   ];
   return (
     <Box id='student-view-header'>
-      <Stack direction='row' sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
+      <Stack direction='row' sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, mb: 3 }}>
         <Button
           id='student-view-back-button'
           component={Link}
@@ -78,7 +78,7 @@ const StudentViewHeader = ({
         variant='outlined'
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1fr) minmax(22rem, 38%)' },
+          gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: 'minmax(0,1fr) minmax(22rem, 38%)' },
           alignItems: 'center',
           p: { xs: 4, md: 5 },
           gap: 4,
@@ -124,10 +124,10 @@ const StudentViewHeader = ({
           sx={{
             m: 0,
             display: 'grid',
-            gridTemplateColumns: 'repeat(3,1fr)',
-            borderTop: { xs: 1, md: 0 },
-            borderColor: { xs: 'divider', md: 'divider' },
-            pt: { xs: 3, md: 0 },
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+            borderTop: { xs: 1, lg: 0 },
+            borderColor: 'divider',
+            pt: { xs: 3, lg: 0 },
           }}
         >
           {stats.map(({ label, value, icon }) => (

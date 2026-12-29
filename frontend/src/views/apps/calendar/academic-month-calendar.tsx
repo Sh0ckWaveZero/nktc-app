@@ -39,7 +39,7 @@ const MonthNavigation = ({
 }: Pick<AcademicMonthCalendarProps, 'month' | 'onMonthChange' | 'onToday'>) => (
   <Stack
     direction='row'
-    sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2, px: { xs: 3, md: 4 }, py: 2.5 }}
+    sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, px: { xs: 3, md: 4 }, py: 2.5 }}
   >
     <Typography component='h2' variant='h6' aria-live='polite'>
       {getThaiMonthName(month)} {month.getFullYear() + BUDDHIST_ERA_OFFSET}
@@ -86,6 +86,8 @@ const AcademicMonthCalendar = ({
   return (
     <DashboardWidget id='academic-month-calendar' disablePadding sx={{ height: 'auto', overflow: 'hidden' }}>
       <MonthNavigation month={month} onMonthChange={onMonthChange} onToday={onToday} />
+      <Box sx={{ overflowX: 'auto' }}>
+        <Box sx={{ minWidth: { xs: 320, sm: 'auto' } }}>
       <Box sx={{ ...GRID_SX, borderTop: 1, borderColor: 'divider' }}>
         {WEEKDAYS.map(({ short, full, isHoliday }) => (
           <Typography
@@ -121,6 +123,8 @@ const AcademicMonthCalendar = ({
             onSelect={() => onSelectDate(day)}
           />
         ))}
+      </Box>
+        </Box>
       </Box>
     </DashboardWidget>
   );

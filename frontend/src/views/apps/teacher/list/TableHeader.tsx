@@ -91,12 +91,12 @@ const TableHeader = ({
         tools={
           <Stack
             direction='row'
-            spacing={2}
+            useFlexGap
             sx={{
+              gap: 2,
               alignItems: 'center',
               justifyContent: { xs: 'stretch', sm: 'flex-end' },
-              flexWrap: 'wrap',
-              '& > .MuiButton-root': { flex: { xs: '1 1 auto', sm: '0 0 auto' } },
+              flexWrap: { xs: 'wrap', sm: 'nowrap' },
             }}
           >
             <ListToolsMenu id='teacher-tools-menu-button'>

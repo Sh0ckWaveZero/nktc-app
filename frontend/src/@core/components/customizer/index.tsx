@@ -29,14 +29,16 @@ const Toggler = styled(Box)<BoxProps>(({ theme }) => ({
 }));
 
 const Drawer = styled(MuiDrawer)<DrawerProps>(({ theme }) => ({
-  width: 400,
+  width: '100vw',
+  maxWidth: 400,
   zIndex: theme.zIndex.modal,
   '& .MuiFormControlLabel-root': {
     marginRight: '0.6875rem',
   },
   '& .MuiDrawer-paper': {
     border: 0,
-    width: 400,
+    width: '100vw',
+    maxWidth: 400,
     zIndex: theme.zIndex.modal,
     boxShadow: theme.shadows[9],
   },

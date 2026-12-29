@@ -69,6 +69,7 @@ const VisitImageFields = ({
           display: 'grid',
           gridTemplateColumns: filledSlots.length ? 'repeat(3, minmax(0, 1fr))' : '1fr',
           gap: 2,
+          width: '100%',
           maxWidth: filledSlots.length ? 340 : 'none',
           ...(!filledSlots.length && { '& > :first-child': { height: { xs: 200, md: 260 }, aspectRatio: 'auto' } }),
         }}

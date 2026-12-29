@@ -11,6 +11,7 @@ import { useStudentList } from '@/hooks/features/student';
 import { studentKeys } from '@/libs/react-query/queryKeys';
 import TableHeader from '@/views/apps/student/list/TableHeader';
 import StudentListDialogs from '@/views/apps/student/list/components/StudentListDialogs';
+import StudentListToolsMenu from '@/views/apps/student/list/components/StudentListToolsMenu';
 import type { StudentListRow } from '@/views/apps/student/list/types';
 import { getColumns } from '@/views/apps/student/list/utils/getColumns';
 import { getStudentSummaryItems } from '@/views/apps/student/list/utils/getStudentSummaryItems';
@@ -74,6 +75,8 @@ const StudentListPage = () => {
     ],
   );
 
+  const hasTools = Boolean(mayPromote || mayImport || mayDeleteClassroom);
+
   return (
     <React.Fragment>
       <Grid id='student-list-container' container spacing={{ xs: 4, md: 6 }}>
@@ -84,14 +87,33 @@ const StudentListPage = () => {
             isLoading={list.loadingStudent}
             stats={studentSummaryItems}
             actions={
-              <ListAddButton
-                permission='students.create'
-                id='add-student-button'
-                component={Link}
-                href='/apps/student/add'
-              >
-                เพิ่มนักเรียน
-              </ListAddButton>
+              <>
+                {hasTools && (
+                  <StudentListToolsMenu
+                    onImportStudents={list.handleImportStudents}
+                    onDownloadTemplate={list.handleDownloadTemplate}
+                    onExportStudents={list.handleExportStudents}
+                    onBulkGraduate={mayPromote ? list.handleBulkGraduationClick : undefined}
+                    onBulkPromote={mayPromote ? list.handlePromoteClick : undefined}
+                    onDeleteAll={mayDeleteClassroom ? list.handleBulkDeleteClick : undefined}
+                    hasStudents={students.length > 0}
+                    canImportStudents={mayImport}
+                    isImportingStudents={list.isImportingStudents}
+                    isDownloadingTemplate={list.isDownloadingTemplate}
+                    isExportingStudents={list.isExportingStudents}
+                    isPromoting={list.isPromoting}
+                    isDeleting={list.isDeletingAll}
+                  />
+                )}
+                <ListAddButton
+                  permission='students.create'
+                  id='add-student-button'
+                  component={Link}
+                  href='/apps/student/add'
+                >
+                  เพิ่มนักเรียน
+                </ListAddButton>
+              </>
             }
           />
         </Grid>
@@ -103,21 +125,8 @@ const StudentListPage = () => {
             onHandleChange={list.handleChangeClassroom}
             onHandleStudentId={list.handleStudentId}
             onSearchChange={list.handleSearchChange}
-            onImportStudents={list.handleImportStudents}
-            onDownloadTemplate={list.handleDownloadTemplate}
-            onExportStudents={list.handleExportStudents}
-            onBulkGraduate={mayPromote ? list.handleBulkGraduationClick : undefined}
-            onBulkPromote={mayPromote ? list.handlePromoteClick : undefined}
-            onDeleteAll={mayDeleteClassroom ? list.handleBulkDeleteClick : undefined}
             onStatusChange={list.handleStatusChange}
             studentStatus={list.searchValue.studentStatus}
-            hasStudents={students.length > 0}
-            canImportStudents={mayImport}
-            isImportingStudents={list.isImportingStudents}
-            isDownloadingTemplate={list.isDownloadingTemplate}
-            isExportingStudents={list.isExportingStudents}
-            isPromoting={list.isPromoting}
-            isDeleting={list.isDeletingAll}
           />
           <Box id='student-list-data-grid'>
             <AppDataGrid

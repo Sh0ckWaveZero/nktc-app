@@ -30,12 +30,12 @@ const SdqQuestionnaire = ({ answers, activeStep, onStepChange, onAnswer, onCalcu
     <Box
       sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(16rem, 23%) minmax(0,1fr)' },
+        gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: 'minmax(16rem, 23%) minmax(0,1fr)' },
         gap: 4,
         alignItems: 'start',
       }}
     >
-      <Card variant='outlined' sx={{ p: 3, position: { md: 'sticky' }, top: { md: 80 } }}>
+      <Card variant='outlined' sx={{ p: 3, position: { lg: 'sticky' }, top: { lg: 80 } }}>
         <Box sx={{ px: 2, py: 2 }}>
           <Typography variant='subtitle1' sx={{ mb: 2, fontWeight: 600 }}>
             ตอบแล้ว {answeredCount} จาก {SDQ_QUESTIONS.length} ข้อ
@@ -52,7 +52,7 @@ const SdqQuestionnaire = ({ answers, activeStep, onStepChange, onAnswer, onCalcu
       <Card variant='outlined' sx={{ containerType: 'inline-size' }}>
         <Stack
           direction='row'
-          sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2, px: { xs: 3, sm: 5 }, py: 4 }}
+          sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, px: { xs: 3, sm: 5 }, py: 4 }}
         >
           <Typography component='h2' variant='h6'>
             {SDQ_SUBSCALES[subscaleKey].nameTh}
@@ -77,6 +77,7 @@ const SdqQuestionnaire = ({ answers, activeStep, onStepChange, onAnswer, onCalcu
           direction='row'
           sx={{
             justifyContent: 'space-between',
+            flexWrap: 'wrap',
             p: 3,
             gap: 2,
             borderTop: 1,

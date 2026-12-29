@@ -4,4 +4,6 @@ import { CONTROL_DENSITY } from '@/@core/theme/tokens';
 export const toolbarButtonSx = {
   minHeight: { xs: CONTROL_DENSITY.button.mobile, sm: CONTROL_DENSITY.button.compact },
   width: { xs: '100%', sm: 'auto' },
+  whiteSpace: 'nowrap',
+  flexShrink: 0,
 };

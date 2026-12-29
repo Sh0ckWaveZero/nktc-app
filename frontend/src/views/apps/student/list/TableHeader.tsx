@@ -2,12 +2,9 @@ import { memo, useMemo, useState, type SyntheticEvent } from 'react';
 import FacetFilter from '@/@core/components/list-page/FacetFilter';
 import ListSearchField from '@/@core/components/list-page/ListSearchField';
 import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
-import StudentListToolsMenu, {
-  type StudentListToolbarProps,
-} from '@/views/apps/student/list/components/StudentListToolsMenu';
 import type { ClassroomFilterOption } from '@/views/apps/student/list/types';
 
-interface TableHeaderProps extends Omit<StudentListToolbarProps, 'hasStudents'> {
+interface TableHeaderProps {
   classrooms: ClassroomFilterOption[];
   defaultClassroom: ClassroomFilterOption | null;
   loading: boolean;
@@ -16,7 +13,6 @@ interface TableHeaderProps extends Omit<StudentListToolbarProps, 'hasStudents'> 
   onSearchChange: (event: SyntheticEvent | null, value: string, reason: string) => void;
   onStatusChange: (status: string) => void;
   studentStatus: string;
-  hasStudents: boolean;
 }
 
 const STATUS_OPTIONS = [
@@ -37,17 +33,9 @@ const TableHeader = memo(
     onSearchChange,
     onStatusChange,
     studentStatus,
-    hasStudents,
-    ...toolbarProps
   }: TableHeaderProps) => {
     // เก็บข้อความตามที่พิมพ์ เพราะ onSearchChange ตัดคำนำหน้าชื่อออกก่อนค้น
     const [searchText, setSearchText] = useState('');
-    const hasTools = Boolean(
-      toolbarProps.onBulkPromote ||
-      toolbarProps.onBulkGraduate ||
-      toolbarProps.canImportStudents ||
-      toolbarProps.onDeleteAll,
-    );
     const classroomOptions = useMemo(
       () =>
         classrooms
@@ -79,11 +67,7 @@ const TableHeader = memo(
     };
 
     return (
-      <ListFilterBar
-        id='student-list-table-header'
-        onReset={isFiltered ? resetFilters : undefined}
-        tools={hasTools ? <StudentListToolsMenu {...toolbarProps} hasStudents={hasStudents} /> : undefined}
-      >
+      <ListFilterBar id='student-list-table-header' onReset={isFiltered ? resetFilters : undefined}>
         <ListSearchField
           id='student-search-input'
           label='ค้นหานักเรียน'

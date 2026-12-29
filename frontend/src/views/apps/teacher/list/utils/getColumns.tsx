@@ -18,13 +18,14 @@ import TeacherLoginLink from '@/components/teacher-logins/teacher-login-link';
 import TeacherRowActions from '../components/TeacherRowActions';
 import { BriefcasePlusOutline } from '@/@core/components/icon/lucide';
 
-const StyledLink = styled(Link)(({ theme }) => ({
+const StyledLink = styled(Link)({
   display: 'flex',
   alignItems: 'center',
   textDecoration: 'none',
-  marginRight: theme.spacing(3),
-  maxWidth: '100%',
-}));
+  flex: 1,
+  minWidth: 0,
+  overflow: 'hidden',
+});
 
 interface GetColumnsParams {
   handleEdit: (data: Teacher) => void;
@@ -52,8 +53,8 @@ export const getColumns = ({
   onRowMenuOpen,
 }: GetColumnsParams): GridColDef<Teacher>[] => [
   {
-    flex: 0.25,
-    minWidth: 240,
+    flex: 1.5,
+    minWidth: 190,
     field: 'fullName',
     headerName: 'ชื่อผู้ใช้ระบบ',
     editable: false,
@@ -66,23 +67,28 @@ export const getColumns = ({
       const displayData = getTeacherDisplayData(params.row);
 
       return (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, width: '100%', minWidth: 0, overflow: 'hidden' }}>
           <RenderAvatar row={displayData} />
           <StyledLink
             href={`/apps/user/view/${id}`}
             id={`teacher-name-link-${id}`}
             prefetch={false}
-            sx={{ flexDirection: 'column', alignItems: 'flex-start', minWidth: 0 }}
+            sx={{ flexDirection: 'column', alignItems: 'flex-start' }}
           >
             <Typography
               noWrap
               component='p'
               variant='body2'
-              sx={{ fontWeight: 600, color: 'text.primary', textDecoration: 'none' }}
+              sx={{ width: '100%', fontWeight: 600, color: 'text.primary', textDecoration: 'none' }}
             >
               {fullName}
             </Typography>
-            <Typography noWrap component='p' variant='caption' sx={{ color: 'text.secondary', textDecoration: 'none' }}>
+            <Typography
+              noWrap
+              component='p'
+              variant='caption'
+              sx={{ width: '100%', color: 'text.secondary', textDecoration: 'none' }}
+            >
               @{username}
             </Typography>
           </StyledLink>
@@ -91,8 +97,8 @@ export const getColumns = ({
     },
   },
   {
-    flex: 0.18,
-    minWidth: 150,
+    flex: 0.9,
+    minWidth: 120,
     field: 'teacherOnClassroom',
     headerName: 'ครูประจำชั้น',
     editable: false,
@@ -106,7 +112,7 @@ export const getColumns = ({
       const hasClassrooms = teacherOnClassroom.length > 0;
 
       return (
-        <Stack direction='row' spacing={1.5} sx={{ alignItems: 'center', justifyContent: 'center' }}>
+        <Stack direction='row' spacing={1} sx={{ alignItems: 'center', justifyContent: 'center', minWidth: 0 }}>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <Tooltip
               title={
@@ -132,13 +138,13 @@ export const getColumns = ({
                 id={`teacher-classroom-badge-${params.row.id}`}
                 role='img'
                 aria-label={getClassroomListText(classrooms)}
-                sx={{ color: hasClassrooms ? 'text.primary' : 'text.secondary' }}
+                sx={{ color: hasClassrooms ? 'text.primary' : 'text.secondary', whiteSpace: 'nowrap' }}
               >
                 {teacherOnClassroom.length} ห้อง
               </Typography>
             </Tooltip>
           </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer', flexShrink: 0 }}>
             {onAddClassroom && (
               <IconButton
                 id={`teacher-add-classroom-${params.row.id}`}
@@ -164,9 +170,9 @@ export const getColumns = ({
     },
   },
   {
-    flex: 0.14,
+    flex: 0.7,
     field: 'role',
-    minWidth: 120,
+    minWidth: 96,
     headerName: 'บทบาท',
     editable: false,
     sortable: false,
@@ -181,8 +187,8 @@ export const getColumns = ({
     },
   },
   {
-    flex: 0.13,
-    minWidth: 120,
+    flex: 0.75,
+    minWidth: 108,
     headerName: 'เข้าใช้งาน (วัน)',
     field: 'totalLogin',
     editable: false,
@@ -211,8 +217,8 @@ export const getColumns = ({
     },
   },
   {
-    flex: 0.12,
-    minWidth: 96,
+    flex: 0.75,
+    minWidth: 118,
     field: 'status',
     headerName: 'สถานะ',
     editable: false,

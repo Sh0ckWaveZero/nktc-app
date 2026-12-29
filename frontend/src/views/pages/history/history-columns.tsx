@@ -86,7 +86,7 @@ export const getHistoryColumns = (
     field: 'action',
     headerName: 'กิจกรรม',
     flex: 0.4,
-    minWidth: 240,
+    minWidth: 185,
     renderCell: ({ row }) => <ActivityCell log={row} />,
   },
   ...(showsActor
@@ -96,7 +96,7 @@ export const getHistoryColumns = (
           field: 'actor',
           headerName: 'ผู้ใช้',
           flex: 0.25,
-          minWidth: 180,
+          minWidth: 135,
           renderCell: ({ row }: { row: AuditLog }) => <ActorCell log={row} />,
         },
       ]
@@ -106,7 +106,7 @@ export const getHistoryColumns = (
     field: 'createdAt',
     headerName: 'วันและเวลา',
     flex: 0.2,
-    minWidth: 160,
+    minWidth: 125,
     renderCell: ({ row }) => (
       <Typography
         component='time'
@@ -123,7 +123,7 @@ export const getHistoryColumns = (
     field: 'browser',
     headerName: 'อุปกรณ์',
     flex: 0.25,
-    minWidth: 180,
+    minWidth: 130,
     renderCell: ({ row }) => <ClientCell log={row} />,
   },
   {
@@ -131,7 +131,7 @@ export const getHistoryColumns = (
     field: 'ipAddr',
     headerName: 'หมายเลข IP',
     flex: 0.15,
-    minWidth: 140,
+    minWidth: 112,
     renderCell: ({ row }) => (
       <Typography variant='body2' noWrap sx={{ fontVariantNumeric: 'tabular-nums' }}>
         {formatAddress(row.ipAddr)}
@@ -144,13 +144,14 @@ export const getHistoryColumns = (
     headerName: 'จัดการ',
     align: 'right',
     headerAlign: 'right',
-    width: 130,
+    width: 108,
     renderCell: ({ row }) => (
       <Button
         id={`history-detail-${row.id}`}
         size='small'
         variant='outlined'
         color='inherit'
+        sx={{ whiteSpace: 'nowrap' }}
         aria-label={`รายละเอียดของ${describeActivity(row).label} ${formatLogDay(row.createdAt)} ${formatLogTime(row.createdAt)}`}
         onClick={() => onOpenDetail(row)}
       >

@@ -24,9 +24,9 @@ export const getDepartmentColumns = ({ onEdit, onDelete }: DepartmentColumnActio
     field: 'name',
     headerName: 'แผนกวิชา',
     flex: 0.3,
-    minWidth: 260,
+    minWidth: 180,
     renderCell: ({ row }) => (
-      <Box sx={{ py: 1.5 }}>
+      <Box sx={{ py: 1.5, width: '100%', minWidth: 0 }}>
         <Typography variant='body2' sx={{ fontWeight: 500, color: 'text.primary', lineHeight: 1.4 }}>
           {row.name || '-'}
         </Typography>
@@ -40,7 +40,7 @@ export const getDepartmentColumns = ({ onEdit, onDelete }: DepartmentColumnActio
     field: 'description',
     headerName: 'รายละเอียด',
     flex: 0.28,
-    minWidth: 220,
+    minWidth: 150,
     renderCell: ({ row }) => (
       <Typography
         variant='body2'
@@ -61,7 +61,7 @@ export const getDepartmentColumns = ({ onEdit, onDelete }: DepartmentColumnActio
     field: 'usage',
     headerName: 'การใช้งาน',
     flex: 0.2,
-    minWidth: 190,
+    minWidth: 130,
     sortable: false,
     renderCell: ({ row }) => (
       <Box sx={{ py: 1.5, display: 'flex', flexDirection: 'column', gap: 0.6 }}>
@@ -81,14 +81,14 @@ export const getDepartmentColumns = ({ onEdit, onDelete }: DepartmentColumnActio
     field: 'status',
     headerName: 'สถานะ',
     flex: 0.12,
-    minWidth: 120,
+    minWidth: 112,
     renderCell: ({ row }) => <StatusCell status={row.status} />,
   },
   {
     field: 'updatedAt',
     headerName: 'อัปเดตล่าสุด',
     flex: 0.18,
-    minWidth: 170,
+    minWidth: 120,
     renderCell: ({ row }) => (
       <Typography variant='body2' color='text.secondary'>
         {formatThaiDateTime(row.updatedAt)}
