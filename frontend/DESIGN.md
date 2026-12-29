@@ -260,8 +260,6 @@ Every grid goes through `AppDataGrid` (`src/@core/components/data-grid/AppDataGr
 
 **Filter fields.** The filters above a list grid use the shared components in `src/@core/components/form/filter-fields.tsx` (`AppFilterTextField`, `AppFilterSelect`, `AppFilterFormControl`, `AppFilterAutocomplete`). A filter is 44px tall at every breakpoint with 16px text, and it is the one field that takes the `surface` corner radius instead of `control` (the corner-radius contract spec encodes that exception). It has no floating label: the prompt sits inside the box in the secondary grey (a real `text.secondary` colour, never opacity) and the label is visually hidden but stays the field's accessible name. The border is the regular input border (at least 3:1 on paper) — a thin line that darkens on hover and turns primary on focus — and the outline notch is closed so the top border is never broken. A Select or Autocomplete shows a solid chevron and no ×: reset it by choosing its "ทุก…" option (give a picker that has no "all" option a synthetic one); Escape also clears an Autocomplete. A text filter keeps its clear button. A Select with an empty value shows its `placeholder` in the secondary grey. The prompt is always visible while the field is empty — the hidden label is kept shrunk, because MUI blanks the placeholder while a label is unshrunk — and it names the field ("รหัสนักเรียน", "ห้องเรียน/แผนก/ภาค"), short enough to fit the narrowest layout of that row.
 
-Plain `Table` report tables that cannot use `AppDataGrid` stack their rows with the container rules in `src/@core/components/mui/table/` (`stackedReportTable`).
-
 ---
 
 ## Layout
