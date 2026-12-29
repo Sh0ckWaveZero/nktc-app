@@ -1,23 +1,20 @@
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import Fade from '@mui/material/Fade';
 import Grid from '@mui/material/Grid';
-import IconButton from '@mui/material/IconButton';
 import MenuItem from '@mui/material/MenuItem';
-import Typography from '@mui/material/Typography';
 import { memo } from 'react';
 import { Controller } from 'react-hook-form';
 import { PatternFormat } from 'react-number-format';
 import { AppTextField } from '@/@core/components/form';
 import { useEditTeacherForm } from '@/hooks/features/teacher/useEditTeacherForm';
-import IconifyIcon from '@/@core/components/icon';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
-import { FcCalendar } from '@/@core/components/icon/lucide';
+import { FcCalendar, ContentSaveOutline } from '@/@core/components/icon/lucide';
 import { Teacher } from '@/views/apps/teacher/list/utils/teacherUtils';
 import { JOB_TITLES, STATUS_OPTIONS } from '@/views/apps/teacher/list/constants';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 
 interface DialogEditUserInfoProps {
   show: boolean;
@@ -59,36 +56,19 @@ const DialogEditUserInfo = ({ show, data, onClose, onSubmitForm }: DialogEditUse
       fullWidth
       open={show}
       maxWidth='md'
-      scroll='body'
       onClose={handleClose}
       slots={{ transition: Fade }}
       aria-labelledby='dialog-edit-user-info-title'
     >
       <form onSubmit={onSubmit}>
-        <DialogContent
-          sx={{
-            position: 'relative',
-            pb: { xs: 3, sm: 5 },
-            px: { xs: 2.5, sm: 5 },
-            pt: { xs: 5, sm: 7 },
-          }}
-        >
-          <IconButton
-            size='small'
-            onClick={handleClose}
-            sx={{ position: 'absolute', right: '1rem', top: '1rem' }}
-            aria-label='ปิด'
-          >
-            <IconifyIcon icon='mdi:close' />
-          </IconButton>
-
-          <Box sx={{ mb: { xs: 4, sm: 5 }, textAlign: 'center' }}>
-            <Typography id='dialog-edit-user-info-title' variant='h5' sx={{ mb: 3 }}>
-              แก้ไขข้อมูลของครู/อาจารย์
-            </Typography>
-          </Box>
-
-          <Grid container spacing={{ xs: 2.5, sm: 3 }}>
+        <AppDialogTitle
+          id='dialog-edit-user-info-title'
+          title='แก้ไขข้อมูลของครู/อาจารย์'
+          onClose={handleClose}
+          closeId='dialog-edit-user-info-close-button'
+        />
+        <DialogContent>
+          <Grid container spacing={4}>
             <Grid size={{ sm: 6, xs: 12 }}>
               <Controller
                 name='firstName'
@@ -229,18 +209,12 @@ const DialogEditUserInfo = ({ show, data, onClose, onSubmitForm }: DialogEditUse
           </Grid>
         </DialogContent>
 
-        <DialogActions
-          sx={{
-            justifyContent: 'center',
-            px: { xs: 2.5, sm: 5 },
-            pb: { xs: 3, sm: 5 },
-          }}
-        >
-          <Button variant='contained' sx={{ mr: 1 }} type='submit'>
-            บันทึกการเปลี่ยนแปลง
-          </Button>
-          <Button variant='outlined' color='secondary' onClick={handleClose}>
+        <DialogActions>
+          <Button variant='outlined' color='inherit' onClick={handleClose}>
             ยกเลิก
+          </Button>
+          <Button startIcon={<ContentSaveOutline />} variant='contained' type='submit'>
+            บันทึกการเปลี่ยนแปลง
           </Button>
         </DialogActions>
       </form>

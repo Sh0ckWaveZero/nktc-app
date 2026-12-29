@@ -4,11 +4,11 @@ import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
 import Stack from '@mui/material/Stack';
 import SdqHistoryCard from '@/views/apps/visit/sdq/components/SdqHistoryCard';
 import type { SdqAssessmentRecord } from '@/views/apps/visit/sdq/sdq-scoring';
 import { withContentKeys } from '@/views/apps/visit/visit-list-keys.utils';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 
 const SdqHistoryList = ({ records }: { records: SdqAssessmentRecord[] }) => {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
@@ -44,8 +44,13 @@ const SdqHistoryDialog = ({ open, onClose, records, studentName }: SdqHistoryDia
     maxWidth='md'
     aria-labelledby='sdq-history-dialog-title'
   >
-    <DialogTitle id='sdq-history-dialog-title'>ประวัติการประเมิน SDQ ของ {studentName}</DialogTitle>
-    <DialogContent dividers>
+    <AppDialogTitle
+      id='sdq-history-dialog-title'
+      title={`ประวัติการประเมิน SDQ ของ ${studentName}`}
+      onClose={onClose}
+      closeId='sdq-history-close-icon'
+    />
+    <DialogContent>
       {records.length === 0 ? (
         <Alert severity='info' id='sdq-history-empty-alert'>
           ยังไม่มีประวัติการประเมิน SDQ สำหรับนักเรียนคนนี้

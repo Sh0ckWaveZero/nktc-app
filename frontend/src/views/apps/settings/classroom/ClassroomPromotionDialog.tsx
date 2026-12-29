@@ -9,7 +9,6 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
   List,
   ListItem,
   ListItemText,
@@ -17,6 +16,8 @@ import {
 } from '@mui/material';
 
 import { AppTextField } from '@/@core/components/form';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ArrowUp } from '@/@core/components/icon/lucide';
 
 interface StudentPromotionDialogProps {
   open: boolean;
@@ -47,11 +48,15 @@ const ClassroomPromotionDialog = ({
 }: StudentPromotionDialogProps) => {
   return (
     <Dialog id='promote-students-dialog' open={open} fullWidth maxWidth='sm' aria-labelledby='promotion-dialog-title'>
-      <DialogTitle id='promotion-dialog-title'>เลื่อนชั้นนักเรียน</DialogTitle>
+      <AppDialogTitle
+        id='promotion-dialog-title'
+        title='เลื่อนชั้นนักเรียน'
+        description='นักเรียนทุกคนในห้องเรียนต้นทาง (ยกเว้นที่จบการศึกษาแล้ว) จะถูกย้ายไปยังห้องเรียนปลายทาง'
+        isCloseDisabled={isPromoting}
+        onClose={onCancel}
+        closeId='promotion-dialog-close'
+      />
       <DialogContent>
-        <Typography variant='body2' sx={{ mb: 4 }}>
-          นักเรียนทุกคนในห้องเรียนต้นทาง (ยกเว้นที่จบการศึกษาแล้ว) จะถูกย้ายไปยังห้องเรียนปลายทาง
-        </Typography>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <Autocomplete
@@ -133,23 +138,22 @@ const ClassroomPromotionDialog = ({
           />
         </Box>
       </DialogContent>
-      <DialogActions sx={{ px: 6, pb: 5, pt: 3, gap: 2 }}>
+      <DialogActions>
         <Button
           variant='outlined'
           color='inherit'
           onClick={onCancel}
           disabled={isPromoting}
-          fullWidth
           id='promotion-dialog-cancel'
         >
           ยกเลิก
         </Button>
         <Button
+          startIcon={<ArrowUp />}
           variant='contained'
           color='primary'
           onClick={onConfirm}
           disabled={!promoteSource || !promoteTarget || isPromoting || promotePreview?.total === 0}
-          fullWidth
           id='promotion-dialog-confirm'
         >
           {isPromoting ? 'กำลังเลื่อนชั้น...' : 'ยืนยันเลื่อนชั้น'}

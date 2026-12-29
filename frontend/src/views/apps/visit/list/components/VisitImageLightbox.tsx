@@ -16,10 +16,11 @@ const VisitImageLightbox = ({ src, onClose }: VisitImageLightboxProps) => (
     maxWidth='md'
     fullWidth
     slotProps={{
-      backdrop: { sx: { backgroundColor: 'rgba(0,0,0,0.85)' } },
+      backdrop: { sx: { '&&&': { backgroundColor: 'rgba(0,0,0,0.85)' } } },
       paper: {
         sx: {
           background: 'transparent',
+          border: 0,
           boxShadow: 'none',
           overflow: 'visible',
           display: 'flex',
@@ -49,7 +50,13 @@ const VisitImageLightbox = ({ src, onClose }: VisitImageLightboxProps) => (
         component='img'
         src={src}
         alt='รูปบ้านขนาดเต็ม'
-        sx={{ width: '100%', maxHeight: '80vh', objectFit: 'contain', borderRadius: 'var(--shape-surface, 8px)', display: 'block' }}
+        sx={{
+          width: '100%',
+          maxHeight: '80vh',
+          objectFit: 'contain',
+          borderRadius: 'var(--shape-surface, 8px)',
+          display: 'block',
+        }}
       />
     )}
   </Dialog>

@@ -4,9 +4,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
 import FormControl from '@mui/material/FormControl';
-import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import { createFilterOptions } from '@mui/material';
 import React, { ChangeEvent, startTransition, useCallback, useMemo, useState } from 'react';
@@ -14,8 +12,9 @@ import { ViewTransition } from 'react';
 import { AppTextField } from '@/@core/components/form';
 import { isEmpty } from '@/@core/utils/utils';
 import ClassroomStudentSelection from '@/views/apps/record-goodness/components/ClassroomStudentSelection';
-import { StyledClassroomDialog } from './DialogClassroomGroup.styles';
-import { Close as CloseIcon } from '@/@core/components/icon/lucide';
+import Dialog from '@mui/material/Dialog';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { AccountPlus } from '@/@core/components/icon/lucide';
 
 interface Classroom {
   id: string;
@@ -155,29 +154,19 @@ export default function DialogClassroomGoodnessGroup({
   }, [classrooms]);
 
   return (
-    <StyledClassroomDialog
+    <Dialog
       onClose={handleCloseSelectStudents}
       aria-labelledby='dialog-classroom-group-title'
       open={openSelectClassroom}
       fullWidth
       maxWidth={'sm'}
     >
-      {onCloseClassroom ? (
-        <IconButton
-          id='dialog-classroom-group-close-button'
-          aria-label='close'
-          onClick={onCloseClassroom}
-          sx={{
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: (theme) => theme.palette.grey[500],
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
-      ) : null}
-      <DialogTitle id='dialog-classroom-group-title'>เพิ่มรายชื่อตามห้องเรียน</DialogTitle>
+      <AppDialogTitle
+        id='dialog-classroom-group-title'
+        title='เพิ่มรายชื่อตามห้องเรียน'
+        onClose={handleCloseSelectStudents}
+        closeId='dialog-classroom-group-close-button'
+      />
       <DialogContent>
         <FormControl
           id='dialog-classroom-group-classroom-form'
@@ -255,13 +244,9 @@ export default function DialogClassroomGoodnessGroup({
           )}
         </ViewTransition>
       </DialogContent>
-      <DialogActions
-        id='dialog-classroom-group-actions'
-        sx={{
-          my: 2,
-        }}
-      >
+      <DialogActions id='dialog-classroom-group-actions'>
         <Button
+          startIcon={<AccountPlus />}
           id='dialog-classroom-group-add-button'
           variant='contained'
           disabled={isEmpty(selectClassrooms)}
@@ -270,6 +255,6 @@ export default function DialogClassroomGoodnessGroup({
           เพิ่มรายชื่อ
         </Button>
       </DialogActions>
-    </StyledClassroomDialog>
+    </Dialog>
   );
 }

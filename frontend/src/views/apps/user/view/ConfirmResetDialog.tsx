@@ -1,10 +1,11 @@
 'use client';
 
 import { ReactElement, Ref, forwardRef } from 'react';
-import { Box, Button, Dialog, DialogActions, DialogContent, IconButton, Typography } from '@mui/material';
+import { Button, Dialog, DialogActions, DialogContent } from '@mui/material';
 import Fade, { FadeProps } from '@mui/material/Fade';
 import Alert from '@mui/material/Alert';
 import IconifyIcon from '@/@core/components/icon';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 
 const Transition = forwardRef(function Transition(
   props: FadeProps & { children?: ReactElement<any, any> },
@@ -44,49 +45,32 @@ const ConfirmResetDialog = ({
       fullWidth
       open={open}
       maxWidth='sm'
-      scroll='body'
       onClose={onClose}
       slots={{ transition: Transition }}
       aria-labelledby={dialogId ? `${idPrefix}dialog-title` : undefined}
     >
-      <DialogContent
-        sx={{
-          position: 'relative',
-          pb: (theme) => `${theme.spacing(8)} !important`,
-          px: (theme) => [`${theme.spacing(5)} !important`, `${theme.spacing(8)} !important`],
-          pt: (theme) => [`${theme.spacing(8)} !important`, `${theme.spacing(8)} !important`],
-        }}
-      >
-        <IconButton
-          id={dialogId ? `${idPrefix}close-btn` : undefined}
-          size='small'
+      <AppDialogTitle
+        id={dialogId ? `${idPrefix}dialog-title` : undefined}
+        title={title}
+        description={description}
+        onClose={onClose}
+        closeId={dialogId ? `${idPrefix}close-btn` : undefined}
+      />
+      {warning && (
+        <DialogContent>
+          <Alert severity='warning'>{warning}</Alert>
+        </DialogContent>
+      )}
+      <DialogActions>
+        <Button
+          variant='outlined'
+          color='inherit'
+          id={dialogId ? `${idPrefix}cancel-btn` : undefined}
+          disabled={loading}
           onClick={onClose}
-          aria-label='ปิด'
-          sx={{ position: 'absolute', right: '1rem', top: '1rem' }}
         >
-          <IconifyIcon icon='mdi:close' />
-        </IconButton>
-        <Box sx={{ mb: 4, textAlign: 'center' }}>
-          <Typography id={dialogId ? `${idPrefix}dialog-title` : undefined} variant='h5' sx={{ mb: 2 }}>
-            {title}
-          </Typography>
-          <Typography variant='body2' sx={{ color: 'text.secondary' }}>
-            {description}
-          </Typography>
-        </Box>
-        {warning && (
-          <Alert severity='warning' sx={{ mt: 2 }}>
-            {warning}
-          </Alert>
-        )}
-      </DialogContent>
-      <DialogActions
-        sx={{
-          justifyContent: 'center',
-          px: (theme) => [`${theme.spacing(5)} !important`, `${theme.spacing(8)} !important`],
-          pb: (theme) => `${theme.spacing(8)} !important`,
-        }}
-      >
+          {cancelText}
+        </Button>
         <Button
           id={dialogId ? `${idPrefix}confirm-btn` : undefined}
           variant='contained'
@@ -96,15 +80,6 @@ const ConfirmResetDialog = ({
           startIcon={<IconifyIcon icon='mdi:lock-reset' />}
         >
           {confirmText}
-        </Button>
-        <Button
-          id={dialogId ? `${idPrefix}cancel-btn` : undefined}
-          variant='outlined'
-          color='secondary'
-          disabled={loading}
-          onClick={onClose}
-        >
-          {cancelText}
         </Button>
       </DialogActions>
     </Dialog>

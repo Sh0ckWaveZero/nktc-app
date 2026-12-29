@@ -1,4 +1,5 @@
 import Box from '@mui/material/Box';
+import { CheckboxOutline, Close } from '@/@core/components/icon/lucide';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import type { GridColDef, GridRenderCellParams, GridRowSelectionModel } from '@mui/x-data-grid';
@@ -101,6 +102,7 @@ const ClassroomStudentSelection = ({
       <Box id='dialog-classroom-group-selection-buttons' sx={{ display: 'flex', gap: 1 }}>
         <Button
           id='dialog-classroom-group-select-all-button'
+          startIcon={<CheckboxOutline />}
           size='small'
           variant='outlined'
           color='primary'
@@ -113,6 +115,7 @@ const ClassroomStudentSelection = ({
         </Button>
         <Button
           id='dialog-classroom-group-clear-selection-button'
+          startIcon={<Close />}
           size='small'
           variant='outlined'
           color='secondary'

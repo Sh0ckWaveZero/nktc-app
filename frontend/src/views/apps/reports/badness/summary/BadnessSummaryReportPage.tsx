@@ -2,7 +2,7 @@
 
 import PageHeader from '@/@core/components/page-header';
 import React, { useContext, useMemo, useRef, useState } from 'react';
-import { Button, Card, Grid } from '@mui/material';
+import { Button, Grid } from '@mui/material';
 import { toast } from 'react-toastify';
 import { shallow } from 'zustand/shallow';
 import ConfirmDialog, { type ConfirmDialogOptions } from '@/@core/components/dialogs/ConfirmDialog';
@@ -12,12 +12,12 @@ import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { badnessIndividualStore } from '@/store/index';
 import TimelineBadness from '@/views/apps/student/view/TimelineBadness';
 import type { BadnessDetail, RankedBadnessRow } from './badness-summary.utils';
-import BadnessDialog from './components/BadnessDialog';
 import { getScoreSummaryColumns } from '../../components/score-summary-columns';
 import DeleteBadnessDialog from './components/DeleteBadnessDialog';
 import { useBadnessSummary } from './hooks/useBadnessSummary';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
 import { AccountGroup, AlertCircle, ClipboardCheckOutline } from '@/@core/components/icon/lucide';
+import Dialog from '@mui/material/Dialog';
 
 const RESET_CONFIRM_OPTIONS: ConfirmDialogOptions = {
   title: 'ยืนยันการรีเซตข้อมูลความประพฤติทั้งหมด',
@@ -197,9 +197,15 @@ const BadnessSummaryReportPage = () => {
             />
           </Grid>
         </Grid>
-        <BadnessDialog id='badness-timeline' open={open} label='บันทึกความประพฤติ' onClose={handleClose}>
-          <TimelineBadness info={info} user={user} studentLabel={studentLabel} onDeleted={onDeletedBadness} />
-        </BadnessDialog>
+        <Dialog id='badness-timeline' fullWidth maxWidth='xs' open={open} onClose={handleClose}>
+          <TimelineBadness
+            info={info}
+            user={user}
+            studentLabel={studentLabel}
+            onDeleted={onDeletedBadness}
+            onClose={handleClose}
+          />
+        </Dialog>
         <DeleteBadnessDialog open={openConfirm} onClose={handleCloseConfirm} onConfirm={handleConfirm} />
         {isAdmin && (
           <ConfirmDialog

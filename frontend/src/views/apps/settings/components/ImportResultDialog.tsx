@@ -7,7 +7,6 @@ import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
@@ -15,6 +14,7 @@ import Typography from '@mui/material/Typography';
 
 import type { SettingsImportResult } from '../hooks/useSettingsExcel';
 import type { SettingsEntity } from '../settings.utils';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 
 interface ImportResultDialogProps {
   entity: SettingsEntity;
@@ -92,9 +92,13 @@ const ImportResultDialog = ({ entity, open, result, onClose }: ImportResultDialo
     maxWidth='sm'
     onClose={onClose}
   >
-    <DialogTitle>ผลการนำเข้าข้อมูล{entity.label}</DialogTitle>
+    <AppDialogTitle
+      title={`ผลการนำเข้าข้อมูล${entity.label}`}
+      onClose={onClose}
+      closeId={`${entity.key}-import-result-close-icon`}
+    />
     <DialogContent>{result && <ImportResultSummary result={result} />}</DialogContent>
-    <DialogActions sx={{ px: 6, pb: 5, pt: 1 }}>
+    <DialogActions>
       <Button id={`close-${entity.key}-import-result-button`} variant='contained' onClick={onClose}>
         ปิด
       </Button>

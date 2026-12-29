@@ -6,7 +6,6 @@ import {
   DialogActions,
   DialogContent,
   Grid,
-  IconButton,
   Typography,
   styled,
 } from '@mui/material';
@@ -22,6 +21,8 @@ import useImageCompression from '@/hooks/useImageCompression';
 import { badnessIndividualStore } from '@/store/index';
 import BadnessScoreField from '@/views/apps/record-badness/components/BadnessScoreField';
 import RecordDatePicker from '@/views/apps/record-goodness/components/RecordDatePicker';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ContentSaveOutline } from '@/@core/components/icon/lucide';
 
 const Transition = forwardRef(function Transition(
   props: FadeProps & { children?: ReactElement<any, any> },
@@ -151,32 +152,16 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
   );
 
   return (
-    <Dialog
-      fullWidth
-      open={onOpen}
-      maxWidth='sm'
-      scroll='body'
-      onClose={onHandleClose}
-      slots={{ transition: Transition }}
-    >
-      <DialogContent sx={{ pb: { xs: 3, sm: 5 }, px: { xs: 2.5, sm: 5 }, pt: { xs: 5, sm: 7 }, position: 'relative' }}>
-        <IconButton
-          id='record-badness-group-close-button'
-          aria-label='ปิด'
-          size='small'
-          onClick={onHandleClose}
-          sx={{ position: 'absolute', right: '1rem', top: '1rem' }}
-        >
-          <Icon icon='mdi:close' />
-        </IconButton>
-        <Box sx={{ mb: 4, textAlign: 'center' }}>
-          <Typography variant='h5' sx={{ mb: 3 }}>
-            บันทึกพฤติกรรมที่ไม่เหมาะสม
-          </Typography>
-        </Box>
-        <Grid container spacing={{ xs: 2.5, sm: 3 }}>
+    <Dialog fullWidth open={onOpen} maxWidth='sm' onClose={onHandleClose} slots={{ transition: Transition }}>
+      <AppDialogTitle
+        title='บันทึกพฤติกรรมที่ไม่เหมาะสม'
+        onClose={onHandleClose}
+        closeId='record-badness-group-close-button'
+      />
+      <DialogContent>
+        <Grid container spacing={4}>
           <Grid size={12}>
-            <Grid container spacing={{ xs: 2.5, sm: 3 }}>
+            <Grid container spacing={4}>
               <Grid
                 size={{
                   xs: 12,
@@ -253,12 +238,17 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
           </Grid>
         </Grid>
       </DialogContent>
-      <DialogActions sx={{ px: { xs: 2.5, sm: 5 }, pb: { xs: 3, sm: 5 }, justifyContent: 'center', flexWrap: 'wrap', gap: 1 }}>
-        <Button id='record-badness-group-save-button' variant='contained' sx={{ mr: 1 }} onClick={handleSubmit}>
-          บันทึกพฤติกรรม
-        </Button>
-        <Button id='record-badness-group-cancel-button' variant='outlined' color='secondary' onClick={onHandleClose}>
+      <DialogActions>
+        <Button variant='outlined' color='inherit' id='record-badness-group-cancel-button' onClick={onHandleClose}>
           ยกเลิก
+        </Button>
+        <Button
+          startIcon={<ContentSaveOutline />}
+          id='record-badness-group-save-button'
+          variant='contained'
+          onClick={handleSubmit}
+        >
+          บันทึกพฤติกรรม
         </Button>
       </DialogActions>
     </Dialog>

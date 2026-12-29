@@ -1,8 +1,5 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
-import CardHeader from '@mui/material/CardHeader';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -11,6 +8,8 @@ import { visuallyHidden } from '@mui/utils';
 import { DeleteOutline, ImageOutline } from '@/@core/components/icon/lucide';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 import useImageQuery from '@/hooks/useImageQuery';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import DialogContent from '@mui/material/DialogContent';
 
 export interface BehaviorRecord {
   id: string;
@@ -30,6 +29,8 @@ interface BehaviorRecordListProps {
   canDelete: boolean;
   onDeleted?: (id: string) => void;
   embedded: boolean;
+  /** ปุ่มปิดของ dialog ที่ครอบอยู่ */
+  onClose?: () => void;
 }
 
 const THUMBNAIL_SIZE = 56;
@@ -190,6 +191,7 @@ const BehaviorRecordList = ({
   studentLabel,
   canDelete,
   onDeleted,
+  onClose,
   embedded,
 }: BehaviorRecordListProps) => {
   if (records.length === 0 && embedded) return null;
@@ -223,22 +225,23 @@ const BehaviorRecordList = ({
 
   return (
     // Inside a dialog only the list scrolls, so the title and the close button stay in reach.
-    <Card sx={{ display: 'flex', flexDirection: 'column', minHeight: 0, boxShadow: 0 }}>
-      <CardHeader
+    <>
+      <AppDialogTitle
         title={`บันทึก${subject}`}
-        subheader={facts.map((fact) => (
+        description={facts.map((fact) => (
           <Box key={String(fact)} component='span' sx={{ display: 'block' }}>
             {fact}
           </Box>
         ))}
-        slotProps={{ title: { variant: 'h6', component: 'h2' }, subheader: { variant: 'body2' } }}
-        sx={{ flexShrink: 0, pr: 14, borderBottom: 1, borderColor: 'divider' }}
+        onClose={onClose}
+        closeId={`${idPrefix}-record-close-button`}
       />
-      <CardContent
+      <DialogContent
+        dividers
         tabIndex={0}
         role='region'
         aria-label={`รายการบันทึก${subject}`}
-        sx={{ overflowY: 'auto', '&&': { py: 1 } }}
+        sx={{ borderBottom: 0, '&&': { py: 1 } }}
       >
         {records.length > 0 ? (
           list
@@ -247,8 +250,8 @@ const BehaviorRecordList = ({
             ไม่พบข้อมูล{subject}
           </Typography>
         )}
-      </CardContent>
-    </Card>
+      </DialogContent>
+    </>
   );
 };
 

@@ -8,12 +8,20 @@ interface TimelineGoodnessProps {
   /** ชื่อและห้องของนักเรียน แสดงใต้หัวข้อ */
   studentLabel?: string;
   onDeleted?: (id: string) => void;
+  onClose?: () => void;
   /** โหมดฝังในหน้าอื่น แสดงเฉพาะรายการ ไม่มีการ์ดและหัวข้อ */
   embedded?: boolean;
 }
 
 /** รายการบันทึกความดี ใช้ทั้งในหน้ารายงาน (การ์ดเต็ม) และหน้าข้อมูลนักเรียน (embedded) */
-const TimelineGoodness = ({ info, user, studentLabel, onDeleted, embedded = false }: TimelineGoodnessProps) => {
+const TimelineGoodness = ({
+  info,
+  user,
+  studentLabel,
+  onDeleted,
+  onClose,
+  embedded = false,
+}: TimelineGoodnessProps) => {
   const records = Array.isArray(info) ? info : info ? [info] : [];
 
   return (
@@ -31,6 +39,7 @@ const TimelineGoodness = ({ info, user, studentLabel, onDeleted, embedded = fals
       studentLabel={studentLabel}
       canDelete={user?.role === Roles.Admin && Boolean(onDeleted)}
       onDeleted={onDeleted}
+      onClose={onClose}
       embedded={embedded}
     />
   );

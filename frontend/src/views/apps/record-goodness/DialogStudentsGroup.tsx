@@ -1,27 +1,8 @@
-import {
-  Autocomplete,
-  Button,
-  Checkbox,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  FormControl,
-  IconButton,
-  styled,
-} from '@mui/material';
-import React, { ChangeEvent } from 'react';
+import { Autocomplete, Button, Checkbox, Dialog, DialogActions, DialogContent, FormControl } from '@mui/material';
+import { ChangeEvent } from 'react';
 import { AppTextField } from '@/@core/components/form';
-import { Close as CloseIcon } from '@/@core/components/icon/lucide';
-
-const BootstrapDialog = styled(Dialog)(({ theme }) => ({
-  '& .MuiDialogContent-root': {
-    padding: theme.spacing(5),
-  },
-  '& .MuiDialogActions-root': {
-    padding: theme.spacing(3),
-  },
-}));
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { AccountPlus } from '@/@core/components/icon/lucide';
 
 interface Student {
   id: string;
@@ -74,35 +55,21 @@ function DialogStudentGroup({
   studentsList,
 }: Props) {
   return (
-    <BootstrapDialog
+    <Dialog
       onClose={handleCloseSelectStudents}
       aria-labelledby='dialog-students-group-title'
       open={openSelectStudents}
       fullWidth
       maxWidth={'sm'}
     >
-      {handleCloseSelectStudents ? (
-        <IconButton
-          aria-label='close'
-          onClick={handleCloseSelectStudents}
-          sx={{
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: (theme) => theme.palette.grey[500],
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
-      ) : null}
-      <DialogTitle id='dialog-students-group-title'>เพิ่มรายชื่อนักเรียน</DialogTitle>
+      <AppDialogTitle
+        id='dialog-students-group-title'
+        title='เพิ่มรายชื่อนักเรียน'
+        onClose={handleCloseSelectStudents}
+        closeId='dialog-students-group-close-button'
+      />
       <DialogContent>
-        <FormControl
-          fullWidth
-          sx={{
-            my: 2,
-          }}
-        >
+        <FormControl fullWidth>
           <Autocomplete
             id='checkboxes-tags-classroom'
             multiple
@@ -147,16 +114,17 @@ function DialogStudentGroup({
           />
         </FormControl>
       </DialogContent>
-      <DialogActions
-        sx={{
-          my: 2,
-        }}
-      >
-        <Button id='dialog-students-group-add-button' variant='contained' onClick={onAddStudents}>
+      <DialogActions>
+        <Button
+          startIcon={<AccountPlus />}
+          id='dialog-students-group-add-button'
+          variant='contained'
+          onClick={onAddStudents}
+        >
           เพิ่มรายชื่อ
         </Button>
       </DialogActions>
-    </BootstrapDialog>
+    </Dialog>
   );
 }
 

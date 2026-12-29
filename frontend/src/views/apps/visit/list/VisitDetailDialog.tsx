@@ -7,7 +7,6 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import Grid from '@mui/material/Grid';
-import Stack from '@mui/material/Stack';
 import { type TeacherVisitStudentRow } from '@/hooks/queries/useVisits';
 import { useStudent } from '@/hooks/queries/useStudents';
 import VisitDetailHeader from '@/views/apps/visit/list/components/VisitDetailHeader';
@@ -19,6 +18,7 @@ import VisitStudentInfoSection, {
 } from '@/views/apps/visit/list/components/VisitStudentInfoSection';
 import { formatStudentAddress, formatVisitDate, getErrorMessage } from '@/views/apps/visit/list/visit-format';
 import { getVisitMapData } from '@/views/apps/visit/list/visit-map';
+import { PencilLine } from '@/@core/components/icon/lucide';
 
 type StudentDetail = ReturnType<typeof useStudent>['data'];
 
@@ -101,13 +101,6 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
         fullWidth
         maxWidth='md'
         aria-labelledby='visit-detail-dialog-title'
-        sx={{
-          '& .MuiDialog-paper': {
-            borderRadius: 'var(--shape-surface, 8px)',
-            m: { xs: 0, sm: 2 },
-            maxHeight: { xs: '100dvh', sm: 'calc(100dvh - 32px)' },
-          },
-        }}
       >
         <VisitDetailHeader
           row={row}
@@ -118,7 +111,7 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
           onClose={onClose}
         />
 
-        <DialogContent id='visit-detail-dialog-content' sx={{ p: { xs: 2, sm: 3 }, bgcolor: 'background.default' }}>
+        <DialogContent id='visit-detail-dialog-content'>
           {row ? (
             <VisitDetailContent
               row={row}
@@ -130,35 +123,21 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
           ) : null}
         </DialogContent>
 
-        <DialogActions
-          id='visit-detail-dialog-actions'
-          sx={{
-            px: { xs: 2.5, sm: 3.5 },
-            pt: 2,
-            pb: 3,
-          }}
-        >
-          <Stack direction='row' spacing={1.5} sx={{ justifyContent: 'flex-end', width: '100%', py: 2 }}>
-            {!isRecorded && onRecord ? (
-              <Button
-                id='visit-detail-record-button'
-                variant='contained'
-                color='primary'
-                onClick={onRecord}
-                sx={{ width: { xs: 160, sm: 190 }, py: 1.2 }}
-              >
-                บันทึกเยี่ยมบ้าน
-              </Button>
-            ) : null}
+        <DialogActions id='visit-detail-dialog-actions'>
+          <Button id='visit-detail-close-button' variant='outlined' color='inherit' onClick={onClose}>
+            ปิด
+          </Button>
+          {!isRecorded && onRecord ? (
             <Button
-              id='visit-detail-close-button'
-              variant='outlined'
-              onClick={onClose}
-              sx={{ width: { xs: 160, sm: 190 }, py: 1.2 }}
+              startIcon={<PencilLine />}
+              id='visit-detail-record-button'
+              variant='contained'
+              color='primary'
+              onClick={onRecord}
             >
-              ปิด
+              บันทึกเยี่ยมบ้าน
             </Button>
-          </Stack>
+          ) : null}
         </DialogActions>
       </Dialog>
 

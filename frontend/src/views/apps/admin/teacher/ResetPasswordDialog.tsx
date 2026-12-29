@@ -1,26 +1,18 @@
 import { z } from 'zod';
 
 // ** MUI Imports
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  Grid,
-  IconButton,
-  Typography,
-} from '@mui/material';
+import { Button, Dialog, DialogActions, DialogContent, Grid } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import Fade, { FadeProps } from '@mui/material/Fade';
 // ** React Imports
-import React, { Fragment, ReactElement, Ref, forwardRef, useState } from 'react';
+import { ReactElement, Ref, forwardRef, useState } from 'react';
 
-import IconifyIcon from '@/@core/components/icon';
 import { AppTextField } from '@/@core/components/form';
 import PasswordVisibilityAdornment from '@/@core/components/form/PasswordVisibilityAdornment';
 import PasswordStrengthBar from 'react-password-strength-bar';
 import { zodResolver } from '@hookform/resolvers/zod';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { LockReset } from '@/@core/components/icon/lucide';
 
 const Transition = forwardRef(function Transition(
   props: FadeProps & { children?: ReactElement<any, any> },
@@ -78,36 +70,20 @@ const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUs
       fullWidth
       open={show}
       maxWidth='sm'
-      scroll='body'
       onClose={onClose}
       slots={{ transition: Transition }}
       aria-labelledby='dialog-reset-password-title'
     >
       <form onSubmit={handleSubmit(onSubmit)}>
-        <DialogContent
-          sx={{
-            position: 'relative',
-            pb: (theme) => `${theme.spacing(8)} !important`,
-            px: { xs: 2.5, sm: 5 },
-            pt: { xs: 5, sm: 7 },
-          }}
-        >
-          <IconButton
-            size='small'
-            onClick={onClose}
-            aria-label='ปิด'
-            sx={{ position: 'absolute', right: '1rem', top: '1rem' }}
-          >
-            <IconifyIcon icon='mdi:close' />
-          </IconButton>
-          <Box sx={{ mb: 8, textAlign: 'center' }}>
-            <Typography id='dialog-reset-password-title' variant='h5' sx={{ mb: 3 }}>
-              เปลี่ยนรหัสผ่านของครู/อาจารย์
-            </Typography>
-            <Typography variant='body2'>มีผลทันที เจ้าของบัญชีต้องเข้าสู่ระบบใหม่ด้วยรหัสผ่านใหม่</Typography>
-          </Box>
-
-          <Grid container spacing={{ xs: 2.5, sm: 3 }}>
+        <AppDialogTitle
+          id='dialog-reset-password-title'
+          title='เปลี่ยนรหัสผ่านของครู/อาจารย์'
+          description='มีผลทันที เจ้าของบัญชีต้องเข้าสู่ระบบใหม่ด้วยรหัสผ่านใหม่'
+          onClose={onClose}
+          closeId='dialog-reset-password-close-button'
+        />
+        <DialogContent>
+          <Grid container spacing={4}>
             <Grid size={12}>
               <Controller
                 name='password'
@@ -143,18 +119,12 @@ const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUs
             </Grid>
           </Grid>
         </DialogContent>
-        <DialogActions
-          sx={{
-            justifyContent: 'center',
-            px: { xs: 2.5, sm: 5 },
-            pb: { xs: 3, sm: 5 },
-          }}
-        >
-          <Button id='reset-password-submit-button' variant='contained' sx={{ mr: 1 }} type='submit'>
-            เปลี่ยนรหัสผ่าน
-          </Button>
-          <Button variant='outlined' color='secondary' onClick={onClose}>
+        <DialogActions>
+          <Button variant='outlined' color='inherit' onClick={onClose}>
             ยกเลิก
+          </Button>
+          <Button startIcon={<LockReset />} id='reset-password-submit-button' variant='contained' type='submit'>
+            เปลี่ยนรหัสผ่าน
           </Button>
         </DialogActions>
       </form>

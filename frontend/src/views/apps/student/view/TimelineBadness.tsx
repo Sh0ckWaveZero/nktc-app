@@ -8,12 +8,13 @@ interface TimelineBadnessProps {
   /** ชื่อและห้องของนักเรียน แสดงใต้หัวข้อ */
   studentLabel?: string;
   onDeleted?: (id: string) => void;
+  onClose?: () => void;
   /** โหมดฝังในหน้าอื่น แสดงเฉพาะรายการ ไม่มีการ์ดและหัวข้อ */
   embedded?: boolean;
 }
 
 /** รายการบันทึกความประพฤติ ใช้ทั้งในหน้ารายงาน (การ์ดเต็ม) และหน้าข้อมูลนักเรียน (embedded) */
-const TimelineBadness = ({ info, user, studentLabel, onDeleted, embedded = false }: TimelineBadnessProps) => {
+const TimelineBadness = ({ info, user, studentLabel, onDeleted, onClose, embedded = false }: TimelineBadnessProps) => {
   const records = Array.isArray(info) ? info : info ? [info] : [];
 
   return (
@@ -31,6 +32,7 @@ const TimelineBadness = ({ info, user, studentLabel, onDeleted, embedded = false
       studentLabel={studentLabel}
       canDelete={user?.role === Roles.Admin && Boolean(onDeleted)}
       onDeleted={onDeleted}
+      onClose={onClose}
       embedded={embedded}
     />
   );

@@ -1,17 +1,7 @@
 'use client';
 
 import PageHeader from '@/@core/components/page-header';
-import {
-  Card,
-  Dialog,
-  IconButton,
-  styled,
-  Button,
-  DialogTitle,
-  DialogContent,
-  DialogContentText,
-  DialogActions,
-} from '@mui/material';
+import { Dialog, Button, DialogActions } from '@mui/material';
 import type { DataGridProps, GridPaginationModel, GridRowId } from '@mui/x-data-grid';
 import { useQueryClient } from '@tanstack/react-query';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -36,16 +26,8 @@ import { getScoreSummaryColumns } from '../../components/score-summary-columns';
 import GoodnessLeaders from './components/GoodnessLeaders';
 import { getGoodnessFullName } from './goodness-summary.utils';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
-import { Close as CloseIcon, Trophy } from '@/@core/components/icon/lucide';
-
-const BootstrapDialog = styled(Dialog)(({ theme }) => ({
-  '& .MuiDialogContent-root': {
-    padding: theme.spacing(2),
-  },
-  '& .MuiDialogActions-root': {
-    padding: theme.spacing(1),
-  },
-}));
+import { Trophy, DeleteOutline } from '@/@core/components/icon/lucide';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 
 const DEFAULT_PAGE_SIZE = 10;
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
@@ -271,66 +253,41 @@ const GoodnessSummaryReportPage = () => {
             />
           </Grid>
         </Grid>
-        <BootstrapDialog
-          fullWidth
-          maxWidth='xs'
-          onClose={handleClose}
-          slotProps={{ paper: { 'aria-label': 'บันทึกความดี' } }}
-          open={open}
-        >
-          {handleClose ? (
-            <IconButton
-              aria-label='close'
-              onClick={handleClose}
-              sx={{
-                position: 'absolute',
-                right: 8,
-                top: 8,
-                color: (theme) => theme.palette.grey[500],
-              }}
-            >
-              <CloseIcon />
-            </IconButton>
-          ) : null}
-          <TimelineGoodness info={info} user={user} studentLabel={studentLabel} onDeleted={onDeletedGoodness} />
-        </BootstrapDialog>
-        <BootstrapDialog
+        <Dialog fullWidth maxWidth='xs' onClose={handleClose} open={open}>
+          <TimelineGoodness
+            info={info}
+            user={user}
+            studentLabel={studentLabel}
+            onDeleted={onDeletedGoodness}
+            onClose={handleClose}
+          />
+        </Dialog>
+        <Dialog
           fullWidth
           maxWidth='xs'
           onClose={handleCloseConfirm}
           aria-labelledby='alert-dialog-title-goodness'
           open={openConfirm}
         >
-          {handleCloseConfirm ? (
-            <IconButton
-              aria-label='close'
+          <AppDialogTitle
+            id='alert-dialog-title-goodness'
+            title='ยืนยันการลบบันทึกความดี'
+            description='คุณต้องการลบข้อมูลการบันทึกความดีนี้ ใช่หรือไม่?'
+            descriptionId='alert-delete-goodness'
+            onClose={handleCloseConfirm}
+            closeId='delete-goodness-record-close-button'
+          />
+          <DialogActions>
+            <Button
+              variant='outlined'
+              color='inherit'
+              id='delete-goodness-record-cancel-button'
               onClick={handleCloseConfirm}
-              sx={{
-                position: 'absolute',
-                right: 8,
-                top: 8,
-                color: (theme) => theme.palette.grey[500],
-              }}
             >
-              <CloseIcon />
-            </IconButton>
-          ) : null}
-          <DialogTitle id='alert-dialog-title-goodness'>ยืนยันการลบบันทึกความดี</DialogTitle>
-          <DialogContent>
-            <DialogContentText
-              id='alert-delete-goodness'
-              sx={{
-                p: 5,
-              }}
-            >
-              {`คุณต้องการลบข้อมูลการบันทึกความดีนี้ ใช่หรือไม่?`}
-            </DialogContentText>
-          </DialogContent>
-          <DialogActions className='dialog-goodness-dense'>
-            <Button id='delete-goodness-record-cancel-button' color='secondary' onClick={handleCloseConfirm}>
               ยกเลิก
             </Button>
             <Button
+              startIcon={<DeleteOutline />}
               id='delete-goodness-record-confirm-button'
               variant='contained'
               color='error'
@@ -339,7 +296,7 @@ const GoodnessSummaryReportPage = () => {
               ลบบันทึก
             </Button>
           </DialogActions>
-        </BootstrapDialog>
+        </Dialog>
         {isAdmin && (
           <ConfirmDialog
             open={openResetConfirm}

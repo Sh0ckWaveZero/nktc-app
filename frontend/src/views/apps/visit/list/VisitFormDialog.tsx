@@ -83,17 +83,10 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
       fullWidth
       maxWidth='lg'
       aria-labelledby='visit-record-dialog-title'
-      sx={{
-        '& .MuiDialog-paper': {
-          borderRadius: 'var(--shape-surface, 8px)',
-          m: { xs: 0, sm: 2 },
-          maxHeight: { xs: '100dvh', sm: 'calc(100dvh - 32px)' },
-        },
-      }}
     >
       <VisitFormHeader row={row} visitDate={visitDate} isSaving={isSaving} onClose={onClose} />
 
-      <DialogContent id='visit-record-dialog-content' sx={{ p: { xs: 2, sm: 3 }, bgcolor: 'background.default' }}>
+      <DialogContent id='visit-record-dialog-content'>
         {row ? (
           <Grid container spacing={3}>
             {dialogError ? (

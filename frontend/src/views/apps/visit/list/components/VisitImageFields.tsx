@@ -75,14 +75,20 @@ const VisitImageFields = ({
           open
           onClose={() => setPreviewSlot(null)}
           maxWidth={false}
-          sx={{ '& .MuiDialog-paper': { bgcolor: 'transparent', boxShadow: 'none', m: 2 } }}
+          sx={{ '& .MuiDialog-paper': { bgcolor: 'transparent', border: 0, boxShadow: 'none', m: 2 } }}
         >
           <Box sx={{ position: 'relative' }}>
             <Box
               component='img'
               src={images[previewSlot]}
               alt={`รูปบ้านที่ ${previewSlot + 1}`}
-              sx={{ display: 'block', maxWidth: '90vw', maxHeight: '85vh', borderRadius: 'var(--shape-surface, 8px)', objectFit: 'contain' }}
+              sx={{
+                display: 'block',
+                maxWidth: '90vw',
+                maxHeight: '85vh',
+                borderRadius: 'var(--shape-surface, 8px)',
+                objectFit: 'contain',
+              }}
             />
             <IconButton
               id='visit-image-preview-close-button'

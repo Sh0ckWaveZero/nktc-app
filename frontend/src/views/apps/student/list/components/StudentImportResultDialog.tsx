@@ -6,11 +6,11 @@ import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
 import Typography from '@mui/material/Typography';
 
 import type { StudentImportResult } from '@/hooks/queries/useStudents';
 import ImportErrorList from '@/views/apps/student/list/components/ImportErrorList';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 
 interface StudentImportResultDialogProps {
   open: boolean;
@@ -37,7 +37,12 @@ const StudentImportResultDialog = memo(({ open, result, onClose }: StudentImport
       aria-labelledby='student-import-result-title'
       onClose={onClose}
     >
-      <DialogTitle id='student-import-result-title'>ผลการนำเข้าข้อมูลนักเรียน</DialogTitle>
+      <AppDialogTitle
+        id='student-import-result-title'
+        title='ผลการนำเข้าข้อมูลนักเรียน'
+        onClose={onClose}
+        closeId='student-import-result-close-icon'
+      />
       <DialogContent>
         <Alert severity={alertSeverity} sx={{ mb: 4 }}>
           <AlertTitle>{alertTitle}</AlertTitle>
@@ -94,7 +99,7 @@ const StudentImportResultDialog = memo(({ open, result, onClose }: StudentImport
 
         <ImportErrorList errors={result.errors} maxHeight={280} />
       </DialogContent>
-      <DialogActions className='dialog-actions-dense'>
+      <DialogActions>
         <Button id='close-student-import-result-button' variant='contained' onClick={onClose}>
           ปิด
         </Button>

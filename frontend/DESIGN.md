@@ -230,11 +230,12 @@ Secondary text actions (map, preview): `variant='text'` `size='small'` `color='s
 
 ### Dialog
 
-- `boxShadow: shadows[6]`
-- `MuiDialogTitle`: `padding spacing(5)`
-- `MuiDialogContent`: `padding spacing(5)`
-- `MuiDialogActions`: default padding (dense class uses `spacing(2.5)`)
-- Mobile (`max-width: 599px`): `margin spacing(4)`, full-width with `spacing(8)` total bleed
+- Header: `AppDialogTitle` (`src/@core/components/dialogs/`), never a bare `DialogTitle`. Title on the left, an optional grey `description` under it, and the close button in the corner. `media` holds an avatar.
+- Body: `DialogContent` without its own padding. Field labels sit above the box; the theme does this for every field in a dialog. Use `spacing={4}` between fields.
+- Footer: `DialogActions` without `sx`. The theme draws the line and the tint and aligns the buttons to the right (equal widths on a phone). Cancel comes first (`variant='outlined' color='inherit'`), the main action last (`contained`).
+- Only the body scrolls, so the title and the buttons stay in view. A `form` may wrap the body and the footer.
+- A panel from the right (`Drawer anchor='right'`) is built from the same three parts, with the footer at the bottom of the panel. Give `AppDialogTitle` an `id` there and point the paper's `aria-labelledby` at it.
+- Confirmations use `ConfirmDialog`. Image previews are the exception and have no frame.
 
 ### TextField / OutlinedInput
 

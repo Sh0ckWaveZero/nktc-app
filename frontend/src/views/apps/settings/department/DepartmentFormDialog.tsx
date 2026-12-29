@@ -1,22 +1,15 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Grid,
-  MenuItem,
-} from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, Grid, MenuItem } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useEffect } from 'react';
 import { z } from 'zod';
 
 import { AppTextField } from '@/@core/components/form';
 import type { DepartmentItem, DepartmentPayload } from '@/hooks/queries/useDepartments';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ContentSaveOutline, Plus } from '@/@core/components/icon/lucide';
 
 interface DepartmentFormDialogProps {
   open: boolean;
@@ -86,15 +79,20 @@ const DepartmentFormDialog = ({
 
   return (
     <Dialog open={open} fullWidth maxWidth='sm' onClose={isSubmitting ? undefined : onClose}>
-      <DialogTitle>{mode === 'create' ? 'เพิ่มแผนกวิชา' : 'แก้ไขข้อมูลแผนกวิชา'}</DialogTitle>
-      <DialogContent sx={{ pt: 2 }}>
+      <AppDialogTitle
+        title={mode === 'create' ? 'เพิ่มแผนกวิชา' : 'แก้ไขข้อมูลแผนกวิชา'}
+        isCloseDisabled={isSubmitting}
+        onClose={onClose}
+        closeId='close-department-form-button'
+      />
+      <DialogContent>
         <Box
           component='form'
           id='department-form'
           aria-label='แบบฟอร์มแผนกวิชา'
           onSubmit={handleSubmit(handleFormSubmit)}
         >
-          <Grid container spacing={{ xs: 2, sm: 3 }}>
+          <Grid container spacing={4}>
             <Controller
               name='departmentId'
               control={control}
@@ -156,7 +154,14 @@ const DepartmentFormDialog = ({
               control={control}
               render={({ field }) => (
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <AppTextField {...field} id='department-form-status' select label='สถานะ' error={Boolean(errors.status)} helperText={errors.status?.message}>
+                  <AppTextField
+                    {...field}
+                    id='department-form-status'
+                    select
+                    label='สถานะ'
+                    error={Boolean(errors.status)}
+                    helperText={errors.status?.message}
+                  >
                     {STATUS_OPTIONS.map((option) => (
                       <MenuItem key={option.value} value={option.value}>
                         {option.label}
@@ -169,10 +174,10 @@ const DepartmentFormDialog = ({
           </Grid>
         </Box>
       </DialogContent>
-      <DialogActions sx={{ px: { xs: 3, sm: 6 }, pb: { xs: 3, sm: 5 }, pt: 1, flexWrap: 'wrap', gap: 1 }}>
+      <DialogActions>
         <Button
-          color='secondary'
           variant='outlined'
+          color='inherit'
           id='cancel-department-form-button'
           onClick={onClose}
           disabled={isSubmitting}
@@ -180,6 +185,7 @@ const DepartmentFormDialog = ({
           ยกเลิก
         </Button>
         <Button
+          startIcon={mode === 'create' ? <Plus /> : <ContentSaveOutline />}
           id='submit-department-form-button'
           type='submit'
           form='department-form'

@@ -1,16 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Grid,
-  MenuItem,
-} from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, Grid, MenuItem } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import { useEffect } from 'react';
 import { z } from 'zod';
@@ -18,6 +9,8 @@ import { z } from 'zod';
 import { AppTextField } from '@/@core/components/form';
 import type { ClassroomItem, ClassroomPayload } from '@/hooks/queries/useClassrooms';
 import type { DepartmentItem, LevelItem, ProgramItem } from '@/hooks/queries/useDepartments';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ContentSaveOutline, Plus } from '@/@core/components/icon/lucide';
 
 interface ClassroomFormDialogProps {
   open: boolean;
@@ -111,10 +104,15 @@ const ClassroomFormDialog = ({
 
   return (
     <Dialog open={open} fullWidth maxWidth='sm' onClose={isSubmitting ? undefined : onClose}>
-      <DialogTitle>{mode === 'create' ? 'เพิ่มห้องเรียน' : 'แก้ไขข้อมูลห้องเรียน'}</DialogTitle>
-      <DialogContent sx={{ pt: 2 }}>
+      <AppDialogTitle
+        title={mode === 'create' ? 'เพิ่มห้องเรียน' : 'แก้ไขข้อมูลห้องเรียน'}
+        isCloseDisabled={isSubmitting}
+        onClose={onClose}
+        closeId='close-classroom-form-button'
+      />
+      <DialogContent>
         <Box component='form' id='classroom-form' aria-label='แบบฟอร์มห้องเรียน' onSubmit={handleSubmit(handleFormSubmit)}>
-          <Grid container spacing={{ xs: 2, sm: 3 }}>
+          <Grid container spacing={4}>
             <Controller
               name='classroomId'
               control={control}
@@ -176,7 +174,14 @@ const ClassroomFormDialog = ({
               control={control}
               render={({ field }) => (
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <AppTextField {...field} id='classroom-form-department-id' select label='แผนก' error={Boolean(errors.departmentId)} helperText={errors.departmentId?.message}>
+                  <AppTextField
+                    {...field}
+                    id='classroom-form-department-id'
+                    select
+                    label='แผนก'
+                    error={Boolean(errors.departmentId)}
+                    helperText={errors.departmentId?.message}
+                  >
                     <MenuItem value=''>ไม่ระบุแผนก</MenuItem>
                     {departments.map((department) => (
                       <MenuItem key={department.id} value={department.id}>
@@ -193,7 +198,14 @@ const ClassroomFormDialog = ({
               control={control}
               render={({ field }) => (
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <AppTextField {...field} id='classroom-form-program-id' select label='สาขาวิชา' error={Boolean(errors.programId)} helperText={errors.programId?.message}>
+                  <AppTextField
+                    {...field}
+                    id='classroom-form-program-id'
+                    select
+                    label='สาขาวิชา'
+                    error={Boolean(errors.programId)}
+                    helperText={errors.programId?.message}
+                  >
                     <MenuItem value=''>ไม่ระบุสาขา</MenuItem>
                     {filteredPrograms.map((program) => (
                       <MenuItem key={program.id} value={program.id}>
@@ -210,7 +222,14 @@ const ClassroomFormDialog = ({
               control={control}
               render={({ field }) => (
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <AppTextField {...field} id='classroom-form-level-id' select label='ระดับชั้น' error={Boolean(errors.levelId)} helperText={errors.levelId?.message}>
+                  <AppTextField
+                    {...field}
+                    id='classroom-form-level-id'
+                    select
+                    label='ระดับชั้น'
+                    error={Boolean(errors.levelId)}
+                    helperText={errors.levelId?.message}
+                  >
                     <MenuItem value=''>ไม่ระบุระดับชั้น</MenuItem>
                     {levels.map((level) => (
                       <MenuItem key={level.id} value={level.id}>
@@ -227,7 +246,14 @@ const ClassroomFormDialog = ({
               control={control}
               render={({ field }) => (
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <AppTextField {...field} id='classroom-form-status' select label='สถานะ' error={Boolean(errors.status)} helperText={errors.status?.message}>
+                  <AppTextField
+                    {...field}
+                    id='classroom-form-status'
+                    select
+                    label='สถานะ'
+                    error={Boolean(errors.status)}
+                    helperText={errors.status?.message}
+                  >
                     {STATUS_OPTIONS.map((option) => (
                       <MenuItem key={option.value} value={option.value}>
                         {option.label}
@@ -240,10 +266,10 @@ const ClassroomFormDialog = ({
           </Grid>
         </Box>
       </DialogContent>
-      <DialogActions sx={{ px: { xs: 3, sm: 6 }, pb: { xs: 3, sm: 5 }, pt: 1, flexWrap: 'wrap', gap: 1 }}>
+      <DialogActions>
         <Button
-          color='secondary'
           variant='outlined'
+          color='inherit'
           id='cancel-classroom-form-button'
           onClick={onClose}
           disabled={isSubmitting}
@@ -251,6 +277,7 @@ const ClassroomFormDialog = ({
           ยกเลิก
         </Button>
         <Button
+          startIcon={mode === 'create' ? <Plus /> : <ContentSaveOutline />}
           id='submit-classroom-form-button'
           type='submit'
           form='classroom-form'

@@ -69,7 +69,7 @@ describe('TimelineGoodness', () => {
   it('renders the card with its title in default mode', () => {
     render(<TimelineGoodness info={[recordWithoutImage]} user={{ role: 'Teacher' }} />);
 
-    expect(screen.getByText('บันทึกความดี')).toHaveClass('MuiCardHeader-title');
+    expect(screen.getByText('บันทึกความดี')).toHaveClass('MuiDialogTitle-root');
     expect(screen.getByText('เก็บขยะ')).toBeInTheDocument();
   });
 

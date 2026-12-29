@@ -1,8 +1,7 @@
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import DialogActions from '@mui/material/DialogActions';
-import Stack from '@mui/material/Stack';
-import { Close, ContentSaveEditOutline, ContentSaveOutline } from '@/@core/components/icon/lucide';
+import { ContentSaveEditOutline, ContentSaveOutline } from '@/@core/components/icon/lucide';
 
 interface VisitFormActionsProps {
   isEditing: boolean;
@@ -13,45 +12,27 @@ interface VisitFormActionsProps {
 }
 
 const VisitFormActions = ({ isEditing, isSaving, isSaveDisabled, onClose, onSave }: VisitFormActionsProps) => (
-  <DialogActions
-    id='visit-record-dialog-actions'
-    sx={{
-      px: { xs: 2.5, sm: 3.5 },
-      pt: 2,
-      pb: 3,
-    }}
-  >
-    <Stack direction='row' spacing={1.5} sx={{ justifyContent: 'flex-end', alignItems: 'center', width: '100%' }}>
-      <Button
-        id='visit-record-cancel-button'
-        variant='text'
-        color='inherit'
-        startIcon={<Close fontSize='small' />}
-        onClick={onClose}
-        disabled={isSaving}
-        sx={{ px: 3, py: 1.2, color: 'text.secondary' }}
-      >
-        ยกเลิก
-      </Button>
-      <Button
-        id='visit-record-save-button'
-        variant='contained'
-        startIcon={
-          isSaving ? (
-            <CircularProgress size={16} color='inherit' />
-          ) : isEditing ? (
-            <ContentSaveEditOutline fontSize='small' />
-          ) : (
-            <ContentSaveOutline fontSize='small' />
-          )
-        }
-        onClick={onSave}
-        disabled={isSaveDisabled}
-        sx={{ px: 3, py: 1.2 }}
-      >
-        {isSaving ? 'กำลังบันทึก...' : isEditing ? 'บันทึกการแก้ไข' : 'บันทึกเยี่ยมบ้าน'}
-      </Button>
-    </Stack>
+  <DialogActions id='visit-record-dialog-actions'>
+    <Button id='visit-record-cancel-button' variant='outlined' color='inherit' onClick={onClose} disabled={isSaving}>
+      ยกเลิก
+    </Button>
+    <Button
+      id='visit-record-save-button'
+      variant='contained'
+      startIcon={
+        isSaving ? (
+          <CircularProgress size={16} color='inherit' />
+        ) : isEditing ? (
+          <ContentSaveEditOutline fontSize='small' />
+        ) : (
+          <ContentSaveOutline fontSize='small' />
+        )
+      }
+      onClick={onSave}
+      disabled={isSaveDisabled}
+    >
+      {isSaving ? 'กำลังบันทึก...' : isEditing ? 'บันทึกการแก้ไข' : 'บันทึกเยี่ยมบ้าน'}
+    </Button>
   </DialogActions>
 );
 

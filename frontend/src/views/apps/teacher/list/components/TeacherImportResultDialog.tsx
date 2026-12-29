@@ -4,11 +4,11 @@ import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
 import Typography from '@mui/material/Typography';
 
 import type { TeacherImportResult } from '@/hooks/queries';
 import ImportErrorList from '@/views/apps/student/list/components/ImportErrorList';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 
 interface TeacherImportResultDialogProps {
   open: boolean;
@@ -25,7 +25,12 @@ const TeacherImportResultDialog = ({ open, result, onClose }: TeacherImportResul
     aria-labelledby='teacher-import-result-title'
     onClose={onClose}
   >
-    <DialogTitle id='teacher-import-result-title'>ผลการนำเข้าข้อมูลครูและบุคลากร</DialogTitle>
+    <AppDialogTitle
+      id='teacher-import-result-title'
+      title='ผลการนำเข้าข้อมูลครูและบุคลากร'
+      onClose={onClose}
+      closeId='teacher-import-result-close-icon'
+    />
     <DialogContent>
       {result && (
         <>
@@ -65,7 +70,7 @@ const TeacherImportResultDialog = ({ open, result, onClose }: TeacherImportResul
         </>
       )}
     </DialogContent>
-    <DialogActions sx={{ px: 6, pb: 5, pt: 1 }}>
+    <DialogActions>
       <Button id='teacher-import-result-close-button' variant='contained' onClick={onClose}>
         ปิด
       </Button>

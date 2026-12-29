@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Dialog, Grid, IconButton, styled } from '@mui/material';
+import { Box, Dialog, Grid } from '@mui/material';
 import React, { useContext } from 'react';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import TableHeader from '@/views/apps/reports/goodness/TableHeader';
@@ -11,35 +11,6 @@ import { useBadnessReport } from './hooks/useBadnessReport';
 import { useBadnessReportColumns } from './components/BadnessReportColumns';
 import { BadnessReportHeader } from './components/BadnessReportHeader';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
-import { Close as CloseIcon } from '@/@core/components/icon/lucide';
-
-const BootstrapDialog = styled(Dialog)(({ theme }) => ({
-  '& .MuiDialogContent-root': {
-    padding: theme.spacing(2),
-  },
-  '& .MuiDialogActions-root': {
-    padding: theme.spacing(1),
-  },
-}));
-
-const DialogCloseButton = React.memo(({ onClose }: { onClose: () => void }) => (
-  <IconButton
-    id='badness-report-detail-dialog-close-button'
-    aria-label='close'
-    onClick={onClose}
-    sx={(theme) => ({
-      position: 'absolute',
-      right: 8,
-      top: 8,
-      color: theme.palette.grey[500],
-      zIndex: 1,
-    })}
-  >
-    <CloseIcon />
-  </IconButton>
-));
-
-DialogCloseButton.displayName = 'DialogCloseButton';
 
 const BadnessAllReportPage = () => {
   // ** Hooks
@@ -116,37 +87,19 @@ const BadnessAllReportPage = () => {
             </Grid>
           </Grid>
         </Box>
-        <BootstrapDialog
+        <Dialog
           id='badness-report-detail-dialog'
           fullWidth
           maxWidth='md'
           onClose={handleClose}
-          aria-labelledby='badness-detail-dialog-title'
           open={open}
           disableAutoFocus={false}
           disableEnforceFocus={true}
           disableRestoreFocus={false}
           keepMounted={false}
-          sx={{
-            '& .MuiDialog-container': {
-              '& .MuiPaper-root': {
-                maxHeight: '90vh',
-              },
-            },
-            '& .MuiDialogContent-root': {
-              maxHeight: 'calc(90vh - 64px)',
-              overflowY: 'auto',
-            },
-          }}
         >
-          <Box
-            id='badness-report-detail-dialog-content'
-            sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}
-          >
-            {handleClose && <DialogCloseButton onClose={handleClose} />}
-            <TimelineBadness info={info} user={auth.user} />
-          </Box>
-        </BootstrapDialog>
+          <TimelineBadness info={info} user={auth.user} onClose={handleClose} />
+        </Dialog>
       </React.Fragment>
     )
   );

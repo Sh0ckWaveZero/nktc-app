@@ -7,7 +7,6 @@ import {
   DialogActions,
   DialogContent,
   Grid,
-  IconButton,
   MenuItem,
   Typography,
   styled,
@@ -26,6 +25,8 @@ import { toast } from 'react-toastify';
 import useImageQuery from '@/hooks/useImageQuery';
 import useImageCompression from '@/hooks/useImageCompression';
 import RecordDatePicker from '@/views/apps/record-goodness/components/RecordDatePicker';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ContentSaveOutline } from '@/@core/components/icon/lucide';
 
 const Transition = forwardRef(function Transition(
   props: FadeProps & { children?: ReactElement<any, any> },
@@ -151,23 +152,10 @@ const DialogAddCard = (props: DialogAddCardProps) => {
   );
 
   return (
-    <Dialog fullWidth open={show} maxWidth='sm' scroll='body' onClose={handleClose} slots={{ transition: Transition }}>
-      <DialogContent sx={{ pb: { xs: 3, sm: 5 }, px: { xs: 2.5, sm: 5 }, pt: { xs: 5, sm: 7 }, position: 'relative' }}>
-        <IconButton
-          id='record-goodness-close-button'
-          aria-label='ปิด'
-          size='small'
-          onClick={handleClose}
-          sx={{ position: 'absolute', right: '1rem', top: '1rem' }}
-        >
-          <Icon icon='mdi:close' />
-        </IconButton>
-        <Box sx={{ mb: 4, textAlign: 'center' }}>
-          <Typography variant='h5' sx={{ mb: 3 }}>
-            บันทึกความดี
-          </Typography>
-        </Box>
-        <Grid container spacing={{ xs: 2.5, sm: 3 }}>
+    <Dialog fullWidth open={show} maxWidth='sm' onClose={handleClose} slots={{ transition: Transition }}>
+      <AppDialogTitle title='บันทึกความดี' onClose={handleClose} closeId='record-goodness-close-button' />
+      <DialogContent>
+        <Grid container spacing={4}>
           <Grid
             sx={{
               display: 'flex',
@@ -187,7 +175,7 @@ const DialogAddCard = (props: DialogAddCardProps) => {
             )}
           </Grid>
           <Grid size={12}>
-            <Grid container spacing={{ xs: 2.5, sm: 3 }}>
+            <Grid container spacing={4}>
               <Grid
                 size={{
                   xs: 12,
@@ -257,12 +245,7 @@ const DialogAddCard = (props: DialogAddCardProps) => {
                   <MenuItem value={5}>5</MenuItem>
                 </AppTextField>
               </Grid>
-              <Grid
-                size={{
-                  xs: 12,
-                  sm: 6,
-                }}
-              >
+              <Grid size={12}>
                 <AppTextField
                   multiline
                   minRows={1}
@@ -318,12 +301,17 @@ const DialogAddCard = (props: DialogAddCardProps) => {
           </Grid>
         </Grid>
       </DialogContent>
-      <DialogActions sx={{ px: { xs: 2.5, sm: 5 }, pb: { xs: 3, sm: 5 }, justifyContent: 'center', flexWrap: 'wrap', gap: 1 }}>
-        <Button id='record-goodness-save-button' variant='contained' sx={{ mr: 1 }} onClick={handleSubmit}>
-          บันทึกความดี
-        </Button>
-        <Button id='record-goodness-cancel-button' variant='outlined' color='secondary' onClick={handleClose}>
+      <DialogActions>
+        <Button variant='outlined' color='inherit' id='record-goodness-cancel-button' onClick={handleClose}>
           ยกเลิก
+        </Button>
+        <Button
+          startIcon={<ContentSaveOutline />}
+          id='record-goodness-save-button'
+          variant='contained'
+          onClick={handleSubmit}
+        >
+          บันทึกความดี
         </Button>
       </DialogActions>
     </Dialog>

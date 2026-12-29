@@ -6,18 +6,19 @@ import {
   DialogActions,
   DialogContent,
   Grid,
-  IconButton,
   MenuItem,
   Typography,
   styled,
 } from '@mui/material';
-import { MouseEvent, ReactElement, Ref, forwardRef } from 'react';
+import { ReactElement, Ref, forwardRef } from 'react';
 import Fade, { FadeProps } from '@mui/material/Fade';
 
 import Icon from '@/@core/components/icon';
 import { AppTextField } from '@/@core/components/form';
 import RecordDatePicker from '@/views/apps/record-goodness/components/RecordDatePicker';
 import { useGoodnessGroupForm } from '@/hooks/features/goodness';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ContentSaveOutline } from '@/@core/components/icon/lucide';
 
 const Transition = forwardRef(function Transition(
   props: FadeProps & { children?: ReactElement<any, any> },
@@ -61,32 +62,16 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
   });
 
   return (
-    <Dialog
-      fullWidth
-      open={onOpen}
-      maxWidth='sm'
-      scroll='body'
-      onClose={form.handleClose}
-      slots={{ transition: Transition }}
-    >
-      <DialogContent sx={{ pb: { xs: 3, sm: 5 }, px: { xs: 2.5, sm: 5 }, pt: { xs: 5, sm: 7 }, position: 'relative' }}>
-        <IconButton
-          id='record-goodness-group-close-button'
-          aria-label='ปิด'
-          size='small'
-          onClick={form.handleClose}
-          sx={{ position: 'absolute', right: '1rem', top: '1rem' }}
-        >
-          <Icon icon='mdi:close' />
-        </IconButton>
-        <Box sx={{ mb: 4, textAlign: 'center' }}>
-          <Typography variant='h5' sx={{ mb: 3 }}>
-            บันทึกการทำความดีแบบกลุ่ม
-          </Typography>
-        </Box>
-        <Grid container spacing={{ xs: 2.5, sm: 3 }}>
+    <Dialog fullWidth open={onOpen} maxWidth='sm' onClose={form.handleClose} slots={{ transition: Transition }}>
+      <AppDialogTitle
+        title='บันทึกการทำความดีแบบกลุ่ม'
+        onClose={form.handleClose}
+        closeId='record-goodness-group-close-button'
+      />
+      <DialogContent>
+        <Grid container spacing={4}>
           <Grid size={12}>
-            <Grid container spacing={{ xs: 2.5, sm: 3 }}>
+            <Grid container spacing={4}>
               <Grid
                 size={{
                   xs: 12,
@@ -174,23 +159,18 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
           </Grid>
         </Grid>
       </DialogContent>
-      <DialogActions sx={{ px: { xs: 2.5, sm: 5 }, pb: { xs: 3, sm: 5 }, justifyContent: 'center', flexWrap: 'wrap', gap: 1 }}>
+      <DialogActions>
+        <Button variant='outlined' color='inherit' id='record-goodness-group-cancel-button' onClick={form.handleClose}>
+          ยกเลิก
+        </Button>
         <Button
+          startIcon={<ContentSaveOutline />}
           id='record-goodness-group-save-button'
           variant='contained'
-          sx={{ mr: 1 }}
           onClick={form.handleSubmit}
           disabled={form.isSubmitting}
         >
           บันทึกความดี
-        </Button>
-        <Button
-          id='record-goodness-group-cancel-button'
-          variant='outlined'
-          color='secondary'
-          onClick={form.handleClose}
-        >
-          ยกเลิก
         </Button>
       </DialogActions>
     </Dialog>
