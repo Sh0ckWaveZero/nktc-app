@@ -49,7 +49,7 @@ const renderActions = (row: StudentListRow, isAdmin = true) => {
   };
 
   render(<StudentRowActions row={row} isAdmin={isAdmin} currentClassroomId='c1' {...handlers} />);
-  const menuButton = screen.getByRole('button', { name: 'ตัวเลือกอื่น ๆ ของนายสมชาย ใจดี' });
+  const menuButton = screen.getByRole('button', { name: 'ตัวเลือกของนายสมชาย ใจดี' });
 
   return { handlers, menuButton };
 };
@@ -82,31 +82,22 @@ const expectMenuChildrenAreItemsOrPresentational = (menu: HTMLElement) => {
 };
 
 describe('StudentRowActions', () => {
-  it('links ดู and แก้ไข to the student view and edit pages', () => {
-    renderActions(buildRow({ twoFactorEnabled: true, passkeys: 1 }));
+  it('opens every action from one button and links ดูข้อมูล and แก้ไข to their pages', async () => {
+    const { menu, menuButton } = await openRowMenu(buildRow({ twoFactorEnabled: true, passkeys: 1 }));
+    const view = within(menu).getByRole('menuitem', { name: 'ดูข้อมูล' });
+    const edit = within(menu).getByRole('menuitem', { name: 'แก้ไข' });
 
-    expect(screen.getByRole('link', { name: 'ดู' })).toHaveAttribute('href', `/apps/student/view/${ROW_ID}`);
-    expect(screen.getByRole('link', { name: 'แก้ไข' })).toHaveAttribute(
-      'href',
-      `/apps/student/edit/${ROW_ID}?classroom=c1`,
-    );
-  });
-
-  it('keeps stable ids on the row links and the menu button', () => {
-    renderActions(buildRow({ twoFactorEnabled: false, passkeys: 0 }));
-
-    expect(screen.getByRole('link', { name: 'ดู' })).toHaveAttribute('id', `view-student-${ROW_ID}`);
-    expect(screen.getByRole('link', { name: 'แก้ไข' })).toHaveAttribute('id', `edit-student-${ROW_ID}`);
-    expect(screen.getByRole('button', { name: 'ตัวเลือกอื่น ๆ ของนายสมชาย ใจดี' })).toHaveAttribute(
-      'id',
-      `student-row-options-${ROW_ID}`,
-    );
+    expect(menuButton).toHaveAttribute('id', `student-row-options-${ROW_ID}`);
+    expect(view).toHaveAttribute('id', `view-student-${ROW_ID}`);
+    expect(view).toHaveAttribute('href', `/apps/student/view/${ROW_ID}`);
+    expect(edit).toHaveAttribute('id', `edit-student-${ROW_ID}`);
+    expect(edit).toHaveAttribute('href', `/apps/student/edit/${ROW_ID}?classroom=c1`);
   });
 
   it('names the menu button with the student full name and marks it as a menu opener', () => {
     renderActions(buildRow({ twoFactorEnabled: false, passkeys: 0 }));
 
-    const button = screen.getByRole('button', { name: 'ตัวเลือกอื่น ๆ ของนายสมชาย ใจดี' });
+    const button = screen.getByRole('button', { name: 'ตัวเลือกของนายสมชาย ใจดี' });
     expect(button).toHaveAttribute('aria-haspopup', 'menu');
     expect(button).toHaveAttribute('aria-expanded', 'false');
   });
@@ -127,16 +118,16 @@ describe('StudentRowActions', () => {
     expect(within(menu).getByRole('menuitem', { name: 'ลบข้อมูล' })).toBeInTheDocument();
     expect(within(menu).queryByText('รีเซ็ต MFA')).not.toBeInTheDocument();
     expect(within(menu).queryByText('รีเซ็ต Passkey')).not.toBeInTheDocument();
-    // ไม่มีกลุ่มความปลอดภัย เหลือเส้นคั่นเดียวคือก่อนลบข้อมูล
-    expect([...menu.children].filter((child) => child.getAttribute('role') === 'presentation')).toHaveLength(1);
+    // ไม่มีกลุ่มความปลอดภัย เหลือเส้นคั่นหลังดู/แก้ไข และก่อนลบข้อมูล
+    expect([...menu.children].filter((child) => child.getAttribute('role') === 'presentation')).toHaveLength(2);
     expectMenuChildrenAreItemsOrPresentational(menu);
   });
 
   it('keeps menu items and presentational dividers as the only children of the menu', async () => {
     const { menu } = await openRowMenu(buildRow({ twoFactorEnabled: true, passkeys: 1 }));
 
-    // admin เห็นเส้นคั่น 2 เส้น: ก่อนรีเซ็ตความปลอดภัย และก่อนลบข้อมูล
-    expect([...menu.children].filter((child) => child.getAttribute('role') === 'presentation')).toHaveLength(2);
+    // admin เห็นเส้นคั่น 3 เส้น: หลังดู/แก้ไข ก่อนรีเซ็ตความปลอดภัย และก่อนลบข้อมูล
+    expect([...menu.children].filter((child) => child.getAttribute('role') === 'presentation')).toHaveLength(3);
     expectMenuChildrenAreItemsOrPresentational(menu);
   });
 

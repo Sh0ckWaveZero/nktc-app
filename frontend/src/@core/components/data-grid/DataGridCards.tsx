@@ -19,6 +19,7 @@ import type {
 } from '@mui/x-data-grid';
 
 import { APP_BAR_HEIGHT, FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
+import { RowActionsInlineContext } from '@/@core/components/data-grid/row-actions';
 import DetailPanel from './DetailPanel';
 import TablePager from './TablePager';
 import DialogActions from '@mui/material/DialogActions';
@@ -395,7 +396,9 @@ const RowPanel = ({ id, row, layout }: RowPanelProps) => {
         )}
       </DialogContent>
       {action && action !== trailing && (
-        <DialogActions sx={{ flexWrap: 'wrap' }}>{renderCell(action, row, id)}</DialogActions>
+        <DialogActions sx={{ px: 1, py: 2 }}>
+          <RowActionsInlineContext.Provider value>{renderCell(action, row, id)}</RowActionsInlineContext.Provider>
+        </DialogActions>
       )}
     </>
   );

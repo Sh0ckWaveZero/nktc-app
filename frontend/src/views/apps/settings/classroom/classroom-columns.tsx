@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import type { GridColDef } from '@mui/x-data-grid';
+import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 
 import type { ClassroomItem } from '@/hooks/queries/useClassrooms';
 
@@ -100,16 +101,12 @@ export const getClassroomColumns = ({ onEdit, onDelete }: ClassroomColumnActions
     renderCell: ({ row }) => <UpdatedAtCell value={row.updatedAt} />,
   },
   {
-    field: 'actions',
-    headerName: 'จัดการ',
-    width: 176,
-    sortable: false,
-    align: 'right',
-    headerAlign: 'right',
+    ...ROW_ACTIONS_COLUMN,
     renderCell: ({ row }) => (
       <SettingsRowActions
         entity={CLASSROOM_ENTITY}
         id={row.id}
+        name={row.name}
         isLinked={hasLinkedRecords(row)}
         onEdit={() => onEdit(row)}
         onDelete={() => onDelete(row)}

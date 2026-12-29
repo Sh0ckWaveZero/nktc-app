@@ -3,6 +3,7 @@
 import type { ReactElement } from 'react';
 import { Typography, alpha, styled } from '@mui/material';
 import { gridClasses, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid';
+import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 import CustomChip from '@/@core/components/mui/chip';
 import type { ThemeColor } from '@/@core/layouts/types';
 import type { DailyReportRow } from '../daily-report.types';
@@ -41,6 +42,11 @@ const COMMON_STATUS_LABELS: Record<string, string> = {
   notCheckIn: 'ยังไม่เช็คชื่อ',
   none: 'ยังไม่เช็คชื่อ',
   internship: 'นักศึกษาฝึกงาน',
+};
+
+const getEditDisabledReason = (status: string | null | undefined, loading: boolean) => {
+  if (status === 'internship') return 'นักศึกษาฝึกงานไม่ต้องเช็คชื่อ';
+  return loading ? 'กำลังโหลดข้อมูล' : undefined;
 };
 
 const NORMAL_OPACITY = 0.2;
@@ -189,21 +195,14 @@ const DailyCheckInDataGrid = ({
       },
     },
     {
-      width: 132,
-      field: 'action',
-      headerName: 'แก้ไขเช็คชื่อ',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      align: 'right',
-      headerAlign: 'right',
+      ...ROW_ACTIONS_COLUMN,
       renderCell: ({ row }: CellType) => {
         const { status } = row.student;
 
         return (
           <DailyCheckInEditRowAction
             id={`${editButtonIdPrefix}-${row.id}`}
-            disabled={status === 'internship' || loading}
+            disabledReason={getEditDisabledReason(status, loading)}
             row={row}
             onEdit={onEdit}
           />

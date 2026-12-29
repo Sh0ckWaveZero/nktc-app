@@ -169,7 +169,8 @@ describe('GoodnessSummaryReportPage', () => {
     expect(within(grid).getByText('ปวช.1/1')).toBeInTheDocument();
     expect(within(grid).getByText('75')).toBeInTheDocument();
 
-    fireEvent.click(within(grid).getByRole('button', { name: 'ดูรายละเอียด' }));
+    fireEvent.click(within(grid).getByRole('button', { name: /^ตัวเลือกของ/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'ดูรายละเอียด' }));
 
     const timeline = await screen.findByRole('list', { name: 'timeline' });
     expect(within(timeline).getByText('เก็บขยะ')).toBeInTheDocument();
@@ -204,7 +205,8 @@ describe('GoodnessSummaryReportPage', () => {
 
     const grid = await findRenderedGrid();
 
-    fireEvent.click(within(grid).getByRole('button', { name: 'ดูรายละเอียด' }));
+    fireEvent.click(within(grid).getByRole('button', { name: /^ตัวเลือกของ/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'ดูรายละเอียด' }));
     fireEvent.click(await screen.findByRole('button', { name: 'delete r1' }));
 
     const confirmDialog = (await screen.findByText('ยืนยันการลบบันทึกความดี')).closest('[role="dialog"]') as HTMLElement;

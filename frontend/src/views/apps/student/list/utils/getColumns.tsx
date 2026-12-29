@@ -1,5 +1,6 @@
 import Typography from '@mui/material/Typography';
 import type { GridColDef } from '@mui/x-data-grid';
+import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 
 import StudentNameCell from '@/views/apps/student/list/components/StudentNameCell';
 import StudentRowActions, {
@@ -44,13 +45,7 @@ export const getColumns = (params: GetColumnsParams): GridColDef[] => [
       ),
   },
   {
-    width: 236,
-    field: 'actions',
-    headerName: 'การดำเนินการ',
-    sortable: false,
-    filterable: false,
-    align: 'right',
-    headerAlign: 'right',
+    ...ROW_ACTIONS_COLUMN,
     renderCell: ({ row }) => <StudentRowActions row={row} {...params} />,
   },
 ];

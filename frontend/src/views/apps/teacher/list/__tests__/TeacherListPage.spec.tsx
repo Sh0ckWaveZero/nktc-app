@@ -310,9 +310,9 @@ describe('TeacherListPage', () => {
 
     const grid = await screen.findByRole('grid');
     await within(grid).findByText('@user1');
-    const firstMenuButton = screen.getByRole('button', { name: 'ตัวเลือกอื่น ๆ ของชื่อ1 นามสกุล1' });
+    const firstMenuButton = screen.getByRole('button', { name: 'ตัวเลือกของชื่อ1 นามสกุล1' });
 
-    expect(screen.getAllByRole('button', { name: /ตัวเลือกอื่น ๆ ของ/ })).toHaveLength(teachers.length);
+    expect(screen.getAllByRole('button', { name: /ตัวเลือกของ/ })).toHaveLength(teachers.length);
     expect(firstMenuButton).toHaveAttribute('aria-haspopup', 'menu');
     expect(firstMenuButton).toHaveAttribute('aria-expanded', 'false');
 

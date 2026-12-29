@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import type { GridColDef, GridPaginationModel } from '@mui/x-data-grid';
+import { ROW_ACTIONS_COLUMN, RowActionMenuItem, RowActionsMenu } from '@/@core/components/data-grid/row-actions';
+import { PencilLine } from '@/@core/components/icon/lucide';
 import RenderAvatar from '@/@core/components/avatar';
 import { TableEmptyState } from '@/@core/components/check-in/CustomNoRowsOverlay';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
 import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
+import { getStudentName } from '@/utils/student';
 import type { BehaviorRecordEntry, IndividualRecordStudent } from '@/views/apps/record-goodness/types';
 
 interface IndividualRecordTableProps {
@@ -96,22 +98,16 @@ const IndividualRecordTable = ({
       valueGetter: (_value, row) => formatLatestRecord(row[recordKey]),
     },
     {
-      ...COLUMN_BASE,
-      field: 'actions',
-      headerName: 'ดำเนินการ',
-      width: 180,
-      align: 'right',
-      headerAlign: 'right',
+      ...ROW_ACTIONS_COLUMN,
       renderCell: ({ row }) => (
-        <Button
-          id={`${idPrefix}-open-dialog-button-${row.id}`}
-          variant='outlined'
-          size='small'
-          sx={{ minHeight: { xs: 44, sm: 36 } }}
-          onClick={() => onRecord(row)}
-        >
-          {actionLabel}
-        </Button>
+        <RowActionsMenu rowId={`${idPrefix}-${row.id}`} label={getStudentName(row)}>
+          <RowActionMenuItem
+            id={`${idPrefix}-open-dialog-button-${row.id}`}
+            icon={<PencilLine fontSize='small' sx={{ mr: 2 }} />}
+            label={actionLabel}
+            onSelect={() => onRecord(row)}
+          />
+        </RowActionsMenu>
       ),
     },
   ];
@@ -124,7 +120,7 @@ const IndividualRecordTable = ({
       paginationModel={paginationModel}
       onPaginationModelChange={onPaginationModelChange}
       slots={{ noRowsOverlay: NoStudents }}
-      // บันทึกคือสิ่งที่มาทำในหน้านี้ ปุ่มจึงอยู่บนการ์ดเลย ไม่ต้องเปิดรายละเอียดก่อน
+      // บันทึกคือสิ่งที่มาทำในหน้านี้ ••• จึงอยู่บนการ์ดเลย ไม่ต้องเปิดรายละเอียดก่อน
       card={{ trailing: 'actions' }}
     />
   );

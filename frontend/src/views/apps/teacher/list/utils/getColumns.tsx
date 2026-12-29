@@ -1,4 +1,5 @@
 import { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
+import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 import { Fragment } from 'react';
 import { Box, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import Link from 'next/link';
@@ -219,16 +220,7 @@ export const getColumns = ({
     },
   },
   {
-    // คอลัมน์ปุ่มแถวตายตัวกว้าง 236px ชิดขวา ไม่แบ่ง flex เพื่อให้คอลัมน์ชื่อคงพื้นที่เหมือนหน้านักเรียน
-    width: 236,
-    sortable: false,
-    filterable: false,
-    field: 'actions',
-    headerName: 'การดำเนินการ',
-    editable: false,
-    hideSortIcons: true,
-    align: 'right',
-    headerAlign: 'right',
+    ...ROW_ACTIONS_COLUMN,
     renderCell: (params: GridRenderCellParams<Teacher>) => (
       <TeacherRowActions
         row={params.row}

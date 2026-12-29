@@ -1,4 +1,5 @@
 import type { GridColDef } from '@mui/x-data-grid';
+import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 import { TableEmptyState } from '@/@core/components/check-in/CustomNoRowsOverlay';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
 import { getStudentClassroom, getStudentId, getStudentName } from '@/utils/student';
@@ -46,14 +47,13 @@ const GroupStudentTable = ({ idPrefix, students, onRemoveStudent }: GroupStudent
       valueGetter: (_value, row) => getStudentClassroom(row)?.name || '-',
     },
     {
-      ...COLUMN_BASE,
-      field: 'actions',
-      headerName: 'ดำเนินการ',
-      width: 160,
-      align: 'right',
-      headerAlign: 'right',
+      ...ROW_ACTIONS_COLUMN,
       renderCell: ({ row }) => (
-        <RemoveStudentRowAction id={`${idPrefix}-remove-button-${row.id}`} onRemove={() => onRemoveStudent(row.id)} />
+        <RemoveStudentRowAction
+          id={`${idPrefix}-remove-button-${row.id}`}
+          studentName={getStudentName(row)}
+          onRemove={() => onRemoveStudent(row.id)}
+        />
       ),
     },
   ];

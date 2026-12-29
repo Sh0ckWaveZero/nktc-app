@@ -5,6 +5,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Tooltip from '@mui/material/Tooltip';
 import { visuallyHidden } from '@mui/utils';
 import { styled } from '@mui/material/styles';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useContext } from 'react';
 import RowMenuCloseContext from './RowMenuCloseContext';
@@ -20,7 +21,9 @@ interface RowActionMenuItemProps {
   disabledReason?: string;
   icon: ReactNode;
   label: string;
-  onSelect: () => void;
+  /** ตัวเลือกที่พาไปหน้าอื่น เป็นลิงก์จริงจึงเปิดในแท็บใหม่ได้ */
+  href?: string;
+  onSelect?: () => void;
   /** ตัวเลือกลบทำลาย เช่น ลบข้อมูล เน้นด้วยสี error */
   destructive?: boolean;
 }
@@ -51,6 +54,7 @@ const RowActionMenuItem = ({
   disabledReason,
   icon,
   label,
+  href,
   onSelect,
   destructive = false,
 }: RowActionMenuItemProps) => {
@@ -74,10 +78,11 @@ const RowActionMenuItem = ({
       id={id}
       disabled={!enabled}
       onClick={() => {
-        onSelect();
+        onSelect?.();
         closeMenu?.();
       }}
       sx={{ p: 0 }}
+      {...(href ? { component: Link, href } : {})}
     >
       {/* describeChild ให้ tooltip บรรยายตัวเลือก ไม่ใช่แทนที่ชื่อของมัน */}
       {tooltipTitle ? (

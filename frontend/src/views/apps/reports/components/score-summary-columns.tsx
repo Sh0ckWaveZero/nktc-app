@@ -1,5 +1,7 @@
-import { Box, Button, Stack, Typography } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
+import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
+import ReportDetailRowAction from '@/views/apps/reports/components/ReportDetailRowAction';
 import CustomAvatar from '@/@core/components/mui/avatar';
 import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 
@@ -118,21 +120,13 @@ export const getScoreSummaryColumns = <Row,>({
     ),
   },
   {
-    ...COLUMN_BASE,
-    width: 160,
-    field: 'actions',
-    headerName: 'รายละเอียด',
-    align: 'right',
-    headerAlign: 'right',
+    ...ROW_ACTIONS_COLUMN,
     renderCell: ({ row }) => (
-      <Button
+      <ReportDetailRowAction
         id={`${idPrefix}-detail-button-${toItem(row).id}`}
-        variant='outlined'
-        size='small'
-        onClick={() => onOpenDetail(row)}
-      >
-        ดูรายละเอียด
-      </Button>
+        studentName={toItem(row).fullName}
+        onOpenDetail={() => onOpenDetail(row)}
+      />
     ),
   },
 ];

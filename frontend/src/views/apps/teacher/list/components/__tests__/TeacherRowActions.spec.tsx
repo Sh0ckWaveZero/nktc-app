@@ -48,7 +48,7 @@ const renderRowActions = (teacher: Teacher, isAdmin = true) => {
 
 const openRowMenu = async (teacher: Teacher, isAdmin = true) => {
   const rendered = renderRowActions(teacher, isAdmin);
-  const button = screen.getByRole('button', { name: 'ตัวเลือกอื่น ๆ ของสมชาย ใจดี' });
+  const button = screen.getByRole('button', { name: 'ตัวเลือกของสมชาย ใจดี' });
   fireEvent.click(button);
 
   return { ...rendered, button, menu: await screen.findByRole('menu') };
@@ -61,18 +61,16 @@ const expectMenuClosed = async (button: HTMLElement) => {
 };
 
 describe('TeacherRowActions', () => {
-  it('should link "ดู" to the user page and keep it beside "แก้ไข"', () => {
-    renderRowActions(buildTeacher({ twoFactorEnabled: false, passkeys: 0 }));
+  it('should link "ดูข้อมูล" to the user page', async () => {
+    const { menu } = await openRowMenu(buildTeacher({ twoFactorEnabled: false, passkeys: 0 }));
 
-    expect(screen.getByRole('link', { name: 'ดู' })).toHaveAttribute('href', '/apps/user/view/t-1');
-    expect(screen.getByRole('button', { name: 'แก้ไข' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'ตัวเลือกอื่น ๆ ของสมชาย ใจดี' })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'ดูข้อมูล' })).toHaveAttribute('href', '/apps/user/view/t-1');
   });
 
-  it('should run the edit handler with the row when "แก้ไข" is clicked', () => {
-    const { handleEdit } = renderRowActions(buildTeacher({ twoFactorEnabled: false, passkeys: 0 }));
+  it('should run the edit handler with the row when "แก้ไข" is chosen', async () => {
+    const { handleEdit, menu } = await openRowMenu(buildTeacher({ twoFactorEnabled: false, passkeys: 0 }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'แก้ไข' }));
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'แก้ไข' }));
 
     expect(handleEdit).toHaveBeenCalledTimes(1);
     expect(handleEdit).toHaveBeenCalledWith(expect.objectContaining({ id: 't-1' }));

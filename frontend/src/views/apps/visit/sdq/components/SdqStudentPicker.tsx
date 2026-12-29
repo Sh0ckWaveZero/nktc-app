@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
+import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 import { THAI_GRID_PAGINATION } from '@/@core/theme/overrides/dataGrid';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
 import FacetFilter from '@/@core/components/list-page/FacetFilter';
@@ -87,12 +88,7 @@ const SdqStudentPicker = ({
         renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => <SdqLatestResult row={row} />,
       },
       {
-        width: 176,
-        field: 'actions',
-        headerName: 'การทำรายการ',
-        sortable: false,
-        align: 'right',
-        headerAlign: 'right',
+        ...ROW_ACTIONS_COLUMN,
         renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => (
           <SdqRowActions row={row} onAssess={onAssess} onShowHistory={onShowHistory} />
         ),

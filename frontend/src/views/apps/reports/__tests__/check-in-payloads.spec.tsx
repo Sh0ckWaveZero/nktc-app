@@ -109,6 +109,13 @@ const byId = (id: string) => {
   return element;
 };
 
+// ตัวเลือกแก้ไขอยู่ในเมนู ••• และยังปิดอยู่ระหว่างโหลดข้อมูล
+const openEditableRowMenu = async (editId: string) => {
+  await waitFor(() => byId(`row-options-${editId}-1`));
+  fireEvent.click(byId(`row-options-${editId}-1`));
+  await waitFor(() => expect(byId(`${editId}-1`)).not.toHaveAttribute('aria-disabled'));
+};
+
 const renderPage = (Page: ComponentType, subject: string) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
@@ -324,7 +331,7 @@ describe.each([
     await waitFor(() => screen.getByTestId('row-1'));
     fireEvent.click(screen.getByText('pick-1'));
     await waitFor(() => expect(http.get.mock.lastCall?.[0]).toContain('/start-date/2026-12-01/'));
-    await waitFor(() => expect(byId(`${editId}-1`)).toBeEnabled());
+    await openEditableRowMenu(editId);
   };
 
   const markPresent = async () => {
@@ -435,7 +442,7 @@ describe.each([
     await waitFor(() => expect(http.get.mock.lastCall?.[0]).toContain('/start-date/2026-12-02/'));
     await act(async () => {});
     await act(async () => answerFirstDate());
-    await waitFor(() => expect(byId(`${editId}-1`)).toBeEnabled());
+    await openEditableRowMenu(editId);
     await markPresent();
 
     await waitFor(() => expect(http.patch).toHaveBeenCalledTimes(1));

@@ -1,5 +1,7 @@
 import { GridColDef } from '@mui/x-data-grid';
-import { Button, Tooltip, Typography } from '@mui/material';
+import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
+import ReportDetailRowAction from '@/views/apps/reports/components/ReportDetailRowAction';
+import { Tooltip, Typography } from '@mui/material';
 
 interface UseBadnessReportColumnsProps {
   onDetailClick: (info: any) => void;
@@ -81,28 +83,6 @@ export const useBadnessReportColumns = ({ onDetailClick }: UseBadnessReportColum
       },
     },
     {
-      flex: 0.15,
-      minWidth: 160,
-      field: 'actions',
-      headerName: 'รายละเอียด',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: any) => {
-        const { info } = row;
-        return (
-          <Button
-            id={`badness-report-detail-button-${row.id || row.studentId}`}
-            variant='text'
-            size='small'
-            onClick={() => onDetailClick(info)}
-          >
-            ดูรายละเอียด
-          </Button>
-        );
-      },
-    },
-    {
       flex: 0.1,
       minWidth: 80,
       field: 'badnessScore',
@@ -122,6 +102,16 @@ export const useBadnessReportColumns = ({ onDetailClick }: UseBadnessReportColum
           </Typography>
         );
       },
+    },
+    {
+      ...ROW_ACTIONS_COLUMN,
+      renderCell: ({ row }: any) => (
+        <ReportDetailRowAction
+          id={`badness-report-detail-button-${row.id || row.studentId}`}
+          studentName={row.fullName}
+          onOpenDetail={() => onDetailClick(row.info)}
+        />
+      ),
     },
   ];
 

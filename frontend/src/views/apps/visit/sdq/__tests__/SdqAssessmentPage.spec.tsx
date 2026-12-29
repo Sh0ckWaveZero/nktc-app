@@ -65,6 +65,7 @@ describe('SdqAssessmentPage', () => {
         <SdqAssessmentPage />
       </ThemeProvider>,
     );
+    click('sdq-row-options-row-1');
     click('sdq-assess-row-button-row-1');
     completeAssessment();
 

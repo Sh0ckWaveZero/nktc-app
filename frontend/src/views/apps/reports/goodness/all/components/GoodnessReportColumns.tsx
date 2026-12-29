@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { GridColDef } from '@mui/x-data-grid';
-import { Typography, Button } from '@mui/material';
+import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
+import ReportDetailRowAction from '@/views/apps/reports/components/ReportDetailRowAction';
+import { Typography } from '@mui/material';
 import { getStudentName } from '@/utils/student';
 import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 
@@ -104,32 +106,6 @@ export const useGoodnessReportColumns = ({ onDetailClick }: UseGoodnessReportCol
         },
       },
       {
-        flex: 0.2,
-        minWidth: 180,
-        field: 'actions',
-        headerName: 'รายละเอียด',
-        editable: false,
-        sortable: false,
-        hideSortIcons: true,
-        align: 'center',
-        headerAlign: 'center',
-        renderCell: ({ row }: CellType) => {
-          return (
-            <Button
-              id={`goodness-report-detail-button-${row.id || row.studentId}`}
-              variant='text'
-              size='small'
-              onClick={() => {
-                // Pass the entire row object as it contains the goodness record with student data
-                onDetailClick(row);
-              }}
-            >
-              ดูรายละเอียด
-            </Button>
-          );
-        },
-      },
-      {
         flex: 0.15,
         minWidth: 100,
         field: 'score',
@@ -156,6 +132,17 @@ export const useGoodnessReportColumns = ({ onDetailClick }: UseGoodnessReportCol
             </Typography>
           );
         },
+      },
+      {
+        ...ROW_ACTIONS_COLUMN,
+        // The whole row goes along: it is the goodness record with its student
+        renderCell: ({ row }: CellType) => (
+          <ReportDetailRowAction
+            id={`goodness-report-detail-button-${row.id || row.studentId}`}
+            studentName={getStudentName(row.student ?? row)}
+            onOpenDetail={() => onDetailClick(row)}
+          />
+        ),
       },
     ],
     [onDetailClick],
