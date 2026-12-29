@@ -1,24 +1,70 @@
 import { Elysia } from "elysia";
 import { ForbiddenError, UnauthorizedError } from "@/libs/errors";
 import { prisma } from "@/libs/prisma";
+import type { Permission } from "@/modules/permissions/registry";
+import { PermissionService } from "@/modules/permissions/service";
 import type { JwtPayload } from "@/middleware/auth";
 
 interface Target {
 	user: JwtPayload;
 	params: Record<string, string>;
 	body: Record<string, unknown>;
+	/** สิทธิ์ที่ผู้ดูแลระบบให้บทบาทของผู้ใช้ไว้ */
+	may: (permission: Permission) => boolean;
 }
+type Check = (target: Target) => Promise<boolean>;
 
 /**
  * public      ไม่ต้องเข้าสู่ระบบ
  * signed-in   ทุกคนที่เข้าสู่ระบบ route ที่ใช้ค่านี้ต้องไม่คืนข้อมูลของคนอื่น หรือเช็กเจ้าของเอง
- * staff       ครูและผู้ดูแลระบบ
- * admin       ผู้ดูแลระบบ
- * ฟังก์ชัน      ผู้ดูแลระบบผ่านเสมอ คนอื่นผ่านเมื่อคืน true
+ * admin       ผู้ดูแลระบบเท่านั้น ใช้กับการจัดการสิทธิ์ เพื่อไม่ให้ใครเพิ่มสิทธิ์ให้ตัวเอง
+ * สิทธิ์         บทบาทที่ได้สิทธิ์นั้น จากหน้าจัดการสิทธิ์
+ * ฟังก์ชัน      ผ่านเมื่อคืน true
  */
-type Rule = "public" | "signed-in" | "staff" | "admin" | ((target: Target) => Promise<boolean>);
+type Rule = "public" | "signed-in" | "admin" | Permission | Check;
 
 const isTeacher = (user: JwtPayload): boolean => user.roles === "Teacher";
+
+const anyOf =
+	(...permissions: Permission[]): Check =>
+	async ({ may }) =>
+		permissions.some(may);
+
+const both =
+	(permission: Permission, check: Check): Check =>
+	async (target) =>
+		target.may(permission) && check(target);
+
+type Recorded = "attendance" | "activities" | "goodness" | "badness" | "visits";
+
+/** ครูเห็นข้อมูลของนักเรียนที่ตัวเองดูแล บทบาทอื่นต้องได้สิทธิ์ดูของทุกคน */
+const seesOthers = ({ user, may }: Target, resource: Recorded): boolean =>
+	may(`${resource}.read`) && (isTeacher(user) || may(`${resource}.all`));
+
+const staffRead =
+	(resource: Recorded): Check =>
+	async (target) =>
+		seesOthers(target, resource);
+
+const readAll =
+	(resource: Recorded): Check =>
+	async ({ may }) =>
+		may(`${resource}.read`) && may(`${resource}.all`);
+
+/** ทำกับรายการของตัวเองได้ หรือของทุกคนถ้าได้สิทธิ์นั้น */
+const ownOrAll = (permission: Permission, resource: Recorded, isOwn: Check): Check =>
+	both(permission, async (target) => target.may(`${resource}.all`) || isOwn(target));
+
+/** รายชื่อห้องและนักเรียนที่หน้าบันทึกและรายงานใช้ร่วมกัน ไม่รวมสิทธิ์ที่นักเรียนใช้ดูของตัวเอง */
+const usesSchoolData = async (target: Target): Promise<boolean> =>
+	isTeacher(target.user) ||
+	(
+		[
+			"students.read", "students.create", "students.update", "teachers.read", "accounts.read", "classrooms.read",
+			"goodness.create", "badness.create", "attendance.all", "activities.all", "goodness.all", "badness.all",
+			"visits.all", "statistics.read",
+		] as const
+	).some(target.may);
 
 const findTeacherId = async (user: JwtPayload): Promise<string | undefined> =>
 	isTeacher(user)
@@ -31,20 +77,25 @@ const findOwnStudent = (user: JwtPayload) =>
 		select: { id: true, studentId: true, classroomId: true },
 	});
 
-/** ครูดูได้ทุกคน นักเรียนดูได้เฉพาะของตัวเอง ค่าใน path เป็น id หรือรหัสนักเรียนก็ได้ */
-const staffOrOwnStudent =
-	(param: string) =>
-	async ({ user, params }: Target): Promise<boolean> => {
-		if (isTeacher(user)) return true;
+/** ค่าใน path เป็น id หรือรหัสนักเรียนก็ได้ */
+const isOwnStudent =
+	(param: string): Check =>
+	async ({ user, params }) => {
 		const student = await findOwnStudent(user);
 		return Boolean(student) && [student?.id, student?.studentId].includes(params[param]);
 	};
 
-const staffOrOwnClassroom = async ({ user, params }: Target): Promise<boolean> =>
-	isTeacher(user) || (await findOwnStudent(user))?.classroomId === params.id;
+const studentsOrOwn: Check = async (target) => target.may("students.read") || isOwnStudent("id")(target);
 
-const staffOrOwnUser = async ({ user, params }: Target): Promise<boolean> => {
-	if (isTeacher(user) || [user.id, user.username].includes(params.id)) return true;
+const recordsOrOwn = (resource: Recorded, param: string): Check =>
+	both(`${resource}.read`, async (target) => seesOthers(target, resource) || isOwnStudent(param)(target));
+
+const schoolOrOwnClassroom: Check = async (target) =>
+	(await usesSchoolData(target)) || (await findOwnStudent(target.user))?.classroomId === target.params.id;
+
+const schoolOrOwnUser: Check = async (target) => {
+	const { user, params } = target;
+	if ((await usesSchoolData(target)) || [user.id, user.username].includes(params.id)) return true;
 	return (await findOwnStudent(user))?.id === params.id;
 };
 
@@ -83,7 +134,7 @@ const recordedCheckIn =
 		return Boolean(teacherId && record && isRecorder(record, teacherId));
 	};
 
-/** แก้ได้ทั้งคนที่บันทึกและครูที่ปรึกษาของห้องนั้น */
+/** คนที่บันทึก หรือครูที่ปรึกษาของห้องนั้น */
 const recordedOrAdvised =
 	(find: FindCheckIn) =>
 	async ({ user, params }: Target): Promise<boolean> => {
@@ -98,13 +149,19 @@ const recordedOrAdvised =
 		return Boolean(advises);
 	};
 
+const findsStudents = anyOf(
+	"students.read", "attendance.create", "activities.create", "goodness.create", "badness.create", "visits.create",
+);
+
 const recordedGoodness = async ({ user, params }: Target): Promise<boolean> =>
-	isTeacher(user) &&
 	Boolean(await prisma.goodnessIndividual.findFirst({ where: { id: params.id, createdBy: user.id }, select: { id: true } }));
 
 const recordedBadness = async ({ user, params }: Target): Promise<boolean> =>
-	isTeacher(user) &&
 	Boolean(await prisma.badnessIndividual.findFirst({ where: { id: params.id, createdBy: user.id }, select: { id: true } }));
+
+/** ของตัวเอง หรือของทุกคนถ้าได้สิทธิ์นั้น */
+const orOwn = (permission: Permission, isOwn: Check): Check => async (target) =>
+	target.may(permission) || isOwn(target);
 
 /** สิทธิ์ของทุก route ใต้ /api route ที่ไม่อยู่ในนี้จะถูกปฏิเสธ มีเทสต์ตรวจว่าครบ */
 export const ACCESS_POLICY: Record<string, Rule> = {
@@ -120,136 +177,151 @@ export const ACCESS_POLICY: Record<string, Rule> = {
 	"PUT /auth/update/password": "signed-in",
 
 	"GET /users/me": "signed-in",
-	"GET /users/:id": staffOrOwnUser,
+	"GET /users/:id": schoolOrOwnUser,
 	"PUT /users/update/password": "signed-in",
-	"PUT /users/update/password/:id": "admin",
-	"GET /users/:id/security": "admin",
-	"POST /users/:id/reset-mfa": "admin",
-	"POST /users/:id/reset-passkey": "admin",
+	"PUT /users/update/password/:id": "accounts.update",
+	"GET /users/:id/security": "accounts.read",
+	"POST /users/:id/reset-mfa": "accounts.update",
+	"POST /users/:id/reset-passkey": "accounts.update",
 	"GET /users/audit-logs/:username": "signed-in",
-	"GET /audit-log": "admin",
+	"GET /permissions": "signed-in",
+	"GET /permissions/roles": "admin",
+	"PUT /permissions/roles": "admin",
+	"GET /audit-log": "history.read",
 	"GET /audit-log/:username": "signed-in",
 
-	"GET /accounts": "admin",
-	"POST /accounts": "admin",
-	"GET /accounts/:id": ownAccount,
-	"PATCH /accounts/:id": ownAccount,
-	"DELETE /accounts/:id": "admin",
+	"GET /accounts": "accounts.read",
+	"POST /accounts": "accounts.create",
+	"GET /accounts/:id": orOwn("accounts.read", ownAccount),
+	"PATCH /accounts/:id": orOwn("accounts.update", ownAccount),
+	"DELETE /accounts/:id": "accounts.delete",
 
-	"GET /teachers": "admin",
-	"GET /teachers/stats": "admin",
-	"GET /teachers/download-template": "admin",
-	"DELETE /teachers/login-days": "admin",
-	"POST /teachers/upload": "admin",
-	"POST /teachers": "admin",
-	"PUT /teachers/:id": "admin",
-	"DELETE /teachers/:id": "admin",
-	"PUT /teachers/:id/profile": ownTeacherProfile,
-	"PUT /teachers/:id/classrooms": "admin",
-	"GET /teachers/:id/students": "staff",
-	"GET /teachers/:id/classrooms-and-students": "staff",
+	"GET /teachers": "teachers.read",
+	"GET /teachers/stats": "teachers.read",
+	"GET /teachers/download-template": "teachers.create",
+	"DELETE /teachers/login-days": "teachers.update",
+	"POST /teachers/upload": "teachers.create",
+	"POST /teachers": "teachers.create",
+	"PUT /teachers/:id": "teachers.update",
+	"DELETE /teachers/:id": "teachers.delete",
+	"PUT /teachers/:id/profile": orOwn("teachers.update", ownTeacherProfile),
+	"PUT /teachers/:id/classrooms": "teachers.update",
+	"GET /teachers/:id/students": usesSchoolData,
+	"GET /teachers/:id/classrooms-and-students": usesSchoolData,
 
-	"GET /students/list": "staff",
-	"GET /students/search": "staff",
-	"POST /students/search-with-params": "staff",
-	"GET /students/check-id": "staff",
-	"GET /students/profile/:id": staffOrOwnStudent("id"),
-	"POST /students/profile/:id": "staff",
-	"PUT /students/profile/:id": "staff",
-	"DELETE /students/:id": "admin",
-	"GET /students/trophy-overview/:id": staffOrOwnStudent("id"),
-	"GET /students/classroom/:id/teacher": staffOrOwnClassroom,
-	"GET /students/download": "staff",
-	"POST /students/promote-classroom": "admin",
-	"POST /students/graduate-classroom": "admin",
-	"DELETE /students/classroom/:id": "admin",
-	"GET /students/promote-preview": "admin",
-	"GET /students/download-template": "staff",
-	"POST /students/upload": "admin",
+	"GET /students/list": findsStudents,
+	"GET /students/search": findsStudents,
+	"POST /students/search-with-params": findsStudents,
+	"GET /students/check-id": anyOf("students.create", "students.update"),
+	"GET /students/profile/:id": studentsOrOwn,
+	"POST /students/profile/:id": "students.create",
+	"PUT /students/profile/:id": "students.update",
+	"DELETE /students/:id": "students.delete",
+	"GET /students/trophy-overview/:id": studentsOrOwn,
+	"GET /students/classroom/:id/teacher": schoolOrOwnClassroom,
+	"GET /students/download": "students.read",
+	"POST /students/promote-classroom": "classrooms.update",
+	"POST /students/graduate-classroom": "classrooms.update",
+	"DELETE /students/classroom/:id": "classrooms.delete",
+	"GET /students/promote-preview": "classrooms.update",
+	"GET /students/download-template": anyOf("students.create", "studentImport.create"),
+	"POST /students/upload": "studentImport.create",
 
-	"GET /classrooms": "staff",
-	"POST /classrooms": "admin",
-	"GET /classrooms/:id": "staff",
-	"PATCH /classrooms/:id": "admin",
-	"GET /classrooms/teacher/:id": "staff",
-	"POST /classrooms/search": "staff",
-	"DELETE /classrooms/:id": "admin",
-	"POST /classrooms/upload": "admin",
-	"GET /classrooms/download-template": "admin",
+	"GET /classrooms": usesSchoolData,
+	"POST /classrooms": "classrooms.create",
+	"GET /classrooms/:id": usesSchoolData,
+	"PATCH /classrooms/:id": "classrooms.update",
+	"GET /classrooms/teacher/:id": usesSchoolData,
+	"POST /classrooms/search": usesSchoolData,
+	"DELETE /classrooms/:id": "classrooms.delete",
+	"POST /classrooms/upload": "classrooms.create",
+	"GET /classrooms/download-template": "classrooms.create",
 	"GET /departments": "signed-in",
-	"GET /departments/download-template": "admin",
-	"POST /departments/upload": "admin",
+	"GET /departments/download-template": "departments.create",
+	"POST /departments/upload": "departments.create",
 	"GET /departments/:id": "signed-in",
-	"POST /departments": "admin",
-	"PATCH /departments/:id": "admin",
-	"DELETE /departments/:id": "admin",
+	"POST /departments": "departments.create",
+	"PATCH /departments/:id": "departments.update",
+	"DELETE /departments/:id": "departments.delete",
 	"GET /programs": "signed-in",
-	"GET /programs/download-template": "admin",
-	"POST /programs/upload": "admin",
+	"GET /programs/download-template": "programs.create",
+	"POST /programs/upload": "programs.create",
 	"GET /programs/:id": "signed-in",
-	"POST /programs": "admin",
-	"PATCH /programs/:id": "admin",
-	"DELETE /programs/:id": "admin",
+	"POST /programs": "programs.create",
+	"PATCH /programs/:id": "programs.update",
+	"DELETE /programs/:id": "programs.delete",
 	"GET /levels": "signed-in",
 
-	"GET /reportCheckIn/room-entries": "admin",
-	"POST /reportCheckIn": ownCheckIn,
-	"GET /reportCheckIn/teacher/:teacherId/classroom/:classroomId": "staff",
-	"GET /reportCheckIn/teacher/:teacherId/classroom/:classroomId/start-date/:date/daily-report": "staff",
-	"GET /reportCheckIn/start-date/:startDate/end-date/:endDate/admin-daily-report": "admin",
-	"GET /reportCheckIn/teacher/:teacherId/classroom/:classroomId/summary-report": "staff",
-	"PATCH /reportCheckIn/:id/daily-report": recordedOrAdvised(findReport),
-	"GET /reportCheckIn/student/:studentId/classroom/:classroomId/start-date/:start/end-date/:end/weekly-report":
-		staffOrOwnStudent("studentId"),
-	"DELETE /reportCheckIn/:id": recordedCheckIn(findReport),
+	"GET /reportCheckIn/room-entries": readAll("attendance"),
+	"POST /reportCheckIn": both("attendance.create", ownCheckIn),
+	"GET /reportCheckIn/teacher/:teacherId/classroom/:classroomId": staffRead("attendance"),
+	"GET /reportCheckIn/teacher/:teacherId/classroom/:classroomId/start-date/:date/daily-report": staffRead("attendance"),
+	"GET /reportCheckIn/start-date/:startDate/end-date/:endDate/admin-daily-report": readAll("attendance"),
+	"GET /reportCheckIn/teacher/:teacherId/classroom/:classroomId/summary-report": staffRead("attendance"),
+	"PATCH /reportCheckIn/:id/daily-report": ownOrAll("attendance.update", "attendance", recordedOrAdvised(findReport)),
+	"GET /reportCheckIn/student/:studentId/classroom/:classroomId/start-date/:start/end-date/:end/weekly-report": recordsOrOwn("attendance", "studentId"),
+	"DELETE /reportCheckIn/:id": ownOrAll("attendance.delete", "attendance", recordedCheckIn(findReport)),
 
-	"POST /activity-check-in": ownCheckIn,
-	"GET /activity-check-in/teacher/:teacherId/classroom/:classroomId": "staff",
-	"GET /activity-check-in/teacher/:teacherId/classroom/:classroomId/start-date/:date/daily-report": "staff",
-	"GET /activity-check-in/start-date/:startDate/end-date/:endDate/admin-daily-report": "admin",
-	"GET /activity-check-in/teacher/:teacherId/classroom/:classroomId/summary-report": "staff",
-	"PATCH /activity-check-in/:id/daily-report": recordedOrAdvised(findActivity),
-	"DELETE /activity-check-in/:id": recordedCheckIn(findActivity),
+	"POST /activity-check-in": both("activities.create", ownCheckIn),
+	"GET /activity-check-in/teacher/:teacherId/classroom/:classroomId": staffRead("activities"),
+	"GET /activity-check-in/teacher/:teacherId/classroom/:classroomId/start-date/:date/daily-report": staffRead("activities"),
+	"GET /activity-check-in/start-date/:startDate/end-date/:endDate/admin-daily-report": readAll("activities"),
+	"GET /activity-check-in/teacher/:teacherId/classroom/:classroomId/summary-report": staffRead("activities"),
+	"PATCH /activity-check-in/:id/daily-report": ownOrAll("activities.update", "activities", recordedOrAdvised(findActivity)),
+	"DELETE /activity-check-in/:id": ownOrAll("activities.delete", "activities", recordedCheckIn(findActivity)),
 
-	"DELETE /goodness-individual/reset-all": "admin",
-	"GET /goodness-individual/:studentId": staffOrOwnStudent("studentId"),
-	"POST /goodness-individual": "staff",
-	"POST /goodness-individual/group": "staff",
-	"POST /goodness-individual/search": "staff",
-	"POST /goodness-individual/summary": "signed-in",
-	"DELETE /goodness-individual/:id": recordedGoodness,
-	"DELETE /badness-individual/reset-all": "admin",
-	"GET /badness-individual/:studentId": staffOrOwnStudent("studentId"),
-	"POST /badness-individual": "staff",
-	"POST /badness-individual/group": "staff",
-	"POST /badness-individual/search": "staff",
-	"POST /badness-individual/summary": "signed-in",
-	"DELETE /badness-individual/:id": recordedBadness,
+	"DELETE /goodness-individual/reset-all": both("goodness.delete", async ({ may }) => may("goodness.all")),
+	"GET /goodness-individual/:studentId": recordsOrOwn("goodness", "studentId"),
+	"POST /goodness-individual": "goodness.create",
+	"POST /goodness-individual/group": "goodness.create",
+	"POST /goodness-individual/search": async (target) => seesOthers(target, "goodness") || target.may("goodness.create"),
+	"POST /goodness-individual/summary": anyOf("rankings.read", "goodness.read"),
+	"DELETE /goodness-individual/:id": ownOrAll("goodness.delete", "goodness", recordedGoodness),
+	"DELETE /badness-individual/reset-all": both("badness.delete", async ({ may }) => may("badness.all")),
+	"GET /badness-individual/:studentId": recordsOrOwn("badness", "studentId"),
+	"POST /badness-individual": "badness.create",
+	"POST /badness-individual/group": "badness.create",
+	"POST /badness-individual/search": async (target) => seesOthers(target, "badness") || target.may("badness.create"),
+	"POST /badness-individual/summary": anyOf("rankings.read", "badness.read"),
+	"DELETE /badness-individual/:id": ownOrAll("badness.delete", "badness", recordedBadness),
 
-	"GET /visits/get-visit/all": "staff",
-	"GET /visits/report/summary": "admin",
-	"GET /visits/teacher/students": "staff",
-	"GET /visits/:id": "staff",
-	"POST /visits": "staff",
-	"POST /visits/sdq-assessments": "staff",
-	"PUT /visits/:id": "staff",
+	"GET /visits/get-visit/all": staffRead("visits"),
+	"GET /visits/report/summary": readAll("visits"),
+	"GET /visits/teacher/students": staffRead("visits"),
+	"GET /visits/:id": staffRead("visits"),
+	"POST /visits": "visits.create",
+	"POST /visits/sdq-assessments": "visits.create",
+	"PUT /visits/:id": "visits.update",
 
-	"GET /statistics/term": "admin",
+	"GET /statistics/term": "statistics.read",
 	"GET /statics/*": "signed-in",
 	"GET /system-settings/branding": "public",
 	"GET /system-settings": "signed-in",
-	"PUT /system-settings": "admin",
-	"PUT /system-settings/branding": "admin",
+	"PUT /system-settings": "settings.update",
+	"PUT /system-settings/branding": "branding.update",
 };
 
 const findRule = (method: string, route: string): Rule | undefined =>
 	ACCESS_POLICY[`${method} ${route.replace(/^\/api(?=\/)/, "").replace(/(.)\/$/, "$1")}`];
 
-const isAllowed = async (rule: Rule, target: Target): Promise<boolean> => {
-	const { user } = target;
-	if (rule === "signed-in" || user.roles === "Admin") return true;
-	if (rule === "staff") return isTeacher(user);
-	return typeof rule === "function" && rule(target);
+const isAllowed = async (rule: Exclude<Rule, "public">, target: Target): Promise<boolean> => {
+	if (rule === "signed-in") return true;
+	if (rule === "admin") return target.user.roles === "Admin";
+	return typeof rule === "function" ? rule(target) : target.may(rule);
+};
+
+/** route ที่แก้บัญชีผู้ใช้ บทบาทอื่นที่ได้สิทธิ์นี้ต้องแตะบัญชีผู้ดูแลระบบ หรือตั้งใครเป็นผู้ดูแลระบบไม่ได้ */
+const CHANGES_USERS = /^(?!GET)\S+ \/(users|accounts|teachers)(\/|$)/;
+
+const reachesAdmin = async ({ user, params: { id }, body }: Target): Promise<boolean> => {
+	if (user.roles === "Admin") return false;
+	if (/"role":"Admin"/i.test(JSON.stringify(body))) return true;
+	if (!id) return false;
+	const admin = await prisma.user.findFirst({
+		where: { role: "Admin", OR: [{ id }, { account: { id } }, { teacher: { id } }] },
+		select: { id: true },
+	});
+	return Boolean(admin);
 };
 
 /** ต้อง use ก่อน module ทั้งหมด เพื่อให้ตรวจก่อน handler และก่อน activityLog */
@@ -262,12 +334,17 @@ export const accessPolicy = new Elysia({ name: "access-policy" }).onBeforeHandle
 		const user = (context as unknown as { user?: JwtPayload | null }).user;
 		if (!user) throw new UnauthorizedError();
 		if (!rule) throw new ForbiddenError();
-		const target = {
+		const granted = typeof rule === "string" && !rule.includes(".") ? {} : await PermissionService.getFor(user.roles);
+		const target: Target = {
 			// auth module ใช้ payload จาก token ซึ่งมีแต่ sub
 			user: { ...user, id: user.id ?? user.sub },
 			params: (params ?? {}) as Record<string, string>,
 			body: (body ?? {}) as Record<string, unknown>,
+			may: (permission) => Boolean(granted[permission]),
 		};
 		if (!(await isAllowed(rule, target))) throw new ForbiddenError();
+		if (CHANGES_USERS.test(`${request.method} ${route.replace(/^\/api(?=\/)/, "")}`) && (await reachesAdmin(target))) {
+			throw new ForbiddenError();
+		}
 	},
 );

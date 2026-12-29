@@ -9,6 +9,7 @@ const mockSettingUpdate = mock();
 
 mock.module('@/libs/prisma', () => ({
   prisma: {
+    rolePermisssion: { findUnique: async () => null },
     user: { findUnique: mockUserFindUnique },
     systemSetting: { findFirst: mockSettingFindFirst, create: mockSettingCreate, update: mockSettingUpdate },
   },
@@ -26,7 +27,9 @@ const { systemSettings } = await import('@/modules/system-settings');
 const { SystemSettingsService } = await import('@/modules/system-settings/service');
 const { errorHandler } = await import('@/plugins/error-handler');
 
+const { accessPolicy } = await import('@/middleware/access-policy');
 const app = new Elysia().use(errorHandler).use(systemSettings);
+const guardedApp = new Elysia().use(errorHandler).use(authGuard).use(accessPolicy).use(systemSettings);
 const protectedModule = new Elysia({ prefix: '/protected' })
   .use(authGuard)
   .get('/', () => ({ success: true }));
@@ -114,7 +117,7 @@ describe('system settings branding routes', () => {
   it('only lets Admin publish settings', async () => {
     const token = await signToken('Teacher');
     mockUserFindUnique.mockResolvedValue({ id: 'user-Teacher', username: 'Teacher', role: 'Teacher', status: 'active' });
-    const response = await app.handle(new Request('http://localhost/system-settings/branding', withToken(token, {
+    const response = await guardedApp.handle(new Request('http://localhost/system-settings/branding', withToken(token, {
       method: 'PUT', body: JSON.stringify({}),
     })));
     expect(response.status).toBe(403);

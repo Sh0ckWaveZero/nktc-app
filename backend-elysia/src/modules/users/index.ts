@@ -2,15 +2,7 @@ import { Elysia } from "elysia";
 import { UserService } from "./service";
 import { AuditLogService } from "@/modules/audit-log/service";
 import { UserModel } from "./model";
-import { authGuard, requireSelf, type JwtPayload } from "@/middleware/auth";
-import { UnauthorizedError, ForbiddenError } from "@/libs/errors";
-
-function requireAdmin(user: unknown): JwtPayload {
-	const payload = user as JwtPayload | null;
-	if (!payload) throw new UnauthorizedError();
-	if (payload.roles !== "Admin") throw new ForbiddenError();
-	return payload;
-}
+import { authGuard, requireSelf, requireUser } from "@/middleware/auth";
 
 export const users = new Elysia({ prefix: "/users" })
 	.use(authGuard)
@@ -51,7 +43,7 @@ export const users = new Elysia({ prefix: "/users" })
 			.put(
 				"/update/password/:id",
 				async ({ params: { id }, body, user }) => {
-					requireAdmin(user);
+					requireUser(user);
 					await UserService.updatePasswordByAdmin(id, body.newPassword);
 					return { message: "password_update_success" };
 				},
@@ -76,7 +68,7 @@ export const users = new Elysia({ prefix: "/users" })
 			.post(
 				"/:id/reset-mfa",
 				async ({ params: { id }, user }) => {
-					const payload = requireAdmin(user);
+					const payload = requireUser(user);
 					const result = await UserService.resetMfa(id, payload.username);
 					return { message: "mfa_reset_success", ...result };
 				},
@@ -89,7 +81,7 @@ export const users = new Elysia({ prefix: "/users" })
 			.post(
 				"/:id/reset-passkey",
 				async ({ params: { id }, user }) => {
-					const payload = requireAdmin(user);
+					const payload = requireUser(user);
 					const result = await UserService.resetPasskey(id, payload.username);
 					return { message: "passkey_reset_success", ...result };
 				},

@@ -2,7 +2,6 @@ import { Elysia } from "elysia";
 import { ProgramService } from "./service";
 import { ProgramModel } from "./model";
 import { authGuard } from "@/middleware/auth";
-import { ForbiddenError } from "@/libs/errors";
 
 export const programs = new Elysia({ prefix: "/programs" })
   .use(authGuard)
@@ -45,9 +44,6 @@ export const programs = new Elysia({ prefix: "/programs" })
         .post(
           "/upload",
           async ({ body, user }) => {
-            if ((user as any).roles !== "Admin") {
-              throw new ForbiddenError();
-            }
             const { file } = body as ProgramModel["uploadBody"];
             return ProgramService.importFromXLSX(file, (user as any).sub);
           },
@@ -72,9 +68,6 @@ export const programs = new Elysia({ prefix: "/programs" })
         .post(
           "/",
           async ({ body, user, set }) => {
-            if ((user as any).roles !== "Admin") {
-              throw new ForbiddenError();
-            }
             const program = await ProgramService.create({
               ...(body as ProgramModel["programBody"]),
               createdBy: (user as any).sub,
@@ -92,9 +85,6 @@ export const programs = new Elysia({ prefix: "/programs" })
         .patch(
           "/:id",
           async ({ params: { id }, body, user }) => {
-            if ((user as any).roles !== "Admin") {
-              throw new ForbiddenError();
-            }
             return ProgramService.update(id, {
               ...(body as ProgramModel["programPartial"]),
               updatedBy: (user as any).sub,
@@ -110,9 +100,6 @@ export const programs = new Elysia({ prefix: "/programs" })
         .delete(
           "/:id",
           async ({ params: { id }, user }) => {
-            if ((user as any).roles !== "Admin") {
-              throw new ForbiddenError();
-            }
             await ProgramService.delete(id);
             return { success: true, message: "Program deleted" };
           },

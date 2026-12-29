@@ -2,7 +2,6 @@ import { Elysia, t } from "elysia";
 import { GoodnessService } from "./service";
 import { GoodnessModel } from "./model";
 import { authGuard } from "@/middleware/auth";
-import { ForbiddenError } from "@/libs/errors";
 
 export const goodnessIndividual = new Elysia({ prefix: "/goodness-individual" })
 	.use(authGuard)
@@ -16,10 +15,6 @@ export const goodnessIndividual = new Elysia({ prefix: "/goodness-individual" })
 			.delete(
 				"/reset-all",
 				async ({ user }) => {
-					if ((user as any)?.roles !== "Admin") {
-						throw new ForbiddenError();
-					}
-
 					return GoodnessService.resetAllRecords((user as any).username);
 				},
 				{

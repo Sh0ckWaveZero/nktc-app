@@ -1,4 +1,4 @@
-import { ForbiddenError, BadRequestError } from "@/libs/errors";
+import { BadRequestError } from "@/libs/errors";
 import { Elysia, t } from "elysia";
 import { ReportCheckInService } from "./service";
 import { ReportCheckInModel } from "./model";
@@ -14,7 +14,6 @@ export const reportCheckIn = new Elysia({ prefix: "/reportCheckIn" })
 	}, (app) =>
 		app
 			.get("/room-entries", async ({ user, query, set }) => {
-				if (user?.roles !== "Admin") throw new ForbiddenError();
 				const { startDate, endDate, classroomId, status, activityType } = query;
 				const span = Date.parse(endDate) - Date.parse(startDate);
 				if (!Number.isFinite(span) || span < 0 || span > 30 * 86400000) throw new BadRequestError("Invalid report period");

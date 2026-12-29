@@ -12,6 +12,11 @@ export const requireSelf = (user: JwtPayload | null, username: string): JwtPaylo
   return user;
 };
 
+export const requireUser = (user: JwtPayload | null): JwtPayload => {
+  if (!user) throw new UnauthorizedError();
+  return user;
+};
+
 export const requireAdmin = (user: JwtPayload | null): JwtPayload => {
   if (!user) throw new UnauthorizedError();
   if (user.roles !== "Admin") throw new ForbiddenError();

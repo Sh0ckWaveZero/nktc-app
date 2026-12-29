@@ -16,6 +16,7 @@ import { goodnessIndividual } from "./modules/goodness-individual";
 import { badnessIndividual } from "./modules/badness-individual";
 import { classrooms } from "./modules/classrooms";
 import { teachers } from "./modules/teachers";
+import { permissions } from "./modules/permissions";
 import { students } from "./modules/students";
 import { statics } from "./modules/statics";
 import { systemSettings } from "./modules/system-settings";
@@ -30,6 +31,7 @@ export const api = new Elysia()
     .use(auth)
     .use(systemSettings)
     .use(users)
+    .use(permissions)
     .use(accounts)
     .use(levels)
     .use(departments)

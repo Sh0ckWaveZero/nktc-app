@@ -2,7 +2,6 @@ import { Elysia } from "elysia";
 import { DepartmentService } from "./service";
 import { authGuard } from "@/middleware/auth";
 import { DepartmentModel } from "./model";
-import { ForbiddenError } from "@/libs/errors";
 
 export const departments = new Elysia({ prefix: "/departments" })
   .use(authGuard)
@@ -45,10 +44,6 @@ export const departments = new Elysia({ prefix: "/departments" })
         .post(
           "/upload",
           async ({ body, user }) => {
-            if ((user as any).roles !== "Admin") {
-              throw new ForbiddenError();
-            }
-
             const { file } = body as DepartmentModel["uploadBody"];
             return DepartmentService.importFromXLSX(file, (user as any).sub);
           },
@@ -73,10 +68,6 @@ export const departments = new Elysia({ prefix: "/departments" })
         .post(
           "/",
           async ({ body, user, set }) => {
-            if ((user as any).roles !== "Admin") {
-              throw new ForbiddenError();
-            }
-
             const department = await DepartmentService.create({
               ...(body as DepartmentModel["departmentBody"]),
               createdBy: (user as any).sub,
@@ -94,10 +85,6 @@ export const departments = new Elysia({ prefix: "/departments" })
         .patch(
           "/:id",
           async ({ params: { id }, body, user }) => {
-            if ((user as any).roles !== "Admin") {
-              throw new ForbiddenError();
-            }
-
             return DepartmentService.update(id, {
               ...(body as DepartmentModel["departmentPartial"]),
               updatedBy: (user as any).sub,
@@ -113,10 +100,6 @@ export const departments = new Elysia({ prefix: "/departments" })
         .delete(
           "/:id",
           async ({ params: { id }, user }) => {
-            if ((user as any).roles !== "Admin") {
-              throw new ForbiddenError();
-            }
-
             await DepartmentService.delete(id);
             return { success: true, message: "Department deleted" };
           },

@@ -3,6 +3,7 @@ import type { JwtPayload } from "@/middleware/auth";
 import { extractIp } from "@/middleware/rate-limiter";
 import { createLogger } from "@/infrastructure/logging";
 import { prisma } from "@/libs/prisma";
+import { PermissionService } from "@/modules/permissions/service";
 
 const log = createLogger("activity-log");
 
@@ -414,6 +415,17 @@ for (const [path, { suffix, model, snapshot, find }] of Object.entries(NAMED)) {
 	ACTIVITIES[`POST /${path}/upload`] = { action: `IMPORT_${suffix}S`, model };
 }
 
+ACTIVITIES["PUT /permissions/roles"] = {
+	action: "UPDATE_PERMISSIONS",
+	model: "RolePermission",
+	describe: async () => "สิทธิ์การใช้งาน",
+	snapshot: async () =>
+		Object.fromEntries(
+			Object.entries(await PermissionService.getAll()).flatMap(([role, permissions]) =>
+				Object.entries(permissions).map(([key, allowed]) => [`${role}.${key}`, allowed ? "เปิด" : "ปิด"]),
+			),
+		),
+};
 ACTIVITIES["PUT /system-settings"] = { action: "UPDATE_SETTINGS", model: "SystemSetting", snapshot: snapshotSettings };
 ACTIVITIES["PUT /system-settings/branding"] = { action: "UPDATE_BRANDING", model: "SystemSetting", snapshot: snapshotSettings };
 

@@ -1,7 +1,7 @@
 import { Elysia } from "elysia";
 import { AuditLogService } from "./service";
 import { AuditLogModel } from "./model";
-import { authGuard, requireAdmin, requireSelf } from "@/middleware/auth";
+import { authGuard, requireSelf } from "@/middleware/auth";
 
 export const auditLog = new Elysia({ prefix: "/audit-log" })
 	.use(authGuard)
@@ -12,7 +12,6 @@ export const auditLog = new Elysia({ prefix: "/audit-log" })
 		},
 	}, (app) =>
 		app.get("/", async ({ query: { skip, take, ...filter }, user }) => {
-			requireAdmin(user);
 			return AuditLogService.getAll(skip, take, filter);
 		}, {
 			query: AuditLogModel.searchQuery,

@@ -1,20 +1,12 @@
 import { Elysia, t } from "elysia";
 import { StudentService } from "./service";
 import { StudentModel } from "./model";
-import { authGuard, type JwtPayload } from "@/middleware/auth";
-import { UnauthorizedError, ForbiddenError } from "@/libs/errors";
+import { authGuard, requireUser } from "@/middleware/auth";
 import { prisma } from "@/libs/prisma";
 import {
 	StudentPlainInputCreate,
 	StudentPlainInputUpdate,
 } from "../../../generated/prismabox/Student";
-
-function requireAdmin(user: unknown): JwtPayload {
-	const payload = user as JwtPayload | null;
-	if (!payload) throw new UnauthorizedError();
-	if (payload.roles !== "Admin") throw new ForbiddenError();
-	return payload;
-}
 
 export const students = new Elysia({ prefix: "/students" })
 	.use(authGuard)
@@ -133,7 +125,7 @@ export const students = new Elysia({ prefix: "/students" })
 			.post(
 				"/promote-classroom",
 				async ({ body, user }) => {
-					const payload = requireAdmin(user);
+					const payload = requireUser(user);
 					const { sourceClassroomId, targetClassroomId } = body as StudentModel["promoteBody"];
 					return StudentService.promoteClassroom(sourceClassroomId, targetClassroomId, payload.sub);
 				},
@@ -145,7 +137,7 @@ export const students = new Elysia({ prefix: "/students" })
 			.post(
 				"/graduate-classroom",
 				async ({ body, user }) => {
-					const payload = requireAdmin(user);
+					const payload = requireUser(user);
 					const { classroomId, graduationYear, graduationDate } = body as StudentModel["graduateClassroomBody"];
 					return StudentService.graduateClassroom(classroomId, graduationYear, payload.sub, graduationDate);
 				},
@@ -157,7 +149,7 @@ export const students = new Elysia({ prefix: "/students" })
 			.delete(
 				"/classroom/:id",
 				async ({ params: { id }, user }) => {
-					const payload = requireAdmin(user);
+					const payload = requireUser(user);
 					return StudentService.deleteAllByClassroom(id, payload.sub);
 				},
 				{
@@ -167,7 +159,7 @@ export const students = new Elysia({ prefix: "/students" })
 			.get(
 				"/promote-preview",
 				async ({ query, user }) => {
-					requireAdmin(user);
+					requireUser(user);
 					const { sourceClassroomId } = query as { sourceClassroomId: string };
 					return StudentService.promotePreview(sourceClassroomId);
 				},
@@ -191,7 +183,7 @@ export const students = new Elysia({ prefix: "/students" })
 			.post(
 				"/upload",
 				async ({ body, user }) => {
-					const payload = requireAdmin(user);
+					const payload = requireUser(user);
 					const { file } = body as { file: string };
 					const result = await StudentService.importFromXLSX(file, payload.sub);
 					const hasErrors = result.failed > 0;

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
 
 process.env.JWT_SECRET = "test-jwt-secret-minimum-32-chars!!";
 
@@ -21,11 +21,21 @@ const report = (id: string) => ({
 	leave: [],
 	internship: [],
 });
+let stored: Record<string, Record<string, unknown>> = {};
+const audits = mock((_args: { data: Record<string, string> }) => ({}));
 const writes = mock(async (_name: string, _args: unknown) => ({}));
 
 /** คืนค่าเท่าที่ policy ใช้ ส่วน query อื่นตอบว่าไม่พบ และนับทุกคำสั่งที่เขียนข้อมูล */
 type Args = { where: Record<string, string> };
 const answers: Record<string, (args: Args) => unknown> = {
+	"rolePermisssion.findUnique": ({ where }) => stored[where.name] && { permissions: stored[where.name] },
+	"rolePermisssion.findMany": () => Object.entries(stored).map(([name, permissions]) => ({ name, permissions })),
+	"rolePermisssion.upsert": (args) => {
+		stored[args.where.name] = (args as unknown as { update: { permissions: Record<string, boolean> } }).update.permissions;
+	},
+	"user.findFirst": ({ where }) =>
+		(where.OR as unknown as { id?: string }[] | undefined)?.some(({ id }) => id === "user-Admin") ? { id: "user-Admin" } : null,
+	"auditLog.create": (args) => audits(args as unknown as { data: Record<string, string> }),
 	"user.findUnique": ({ where }) => USERS[where.id] ?? null,
 	"teacher.findFirst": ({ where }) => (where.userId === "user-Teacher" ? { id: "teacher-1" } : null),
 	"student.findFirst": ({ where }) =>
@@ -50,7 +60,7 @@ const model = (name: string) =>
 	});
 const prisma = new Proxy({} as Record<string, unknown>, {
 	get: (cache, name: string) => {
-		cache[name] ??= name === "$transaction" ? async (run: (tx: unknown) => unknown) => (typeof run === "function" ? run(prisma) : run) : model(name);
+		cache[name] ??= name === "$transaction" ? async (run: (tx: unknown) => unknown) => (typeof run === "function" ? run(prisma) : Promise.all(run as Promise<unknown>[])) : model(name);
 		return cache[name];
 	},
 });
@@ -66,6 +76,8 @@ const { errorHandler } = await import("@/plugins/error-handler");
 const { responsePlugin } = await import("@/plugins/response");
 const { api } = await import("@/api");
 const { ACCESS_POLICY } = await import("@/middleware/access-policy");
+const { PERMISSIONS } = await import("@/modules/permissions/registry");
+const { VisitService } = await import("@/modules/visits/service");
 
 // ต่อแบบเดียวกับ src/index.ts
 const app = new Elysia()
@@ -96,11 +108,19 @@ const routes = api.routes
 const checkInBody = (teacherId: string) => ({ teacherId, classroomId: "my-room", checkInDate: "2026-12-29" });
 
 describe("access policy", () => {
-	beforeEach(() => writes.mockClear());
+	beforeEach(() => {
+		writes.mockClear();
+		audits.mockClear();
+		stored = {};
+	});
 
 	it("has a rule for every route, and no rule for a route that is gone", () => {
 		expect(routes.filter((route) => !(route in ACCESS_POLICY))).toEqual([]);
 		expect(Object.keys(ACCESS_POLICY).filter((key) => !routes.includes(key))).toEqual([]);
+	});
+
+	it("shows the login page its branding without a login", async () => {
+		expect(await status(null, "GET", "/system-settings/branding")).not.toBe(401);
 	});
 
 	it("leaves the Better Auth handler mounted next to it open", async () => {
@@ -145,10 +165,11 @@ describe("access policy", () => {
 		expect(writes).not.toHaveBeenCalled();
 	});
 
-	it("keeps students and parents away from staff routes", async () => {
+	it("keeps students and parents away from data of the school", async () => {
+		const own = /:id$|:studentId|trophy|classroom\/:id\/teacher|:username|^GET \/(departments|programs)(\/:id)?$/;
 		for (const [route, rule] of Object.entries(ACCESS_POLICY)) {
 			const [method, path] = route.split(" ");
-			if (rule !== "staff" || method !== "GET") continue;
+			if (method !== "GET" || rule === "public" || rule === "signed-in" || own.test(route)) continue;
 			const url = path.replace(/:date/g, "2026-12-29").replace(/:\w+/g, "x");
 			// 422 คือ query ไม่ครบ ซึ่งถูกปฏิเสธก่อนถึงการเช็กสิทธิ์
 			for (const role of ["Student", "Parent"]) {
@@ -193,6 +214,119 @@ describe("access policy", () => {
 		expect(await status("Admin", "GET", "/accounts")).toBe(200);
 		expect((await status("Admin", "DELETE", `/students/${NOT_MINE}`)) < 500).toBe(true);
 		expect((await status("Admin", "DELETE", `/reportCheckIn/${NOT_MINE}`)) < 300).toBe(true);
+	});
+
+	describe("role permissions", () => {
+		// ตัวบริการเยี่ยมบ้านเช็กห้องที่ปรึกษาเองอีกชั้น ที่นี่ทดสอบเฉพาะกฎของ route
+		let createVisit: ReturnType<typeof spyOn>;
+		beforeEach(() => {
+			createVisit = spyOn(VisitService, "create").mockResolvedValue({} as never);
+		});
+		afterEach(() => createVisit.mockRestore());
+
+		const update = (role: string, roles: unknown) => status(role, "PUT", "/permissions/roles", { roles });
+		const visit = { studentKey: "s", studentId: "1", classroomId: "c", visitDate: "2026-12-29", images: ["a", "b", "c"] };
+		const score = { studentId: "1", studentKey: "s", classroomId: "c", goodnessScore: 1, badnessScore: 1 };
+		const day = "start-date/2026-12-29/end-date/2026-12-29/admin-daily-report";
+		const SWITCHES: [string, string, string, string, unknown?][] = [
+			["Teacher", "students.create", "POST", "/students/profile/s", { studentId: "1" }],
+			["Teacher", "students.update", "PUT", "/students/profile/s", {}],
+			["Teacher", "students.delete", "DELETE", "/students/s", undefined],
+			["Teacher", "attendance.create", "POST", "/reportCheckIn", checkInBody("teacher-1")],
+			["Teacher", "attendance.update", "PATCH", "/reportCheckIn/advised/daily-report", { present: [] }],
+			["Teacher", "attendance.delete", "DELETE", "/reportCheckIn/mine", undefined],
+			["Teacher", "activities.create", "POST", "/activity-check-in", checkInBody("teacher-1")],
+			["Teacher", "activities.delete", "DELETE", "/activity-check-in/mine", undefined],
+			["Teacher", "goodness.read", "GET", "/goodness-individual/6799", undefined],
+			["Teacher", "goodness.create", "POST", "/goodness-individual", score],
+			["Teacher", "goodness.delete", "DELETE", "/goodness-individual/mine", undefined],
+			["Teacher", "badness.create", "POST", "/badness-individual", score],
+			["Teacher", "badness.delete", "DELETE", "/badness-individual/mine", undefined],
+			["Teacher", "visits.read", "GET", "/visits/teacher/students", undefined],
+			["Teacher", "visits.create", "POST", "/visits", visit],
+			["Teacher", "visits.update", "PUT", "/visits/v", visit],
+			["Teacher", "teachers.delete", "DELETE", "/teachers/t", undefined],
+			["Teacher", "departments.delete", "DELETE", "/departments/d", undefined],
+			["Teacher", "history.read", "GET", "/audit-log", undefined],
+			["Student", "goodness.read", "GET", "/goodness-individual/6701", undefined],
+			["Student", "students.read", "GET", "/students/list", undefined],
+			["Admin", "students.delete", "DELETE", "/students/s", undefined],
+			["Admin", "attendance.all", "GET", `/reportCheckIn/${day}`, undefined],
+			["Admin", "accounts.read", "GET", "/accounts", undefined],
+			["Admin", "programs.delete", "DELETE", "/programs/p", undefined],
+			["Admin", "goodness.create", "POST", "/goodness-individual", score],
+		];
+
+		it.each(SWITCHES)("%s: %s decides %s %s", async (role, key, method, path, body) => {
+			stored = { [role]: { [key]: false } };
+			expect(await status(role, method, path, body)).toBe(403);
+			stored = { [role]: { [key]: true } };
+			expect(await status(role, method, path, body)).not.toBe(403);
+		});
+
+		it("leaves no route open to a role that has nothing", async () => {
+			const nothing = Object.fromEntries(PERMISSIONS.map((key) => [key, false]));
+			stored = { Admin: nothing, Teacher: nothing };
+			for (const [route, rule] of Object.entries(ACCESS_POLICY)) {
+				if (typeof rule !== "string" || !rule.includes(".")) continue;
+				const [method, path] = route.split(" ");
+				for (const role of ["Admin", "Teacher"]) {
+					expect([route, [403, 422].includes(await status(role, method, path.replace(/:\w+/g, "x"), method === "GET" ? undefined : {}))]).toEqual([route, true]);
+				}
+			}
+			expect(writes).not.toHaveBeenCalled();
+		});
+
+		it("needs ownership until records of everyone are allowed", async () => {
+			const others: [string, string, unknown?][] = [
+				["DELETE", `/goodness-individual/${NOT_MINE}`],
+				["DELETE", `/reportCheckIn/${NOT_MINE}`],
+				["PATCH", `/reportCheckIn/${NOT_MINE}/daily-report`, { present: [] }],
+			];
+			for (const [method, path, body] of others) expect(await status("Teacher", method, path, body)).toBe(403);
+			stored = { Teacher: { "goodness.all": true, "attendance.all": true } };
+			for (const [method, path, body] of others) expect(await status("Teacher", method, path, body)).not.toBe(403);
+		});
+
+		it("never lets another role reach an admin's account, or make one", async () => {
+			stored = { Teacher: { "accounts.update": true, "teachers.create": true, "teachers.update": true } };
+			expect(await status("Teacher", "PUT", "/users/update/password/user-Admin", { newPassword: "Abcdef12345!" })).toBe(403);
+			expect(await status("Teacher", "POST", "/users/user-Admin/reset-mfa", {})).toBe(403);
+			expect(await status("Teacher", "POST", "/users/someone/reset-mfa", {})).not.toBe(403);
+			const teacher = { username: "x", password: "y", firstName: "a", lastName: "b", role: "Admin" };
+			expect((await status("Teacher", "POST", "/teachers", { user: { id: "u" }, teacher })) >= 400).toBe(true);
+			expect(writes).not.toHaveBeenCalled();
+		});
+
+		it("is managed only by an admin, even with every permission off, and is logged", async () => {
+			for (const role of ["Teacher", "Student", "Parent"]) {
+				stored = { [role]: Object.fromEntries(PERMISSIONS.map((key) => [key, true])) };
+				expect(await update(role, { Teacher: { "students.delete": true } })).toBe(403);
+				expect(await status(role, "GET", "/permissions/roles")).toBe(403);
+			}
+			stored = { Admin: Object.fromEntries(PERMISSIONS.map((key) => [key, false])) };
+			audits.mockClear();
+			expect(await update("Admin", { Teacher: { "students.delete": true } })).toBe(200);
+			expect(await status("Teacher", "DELETE", "/students/s")).not.toBe(403);
+			const entry = audits.mock.calls.map(([{ data }]) => data).find(({ action }) => action === "UPDATE_PERMISSIONS");
+			expect(entry).toMatchObject({
+				createdBy: "name-Admin",
+				fieldName: "Teacher.students.delete",
+				oldValue: '{"Teacher.students.delete":"ปิด"}',
+				newValue: '{"Teacher.students.delete":"เปิด"}',
+			});
+		});
+
+		it("refuses what does not exist, and ignores it when stored", async () => {
+			expect(await update("Admin", { Teacher: { "nothing.read": true } })).toBe(400);
+			expect(await update("Admin", { Nobody: { "students.read": true } })).toBe(400);
+			expect(await update("Admin", { Student: { "attendance.create": true } })).toBe(400);
+			stored = { Teacher: { "nothing.read": true, "students.delete": "yes" } };
+			const { role, permissions } = await call("Teacher", "GET", "/permissions").then((res) => res.json()).then((json) => json.data ?? json);
+			expect(role).toBe("Teacher");
+			expect(permissions["nothing.read"]).toBeUndefined();
+			expect(permissions["students.delete"]).toBe(false);
+		});
 	});
 
 	it("does not register an admin", async () => {

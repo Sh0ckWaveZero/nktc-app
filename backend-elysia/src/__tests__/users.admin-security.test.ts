@@ -34,6 +34,7 @@ const mockTransaction = mock(async (cb: (tx: typeof txMock) => Promise<unknown>)
 
 mock.module("@/libs/prisma", () => ({
 	prisma: {
+		rolePermisssion: { findUnique: async () => null },
 		user: { findUnique: mockUserFindUnique, findFirst: mockUserFindFirst, findMany: mockUserFindMany },
 		account: { findMany: async () => [{ title: "นาย" }, { title: null }] },
 		teacher: { findUnique: mockTeacherFindUnique },
@@ -56,12 +57,13 @@ const { Elysia } = await import("elysia");
 const { jwt } = await import("@elysiajs/jwt");
 const { authGuard } = await import("@/middleware/auth");
 const { errorHandler } = await import("@/plugins/error-handler");
+const { accessPolicy } = await import("@/middleware/access-policy");
 const { users } = await import("@/modules/users");
 const { auditLog } = await import("@/modules/audit-log");
 const { UserService } = await import("@/modules/users/service");
 
 // Real users module mounted with error handler
-const testApp = new Elysia().use(errorHandler).use(users).use(auditLog);
+const testApp = new Elysia().use(errorHandler).use(authGuard).use(accessPolicy).use(users).use(auditLog);
 
 async function signToken(payload: Record<string, unknown>): Promise<string> {
 	const res = await new Elysia()

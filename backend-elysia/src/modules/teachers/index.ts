@@ -2,7 +2,7 @@ import { Elysia } from "elysia";
 import { TeacherService } from "./service";
 import { TeacherModel } from "./model";
 import { authGuard } from "@/middleware/auth";
-import { ForbiddenError } from "@/libs/errors";
+import { PermissionService } from "@/modules/permissions/service";
 
 export const teachers = new Elysia({ prefix: "/teachers" })
   .use(authGuard)
@@ -59,10 +59,6 @@ export const teachers = new Elysia({ prefix: "/teachers" })
         .delete(
           "/login-days",
           async ({ user }) => {
-            if ((user as any)?.roles !== "Admin") {
-              throw new ForbiddenError();
-            }
-
             return TeacherService.resetAllLoginDays({
               username: (user as any).username,
             });
@@ -76,10 +72,6 @@ export const teachers = new Elysia({ prefix: "/teachers" })
         .post(
           "/upload",
           async ({ body, user, set }) => {
-            if ((user as any)?.roles !== "Admin") {
-              throw new ForbiddenError();
-            }
-
             const { file } = body as TeacherModel["uploadBody"];
             return TeacherService.importFromXLSX(file, (user as any).sub);
           },
@@ -132,9 +124,9 @@ export const teachers = new Elysia({ prefix: "/teachers" })
         .put(
           "/:id/profile",
           async ({ params: { id }, body, user }) => {
-            // ครูแก้โปรไฟล์ตัวเองได้ แต่เปลี่ยนสถานะบัญชีไม่ได้
+            // ทุกคนแก้โปรไฟล์ตัวเองได้ แต่เปลี่ยนสถานะบัญชีได้เฉพาะคนที่มีสิทธิ์แก้ข้อมูลครู
             const { status: _, ...teacher } = body.teacher;
-            return TeacherService.updateProfile(id, user?.roles === "Admin" ? body : { ...body, teacher });
+            return TeacherService.updateProfile(id, (await PermissionService.may(user?.roles ?? "", "teachers.update")) ? body : { ...body, teacher });
           },
           {
             body: TeacherModel.updateBody,

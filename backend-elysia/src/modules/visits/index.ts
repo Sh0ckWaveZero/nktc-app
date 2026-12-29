@@ -1,5 +1,4 @@
 import { Elysia, t } from "elysia";
-import { ForbiddenError } from "@/libs/errors";
 import { VisitService } from "./service";
 import { authGuard } from "@/middleware/auth";
 
@@ -47,10 +46,6 @@ export const visits = new Elysia({ prefix: "/visits" })
 				.get(
 					"/report/summary",
 					async ({ query, user }) => {
-						if ((user as any).roles !== "Admin") {
-							throw new ForbiddenError("Only admin can access visit reports");
-						}
-
 						return VisitService.getAdminVisitSummaryReport(query);
 					},
 					{
