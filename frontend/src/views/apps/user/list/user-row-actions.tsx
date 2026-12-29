@@ -5,17 +5,22 @@ import Divider from '@mui/material/Divider';
 import Can from '@/layouts/components/acl/Can';
 import { RowActionMenuItem, RowActionsMenu } from '@/@core/components/data-grid/row-actions';
 import {
+  AccountCheck,
+  AccountOff,
   EyeOutline,
   Fingerprint,
   FormTextboxPassword,
+  PencilOutline,
   TwoFactorAuthentication,
 } from '@/@core/components/icon/lucide';
 
 export interface UserDirectoryRow {
   id: string;
   username: string;
+  email?: string | null;
   role: string;
-  account: { firstName: string | null; lastName: string | null } | null;
+  status?: string | null;
+  account: { title?: string | null; firstName: string | null; lastName: string | null } | null;
   authUser?: {
     twoFactorEnabled?: boolean | null;
     _count?: { passkeys: number };
@@ -25,6 +30,8 @@ export interface UserDirectoryRow {
 interface UserRowActionsProps {
   row: UserDirectoryRow;
   displayName: string;
+  onEdit?: (user: UserDirectoryRow) => void;
+  onToggleStatus?: (user: UserDirectoryRow) => void;
   onResetPassword: (user: UserDirectoryRow) => void;
   onResetMfa: (user: UserDirectoryRow) => void;
   onResetPasskey: (user: UserDirectoryRow) => void;
@@ -34,12 +41,15 @@ interface UserRowActionsProps {
 const UserRowActions = ({
   row,
   displayName,
+  onEdit,
+  onToggleStatus,
   onResetPassword,
   onResetMfa,
   onResetPasskey,
 }: UserRowActionsProps) => {
   const mfaEnabled = row.authUser?.twoFactorEnabled === true;
   const hasPasskey = (row.authUser?._count?.passkeys ?? 0) > 0;
+  const isInactive = row.status?.toLowerCase() === 'inactive';
 
   return (
     <RowActionsMenu
@@ -54,6 +64,15 @@ const UserRowActions = ({
         label='ดูข้อมูล'
         href={`/apps/user/view/${encodeURIComponent(row.id)}?from=users`}
       />
+      {onEdit && (
+        <RowActionMenuItem
+          permission='accounts.update'
+          id={`user-edit-${row.id}`}
+          icon={<PencilOutline fontSize='small' sx={{ mr: 2 }} />}
+          label='แก้ไข'
+          onSelect={() => onEdit(row)}
+        />
+      )}
       <Can permission='accounts.update'>
         <Divider component='li' role='presentation' sx={{ my: 1 }} />
         <RowActionMenuItem
@@ -82,6 +101,24 @@ const UserRowActions = ({
           label='รีเซ็ต Passkey'
           onSelect={() => onResetPasskey(row)}
         />
+        {onToggleStatus && (
+          <>
+            <Divider component='li' role='presentation' sx={{ my: 1 }} />
+            <RowActionMenuItem
+              id={`user-toggle-status-${row.id}`}
+              icon={
+                isInactive ? (
+                  <AccountCheck fontSize='small' sx={{ mr: 2 }} />
+                ) : (
+                  <AccountOff fontSize='small' sx={{ mr: 2 }} />
+                )
+              }
+              label={isInactive ? 'เปิดใช้งานบัญชี' : 'ระงับบัญชี'}
+              onSelect={() => onToggleStatus(row)}
+              destructive={!isInactive}
+            />
+          </>
+        )}
       </Can>
     </RowActionsMenu>
   );

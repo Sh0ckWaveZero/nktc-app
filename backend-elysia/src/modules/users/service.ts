@@ -1,6 +1,24 @@
 import { prisma } from "@/libs/prisma";
-import { compare } from "bcryptjs";
-import { NotFoundError, BadRequestError } from "@/libs/errors";
+import { NotFoundError, BadRequestError, ConflictError } from "@/libs/errors";
+
+type UserRoleName = "Admin" | "Teacher" | "Student" | "Parent" | "User";
+
+const USER_DIRECTORY_SELECT = {
+	id: true,
+	username: true,
+	email: true,
+	role: true,
+	status: true,
+	account: { select: { title: true, firstName: true, lastName: true } },
+	authUser: { select: { twoFactorEnabled: true, _count: { select: { passkeys: true } } } },
+} as const;
+
+const normalizeOptionalText = (value?: string | null): string | null | undefined => {
+	if (value === undefined) return undefined;
+	if (value === null) return null;
+	const trimmed = value.trim();
+	return trimmed.length > 0 ? trimmed : null;
+};
 
 interface SecurityStatus {
 	twoFactorEnabled: boolean;
@@ -38,7 +56,7 @@ export abstract class UserService {
 		throw new NotFoundError("User not found");
 	}
 	/** ค้นหาบัญชีทุกบทบาท รวมถึงผู้ใช้ที่ไม่มีทะเบียนบุคลากร */
-	static async listUsers(query: string, skip: number, take: number, role?: "Admin" | "Teacher" | "Student" | "Parent" | "User") {
+	static async listUsers(query: string, skip: number, take: number, role?: UserRoleName) {
 		const terms = query.trim().split(/\s+/).filter(Boolean);
 		const where = {
 			role,
@@ -54,15 +72,224 @@ export abstract class UserService {
 		const [rows, total] = await Promise.all([
 			prisma.user.findMany({
 				where, skip, take, orderBy: { username: "asc" },
-				select: {
-					id: true, username: true, role: true,
-					account: { select: { firstName: true, lastName: true } },
-					authUser: { select: { twoFactorEnabled: true, _count: { select: { passkeys: true } } } },
-				},
+				select: USER_DIRECTORY_SELECT,
 			}),
 			prisma.user.count({ where }),
 		]);
 		return { rows, total };
+	}
+
+	/** สร้างบัญชีผู้ใช้งานใหม่พร้อม AuthUser และ credential สำหรับ Better Auth */
+	static async createUser(
+		data: {
+			username: string;
+			password: string;
+			role: UserRoleName;
+			email?: string | null;
+			title?: string | null;
+			firstName?: string | null;
+			lastName?: string | null;
+		},
+		adminUsername: string,
+	) {
+		const username = data.username.trim();
+		if (!username) {
+			throw new BadRequestError("กรุณากรอกชื่อผู้ใช้งาน", "username");
+		}
+		if (data.password.length < 8) {
+			throw new BadRequestError("รหัสผ่านต้องมีความยาวอย่างน้อย 8 ตัวอักษร", "password");
+		}
+
+		const email = normalizeOptionalText(data.email) ?? null;
+		const title = normalizeOptionalText(data.title) ?? null;
+		const firstName = normalizeOptionalText(data.firstName) ?? null;
+		const lastName = normalizeOptionalText(data.lastName) ?? null;
+
+		const existingUsername = await prisma.user.findUnique({ where: { username }, select: { id: true } });
+		if (existingUsername) {
+			throw new ConflictError("ชื่อผู้ใช้งานนี้ถูกใช้งานแล้ว", "username");
+		}
+		if (email) {
+			const existingEmail = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+			if (existingEmail) {
+				throw new ConflictError("อีเมลนี้ถูกใช้งานแล้ว", "email");
+			}
+		}
+
+		const hashedPassword = await Bun.password.hash(data.password);
+		const displayName = [firstName, lastName].filter(Boolean).join(" ") || username;
+
+		const created = await prisma.$transaction(async (tx) => {
+			const user = await tx.user.create({
+				data: {
+					username,
+					password: hashedPassword,
+					email,
+					role: data.role,
+					status: "active",
+					createdBy: adminUsername,
+					updatedBy: adminUsername,
+				},
+				select: { id: true, username: true },
+			});
+			if (title || firstName || lastName) {
+				await tx.account.create({
+					data: {
+						userId: user.id,
+						title,
+						firstName,
+						lastName,
+						createdBy: adminUsername,
+						updatedBy: adminUsername,
+					},
+				});
+			}
+			const authEmail = email ?? `${username.toLowerCase()}@local.invalid`;
+			await tx.authUser.create({
+				data: {
+					id: user.id,
+					legacyUserId: user.id,
+					name: displayName,
+					email: authEmail,
+					emailVerified: Boolean(email),
+					username,
+					displayUsername: username,
+				},
+			});
+			await tx.authAccount.create({
+				data: {
+					id: crypto.randomUUID(),
+					accountId: user.id,
+					providerId: "credential",
+					userId: user.id,
+					password: hashedPassword,
+				},
+			});
+			return tx.user.findUniqueOrThrow({ where: { id: user.id }, select: USER_DIRECTORY_SELECT });
+		});
+
+		await this.writeSecurityAudit(
+			"CreateUser",
+			created.id,
+			created.username,
+			adminUsername,
+			`Admin ${adminUsername} created user ${created.username} (${created.role})`,
+		);
+		return created;
+	}
+
+	/** แก้ไขบทบาท ชื่อ อีเมล หรือระงับ/เปิดใช้งานบัญชีผู้ใช้งาน */
+	static async updateUser(
+		identifier: string,
+		data: {
+			role?: UserRoleName;
+			status?: "active" | "inactive";
+			email?: string | null;
+			title?: string | null;
+			firstName?: string | null;
+			lastName?: string | null;
+		},
+		actor: { id: string; username: string },
+	) {
+		const { id, username } = await this.resolveUserIdentity(identifier);
+		if (id === actor.id && data.status === "inactive") {
+			throw new BadRequestError("ไม่สามารถระงับบัญชีของตัวเองได้", "status");
+		}
+		if (id === actor.id && data.role && data.role !== "Admin") {
+			throw new BadRequestError("ไม่สามารถลดสิทธิ์ผู้ดูแลระบบของตัวเองได้", "role");
+		}
+
+		const email = normalizeOptionalText(data.email);
+		if (email) {
+			const existingEmail = await prisma.user.findFirst({
+				where: { email, NOT: { id } },
+				select: { id: true },
+			});
+			if (existingEmail) {
+				throw new ConflictError("อีเมลนี้ถูกใช้งานแล้ว", "email");
+			}
+		}
+
+		const hasAccountPatch = data.title !== undefined || data.firstName !== undefined || data.lastName !== undefined;
+		const title = normalizeOptionalText(data.title);
+		const firstName = normalizeOptionalText(data.firstName);
+		const lastName = normalizeOptionalText(data.lastName);
+
+		const updated = await prisma.$transaction(async (tx) => {
+			await tx.user.update({
+				where: { id },
+				data: {
+					...(data.role !== undefined ? { role: data.role } : {}),
+					...(data.status !== undefined ? { status: data.status } : {}),
+					...(email !== undefined ? { email } : {}),
+					...(data.status === "inactive" ? { refreshToken: null } : {}),
+					updatedBy: actor.username,
+				},
+			});
+
+			let accountAfter: { firstName: string | null; lastName: string | null } | null = null;
+			if (hasAccountPatch) {
+				const existingAccount = await tx.account.findUnique({ where: { userId: id }, select: { id: true } });
+				if (existingAccount) {
+					accountAfter = await tx.account.update({
+						where: { id: existingAccount.id },
+						data: {
+							...(title !== undefined ? { title } : {}),
+							...(firstName !== undefined ? { firstName } : {}),
+							...(lastName !== undefined ? { lastName } : {}),
+							updatedBy: actor.username,
+						},
+						select: { firstName: true, lastName: true },
+					});
+				} else {
+					accountAfter = await tx.account.create({
+						data: {
+							userId: id,
+							title: title ?? null,
+							firstName: firstName ?? null,
+							lastName: lastName ?? null,
+							createdBy: actor.username,
+							updatedBy: actor.username,
+						},
+						select: { firstName: true, lastName: true },
+					});
+				}
+			}
+
+			const existingAuthUser = await tx.authUser.findUnique({ where: { id }, select: { id: true } });
+			if (existingAuthUser && (hasAccountPatch || email !== undefined)) {
+				const displayName = hasAccountPatch
+					? [accountAfter?.firstName, accountAfter?.lastName].filter(Boolean).join(" ") || username
+					: undefined;
+				await tx.authUser.update({
+					where: { id },
+					data: {
+						...(displayName !== undefined ? { name: displayName } : {}),
+						...(email !== undefined
+							? {
+									email: email ?? `${username.toLowerCase()}@local.invalid`,
+									emailVerified: Boolean(email),
+								}
+							: {}),
+					},
+				});
+			}
+
+			if (data.status === "inactive") {
+				await tx.authSession.deleteMany({ where: { userId: id } });
+			}
+
+			return tx.user.findUniqueOrThrow({ where: { id }, select: USER_DIRECTORY_SELECT });
+		});
+
+		await this.writeSecurityAudit(
+			data.status === "inactive" ? "SuspendUser" : "UpdateUser",
+			id,
+			username,
+			actor.username,
+			`Admin ${actor.username} updated user ${username}`,
+		);
+		return updated;
 	}
 
 	static async getUserById(userId: string) {
@@ -105,8 +332,15 @@ export abstract class UserService {
 
 	static async updatePassword(
 		userId: string,
-		data: { currentPassword: string; newPassword: string },
+		data: { currentPassword: string; newPassword: string; confirmPassword?: string },
 	) {
+		if (data.newPassword.length < 8) {
+			throw new BadRequestError("รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 8 ตัวอักษร", "newPassword");
+		}
+		if (data.confirmPassword !== undefined && data.confirmPassword !== data.newPassword) {
+			throw new BadRequestError("รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน", "confirmPassword");
+		}
+
 		const userData = await prisma.user.findUnique({
 			where: { id: userId },
 		});
@@ -115,15 +349,30 @@ export abstract class UserService {
 			throw new NotFoundError("User not found");
 		}
 
-		const isMatch = await compare(data.currentPassword, userData.password);
+		const isMatch = await Bun.password.verify(data.currentPassword, userData.password);
 		if (!isMatch) {
 			throw new BadRequestError("Current password is incorrect", "currentPassword");
 		}
 
-		const hashed = await hash(data.newPassword, 10);
-		await prisma.user.update({
-			where: { id: userData.id },
-			data: { password: hashed },
+		const hashed = await Bun.password.hash(data.newPassword);
+		await prisma.$transaction(async (tx) => {
+			await tx.user.update({
+				where: { id: userData.id },
+				data: { password: hashed, refreshToken: null },
+			});
+			const credentialAccount = await tx.authAccount.findFirst({
+				where: { userId: userData.id, providerId: "credential" },
+				select: { id: true },
+			});
+			if (credentialAccount) {
+				await tx.authAccount.update({
+					where: { id: credentialAccount.id },
+					data: { password: hashed },
+				});
+			}
+			await tx.authSession.deleteMany({
+				where: { userId: userData.id },
+			});
 		});
 	}
 

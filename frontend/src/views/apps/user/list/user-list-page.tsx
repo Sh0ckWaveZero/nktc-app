@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { toast } from 'react-toastify';
+import { isAxiosError } from 'axios';
 import { Alert, Box, Button, Skeleton, Stack, Typography } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 import { useQuery } from '@tanstack/react-query';
@@ -9,16 +11,20 @@ import { useQuery } from '@tanstack/react-query';
 import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
 import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
+import ConfirmDialog from '@/@core/components/dialogs/ConfirmDialog';
 import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
 import ListSearchField from '@/@core/components/list-page/ListSearchField';
 import FacetFilter from '@/@core/components/list-page/FacetFilter';
+import { ListAddButton } from '@/@core/components/toolbar';
 import { THAI_GRID_PAGINATION } from '@/@core/theme/overrides/dataGrid';
 import httpClient from '@/@core/utils/http';
 import { authConfig } from '@/configs/auth';
+import { useUpdateUser } from '@/hooks/queries/useUsers';
 import { queryKeys } from '@/libs/react-query/queryKeys';
 import ResetPasswordDialog from '../view/components/reset-password-dialog';
 import SecurityResetDialogs from '../view/components/SecurityResetDialogs';
 import { useSecurityReset } from '../view/hooks/useSecurityReset';
+import UserFormDialog from './user-form-dialog';
 import UserRowActions, { type UserDirectoryRow } from './user-row-actions';
 
 interface UserList {
@@ -36,6 +42,13 @@ const roles: Record<string, string> = {
 const ROLE_OPTIONS = Object.entries(roles).map(([value, label]) => ({ value, label }));
 const fullName = (row: UserDirectoryRow): string =>
   [row.account?.firstName, row.account?.lastName].filter(Boolean).join(' ');
+
+const getStatusError = (error: unknown): string => {
+  if (isAxiosError<{ message?: string }>(error)) {
+    return error.response?.data?.message || 'อัปเดตสถานะบัญชีไม่สำเร็จ';
+  }
+  return (error as { message?: string } | null)?.message || 'อัปเดตสถานะบัญชีไม่สำเร็จ';
+};
 
 const UserSecurityCell = ({ row }: { row: UserDirectoryRow }) => {
   const hasMfa = row.authUser?.twoFactorEnabled === true;
@@ -57,48 +70,64 @@ const UserSecurityCell = ({ row }: { row: UserDirectoryRow }) => {
   );
 };
 
-const UserListCount = ({
+const UserListTools = ({
   isError,
   isLoading,
   isFiltered,
   total,
+  onAdd,
 }: {
   isError: boolean;
   isLoading: boolean;
   isFiltered: boolean;
   total?: number;
-}) => {
-  if (isError) return null;
-  if (isLoading) return <Skeleton role='status' aria-label='กำลังโหลดจำนวนผู้ใช้งาน' width={130} height={24} />;
+  onAdd: () => void;
+}) => (
+  <Stack direction='row' spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+    {!isError &&
+      (isLoading ? (
+        <Skeleton role='status' aria-label='กำลังโหลดจำนวนผู้ใช้งาน' width={120} height={24} />
+      ) : (
+        <Typography variant='body2' color='text.secondary' aria-live='polite'>
+          {isFiltered ? 'พบ' : 'ทั้งหมด'} {total?.toLocaleString('th-TH')} บัญชี
+        </Typography>
+      ))}
+    <ListAddButton permission='accounts.create' id='add-user-button' onClick={onAdd}>
+      เพิ่มผู้ใช้งาน
+    </ListAddButton>
+  </Stack>
+);
 
-  return (
-    <Typography variant='body2' color='text.secondary' aria-live='polite'>
-      {isFiltered ? 'พบ' : 'ทั้งหมด'} {total?.toLocaleString('th-TH')} บัญชี
-    </Typography>
-  );
-};
-
-const getUserColumns = (
-  onResetPassword: (user: UserDirectoryRow) => void,
-  onResetMfa: (user: UserDirectoryRow) => void,
-  onResetPasskey: (user: UserDirectoryRow) => void,
-): GridColDef<UserDirectoryRow>[] => [
+const getUserColumns = (handlers: {
+  onEdit: (user: UserDirectoryRow) => void;
+  onToggleStatus: (user: UserDirectoryRow) => void;
+  onResetPassword: (user: UserDirectoryRow) => void;
+  onResetMfa: (user: UserDirectoryRow) => void;
+  onResetPasskey: (user: UserDirectoryRow) => void;
+}): GridColDef<UserDirectoryRow>[] => [
   {
     field: 'username',
     headerName: 'ชื่อผู้ใช้งาน',
     flex: 0.9,
     minWidth: 150,
-    renderCell: ({ row }) => (
-      <Typography
-        component={Link}
-        href={`/apps/user/view/${encodeURIComponent(row.id)}?from=users`}
-        variant='body2'
-        color='primary'
-        sx={{ textDecoration: 'none', fontWeight: 500, '&:hover': { textDecoration: 'underline' } }}
-      >
-        {row.username}
-      </Typography>
-    ),
+    renderCell: ({ row }) => {
+      const isInactive = row.status?.toLowerCase() === 'inactive';
+      return (
+        <Stack direction='row' spacing={1.5} sx={{ alignItems: 'center', minWidth: 0 }}>
+          <Typography
+            component={Link}
+            href={`/apps/user/view/${encodeURIComponent(row.id)}?from=users`}
+            variant='body2'
+            color='primary'
+            noWrap
+            sx={{ textDecoration: 'none', fontWeight: 500, '&:hover': { textDecoration: 'underline' } }}
+          >
+            {row.username}
+          </Typography>
+          {isInactive && <StatusBadge compact tone='error' label='ระงับ' />}
+        </Stack>
+      );
+    },
   },
   {
     field: 'name',
@@ -127,22 +156,68 @@ const getUserColumns = (
       <UserRowActions
         row={row}
         displayName={fullName(row) || row.username}
-        onResetPassword={onResetPassword}
-        onResetMfa={onResetMfa}
-        onResetPasskey={onResetPasskey}
+        onEdit={handlers.onEdit}
+        onToggleStatus={handlers.onToggleStatus}
+        onResetPassword={handlers.onResetPassword}
+        onResetMfa={handlers.onResetMfa}
+        onResetPasskey={handlers.onResetPasskey}
       />
     ),
   },
 ];
 
+const UserStatusConfirmDialog = ({
+  target,
+  isPending,
+  onConfirm,
+  onClose,
+}: {
+  target: UserDirectoryRow | null;
+  isPending: boolean;
+  onConfirm: () => void;
+  onClose: () => void;
+}) => {
+  const isSuspending = target?.status?.toLowerCase() !== 'inactive';
+  return (
+    <ConfirmDialog
+      open={Boolean(target)}
+      options={{
+        title: isSuspending ? `ระงับบัญชี ${target?.username}` : `เปิดใช้งานบัญชี ${target?.username}`,
+        message: isSuspending
+          ? 'ผู้ใช้รายนี้จะถูกออกจากระบบทันทีและไม่สามารถเข้าสู่ระบบได้จนกว่าจะเปิดใช้งานอีกครั้ง'
+          : 'ผู้ใช้รายนี้จะสามารถเข้าสู่ระบบได้ตามปกติอีกครั้ง',
+        severity: isSuspending ? 'warning' : 'info',
+        confirmText: isSuspending ? 'ยืนยันระงับบัญชี' : 'ยืนยันเปิดใช้งาน',
+        cancelText: 'ยกเลิก',
+      }}
+      isConfirming={isPending}
+      onConfirm={onConfirm}
+      onClose={onClose}
+    />
+  );
+};
+
 const UserListPage = () => {
+  const [formState, setFormState] = useState<{ open: boolean; editing: UserDirectoryRow | null }>({
+    open: false,
+    editing: null,
+  });
+  const [statusTarget, setStatusTarget] = useState<UserDirectoryRow | null>(null);
   const [passwordTarget, setPasswordTarget] = useState<UserDirectoryRow | null>(null);
+  const updateUser = useUpdateUser();
   const { resetTarget, openMfaReset, openPasskeyReset, closeReset, confirmReset, isResettingMfa, isResettingPasskey } =
     useSecurityReset<UserDirectoryRow>();
   const resetDisplayName = resetTarget ? fullName(resetTarget.account) || resetTarget.account.username : '';
 
   const columns = useMemo(
-    () => getUserColumns(setPasswordTarget, openMfaReset, openPasskeyReset),
+    () =>
+      getUserColumns({
+        onEdit: (user) => setFormState({ open: true, editing: user }),
+        onToggleStatus: setStatusTarget,
+        onResetPassword: setPasswordTarget,
+        onResetMfa: openMfaReset,
+        onResetPasskey: openPasskeyReset,
+      }),
     [openMfaReset, openPasskeyReset],
   );
 
@@ -169,6 +244,19 @@ const UserListPage = () => {
       ).data,
   });
 
+  const handleConfirmStatus = async () => {
+    if (!statusTarget) return;
+    const isCurrentlyInactive = statusTarget.status?.toLowerCase() === 'inactive';
+    const nextStatus = isCurrentlyInactive ? 'active' : 'inactive';
+    try {
+      await updateUser.mutateAsync({ id: statusTarget.id, status: nextStatus });
+      toast.success(nextStatus === 'inactive' ? 'ระงับบัญชีเรียบร้อยแล้ว' : 'เปิดใช้งานบัญชีเรียบร้อยแล้ว');
+      setStatusTarget(null);
+    } catch (error) {
+      toast.error(getStatusError(error));
+    }
+  };
+
   const handleResetFilters = () => {
     setSearch('');
     setFilters((current) => ({ ...current, q: '', role: '', page: 0 }));
@@ -178,7 +266,15 @@ const UserListPage = () => {
     <Box sx={{ minWidth: 0 }}>
       <ListFilterBar
         id='user-list-filter'
-        tools={<UserListCount isError={isError} isLoading={isLoading} isFiltered={isFiltered} total={data?.total} />}
+        tools={
+          <UserListTools
+            isError={isError}
+            isLoading={isLoading}
+            isFiltered={isFiltered}
+            total={data?.total}
+            onAdd={() => setFormState({ open: true, editing: null })}
+          />
+        }
         onReset={search || role ? handleResetFilters : undefined}
       >
         <ListSearchField
@@ -224,11 +320,25 @@ const UserListPage = () => {
           />
         </Box>
       )}
+      {formState.open && (
+        <UserFormDialog
+          key={formState.editing?.id ?? 'create'}
+          open
+          editingUser={formState.editing}
+          onClose={() => setFormState((current) => ({ ...current, open: false }))}
+        />
+      )}
       <ResetPasswordDialog
         open={Boolean(passwordTarget)}
         userId={passwordTarget?.id ?? ''}
         username={passwordTarget?.username}
         onClose={() => setPasswordTarget(null)}
+      />
+      <UserStatusConfirmDialog
+        target={statusTarget}
+        isPending={updateUser.isPending}
+        onConfirm={() => void handleConfirmStatus()}
+        onClose={() => setStatusTarget(null)}
       />
       <SecurityResetDialogs
         idPrefix='user'

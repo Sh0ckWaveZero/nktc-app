@@ -1,6 +1,31 @@
 import { t, type UnwrapSchema } from "elysia";
 
+const USER_ROLE_UNION = t.Union([
+	t.Literal("Admin"),
+	t.Literal("Teacher"),
+	t.Literal("Student"),
+	t.Literal("Parent"),
+	t.Literal("User"),
+]);
+
 export const UserModel = {
+	createUser: t.Object({
+		username: t.String({ minLength: 1, maxLength: 64 }),
+		password: t.String({ maxLength: 128 }),
+		role: USER_ROLE_UNION,
+		email: t.Optional(t.Union([t.String({ maxLength: 128 }), t.Null()])),
+		title: t.Optional(t.Union([t.String({ maxLength: 32 }), t.Null()])),
+		firstName: t.Optional(t.Union([t.String({ maxLength: 100 }), t.Null()])),
+		lastName: t.Optional(t.Union([t.String({ maxLength: 100 }), t.Null()])),
+	}),
+	updateUser: t.Object({
+		role: t.Optional(USER_ROLE_UNION),
+		status: t.Optional(t.Union([t.Literal("active"), t.Literal("inactive")])),
+		email: t.Optional(t.Union([t.String({ maxLength: 128 }), t.Null()])),
+		title: t.Optional(t.Union([t.String({ maxLength: 32 }), t.Null()])),
+		firstName: t.Optional(t.Union([t.String({ maxLength: 100 }), t.Null()])),
+		lastName: t.Optional(t.Union([t.String({ maxLength: 100 }), t.Null()])),
+	}),
 	updatePassword: t.Object({
 		currentPassword: t.String(),
 		newPassword: t.String(),

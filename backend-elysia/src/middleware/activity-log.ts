@@ -5,7 +5,7 @@ import { createLogger } from "@/infrastructure/logging";
 import { prisma } from "@/libs/prisma";
 import { PermissionService } from "@/modules/permissions/service";
 
-const log = createLogger("activity-log");
+const log = createLogger();
 
 type Body = Record<string, unknown>;
 interface Target {
@@ -314,6 +314,22 @@ const ACTIVITIES: Record<string, Activity> = {
 		model: "Account",
 		snapshot: snapshotAccount,
 		describe: async ({ id }) => personName(await prisma.account.findUnique({ where: { id }, ...personSelect })),
+	},
+	"POST /users": {
+		action: "CREATE_USER",
+		model: "User",
+		describe: async ({ body }) => text(body.username),
+	},
+	"PATCH /users/:id": {
+		action: "UPDATE_USER",
+		model: "User",
+		describe: async ({ id }) => {
+			const user = await prisma.user.findUnique({
+				where: { id },
+				select: { username: true, account: personSelect },
+			});
+			return user && (personName(user.account) || user.username);
+		},
 	},
 	"PUT /users/update/password": { action: "CHANGE_PASSWORD", model: "User" },
 	"POST /auth/register": { action: "REGISTER", model: "User" },

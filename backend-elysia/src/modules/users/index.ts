@@ -22,6 +22,30 @@ export const users = new Elysia({ prefix: "/users" })
 				}),
 				detail: { summary: "List user accounts" },
 			})
+			.post(
+				"/",
+				async ({ body, user, set }) => {
+					const payload = requireUser(user);
+					const created = await UserService.createUser(body, payload.username);
+					set.status = 201;
+					return created;
+				},
+				{
+					body: UserModel.createUser,
+					detail: { summary: "Create user account" },
+				},
+			)
+			.patch(
+				"/:id",
+				async ({ params: { id }, body, user }) => {
+					const payload = requireUser(user);
+					return UserService.updateUser(id, body, { id: payload.sub, username: payload.username });
+				},
+				{
+					body: UserModel.updateUser,
+					detail: { summary: "Update user role, profile, or status" },
+				},
+			)
 			.get("/me", async ({ user }) => {
 				return UserService.getUserById((user as any).sub);
 			}, {

@@ -177,6 +177,8 @@ export const ACCESS_POLICY: Record<string, Rule> = {
 	"PUT /auth/update/password": "signed-in",
 
 	"GET /users": "accounts.read",
+	"POST /users": "accounts.create",
+	"PATCH /users/:id": "accounts.update",
 	"GET /users/me": "signed-in",
 	"GET /users/:id": schoolOrOwnUser,
 	"PUT /users/update/password": "signed-in",

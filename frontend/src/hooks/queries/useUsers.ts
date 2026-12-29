@@ -72,3 +72,48 @@ export const useResetPasskeyForAdmin = () => {
     },
   });
 };
+
+export interface CreateUserPayload {
+  username: string;
+  password: string;
+  role: 'Admin' | 'Teacher' | 'Student' | 'Parent' | 'User';
+  email?: string | null;
+  title?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+}
+
+export interface UpdateUserPayload {
+  id: string;
+  role?: 'Admin' | 'Teacher' | 'Student' | 'Parent' | 'User';
+  status?: 'active' | 'inactive';
+  email?: string | null;
+  title?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+}
+
+// Admin create a standalone user account
+export const useCreateUser = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: CreateUserPayload) => apiService.post('/users', payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.lists() });
+    },
+  });
+};
+
+// Admin update user role, profile, or status (active/inactive)
+export const useUpdateUser = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, ...payload }: UpdateUserPayload) => apiService.patch(`/users/${encodeURIComponent(id)}`, payload),
+    onSuccess: (_data, { id }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.detail(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.lists() });
+    },
+  });
+};
