@@ -309,6 +309,8 @@ export const ACCESS_POLICY: Record<string, Rule> = {
 	"PUT /academic-calendar/settings": "calendar.update",
 	"GET /academic-calendar/events": "calendar.read",
 	"POST /academic-calendar/events": "calendar.create",
+	"POST /academic-calendar/events/import/preview": "calendar.create",
+	"POST /academic-calendar/events/import": "calendar.create",
 	"PUT /academic-calendar/events/:id": "calendar.update",
 	"DELETE /academic-calendar/events/:id": "calendar.delete",
 	"GET /system-settings/branding": "public",

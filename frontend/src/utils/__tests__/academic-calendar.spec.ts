@@ -7,6 +7,9 @@ import {
   getAcademicProgress,
   getAcademicWeekNumber,
   getAcademicWeeks,
+  formatMinutes,
+  getTermMilestones,
+  normalizeTime,
   getCalendarDays,
   getTermStart,
   isValidCalendarDate,
@@ -34,6 +37,18 @@ describe('academic calendar calculations', () => {
     expect(dateKey(weeks[17].end)).toBe('2026-09-13');
     expect(weeks[14].includesDiploma).toBe(true);
     expect(weeks[15].includesDiploma).toBe(false);
+  });
+
+  it('ends each term on a Friday because weekends are holidays', () => {
+    const ends = (value: AcademicCalendarSettings) =>
+      getTermMilestones(value)
+        .slice(1)
+        .map(({ date }) => dateKey(date));
+    expect(ends(settings)).toEqual(['2026-08-21', '2026-09-11']);
+    expect(ends({ ...settings, term1Start: '2026-05-13', startWeekOnMonday: false })).toEqual([
+      '2026-08-25',
+      '2026-09-15',
+    ]);
   });
 
   it('uses partial first weeks when aligned to Monday and full weeks otherwise', () => {
@@ -83,5 +98,17 @@ describe('academic calendar calculations', () => {
     const days = getCalendarDays(parseISO('2026-06-01'));
     expect(days).toHaveLength(42);
     expect(dateKey(days[0])).toBe('2026-05-31');
+  });
+
+  it('reads the ways people type a time and keeps what is not a time', () => {
+    expect(['8', '830', '8.30', '08:30', '2359'].map(normalizeTime)).toEqual([
+      '08:00',
+      '08:30',
+      '08:30',
+      '08:30',
+      '23:59',
+    ]);
+    expect(['', '25', '10:', '9:75', 'เช้า'].map(normalizeTime)).toEqual(['', '25', '10:', '9:75', 'เช้า']);
+    expect([0, 60, 90, 45].map(formatMinutes)).toEqual(['', '1 ชม.', '1 ชม. 30 นาที', '45 นาที']);
   });
 });

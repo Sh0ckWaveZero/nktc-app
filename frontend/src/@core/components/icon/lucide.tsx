@@ -12,6 +12,7 @@ import {
   Building2 as LucideBuilding2,
   CalendarClock as LucideCalendarClock,
   CalendarDays as LucideCalendarDays,
+  CalendarPlus as LucideCalendarPlus,
   CalendarRange as LucideCalendarRange,
   ChartColumn as LucideChartColumn,
   ChartNoAxesCombined as LucideChartNoAxesCombined,
@@ -64,6 +65,7 @@ import {
   LogIn as LucideLogIn,
   LogOut as LucideLogOut,
   Mail as LucideMail,
+  MapPin as LucideMapPin,
   Medal as LucideMedal,
   Menu as LucideMenu,
   Moon as LucideMoon,
@@ -190,6 +192,7 @@ export const BriefcasePlusOutline = withSx(LucideBriefcaseBusiness);
 export const BsClipboardData = withSx(LucideClipboardList);
 export const BsPrinter = withSx(LucidePrinter);
 export const BsXCircle = withSx(LucideCircleX);
+export const CalendarPlus = withSx(LucideCalendarPlus);
 export const CalendarRange = withSx(LucideCalendarRange);
 export const CalendarRefreshOutline = withSx(LucideCalendarClock);
 export const CasinoOutlined = withSx(LucideDices);
@@ -263,6 +266,7 @@ export const LockReset = withSx(LucideLockKeyhole);
 export const Login = withSx(LucideLogIn);
 export const LogoutVariant = withSx(LucideLogOut);
 export const Magnify = withSx(LucideSearch);
+export const MapPin = withSx(LucideMapPin);
 export const MedalOutline = withSx(LucideMedal);
 export const Menu = withSx(LucideMenu);
 export const OfficeBuilding = withSx(LucideBuilding2);

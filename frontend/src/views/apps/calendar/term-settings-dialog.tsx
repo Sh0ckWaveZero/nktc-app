@@ -28,6 +28,7 @@ import type { AcademicCalendarSettings, AcademicTerm } from '@/types/apps/academ
 import {
   createEmptyCalendarSettings,
   getAcademicWeeks,
+  getLastStudyDay,
   getTermName,
   isValidCalendarDate,
   VOCATIONAL_CERTIFICATE_WEEKS,
@@ -115,8 +116,8 @@ const WeeksPreview = ({ settings }: { settings: AcademicCalendarSettings }) => {
   const dates = weeks.length
     ? [
         { label: 'วันเปิดภาคเรียน', date: weeks[0].start },
-        { label: 'ปวส. เรียนถึง', date: weeks[VOCATIONAL_DIPLOMA_WEEKS - 1].end },
-        { label: 'ปวช. เรียนถึง', date: weeks[VOCATIONAL_CERTIFICATE_WEEKS - 1].end },
+        { label: 'ปวส. เรียนถึง', date: getLastStudyDay(weeks[VOCATIONAL_DIPLOMA_WEEKS - 1]) },
+        { label: 'ปวช. เรียนถึง', date: getLastStudyDay(weeks[VOCATIONAL_CERTIFICATE_WEEKS - 1]) },
       ]
     : [];
 

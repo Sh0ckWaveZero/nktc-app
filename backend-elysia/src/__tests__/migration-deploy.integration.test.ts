@@ -107,6 +107,7 @@ describe.skipIf(!databaseUrl)("migration deployment with PostgreSQL", () => {
       academicYearName,
       "20261227090000_add_system_branding",
       "20261229090000_add_user_preference",
+      "20261229200000_add_calendar_event_details",
     ]);
     const repeat = await runDeploy(url);
     expect(repeat.exitCode, repeat.stderr).toBe(0);

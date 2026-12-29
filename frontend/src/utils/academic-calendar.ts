@@ -3,10 +3,12 @@ import {
   differenceInCalendarDays,
   format,
   isValid,
+  isWeekend,
   parseISO,
   startOfDay,
   startOfMonth,
   startOfWeek,
+  subDays,
 } from 'date-fns';
 
 import type {
@@ -97,6 +99,13 @@ export const getAcademicProgress = (settings: AcademicCalendarSettings, date: Da
   return Math.min(100, Math.max(0, Math.round((elapsed / total) * 100)));
 };
 
+/** วันเรียนสุดท้ายของสัปดาห์ เสาร์และอาทิตย์เป็นวันหยุดจึงถอยกลับมาเป็นวันศุกร์ */
+export const getLastStudyDay = ({ end }: AcademicWeek): Date => {
+  let day = end;
+  while (isWeekend(day)) day = subDays(day, 1);
+  return day;
+};
+
 /** สร้างช่องปฏิทินหกแถว เริ่มด้วยวันอาทิตย์ */
 export const getCalendarDays = (month: Date): Date[] => {
   const first = startOfWeek(startOfMonth(month), { weekStartsOn: 0 });
@@ -107,4 +116,38 @@ export const getCalendarDays = (month: Date): Date[] => {
 export const eventOccursOnDate = (event: CalendarEvent, date: Date): boolean => {
   const dateKey = format(date, 'yyyy-MM-dd');
   return event.startDate <= dateKey && event.endDate >= dateKey;
+};
+
+/** วันสำคัญของภาคเรียนที่เลือก แสดงทั้งในช่องปฏิทินและแผงด้านข้าง */
+export const getTermMilestones = (settings: AcademicCalendarSettings): { label: string; date: Date }[] => {
+  const weeks = getAcademicWeeks(settings);
+  if (!weeks.length) return [];
+  return [
+    { label: 'เปิดภาคเรียน', date: weeks[0].start },
+    { label: 'ปวส. เรียนวันสุดท้าย', date: getLastStudyDay(weeks[VOCATIONAL_DIPLOMA_WEEKS - 1]) },
+    { label: 'ปวช. เรียนวันสุดท้าย', date: getLastStudyDay(weeks[VOCATIONAL_CERTIFICATE_WEEKS - 1]) },
+  ];
+};
+
+const TIME_PATTERN = /^([01]?\d|2[0-3])(?:[:.]?([0-5]\d))?$/;
+
+/** จัด 8, 830, 8.30 และ 8:30 เป็น HH:mm ข้อความที่ไม่ใช่เวลาคืนตามเดิม */
+export const normalizeTime = (value: string): string => {
+  const match = TIME_PATTERN.exec(value.trim());
+  return match ? `${match[1].padStart(2, '0')}:${match[2] ?? '00'}` : value.trim();
+};
+
+const toMinutes = (time: string): number => {
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours * 60 + minutes;
+};
+
+/** ความยาวเป็นนาที หรือ 0 เมื่อไม่มีเวลาครบทั้งสองช่องหรือจัดหลายวัน */
+export const getEventMinutes = ({ startDate, endDate, startTime, endTime }: CalendarEvent): number =>
+  startTime && endTime && startDate === endDate ? toMinutes(endTime) - toMinutes(startTime) : 0;
+
+/** เช่น 150 นาที เป็น 2 ชม. 30 นาที */
+export const formatMinutes = (total: number): string => {
+  const [hours, minutes] = [Math.floor(total / 60), total % 60];
+  return [hours > 0 && `${hours} ชม.`, minutes > 0 && `${minutes} นาที`].filter(Boolean).join(' ');
 };

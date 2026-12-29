@@ -1,22 +1,14 @@
-import { Box, Button, IconButton, Stack, Tooltip, Typography } from '@mui/material';
+import { Box, Button, ButtonGroup, Stack, Tooltip, Typography } from '@mui/material';
 import { isSameDay, isSameMonth } from 'date-fns';
 
 import DashboardWidget from '@/@core/components/dashboard/DashboardWidget';
 import { ChevronLeft, ChevronRight } from '@/@core/components/icon/lucide';
 import { BUDDHIST_ERA_OFFSET } from '@/@core/utils/constants';
 import type { AcademicCalendarSettings, CalendarEvent } from '@/types/apps/academic-calendar';
-import {
-  eventOccursOnDate,
-  getAcademicWeekNumber,
-  getAcademicWeeks,
-  getCalendarDays,
-  VOCATIONAL_CERTIFICATE_WEEKS,
-  VOCATIONAL_DIPLOMA_WEEKS,
-  type AcademicWeek,
-} from '@/utils/academic-calendar';
+import { eventOccursOnDate, getAcademicWeeks, getCalendarDays, getTermMilestones } from '@/utils/academic-calendar';
 import { getThaiMonthName } from '@/utils/datetime';
 
-import CalendarDayCell, { type DayMark } from './calendar-day-cell';
+import CalendarDayCell from './calendar-day-cell';
 
 interface AcademicMonthCalendarProps {
   month: Date;
@@ -29,40 +21,45 @@ interface AcademicMonthCalendarProps {
   onSelectDate: (date: Date) => void;
 }
 
-const WEEKDAYS = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
-const GRID_SX = { display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 1 } as const;
-
-const getDayMark = (day: Date, weeks: AcademicWeek[]): DayMark | null => {
-  if (weeks.length === 0) return null;
-  if (isSameDay(day, weeks[0].start)) return 'success';
-  if (isSameDay(day, weeks[VOCATIONAL_DIPLOMA_WEEKS - 1].end)) return 'info';
-  if (isSameDay(day, weeks[VOCATIONAL_CERTIFICATE_WEEKS - 1].end)) return 'warning';
-  return null;
-};
+const WEEKDAYS = [
+  { short: 'อา.', full: 'อาทิตย์', isHoliday: true },
+  { short: 'จ.', full: 'จันทร์', isHoliday: false },
+  { short: 'อ.', full: 'อังคาร', isHoliday: false },
+  { short: 'พ.', full: 'พุธ', isHoliday: false },
+  { short: 'พฤ.', full: 'พฤหัสบดี', isHoliday: false },
+  { short: 'ศ.', full: 'ศุกร์', isHoliday: false },
+  { short: 'ส.', full: 'เสาร์', isHoliday: true },
+];
+const GRID_SX = { display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' } as const;
 
 const MonthNavigation = ({
   month,
   onMonthChange,
   onToday,
 }: Pick<AcademicMonthCalendarProps, 'month' | 'onMonthChange' | 'onToday'>) => (
-  <Stack direction='row' sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+  <Stack
+    direction='row'
+    sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2, px: { xs: 3, md: 4 }, py: 2.5 }}
+  >
     <Typography component='h2' variant='h6' aria-live='polite'>
       {getThaiMonthName(month)} {month.getFullYear() + BUDDHIST_ERA_OFFSET}
     </Typography>
-    <Stack direction='row' sx={{ alignItems: 'center', gap: 1 }}>
-      <Button id='calendar-today-button' size='small' onClick={onToday}>
+    <Stack direction='row' sx={{ alignItems: 'center', gap: 2 }}>
+      <Button id='calendar-today-button' variant='outlined' color='inherit' size='small' onClick={onToday}>
         วันนี้
       </Button>
-      <Tooltip title='เดือนก่อนหน้า'>
-        <IconButton id='calendar-previous-month' aria-label='เดือนก่อนหน้า' onClick={() => onMonthChange(-1)}>
-          <ChevronLeft />
-        </IconButton>
-      </Tooltip>
-      <Tooltip title='เดือนถัดไป'>
-        <IconButton id='calendar-next-month' aria-label='เดือนถัดไป' onClick={() => onMonthChange(1)}>
-          <ChevronRight />
-        </IconButton>
-      </Tooltip>
+      <ButtonGroup id='calendar-month-navigation' variant='outlined' color='inherit' size='small' aria-label='เลื่อนเดือน'>
+        <Tooltip title='เดือนก่อนหน้า'>
+          <Button id='calendar-previous-month' aria-label='เดือนก่อนหน้า' onClick={() => onMonthChange(-1)}>
+            <ChevronLeft fontSize='small' />
+          </Button>
+        </Tooltip>
+        <Tooltip title='เดือนถัดไป'>
+          <Button id='calendar-next-month' aria-label='เดือนถัดไป' onClick={() => onMonthChange(1)}>
+            <ChevronRight fontSize='small' />
+          </Button>
+        </Tooltip>
+      </ButtonGroup>
     </Stack>
   </Stack>
 );
@@ -78,33 +75,52 @@ const AcademicMonthCalendar = ({
   onSelectDate,
 }: AcademicMonthCalendarProps) => {
   const weeks = settings ? getAcademicWeeks(settings) : [];
+  const milestones = settings ? getTermMilestones(settings) : [];
+
+  const getWeekLabel = (day: Date) => {
+    const week = weeks.find(({ start }) => isSameDay(start, day));
+    if (!week) return null;
+    return week.includesDiploma ? `สัปดาห์ที่ ${week.number}` : `สัปดาห์ที่ ${week.number} (ปวช.)`;
+  };
 
   return (
-    <DashboardWidget id='academic-month-calendar'>
+    <DashboardWidget id='academic-month-calendar' disablePadding sx={{ height: 'auto', overflow: 'hidden' }}>
       <MonthNavigation month={month} onMonthChange={onMonthChange} onToday={onToday} />
-      <Box sx={GRID_SX}>
-        {WEEKDAYS.map((weekday) => (
-          <Typography key={weekday} variant='caption' color='text.secondary' sx={{ textAlign: 'center' }}>
-            {weekday}
+      <Box sx={{ ...GRID_SX, borderTop: 1, borderColor: 'divider' }}>
+        {WEEKDAYS.map(({ short, full, isHoliday }) => (
+          <Typography
+            key={full}
+            variant='caption'
+            sx={{
+              color: isHoliday ? 'error.text' : 'text.secondary',
+              px: { xs: 1, md: 2 },
+              py: 1.5,
+              textAlign: { xs: 'center', md: 'left' },
+            }}
+          >
+            <Box component='span' sx={{ display: { md: 'none' } }}>
+              {short}
+            </Box>
+            <Box component='span' sx={{ display: { xs: 'none', md: 'inline' } }}>
+              {full}
+            </Box>
           </Typography>
         ))}
-        {getCalendarDays(month).map((day) =>
-          isSameMonth(day, month) ? (
-            <CalendarDayCell
-              key={day.getTime()}
-              day={day}
-              week={settings ? getAcademicWeekNumber(settings, day) : null}
-              startsWeek={weeks.some((week) => isSameDay(week.start, day))}
-              mark={getDayMark(day, weeks)}
-              events={events.filter((event) => eventOccursOnDate(event, day))}
-              isSelected={isSameDay(day, selectedDate)}
-              isToday={isSameDay(day, today)}
-              onSelect={() => onSelectDate(day)}
-            />
-          ) : (
-            <Box key={day.getTime()} aria-hidden='true' />
-          ),
-        )}
+      </Box>
+      <Box sx={GRID_SX}>
+        {getCalendarDays(month).map((day) => (
+          <CalendarDayCell
+            key={day.getTime()}
+            day={day}
+            weekLabel={getWeekLabel(day)}
+            milestones={milestones.filter(({ date }) => isSameDay(date, day))}
+            events={events.filter((event) => eventOccursOnDate(event, day))}
+            isOutsideMonth={!isSameMonth(day, month)}
+            isSelected={isSameDay(day, selectedDate)}
+            isToday={isSameDay(day, today)}
+            onSelect={() => onSelectDate(day)}
+          />
+        ))}
       </Box>
     </DashboardWidget>
   );

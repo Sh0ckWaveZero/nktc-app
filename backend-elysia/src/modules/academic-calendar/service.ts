@@ -1,6 +1,7 @@
 import { prisma } from "@/libs/prisma";
 import { AppError, BadRequestError } from "@/libs/errors";
 import { getAcademicYearContext } from "@/libs/academic-year-context";
+import { readSpreadsheet } from "@/libs/spreadsheet-file";
 import type {
   AcademicCalendarEvent,
   AcademicCalendarYear,
@@ -11,6 +12,7 @@ import type {
   CalendarEventQuery,
   CalendarSettingsInput,
 } from "./model";
+import { getTimeProblem, parseCalendarEvents, type ParsedEventRow } from "./import";
 
 const CURRENT_STATE_ID = "current";
 
@@ -48,6 +50,10 @@ const serializeEvent = (event: AcademicCalendarEvent) => ({
   category: event.category,
   startDate: event.startDate.toISOString().slice(0, 10),
   endDate: event.endDate.toISOString().slice(0, 10),
+  startTime: event.startTime,
+  endTime: event.endTime,
+  location: event.location,
+  participants: event.participants,
   description: event.description,
 });
 
@@ -57,13 +63,43 @@ const eventData = (input: CalendarEventInput) => {
   if (endDate < startDate) {
     throw new BadRequestError("วันสิ้นสุดต้องไม่ก่อนวันเริ่มต้น", "endDate");
   }
+  const timeProblem = getTimeProblem(input);
+  if (timeProblem) throw new BadRequestError(timeProblem, "endTime");
   return {
     title: requireText(input.title, "title"),
     category: input.category,
     startDate,
     endDate,
+    startTime: input.startTime || null,
+    endTime: input.endTime || null,
+    location: input.location?.trim() || null,
+    participants: input.participants?.trim() || null,
     description: input.description?.trim() || null,
   };
+};
+
+type ImportRow = ParsedEventRow & { status: "ready" | "duplicate" | "error" };
+
+const eventKey = ({ title, category, startDate, endDate, startTime }: CalendarEventInput) =>
+  JSON.stringify([title, category, startDate, endDate, startTime || null]);
+
+/** แยกแถวที่อ่านไม่ผ่าน และที่ซ้ำกับปฏิทินหรือซ้ำกันเองในไฟล์ */
+const checkImport = async (file: File): Promise<ImportRow[]> => {
+  const rows = parseCalendarEvents(await readSpreadsheet(file));
+  const events = rows.flatMap(({ event }) => event ?? []);
+  const starts = events.map(({ startDate }) => startDate).sort();
+  const existing = starts.length
+    ? await AcademicCalendarService.getEvents({ startsFrom: starts[0], to: starts[starts.length - 1] })
+    : [];
+  const seen = new Set(existing.map((event) => eventKey(event as CalendarEventInput)));
+
+  return rows.map((row): ImportRow => {
+    if (!row.event) return { ...row, status: "error" };
+    const key = eventKey(row.event);
+    if (seen.has(key)) return { ...row, status: "duplicate" };
+    seen.add(key);
+    return { ...row, status: "ready" };
+  });
 };
 
 export const AcademicCalendarService = {
@@ -153,7 +189,7 @@ export const AcademicCalendarService = {
     };
     const events = await prisma.academicCalendarEvent.findMany({
       where,
-      orderBy: [{ startDate: "asc" }, { title: "asc" }, { id: "asc" }],
+      orderBy: [{ startDate: "asc" }, { startTime: { sort: "asc", nulls: "first" } }, { title: "asc" }, { id: "asc" }],
       ...(query.limit ? { take: query.limit } : {}),
     });
     return events.map(serializeEvent);
@@ -164,6 +200,21 @@ export const AcademicCalendarService = {
       data: { ...eventData(input), createdBy: userId, updatedBy: userId },
     });
     return serializeEvent(event);
+  },
+
+  async previewImport(file: File) {
+    return { rows: await checkImport(file) };
+  },
+
+  /** ตรวจไฟล์ใหม่ทั้งหมดอีกครั้ง ไม่เชื่อผลตรวจที่ส่งมาจากหน้าจอ */
+  async importEvents(file: File, userId: string) {
+    const rows = await checkImport(file);
+    const ready = rows.flatMap(({ status, event }) => (status === "ready" && event ? [event] : []));
+    if (ready.length === 0) throw new BadRequestError("ไม่มีกิจกรรมที่นำเข้าได้ในไฟล์นี้", "file");
+    const { count } = await prisma.academicCalendarEvent.createMany({
+      data: ready.map((event) => ({ ...eventData(event), createdBy: userId, updatedBy: userId })),
+    });
+    return { imported: count, skipped: rows.length - count };
   },
 
   async updateEvent(id: string, input: CalendarEventInput, userId: string) {

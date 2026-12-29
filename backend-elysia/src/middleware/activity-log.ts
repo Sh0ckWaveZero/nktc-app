@@ -442,6 +442,13 @@ const snapshotEvent = async (id: string): Promise<Snapshot | null> => {
 	return event && flatten(event);
 };
 ACTIVITIES["POST /academic-calendar/events"] = { action: "CREATE_CALENDAR_EVENT", model: "AcademicCalendarEvent", describe: describeEvent };
+ACTIVITIES["POST /academic-calendar/events/import"] = {
+	action: "IMPORT_CALENDAR_EVENTS",
+	model: "AcademicCalendarEvent",
+	// ชื่อไฟล์มาจากผู้ใช้ จึงตัดอักขระพิเศษและจำกัดความยาวก่อนเก็บ
+	describe: async ({ body }) =>
+		body.file instanceof File ? body.file.name.replace(/[^\p{L}\p{M}\p{N} ._()-]/gu, "").slice(0, 120) : null,
+};
 ACTIVITIES["PUT /academic-calendar/events/:id"] = {
 	action: "UPDATE_CALENDAR_EVENT", model: "AcademicCalendarEvent", describe: describeEvent, snapshot: snapshotEvent,
 };
@@ -471,6 +478,7 @@ export const UNRECORDED_ROUTES = new Set([
 	"POST /academic-years/:year/activate",
 	"DELETE /badness-individual/reset-all",
 	// อ่านอย่างเดียว
+	"POST /academic-calendar/events/import/preview",
 	"POST /students/search-with-params",
 	"POST /classrooms/search",
 	"POST /goodness-individual/search",

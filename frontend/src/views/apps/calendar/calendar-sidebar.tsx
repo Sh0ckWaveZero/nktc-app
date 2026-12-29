@@ -1,32 +1,46 @@
-import { Alert, Box, Button, ButtonBase, Skeleton, Stack, Typography } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import { Alert, Box, Button, ButtonBase, Checkbox, FormControlLabel, Skeleton, Stack, Typography } from '@mui/material';
 import { parseISO } from 'date-fns';
+import type { ReactNode } from 'react';
 
-import DashboardWidget from '@/@core/components/dashboard/DashboardWidget';
-import WidgetHeader from '@/@core/components/dashboard/WidgetHeader';
 import WidgetMessage from '@/@core/components/dashboard/WidgetMessage';
 import { formatThaiDate } from '@/@core/components/mui/date-picker-thai/utils';
 import { FONT_WEIGHTS } from '@/@core/theme/tokens';
 import { useCalendarEvents } from '@/hooks/queries/useAcademicCalendar';
-import type { CalendarEvent, CalendarEventCategory } from '@/types/apps/academic-calendar';
-import { CALENDAR_EVENT_CATEGORIES } from '@/utils/academic-calendar';
+import type { AcademicCalendarSettings, CalendarEvent, CalendarEventCategory } from '@/types/apps/academic-calendar';
+import { CALENDAR_EVENT_CATEGORIES, getTermMilestones } from '@/utils/academic-calendar';
 
 import EventCategoryLabel from './event-category-label';
 
 interface UpcomingEventsProps {
   /** วันแรกที่นับเป็นกิจกรรมถัดไป รูปแบบ YYYY-MM-DD */
   startsFrom: string;
+  hiddenCategories: ReadonlySet<CalendarEventCategory>;
   onSelectDate: (date: Date) => void;
 }
 
-const LEGEND = [
-  { color: 'success', label: 'วันเปิดภาคเรียน', outlined: true },
-  { color: 'info', label: 'สัปดาห์ที่ 1 ถึง 15 ปวช. และ ปวส. เรียน', outlined: false },
-  { color: 'info', label: 'วันสุดท้ายของ ปวส.', outlined: true },
-  { color: 'warning', label: 'สัปดาห์ที่ 16 ถึง 18 เฉพาะ ปวช. เรียน', outlined: false },
-  { color: 'warning', label: 'วันสุดท้ายของ ปวช.', outlined: true },
-] as const;
+interface CategoryFilterProps {
+  /** กิจกรรมทั้งหมดของเดือนก่อนกรอง ใช้นับจำนวนต่อประเภท */
+  events: CalendarEvent[];
+  hiddenCategories: ReadonlySet<CalendarEventCategory>;
+  onToggle: (category: CalendarEventCategory) => void;
+}
+
+const LIST_SX = { listStyle: 'none', m: 0, p: 0 } as const;
 const CATEGORIES = Object.keys(CALENDAR_EVENT_CATEGORIES) as CalendarEventCategory[];
+
+const PanelSection = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => (
+  <Stack
+    component='section'
+    id={id}
+    aria-labelledby={`${id}-title`}
+    sx={{ gap: 2, pt: 4, borderTop: 1, borderColor: 'divider' }}
+  >
+    <Typography id={`${id}-title`} component='h2' variant='caption' color='text.secondary'>
+      {title}
+    </Typography>
+    {children}
+  </Stack>
+);
 
 const UpcomingEvent = ({ event, onSelect }: { event: CalendarEvent; onSelect: () => void }) => (
   <Box component='li'>
@@ -38,7 +52,7 @@ const UpcomingEvent = ({ event, onSelect }: { event: CalendarEvent; onSelect: ()
         width: '100%',
         textAlign: 'left',
         px: 2,
-        py: 2,
+        py: 1.5,
         borderRadius: 'var(--shape-control, 6px)',
         '&:hover, &:focus-visible': { bgcolor: 'action.hover' },
       }}
@@ -50,18 +64,19 @@ const UpcomingEvent = ({ event, onSelect }: { event: CalendarEvent; onSelect: ()
         <EventCategoryLabel category={event.category} />
         <Typography variant='caption' color='text.secondary'>
           {formatThaiDate(parseISO(event.startDate))}
+          {event.startTime && ` ${event.startTime}`}
         </Typography>
       </Stack>
     </ButtonBase>
   </Box>
 );
 
-export const UpcomingEvents = ({ startsFrom, onSelectDate }: UpcomingEventsProps) => {
-  const { data: events = [], isPending, isError, refetch } = useCalendarEvents({ startsFrom, limit: 5 });
+export const UpcomingEvents = ({ startsFrom, hiddenCategories, onSelectDate }: UpcomingEventsProps) => {
+  const { data = [], isPending, isError, refetch } = useCalendarEvents({ startsFrom, limit: 5 });
+  const events = data.filter(({ category }) => !hiddenCategories.has(category));
 
   return (
-    <DashboardWidget id='upcoming-events' sx={{ height: 'auto' }}>
-      <WidgetHeader id='upcoming-events-title' title='กิจกรรมถัดไป' />
+    <PanelSection id='upcoming-events' title='กิจกรรมถัดไป'>
       {isPending ? (
         <Skeleton variant='rounded' height={60} />
       ) : isError ? (
@@ -76,43 +91,60 @@ export const UpcomingEvents = ({ startsFrom, onSelectDate }: UpcomingEventsProps
           โหลดกิจกรรมถัดไปไม่สำเร็จ
         </Alert>
       ) : events.length === 0 ? (
-        <WidgetMessage tone='empty'>ยังไม่มีกิจกรรมถัดไป</WidgetMessage>
+        <WidgetMessage tone='empty'>{data.length > 0 ? 'กิจกรรมถัดไปอยู่ในประเภทที่ซ่อนไว้' : 'ยังไม่มีกิจกรรมถัดไป'}</WidgetMessage>
       ) : (
-        <Stack component='ul' sx={{ listStyle: 'none', m: 0, p: 0, mx: -2 }}>
+        <Stack component='ul' sx={{ ...LIST_SX, mx: -2 }}>
           {events.map((event) => (
             <UpcomingEvent key={event.id} event={event} onSelect={() => onSelectDate(parseISO(event.startDate))} />
           ))}
         </Stack>
       )}
-    </DashboardWidget>
+    </PanelSection>
   );
 };
 
-export const CalendarLegend = () => (
-  <DashboardWidget id='calendar-legend' sx={{ height: 'auto' }}>
-    <WidgetHeader id='calendar-legend-title' title='ความหมายของสี' />
-    <Stack component='ul' sx={{ listStyle: 'none', m: 0, p: 0, gap: 2 }}>
-      {LEGEND.map((item) => (
-        <Stack key={item.label} component='li' direction='row' sx={{ alignItems: 'center', gap: 2 }}>
-          <Box
-            aria-hidden
-            sx={(theme) => ({
-              width: 16,
-              height: 16,
-              flexShrink: 0,
-              borderRadius: 'var(--shape-control, 6px)',
-              backgroundColor: item.outlined ? 'transparent' : alpha(theme.palette[item.color].main, 0.2),
-              boxShadow: item.outlined ? `inset 0 0 0 2px ${theme.palette[item.color].main}` : 'none',
-            })}
+/** เลือกประเภทที่แสดง และเป็นคำอธิบายสีของแถบในปฏิทินไปพร้อมกัน */
+export const CategoryFilter = ({ events, hiddenCategories, onToggle }: CategoryFilterProps) => (
+  <PanelSection id='calendar-categories' title='ประเภทกิจกรรม'>
+    <Stack component='ul' sx={LIST_SX}>
+      {CATEGORIES.map((category) => (
+        <Stack
+          key={category}
+          component='li'
+          direction='row'
+          sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
+        >
+          <FormControlLabel
+            control={
+              <Checkbox
+                id={`calendar-category-${category}`}
+                size='small'
+                checked={!hiddenCategories.has(category)}
+                onChange={() => onToggle(category)}
+              />
+            }
+            label={<EventCategoryLabel category={category} />}
           />
-          <Typography variant='body2'>{item.label}</Typography>
+          <Typography variant='caption' color='text.secondary' sx={{ fontVariantNumeric: 'tabular-nums' }}>
+            {events.filter((event) => event.category === category).length}
+          </Typography>
         </Stack>
       ))}
     </Stack>
-    <Stack direction='row' sx={{ flexWrap: 'wrap', columnGap: 4, rowGap: 1 }}>
-      {CATEGORIES.map((category) => (
-        <EventCategoryLabel key={category} category={category} />
+  </PanelSection>
+);
+
+export const TermDates = ({ settings }: { settings: AcademicCalendarSettings }) => (
+  <PanelSection id='calendar-term-dates' title='วันสำคัญของภาคเรียน'>
+    <Stack component='ul' sx={{ ...LIST_SX, gap: 1.5 }}>
+      {getTermMilestones(settings).map(({ label, date }) => (
+        <Stack key={label} component='li' direction='row' sx={{ justifyContent: 'space-between', gap: 2 }}>
+          <Typography variant='body2'>{label}</Typography>
+          <Typography variant='body2' color='text.secondary' sx={{ textAlign: 'right' }}>
+            {formatThaiDate(date)}
+          </Typography>
+        </Stack>
       ))}
     </Stack>
-  </DashboardWidget>
+  </PanelSection>
 );

@@ -16,12 +16,26 @@ export interface CalendarEventInput {
   category: CalendarEventCategory;
   startDate: string;
   endDate: string;
+  /** HH:mm ว่างคือกิจกรรมทั้งวัน */
+  startTime?: string;
+  endTime?: string;
+  location?: string;
+  participants?: string;
   description?: string;
 }
 
-export interface CalendarEvent extends Omit<CalendarEventInput, 'description'> {
+export interface CalendarEvent extends Omit<
+  CalendarEventInput,
+  'startTime' | 'endTime' | 'location' | 'participants' | 'description'
+> {
   id: string;
+  startTime?: string | null;
+  endTime?: string | null;
+  location?: string | null;
+  participants?: string | null;
   description: string | null;
+  /** วันหยุดราชการที่ระบบใส่ให้ แก้ไขหรือลบไม่ได้ */
+  isPublicHoliday?: boolean;
 }
 
 export interface CalendarEventFilters {
@@ -29,4 +43,13 @@ export interface CalendarEventFilters {
   to?: string;
   startsFrom?: string;
   limit?: number;
+}
+
+export interface CalendarImportRow {
+  /** เลขแถวในไฟล์ */
+  row: number;
+  title: string;
+  status: 'ready' | 'duplicate' | 'error';
+  event: CalendarEventInput | null;
+  errors: string[];
 }

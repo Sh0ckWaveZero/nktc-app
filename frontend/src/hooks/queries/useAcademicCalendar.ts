@@ -7,7 +7,9 @@ import type {
   CalendarEvent,
   CalendarEventFilters,
   CalendarEventInput,
+  CalendarImportRow,
 } from '@/types/apps/academic-calendar';
+import { withThaiHolidays } from '@/utils/thai-holidays';
 
 const ENDPOINT = '/academic-calendar';
 
@@ -45,7 +47,7 @@ export const useSaveAcademicCalendarSettings = () => {
   });
 };
 
-/** ดึงกิจกรรมที่อยู่ในช่วงวันที่หรือที่กำลังจะเริ่ม */
+/** ดึงกิจกรรมที่อยู่ในช่วงวันที่หรือที่กำลังจะเริ่ม รวมกับวันหยุดราชการ */
 export const useCalendarEvents = (filters: CalendarEventFilters) =>
   useQuery({
     queryKey: queryKeys.academicCalendar.eventList(filters),
@@ -53,6 +55,7 @@ export const useCalendarEvents = (filters: CalendarEventFilters) =>
       const { data } = await httpClient.get<CalendarEvent[]>(`${ENDPOINT}/events`, { params: filters });
       return data;
     },
+    select: (events) => withThaiHolidays(events, filters),
   });
 
 /** เพิ่มกิจกรรมในปฏิทิน */
@@ -86,6 +89,30 @@ export const useDeleteCalendarEvent = () => {
     mutationFn: async (id: string) => {
       await httpClient.delete(`${ENDPOINT}/events/${id}`);
     },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.academicCalendar.events() }),
+  });
+};
+
+const postImportFile = async <T>(path: string, file: File): Promise<T> => {
+  const body = new FormData();
+  body.append('file', file);
+  const { data } = await httpClient.post<T>(`${ENDPOINT}/events/import${path}`, body, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return data;
+};
+
+/** ให้ระบบตรวจไฟล์และบอกผลทีละแถว โดยยังไม่บันทึก */
+export const usePreviewCalendarImport = () =>
+  useMutation({
+    mutationFn: async (file: File) => (await postImportFile<{ rows: CalendarImportRow[] }>('/preview', file)).rows,
+  });
+
+/** บันทึกกิจกรรมที่ผ่านการตรวจในไฟล์ */
+export const useImportCalendarEvents = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => postImportFile<{ imported: number; skipped: number }>('', file),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.academicCalendar.events() }),
   });
 };

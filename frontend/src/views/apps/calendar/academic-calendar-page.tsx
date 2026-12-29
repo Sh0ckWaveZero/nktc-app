@@ -1,43 +1,29 @@
 'use client';
 
 import { Alert, Box, Button, Skeleton, Stack } from '@mui/material';
-import { addDays, addMonths, format, parseISO, startOfDay, startOfMonth } from 'date-fns';
+import { startOfDay } from 'date-fns';
 import { useEffect, useState } from 'react';
 
 import SegmentedControl from '@/@core/components/dashboard/SegmentedControl';
 import ConfirmDialog from '@/@core/components/dialogs/ConfirmDialog';
 import { BUDDHIST_ERA_OFFSET } from '@/@core/utils/constants';
-import { useAcademicCalendarSettings, useCalendarEvents } from '@/hooks/queries/useAcademicCalendar';
-import type { AcademicCalendarSettings } from '@/types/apps/academic-calendar';
-import {
-  createEmptyCalendarSettings,
-  eventOccursOnDate,
-  getAcademicWeekNumber,
-  getCalendarDays,
-  getTermStart,
-} from '@/utils/academic-calendar';
+import { useAcademicCalendarSettings } from '@/hooks/queries/useAcademicCalendar';
+import type { AcademicCalendarSettings, CalendarEventCategory } from '@/types/apps/academic-calendar';
+import { createEmptyCalendarSettings, getAcademicWeekNumber, getTermStart } from '@/utils/academic-calendar';
 
 import AcademicCalendarHeader from './academic-calendar-header';
-import AcademicMonthCalendar from './academic-month-calendar';
 import AcademicWeeksTable from './academic-weeks-table';
 import CalendarEventDialog from './calendar-event-dialog';
-import { CalendarLegend, UpcomingEvents } from './calendar-sidebar';
-import SelectedDayEvents from './selected-day-events';
+import { CONTENT_GRID_SX, toDateKey } from './calendar-layout';
+import CalendarImportDialog from './calendar-import-dialog';
+import CalendarMonthView from './calendar-month-view';
 import TermSettingsDialog from './term-settings-dialog';
 import { useCalendarEditor, type CalendarEditor } from './use-calendar-editor';
 import { useCalendarPermissions } from './use-calendar-permissions';
 
 type CalendarView = 'month' | 'weeks';
 
-const CONTENT_GRID_SX = {
-  display: 'grid',
-  alignItems: 'start',
-  gap: { xs: 4, md: 6 },
-  gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 2fr) minmax(0, 1fr)' },
-} as const;
 const COLUMN_SX = { gap: { xs: 4, md: 6 } } as const;
-
-const toDateKey = (date: Date) => format(date, 'yyyy-MM-dd');
 
 /** เปิดที่วันนี้เมื่ออยู่ในภาคเรียน ไม่เช่นนั้นเปิดที่วันเปิดเทอม */
 const getDefaultDate = (settings: AcademicCalendarSettings | null, today: Date) =>
@@ -61,10 +47,10 @@ const useToday = () => {
 
 const CalendarSkeleton = () => (
   <Stack aria-busy='true' aria-label='กำลังโหลดปฏิทิน' sx={COLUMN_SX}>
-    <Skeleton variant='rounded' height={180} />
+    <Skeleton variant='rounded' height={72} />
     <Box sx={CONTENT_GRID_SX}>
-      <Skeleton variant='rounded' height={620} />
-      <Skeleton variant='rounded' height={360} />
+      <Skeleton variant='rounded' height={780} />
+      <Skeleton variant='rounded' height={560} />
     </Box>
   </Stack>
 );
@@ -74,11 +60,13 @@ const CalendarDialogs = ({
   settings,
   today,
   selectedDate,
+  onImported,
 }: {
   editor: CalendarEditor;
   settings: AcademicCalendarSettings | null;
   today: Date;
   selectedDate: Date;
+  onImported: (firstDate: Date) => void;
 }) => {
   const { dialog, closeDialog } = editor;
 
@@ -92,6 +80,7 @@ const CalendarDialogs = ({
           onSave={editor.saveSettings}
         />
       )}
+      {dialog?.type === 'import' && <CalendarImportDialog onClose={closeDialog} onImported={onImported} />}
       {dialog?.type === 'event' && (
         <CalendarEventDialog
           event={dialog.event}
@@ -120,6 +109,7 @@ const AcademicCalendarPage = () => {
   const today = useToday();
   const [navigation, setNavigation] = useState<{ month: Date; selectedDate: Date } | null>(null);
   const [view, setView] = useState<CalendarView>('month');
+  const [hiddenCategories, setHiddenCategories] = useState<ReadonlySet<CalendarEventCategory>>(new Set());
   const permissions = useCalendarPermissions();
 
   const settingsQuery = useAcademicCalendarSettings();
@@ -129,14 +119,16 @@ const AcademicCalendarPage = () => {
     setView('month');
   };
   const editor = useCalendarEditor(settings, goTo);
+  const toggleCategory = (category: CalendarEventCategory) =>
+    setHiddenCategories((hidden) => {
+      const next = new Set(hidden);
+      if (!next.delete(category)) next.add(category);
+      return next;
+    });
 
   const defaultDate = getDefaultDate(settings, today);
   const month = navigation?.month ?? defaultDate;
   const selectedDate = navigation?.selectedDate ?? defaultDate;
-  const days = getCalendarDays(month);
-  const monthEvents = useCalendarEvents({ from: toDateKey(days[0]), to: toDateKey(days[days.length - 1]) });
-  const events = monthEvents.data ?? [];
-
   if (settingsQuery.isPending) return <CalendarSkeleton />;
   if (settingsQuery.isError) {
     return (
@@ -164,6 +156,7 @@ const AcademicCalendarPage = () => {
         settings={settings}
         today={today}
         onOpenSettings={permissions.canUpdate ? editor.openSettings : undefined}
+        onImport={permissions.canCreate ? editor.openImport : undefined}
         onAddEvent={permissions.canCreate ? () => editor.openEvent(null) : undefined}
       />
       {settings ? (
@@ -195,37 +188,26 @@ const AcademicCalendarPage = () => {
       {settings && view === 'weeks' ? (
         <AcademicWeeksTable settings={settings} today={today} />
       ) : (
-        <Box sx={CONTENT_GRID_SX}>
-          <AcademicMonthCalendar
-            month={month}
-            selectedDate={selectedDate}
-            today={today}
-            settings={settings}
-            events={events}
-            onMonthChange={(offset) => goTo(startOfMonth(addMonths(month, offset)))}
-            onToday={() => goTo(today)}
-            onSelectDate={(date) => setNavigation({ month, selectedDate: date })}
-          />
-          <Stack sx={COLUMN_SX}>
-            <SelectedDayEvents
-              date={selectedDate}
-              events={events.filter((event) => eventOccursOnDate(event, selectedDate))}
-              isLoading={monthEvents.isPending}
-              hasError={monthEvents.isError}
-              onRetry={() => void monthEvents.refetch()}
-              permissions={permissions}
-              onEdit={editor.openEvent}
-              onDelete={editor.openDelete}
-            />
-            <UpcomingEvents
-              startsFrom={toDateKey(addDays(today, 1))}
-              onSelectDate={(date) => goTo(parseISO(toDateKey(date)))}
-            />
-            <CalendarLegend />
-          </Stack>
-        </Box>
+        <CalendarMonthView
+          month={month}
+          selectedDate={selectedDate}
+          today={today}
+          settings={settings}
+          permissions={permissions}
+          editor={editor}
+          hiddenCategories={hiddenCategories}
+          onToggleCategory={toggleCategory}
+          onGoTo={goTo}
+          onSelectDate={(date) => setNavigation({ month, selectedDate: date })}
+        />
       )}
-      <CalendarDialogs editor={editor} settings={settings} today={today} selectedDate={selectedDate} />
+      <CalendarDialogs
+        editor={editor}
+        settings={settings}
+        today={today}
+        selectedDate={selectedDate}
+        onImported={goTo}
+      />
     </Stack>
   );
 };

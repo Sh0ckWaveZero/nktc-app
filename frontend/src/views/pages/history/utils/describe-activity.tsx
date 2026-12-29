@@ -62,6 +62,7 @@ const ACTIVITY_KINDS: Record<string, ActivityKind> = {
   CREATE_SDQ: { label: 'บันทึกแบบประเมิน SDQ', icon: <ClipboardCheckOutline />, color: 'success' },
   UPDATE_PERMISSIONS: { label: 'แก้ไขสิทธิ์การใช้งาน', icon: <LockOutline />, color: 'warning' },
   CREATE_CALENDAR_EVENT: { label: 'เพิ่มกิจกรรมในปฏิทิน', icon: <CalendarRange />, color: 'success' },
+  IMPORT_CALENDAR_EVENTS: { label: 'นำเข้ากิจกรรมในปฏิทินจากไฟล์', icon: <CalendarRange />, color: 'success' },
   UPDATE_CALENDAR_EVENT: { label: 'แก้ไขกิจกรรมในปฏิทิน', icon: <CalendarRange />, color: 'info' },
   DELETE_CALENDAR_EVENT: { label: 'ลบกิจกรรมในปฏิทิน', icon: <CalendarRange />, color: 'error' },
   UPDATE_ACADEMIC_TERMS: { label: 'แก้ไขวันเปิดภาคเรียน', icon: <CalendarRange />, color: 'info' },

@@ -1,6 +1,8 @@
 import { t } from "elysia";
 
 const date = t.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}$" });
+/** HH:mm หรือว่างเมื่อเป็นกิจกรรมทั้งวัน */
+const time = t.String({ pattern: "^(([01]\\d|2[0-3]):[0-5]\\d)?$" });
 const term = t.Union([t.Literal(1), t.Literal(2)]);
 const category = t.Union([
   t.Literal("holiday"),
@@ -24,8 +26,13 @@ export const CalendarModel = {
     category,
     startDate: date,
     endDate: date,
+    startTime: t.Optional(time),
+    endTime: t.Optional(time),
+    location: t.Optional(t.String({ maxLength: 150 })),
+    participants: t.Optional(t.String({ maxLength: 300 })),
     description: t.Optional(t.String({ maxLength: 1000 })),
   }, { additionalProperties: false }),
+  importFile: t.Object({ file: t.File() }, { additionalProperties: false }),
   eventQuery: t.Object({
     from: t.Optional(date),
     to: t.Optional(date),

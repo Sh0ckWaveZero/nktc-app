@@ -1,7 +1,12 @@
 import { Elysia } from "elysia";
 import { authGuard, requireUser } from "@/middleware/auth";
+import { createRateLimiter } from "@/middleware/rate-limiter";
 import { CalendarModel } from "./model";
 import { AcademicCalendarService } from "./service";
+
+const importLimiter = createRateLimiter({ max: 20, windowMs: 5 * 60_000, keyPrefix: "calendar-import" });
+const limitImports = (username: string) =>
+  importLimiter.checkOrThrow(username, "นำเข้าไฟล์บ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่");
 
 export const academicCalendar = new Elysia({ prefix: "/academic-calendar" })
   .use(authGuard)
@@ -37,6 +42,23 @@ export const academicCalendar = new Elysia({ prefix: "/academic-calendar" })
           return event;
         },
         { body: CalendarModel.event },
+      )
+      .post(
+        "/events/import/preview",
+        ({ body, user }) => {
+          limitImports(requireUser(user).username);
+          return AcademicCalendarService.previewImport(body.file);
+        },
+        { body: CalendarModel.importFile },
+      )
+      .post(
+        "/events/import",
+        ({ body, user }) => {
+          const { username } = requireUser(user);
+          limitImports(username);
+          return AcademicCalendarService.importEvents(body.file, username);
+        },
+        { body: CalendarModel.importFile },
       )
       .put(
         "/events/:id",

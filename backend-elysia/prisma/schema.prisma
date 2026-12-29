@@ -682,6 +682,10 @@ model AcademicCalendarEvent {
   category    String
   startDate   DateTime @db.Date
   endDate     DateTime @db.Date
+  startTime   String? // HH:mm ว่างคือทั้งวัน
+  endTime     String?
+  location    String?
+  participants String?
   description String?
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")

@@ -17,6 +17,10 @@ type EventData = {
   category: string;
   startDate: Date;
   endDate: Date;
+  startTime: string | null;
+  endTime: string | null;
+  location: string | null;
+  participants: string | null;
   description: string | null;
   updatedBy: string;
 };
@@ -188,6 +192,10 @@ describe("academic calendar API", () => {
       category: "exam",
       startDate: "2026-05-30",
       endDate: "2026-06-02",
+      startTime: "09:00",
+      endTime: "08:30",
+      location: "อาคาร 1",
+      participants: "นักเรียนทุกคน",
       description: "สอบปลายภาค",
     };
     const created = await request("/events", "POST", event);
@@ -212,6 +220,9 @@ describe("academic calendar API", () => {
     expect((await request("/events", "POST", { ...event, category: "other" })).status).toBe(422);
     expect((await request("/events", "POST", { ...event, endDate: "2026-05-10" })).status).toBe(400);
     expect((await request("/events", "POST", { ...event, title: "   " })).status).toBe(400);
+    expect((await request("/events", "POST", { ...event, startTime: "24:00" })).status).toBe(422);
+    expect((await request("/events", "POST", { ...event, endTime: "09:00" })).status).toBe(400);
+    expect((await request("/events", "POST", { ...event, startTime: "09:00", endTime: "09:00" })).status).toBe(400);
     expect(events.size).toBe(0);
   });
 });

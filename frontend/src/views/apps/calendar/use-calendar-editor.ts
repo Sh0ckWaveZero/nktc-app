@@ -20,6 +20,7 @@ import { getCalendarErrorMessage } from './calendar-errors';
 
 type CalendarDialog =
   | { type: 'settings' }
+  | { type: 'import' }
   | { type: 'event'; event: CalendarEvent | null }
   | { type: 'delete'; event: CalendarEvent }
   | null;
@@ -84,6 +85,7 @@ export const useCalendarEditor = (settings: AcademicCalendarSettings | null, goT
     dialog,
     closeDialog,
     openSettings: () => setDialog({ type: 'settings' }),
+    openImport: () => setDialog({ type: 'import' }),
     openEvent: (event: CalendarEvent | null) => setDialog({ type: 'event', event }),
     openDelete: (event: CalendarEvent) => setDialog({ type: 'delete', event }),
     saveSettings,
