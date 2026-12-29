@@ -8,14 +8,12 @@ import Card from '@mui/material/Card';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
-import Tab from '@mui/material/Tab';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
-import Tabs from '@mui/material/Tabs';
 import Typography from '@mui/material/Typography';
 import { toast } from 'react-toastify';
 import { LockOutline } from '@/@core/components/icon/lucide';
@@ -34,6 +32,7 @@ import {
   type PermissionRole,
 } from '@/configs/permissions';
 import { useRolePermissions, useUpdateRolePermissions, type RolePermissions } from '@/hooks/queries/usePermissions';
+import RoleTabs from './role-tabs';
 
 const ROLE_NOTES: Record<PermissionRole, string> = {
   Admin: 'ผู้ดูแลระบบเข้าหน้านี้ได้เสมอ จึงเปิดสิทธิ์ที่ปิดไปกลับมาได้ทุกเมื่อ',
@@ -101,14 +100,6 @@ const PermissionsSettingsPage = () => {
         actions={
           <Stack direction='row' sx={{ flexWrap: 'wrap', gap: 2 }}>
             <Button
-              id='permissions-reset-button'
-              variant='text'
-              disabled={!data || isDefault || isPending}
-              onClick={() => data && current && setDraft({ ...current, [role]: data.defaults[role] })}
-            >
-              คืนค่าเริ่มต้นของ{ROLE_LABELS[role]}
-            </Button>
-            <Button
               id='permissions-cancel-button'
               variant='outlined'
               disabled={!isDirty || isPending}
@@ -147,31 +138,45 @@ const PermissionsSettingsPage = () => {
           โหลดสิทธิ์ไม่สำเร็จ
         </Alert>
       ) : (
-        <Card aria-busy={!data}>
-          <Tabs
-            id='permissions-role-tabs'
-            value={role}
-            onChange={(_event, value: PermissionRole) => setRole(value)}
-            aria-label='บทบาท'
-            variant='scrollable'
-            scrollButtons='auto'
-            sx={{ borderBottom: 1, borderColor: 'divider' }}
+        <Box
+          sx={{
+            display: 'grid',
+            alignItems: 'start',
+            gap: { xs: 4, md: 6 },
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '220px minmax(0, 1fr)' },
+          }}
+        >
+          <RoleTabs role={role} onChange={setRole} />
+          <Stack
+            id='permissions-role-panel'
+            role='tabpanel'
+            aria-labelledby={`permissions-tab-${role}`}
+            aria-busy={!data}
+            sx={{ gap: 4, minWidth: 0 }}
           >
-            {ROLES.map((value) => (
-              <Tab
-                key={value}
-                id={`permissions-tab-${value}`}
-                aria-controls='permissions-role-panel'
-                value={value}
-                label={ROLE_LABELS[value]}
-              />
-            ))}
-          </Tabs>
-          <Box id='permissions-role-panel' role='tabpanel' aria-labelledby={`permissions-tab-${role}`}>
-            <Typography variant='body2' color='text.secondary' sx={{ px: { xs: 4, sm: 5 }, py: 3, maxWidth: '90ch' }}>
-              {ROLE_NOTES[role]}
-            </Typography>
-            <TableContainer>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              sx={{ alignItems: 'flex-start', justifyContent: 'space-between', gap: 3 }}
+            >
+              <Box>
+                <Typography component='h2' variant='h6'>
+                  {ROLE_LABELS[role]}
+                </Typography>
+                <Typography variant='body2' color='text.secondary' sx={{ maxWidth: '75ch' }}>
+                  {ROLE_NOTES[role]}
+                </Typography>
+              </Box>
+              <Button
+                id='permissions-reset-button'
+                variant='text'
+                sx={{ flexShrink: 0 }}
+                disabled={!data || isDefault || isPending}
+                onClick={() => data && current && setDraft({ ...current, [role]: data.defaults[role] })}
+              >
+                คืนค่าเริ่มต้นของ{ROLE_LABELS[role]}
+              </Button>
+            </Stack>
+            <TableContainer component={Card}>
               <Table
                 aria-label={`สิทธิ์ของ${ROLE_LABELS[role]}`}
                 sx={{ minWidth: 480, '& .MuiTableCell-root': { px: { xs: 1, sm: 4 } } }}
@@ -224,8 +229,8 @@ const PermissionsSettingsPage = () => {
                 ))}
               </Table>
             </TableContainer>
-          </Box>
-        </Card>
+          </Stack>
+        </Box>
       )}
     </Stack>
   );
