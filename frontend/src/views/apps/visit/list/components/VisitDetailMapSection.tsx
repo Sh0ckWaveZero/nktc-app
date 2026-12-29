@@ -3,12 +3,14 @@ import Button from '@mui/material/Button';
 import type { VisitMapData } from '@/hooks/queries/useVisits';
 import VisitInfoRow from '@/views/apps/visit/list/components/VisitInfoRow';
 import VisitMapFrame from '@/views/apps/visit/list/components/VisitMapFrame';
+import VisitDetailEmpty from './VisitDetailEmpty';
 import VisitSection from '@/views/apps/visit/list/components/VisitSection';
 import { buildGoogleMapsEmbedUrl, getVisitMapUrl } from '@/views/apps/visit/list/visit-map';
 import { OpenInNew } from '@/@core/components/icon/lucide';
 
 const VisitDetailMapSection = ({ mapData }: { mapData: VisitMapData | null }) => {
   const mapUrl = mapData ? getVisitMapUrl(mapData) : null;
+  const embedUrl = buildGoogleMapsEmbedUrl(mapData);
   const rows = [
     { label: 'ชื่อจุดหมุด', value: mapData?.placeLabel },
     { label: 'จุดสังเกต', value: mapData?.landmark },
@@ -37,7 +39,11 @@ const VisitDetailMapSection = ({ mapData }: { mapData: VisitMapData | null }) =>
         ) : undefined
       }
     >
-      <VisitMapFrame id='visit-detail-map-iframe' embedUrl={buildGoogleMapsEmbedUrl(mapData)} emptyText='ยังไม่มีพิกัดบ้าน' />
+      {embedUrl ? (
+        <VisitMapFrame id='visit-detail-map-iframe' embedUrl={embedUrl} emptyText={null} />
+      ) : (
+        <VisitDetailEmpty kind='map' />
+      )}
       {rows.length > 0 ? (
         <Box component='dl' sx={{ m: 0, mt: 2, '& > :first-of-type': { borderTop: 0 } }}>
           {rows.map(({ label, value }) => (

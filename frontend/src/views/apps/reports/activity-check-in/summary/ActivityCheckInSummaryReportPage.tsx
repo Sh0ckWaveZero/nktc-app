@@ -1,6 +1,6 @@
 'use client';
 
-import StudentProfileLink from '@/components/StudentProfileLink';
+import StudentIdentity from '@/components/student-identity';
 import PageHeader from '@/@core/components/page-header';
 import React, { useContext, useState } from 'react';
 import { Typography, Card, Grid } from '@mui/material';
@@ -37,31 +37,8 @@ const ccyFormat = (num: number) => {
 
 const columns: GridColDef[] = [
   {
-    flex: 0.13,
-    minWidth: 130,
-    field: 'studentId',
-    headerName: 'รหัสนักเรียน',
-    editable: false,
-    sortable: false,
-    hideSortIcons: true,
-    align: 'center',
-    renderCell: ({ row }: CellType) => {
-      const { student } = row;
-      return (
-        <Typography
-          noWrap
-          variant='subtitle2'
-          component='span'
-          sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-        >
-          {student.studentId}
-        </Typography>
-      );
-    },
-  },
-  {
-    flex: 0.15,
-    minWidth: 200,
+    flex: 0.3,
+    minWidth: 240,
     field: 'fullName',
     headerName: 'ชื่อ-นามสกุล',
     editable: false,
@@ -71,17 +48,12 @@ const columns: GridColDef[] = [
       const { account } = row;
       const fullName = `${account.title}${account?.firstName} ${account?.lastName}`;
       return (
-        <StudentProfileLink studentKey={row.student.id}>
-          <Typography
-            data-student-name
-            noWrap
-            variant='subtitle2'
-            component='span'
-            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-          >
-            {fullName}
-          </Typography>
-        </StudentProfileLink>
+        <StudentIdentity
+          studentKey={row.student.id}
+          fullName={fullName}
+          studentId={row.student.studentId}
+          avatar={account}
+        />
       );
     },
   },
@@ -337,7 +309,6 @@ const ActivityCheckInSummaryReportPage = () => {
                   paginationModel={paginationModel}
                   onPaginationModelChange={setPaginationModel}
                   pageSizeOptions={[10, 20, 50, { value: -1, label: 'ทั้งหมด' }]}
-                  card={{ subtitle: ['studentId'] }}
                 />
               )}
             </Box>

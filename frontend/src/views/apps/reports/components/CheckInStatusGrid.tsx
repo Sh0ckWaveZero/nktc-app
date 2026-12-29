@@ -1,7 +1,8 @@
 'use client';
 
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import type { ReactNode } from 'react';
-import { Box, Checkbox, Chip, Typography } from '@mui/material';
+import { Box, Checkbox, Typography } from '@mui/material';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import type { Theme } from '@mui/material/styles';
 import type { GridColDef, GridPaginationModel } from '@mui/x-data-grid';
@@ -12,7 +13,7 @@ import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 
 import { fitPageSize, PAGE_SIZE_OPTIONS } from '../utils/page-size';
 import CheckInStudentList from './CheckInStudentList';
-import StudentName from './StudentName';
+import StudentName, { hasUnsavedCheckIn } from './StudentName';
 
 export interface CheckInStatusColumn {
   field: string;
@@ -111,6 +112,7 @@ const CheckInStatusGrid = ({
     );
   }
 
+  const hasUnsavedWork = hasUnsavedCheckIn(rows, checkedIds);
   const columns: GridColDef<CheckInRow>[] = [
     {
       field: 'fullName',
@@ -118,7 +120,7 @@ const CheckInStatusGrid = ({
       flex: 1,
       minWidth: 200,
       sortable: false,
-      renderCell: ({ row }) => <StudentName row={row} />,
+      renderCell: ({ row }) => <StudentName row={row} hasUnsavedWork={hasUnsavedWork} />,
     },
     ...statuses.map(({ field, label, color }): GridColDef<CheckInRow> => ({
       field,
@@ -177,11 +179,10 @@ const CheckInStatusGrid = ({
       renderCell: ({ row }) => {
         const ticked = statuses.find(({ field }) => checkedIds[field].has(row.id));
         return (
-          <Chip
+          <StatusBadge
             id={`${idPrefix}-status-${row.id}`}
             label={ticked?.status ?? row.lockedLabel ?? 'ยังไม่เช็ค'}
-            color={ticked?.color ?? 'default'}
-            size='small'
+            tone={ticked?.color ?? 'default'}
           />
         );
       },

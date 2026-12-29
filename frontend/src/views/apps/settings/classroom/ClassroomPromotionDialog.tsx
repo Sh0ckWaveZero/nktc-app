@@ -1,5 +1,6 @@
 'use client';
 
+import StudentIdentity from '@/components/student-identity';
 import {
   Alert,
   Autocomplete,
@@ -11,7 +12,6 @@ import {
   DialogContent,
   List,
   ListItem,
-  ListItemText,
   Typography,
 } from '@mui/material';
 
@@ -107,14 +107,7 @@ const ClassroomPromotionDialog = ({
                             divider={index < promotePreview.students.length - 1}
                             sx={{ py: 0.75, px: 2 }}
                           >
-                            <ListItemText
-                              primary={student.name}
-                              secondary={student.studentId ?? '-'}
-                              slotProps={{
-                                primary: { variant: 'body2', sx: { fontWeight: 500 } },
-                                secondary: { variant: 'caption' },
-                              }}
-                            />
+                            <StudentIdentity fullName={student.name} studentId={student.studentId} />
                           </ListItem>
                         ))}
                       </List>

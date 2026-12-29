@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography';
 import CardContent from '@mui/material/CardContent';
 
 // ** Custom Components Imports
-import CustomChip from '@/@core/components/mui/chip';
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 
 // ** Types Imports
 import { CardStatsCharacterProps } from '@/@core/components/card-statistics/types';
@@ -52,18 +52,7 @@ const CardStatsCharacter = ({ data }: Props) => {
             {trendNumber}
           </Typography>
         </Box>
-        <CustomChip
-          size='small'
-          skin='light'
-          label={chipText}
-          color={chipColor}
-          sx={{
-            height: 20,
-            fontWeight: 500,
-            fontSize: '0.75rem',
-            '& .MuiChip-label': { lineHeight: '1.25rem' },
-          }}
-        />
+        <StatusBadge compact label={chipText} tone={chipColor} />
         <Img src={src} alt={title} />
       </CardContent>
     </Card>

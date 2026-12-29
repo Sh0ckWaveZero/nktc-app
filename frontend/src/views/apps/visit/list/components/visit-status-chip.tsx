@@ -1,16 +1,19 @@
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import { memo } from 'react';
-import Chip from '@mui/material/Chip';
 import { type TeacherVisitStudentRow } from '@/hooks/queries/useVisits';
 
 /** ชิปสถานะการบันทึกผลเยี่ยมบ้าน (visit status chip) */
-const VisitStatusChip = memo(({ row }: { row: TeacherVisitStudentRow }) => {
+interface VisitStatusChipProps {
+  row: TeacherVisitStudentRow;
+  id?: string;
+}
+const VisitStatusChip = memo(({ row, id }: VisitStatusChipProps) => {
   const isRecorded = row.visitStatus === 'recorded';
 
   return (
-    <Chip
-      id={`visit-status-chip-${row.id}`}
-      size='small'
-      color={isRecorded ? 'success' : 'warning'}
+    <StatusBadge
+      id={id ?? `visit-status-chip-${row.id}`}
+      tone={isRecorded ? 'success' : 'warning'}
       label={isRecorded ? 'บันทึกแล้ว' : 'รอบันทึก'}
     />
   );

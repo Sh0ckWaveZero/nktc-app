@@ -14,11 +14,11 @@ describe('StatusBadge', () => {
     expect(document.getElementById('follow-up-count')).not.toBeNull();
   });
 
-  it('renders the tone dot as aria-hidden decoration', () => {
+  it('renders the status icon as aria-hidden decoration', () => {
     const { container } = renderBadge(<StatusBadge tone='success' label='ครบทุกคนแล้ว' />);
 
     expect(screen.getByText('ครบทุกคนแล้ว')).toBeInTheDocument();
-    expect(container.querySelector('span[aria-hidden="true"]')).not.toBeNull();
+    expect(container.querySelector('span[aria-hidden="true"] svg')).not.toBeNull();
   });
 
   it('renders the neutral tone', () => {

@@ -27,7 +27,7 @@ describe('DashboardHeader', () => {
 
     const paragraph = container.querySelector('p');
 
-    expect(paragraph?.textContent).toBe('วันอังคาร·1 ถึง 28 ธันวาคม·ปีการศึกษา 2569');
+    expect(paragraph?.textContent).toBe('วันอังคาร 1 ถึง 28 ธันวาคม ปีการศึกษา 2569');
     expect(container.textContent).not.toContain('false');
   });
 

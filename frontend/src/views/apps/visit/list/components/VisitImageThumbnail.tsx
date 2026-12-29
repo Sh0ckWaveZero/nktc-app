@@ -10,19 +10,27 @@ interface VisitImageThumbnailProps {
   src: string;
   position: number;
   disabled: boolean;
-  onPreview: () => void;
+  isSelected: boolean;
+  onSelectImage: () => void;
   onRemove: () => void;
 }
 
-const VisitImageThumbnail = ({ src, position, disabled, onPreview, onRemove }: VisitImageThumbnailProps) => (
+const VisitImageThumbnail = ({
+  src,
+  position,
+  disabled,
+  isSelected,
+  onSelectImage,
+  onRemove,
+}: VisitImageThumbnailProps) => (
   <Box
     id={`visit-image-thumbnail-${position}`}
     sx={{
       position: 'relative',
       display: 'grid',
       aspectRatio: '4 / 3',
-      border: 1,
-      borderColor: 'divider',
+      border: 2,
+      borderColor: isSelected ? 'primary.main' : 'divider',
       borderRadius: SHAPE_TOKENS.surface,
       overflow: 'hidden',
     }}
@@ -31,9 +39,13 @@ const VisitImageThumbnail = ({ src, position, disabled, onPreview, onRemove }: V
       <>
         <ButtonBase
           id={`visit-image-preview-button-${position}`}
-          aria-label={`ดูรูปบ้านที่ ${position}`}
-          onClick={onPreview}
-          sx={{ minHeight: 0, cursor: 'zoom-in' }}
+          aria-label={`เลือกรูปบ้านที่ ${position}`}
+          aria-pressed={isSelected}
+          onClick={onSelectImage}
+          sx={{
+            minHeight: 0,
+            '&.Mui-focusVisible': { outline: '3px solid', outlineOffset: -4, outlineColor: 'primary.main' },
+          }}
         >
           <Box component='img' src={src} alt='' sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         </ButtonBase>

@@ -1,3 +1,4 @@
+import StudentIdentity from '@/components/student-identity';
 import { Autocomplete, Button, Checkbox, Dialog, DialogActions, DialogContent, FormControl } from '@mui/material';
 import { ChangeEvent } from 'react';
 import { AppTextField } from '@/@core/components/form';
@@ -103,7 +104,7 @@ function DialogStudentGroup({
                     }}
                     checked={selected}
                   />
-                  {getStudentDisplayName(option)}
+                  <StudentIdentity fullName={getStudentDisplayName(option)} studentId={option.studentId} />
                 </li>
               );
             }}

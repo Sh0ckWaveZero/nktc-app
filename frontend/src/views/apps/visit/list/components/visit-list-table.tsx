@@ -66,7 +66,6 @@ const VisitListTable = ({
           noRowsLabel: 'ไม่พบข้อมูลนักเรียนที่อยู่ในความดูแล',
         }}
         card={{ title: 'fullName', subtitle: [], trailing: 'visitStatus' }}
-        sx={{ '& .MuiDataGrid-main': { minHeight: 420 } }}
       />
     </>
   );

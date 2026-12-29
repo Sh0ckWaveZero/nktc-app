@@ -78,7 +78,7 @@ const TeachersToFollowUpWidget = ({
               </CustomAvatar>
             }
             primary={teacher.teacherName}
-            secondary={[teacher.department, teacher.program].filter(Boolean).join(' · ') || 'ไม่ระบุแผนก'}
+            secondary={[teacher.department, teacher.program].filter(Boolean).join(' ') || 'ไม่ระบุแผนก'}
             badge={<StatusBadge tone='error' label='ยังไม่เช็คชื่อ' />}
             trailing={
               <Typography component='span' variant='body2' sx={{ fontVariantNumeric: 'tabular-nums' }}>

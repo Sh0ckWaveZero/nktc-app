@@ -1,6 +1,6 @@
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import LinearProgress from '@mui/material/LinearProgress';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -36,7 +36,14 @@ const AppearancePreview = () => (
       {MENU_WIDTHS.map((width) => (
         <Box
           key={width}
-          sx={{ height: 8, width, mx: 2, my: 1.5, borderRadius: SHAPE_TOKENS.control, backgroundColor: 'action.selected' }}
+          sx={{
+            height: 8,
+            width,
+            mx: 2,
+            my: 1.5,
+            borderRadius: SHAPE_TOKENS.control,
+            backgroundColor: 'action.selected',
+          }}
         />
       ))}
     </Stack>
@@ -48,7 +55,7 @@ const AppearancePreview = () => (
           <Box sx={{ flex: 1 }}>
             <StatItem label='หัวข้อ' value='ตัวเลข' icon={<AccountGroup />} color='primary' />
           </Box>
-          <Chip size='small' color='primary' label='ป้าย' />
+          <StatusBadge tone='primary' label='ป้าย' />
         </Stack>
         <LinearProgress variant='determinate' value={65} sx={{ height: 8, borderRadius: SHAPE_TOKENS.control }} />
         <Typography variant='body2'>ข้อความในหน้าจะมีขนาดและสีแบบนี้</Typography>

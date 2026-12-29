@@ -1,5 +1,4 @@
 import { Box, Stack, Typography } from '@mui/material';
-import { Fragment } from 'react';
 import type { ReactNode } from 'react';
 
 interface DashboardHeaderProps {
@@ -25,16 +24,7 @@ const DashboardHeader = ({ id, title, description = [], actions }: DashboardHead
         </Typography>
         {visibleDescriptions.length > 0 && (
           <Typography component='p' variant='body2' sx={{ mt: 1, fontVariantNumeric: 'tabular-nums' }}>
-            {visibleDescriptions.map((part, index) => (
-              <Fragment key={part}>
-                {index > 0 && (
-                  <Box component='span' aria-hidden sx={{ mx: 1 }}>
-                    ·
-                  </Box>
-                )}
-                {part}
-              </Fragment>
-            ))}
+            {visibleDescriptions.join(' ')}
           </Typography>
         )}
       </Box>

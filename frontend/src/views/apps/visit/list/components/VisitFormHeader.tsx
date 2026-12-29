@@ -1,7 +1,8 @@
+import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import type { TeacherVisitStudentRow } from '@/hooks/queries/useVisits';
-import { formatThaiDate } from '@/views/apps/visit/list/visit-format';
+import { formatThaiDate, getNameInitials } from '@/views/apps/visit/list/visit-format';
 import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 
 interface VisitFormHeaderProps {
@@ -14,6 +15,11 @@ interface VisitFormHeaderProps {
 const VisitFormHeader = ({ row, visitDate, isSaving, onClose }: VisitFormHeaderProps) => (
   <AppDialogTitle
     id='visit-record-dialog-title'
+    media={
+      <Avatar sx={{ width: 48, height: 48, bgcolor: 'action.hover', color: 'primary.main' }}>
+        {getNameInitials(row?.fullName ?? '')}
+      </Avatar>
+    }
     title={row?.visitId ? 'แก้ไขบันทึกเยี่ยมบ้าน' : 'บันทึกเยี่ยมบ้าน'}
     description={
       <Stack direction='row' useFlexGap sx={{ flexWrap: 'wrap', columnGap: 3, rowGap: 0.5 }}>

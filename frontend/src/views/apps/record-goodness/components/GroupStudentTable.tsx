@@ -1,4 +1,4 @@
-import StudentProfileLink from '@/components/StudentProfileLink';
+import StudentIdentity from '@/components/student-identity';
 import type { GridColDef } from '@mui/x-data-grid';
 import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 import { TableEmptyState } from '@/@core/components/check-in/CustomNoRowsOverlay';
@@ -25,24 +25,14 @@ const GroupStudentTable = ({ idPrefix, students, onRemoveStudent }: GroupStudent
   const columns: GridColDef<GroupStudent>[] = [
     {
       ...COLUMN_BASE,
-      field: 'studentId',
-      headerName: 'รหัสนักเรียน',
-      flex: 0.8,
-      minWidth: 140,
-      valueGetter: (_value, row) => getStudentId(row),
-    },
-    {
-      ...COLUMN_BASE,
       field: 'fullName',
       headerName: 'ชื่อ-นามสกุล',
       flex: 1.2,
-      minWidth: 180,
+      minWidth: 240,
       valueGetter: (_value, row) => getStudentName(row),
       // รายชื่อที่เลือกไว้ยังไม่ได้บันทึก จึงเปิดโปรไฟล์ในแท็บใหม่
       renderCell: ({ row }) => (
-        <StudentProfileLink studentKey={row.id} newTab>
-          <span data-student-name>{getStudentName(row)}</span>
-        </StudentProfileLink>
+        <StudentIdentity studentKey={row.id} newTab fullName={getStudentName(row)} studentId={getStudentId(row)} />
       ),
     },
     {

@@ -1,4 +1,4 @@
-import StudentProfileLink from '@/components/StudentProfileLink';
+import StudentIdentity from '@/components/student-identity';
 import Box from '@mui/material/Box';
 import { CheckboxOutline, Close } from '@/@core/components/icon/lucide';
 import Button from '@mui/material/Button';
@@ -9,25 +9,8 @@ import { getStudentName } from '@/utils/student';
 
 const columns: GridColDef[] = [
   {
-    flex: 0.13,
-    minWidth: 160,
-    field: 'studentId',
-    headerName: 'รหัสนักเรียน',
-    editable: false,
-    sortable: false,
-    hideSortIcons: true,
-    renderCell: ({ row }: GridRenderCellParams) => {
-      const studentId = row?.studentId || row?.student?.studentId || row?.username;
-      return (
-        <Typography noWrap variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
-          {studentId}
-        </Typography>
-      );
-    },
-  },
-  {
-    flex: 0.17,
-    minWidth: 150,
+    flex: 0.3,
+    minWidth: 240,
     field: 'fullName',
     headerName: 'ชื่อ-นามสกุล',
     editable: false,
@@ -37,16 +20,12 @@ const columns: GridColDef[] = [
       const studentName = getStudentName(row);
 
       return (
-        <StudentProfileLink studentKey={row.id} newTab>
-          <Typography
-            data-student-name
-            noWrap
-            variant='subtitle2'
-            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-          >
-            {studentName}
-          </Typography>
-        </StudentProfileLink>
+        <StudentIdentity
+          studentKey={row.id}
+          newTab
+          fullName={studentName}
+          studentId={row.studentId || row.student?.studentId || row.username}
+        />
       );
     },
   },

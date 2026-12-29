@@ -36,17 +36,14 @@ const dropLastSegment = (pathname: string): string => {
   return parentPath.length > 0 ? parentPath : '/';
 };
 
-// ค้นหา title ของรายการเมนูที่ path ตรงกัน แบบ recursive ผ่าน children (ลูกของเมนูกลุ่มจะได้ prefix เป็น title กลุ่มแม่)
-const findNavTitle = (items: VerticalNavItemsType, path: string, groupTitle?: string): string | undefined => {
+// ค้นหา title ของรายการเมนูที่ path ตรงกัน แบบ recursive ผ่าน children
+const findNavTitle = (items: VerticalNavItemsType, path: string): string | undefined => {
   for (const item of items) {
     if ('path' in item && item.path === path) {
-      return groupTitle ? `${groupTitle} · ${item.title}` : item.title;
+      return item.title;
     }
     if ('children' in item && item.children) {
-      // รายการแม่ที่มี title แต่ไม่มี path คือเมนูกลุ่ม ใช้เป็น prefix ที่ใกล้ที่สุดของรายการลูก
-      const nearestGroupTitle =
-        'title' in item && item.title && !('path' in item && item.path) ? item.title : groupTitle;
-      const childTitle = findNavTitle(item.children, path, nearestGroupTitle);
+      const childTitle = findNavTitle(item.children, path);
       if (childTitle !== undefined) return childTitle;
     }
   }
@@ -60,7 +57,7 @@ const lookupTitle = (path: string): string | undefined => ROUTE_TITLES[path] ?? 
  * หาชื่อหน้าสำหรับ app bar จาก pathname (English: resolve page title)
  * - ตัด trailing slashes ก่อนจับคู่ เพื่อไม่ให้ trailing slash ทำให้จับคู่ล้มเหลว
  * - เส้นทางที่ตรงเมนูใช้ title ของเมนู ส่วนหน้ารายการ (มี id ต่อท้าย) ใช้ title ของหน้าแม่
- * - ลูกของเมนูกลุ่ม (แม่มี title แต่ไม่มี path) แสดงเป็น `title กลุ่ม · title ลูก`
+ * - แสดงเฉพาะชื่อเมนูย่อย
  * - เส้นทางที่ไม่รู้จักคืน `undefined` ไม่คืน segment ดิบหรือชื่อ default
  */
 export const getAppBarTitle = (pathname: string): string | undefined => {

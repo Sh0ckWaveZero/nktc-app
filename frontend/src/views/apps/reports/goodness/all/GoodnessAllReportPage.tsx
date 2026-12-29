@@ -82,7 +82,7 @@ const GoodnessAllReportPage = () => {
                 loading={loadingGoodnessSearch || isPending}
                 getRowId={getRowId}
                 initialState={{ pagination: { paginationModel: { page: 0, pageSize } } }}
-                card={{ subtitle: ['studentId', 'classroomName'] }}
+                card={{ subtitle: ['classroomName'] }}
               />
             </Grid>
           </Grid>

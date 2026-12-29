@@ -11,7 +11,7 @@ import MuiMenu, { MenuProps } from '@mui/material/Menu';
 import MuiMenuItem, { MenuItemProps } from '@mui/material/MenuItem';
 import Typography, { TypographyProps } from '@mui/material/Typography';
 import PerfectScrollbarComponent from 'react-perfect-scrollbar';
-import CustomChip from '@/@core/components/mui/chip';
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import CustomAvatar from '@/@core/components/mui/avatar';
 import { Settings } from '@/@core/context/settingsContext';
 import { CustomAvatarProps } from '@/@core/components/mui/avatar/types';
@@ -132,18 +132,7 @@ const NotificationDropdown = (props: Props) => {
             }}
           >
             <Typography sx={{ fontWeight: 600 }}>Notifications</Typography>
-            <CustomChip
-              skin='light'
-              size='small'
-              label='8 New'
-              color='primary'
-              sx={{
-                height: 20,
-                fontSize: '0.75rem',
-                fontWeight: 500,
-                borderRadius: 'var(--shape-control, 6px)',
-              }}
-            />
+            <StatusBadge compact label='8 New' tone='primary' />
           </Box>
         </MenuItem>
         {hidden ? (

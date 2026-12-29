@@ -1,4 +1,4 @@
-import StudentProfileLink from '@/components/StudentProfileLink';
+import StudentIdentity from '@/components/student-identity';
 import { GridColDef } from '@mui/x-data-grid';
 import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 import ReportDetailRowAction from '@/views/apps/reports/components/ReportDetailRowAction';
@@ -11,30 +11,8 @@ interface UseBadnessReportColumnsProps {
 export const useBadnessReportColumns = ({ onDetailClick }: UseBadnessReportColumnsProps): GridColDef[] => {
   const columns: GridColDef[] = [
     {
-      flex: 0.13,
-      minWidth: 160,
-      field: 'studentId',
-      headerName: 'รหัสนักเรียน',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: any) => {
-        const { studentId } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            component='span'
-            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-          >
-            {studentId}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.17,
-      minWidth: 150,
+      flex: 0.3,
+      minWidth: 240,
       field: 'fullName',
       headerName: 'ชื่อ-นามสกุล',
       editable: false,
@@ -42,23 +20,7 @@ export const useBadnessReportColumns = ({ onDetailClick }: UseBadnessReportColum
       hideSortIcons: true,
       renderCell: ({ row }: any) => {
         const { fullName } = row;
-        return (
-          <StudentProfileLink studentKey={row.studentKey}>
-            <Tooltip title={fullName} arrow>
-              <span>
-                <Typography
-                  data-student-name
-                  noWrap
-                  variant='subtitle2'
-                  component='span'
-                  sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-                >
-                  {fullName}
-                </Typography>
-              </span>
-            </Tooltip>
-          </StudentProfileLink>
-        );
+        return <StudentIdentity studentKey={row.studentKey} fullName={fullName} studentId={row.studentId} />;
       },
     },
     {

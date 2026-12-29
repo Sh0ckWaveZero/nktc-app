@@ -117,6 +117,12 @@ import { unwrapResponse } from './utils';
 
 ### Material-UI & UI Design Conventions
 
+- **Student identity** Use `StudentIdentity` from `@/components/student-identity` in student lists, tables, and mobile cards. Show the avatar beside the full name and the student code prefixed with `@` below it. Do not repeat the code in a separate column. Pass the internal student ID as `studentKey` for permission-aware profile links and the display code as `studentId`. Open profiles in the same tab. Pass `newTab` only while the page holds unsaved work that navigation would discard, such as ticked but unsaved attendance. Keep printed reports and exports in their required format.
+
+- **App bar titles** For nested menu routes, show only the selected child menu label (e.g. `รายชื่อนักเรียน`). Omit the parent menu name, separators, and enclosing parentheses.
+- **UI text** Do not use the middle dot (U+00B7) as a separator. Use spacing, layout, or natural wording to distinguish related information.
+- **Status badges** Use the shared `StatusBadge` from `@/@core/components/dashboard/StatusBadge` for all status labels. Set `tone` and `label` for the standard soft background and icon. Use `compact` for tight spaces and `icon` for a domain-specific symbol. Make shared visual changes in this component only. Keep interactive chips, filters, and notification counters separate.
+
 - Prefer MUI components over custom HTML
 - Use `sx` prop for styling (avoid CSS files)
 - Use MUI breakpoints for responsive design

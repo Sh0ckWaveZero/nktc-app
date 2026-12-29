@@ -1,7 +1,8 @@
 'use client';
 
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import { useState } from 'react';
-import { Box, Button, ButtonBase, Card, Chip, Skeleton, Stack, Typography } from '@mui/material';
+import { Box, Button, ButtonBase, Card, Skeleton, Stack, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 
 import { CasinoOutlined, HowToRegOutlined } from '@/@core/components/icon/lucide';
@@ -10,7 +11,7 @@ import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
 import type { CheckInRow, CheckInStatusColumn } from './CheckInStatusGrid';
-import StudentName from './StudentName';
+import StudentName, { hasUnsavedCheckIn } from './StudentName';
 
 interface CheckInStudentListProps {
   /** Starts every id in the list. */
@@ -107,6 +108,7 @@ const CheckInStudentList = ({
   }
 
   const getStatus = (row: CheckInRow) => statuses.find(({ field }) => checkedIds[field].has(row.id));
+  const hasUnsavedWork = hasUnsavedCheckIn(rows, checkedIds);
   const checkable = rows.filter((row) => !row.isLocked);
   const pending = checkable.filter((row) => !getStatus(row));
   const isLocked = checkable.length === 0;
@@ -129,13 +131,12 @@ const CheckInStudentList = ({
         sx={{ p: 3, borderTop: 1, borderColor: 'divider' }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
-          <StudentName row={row} />
+          <StudentName row={row} hasUnsavedWork={hasUnsavedWork} />
           {row.isLocked && (
-            <Chip
+            <StatusBadge
               id={`${idPrefix}-status-${row.id}`}
-              size='small'
               label={status?.status ?? row.lockedLabel ?? 'ยังไม่เช็ค'}
-              color={status?.color ?? 'default'}
+              tone={status?.color ?? 'default'}
             />
           )}
         </Box>
@@ -222,7 +223,7 @@ const CheckInStudentList = ({
         {pending.length === 0 && counts.length > 0 && (
           <Box id={`${idPrefix}-counts`} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
             {counts.map(({ field, status, color, count }) => (
-              <Chip key={field} size='small' color={color} label={`${status} ${count} คน`} />
+              <StatusBadge key={field} tone={color} label={`${status} ${count} คน`} />
             ))}
           </Box>
         )}

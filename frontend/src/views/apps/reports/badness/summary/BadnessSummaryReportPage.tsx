@@ -143,7 +143,7 @@ const BadnessSummaryReportPage = () => {
         }),
         onOpenDetail: (row) => {
           setInfo(row.info);
-          setStudentLabel([row.firstName, row.name].filter(Boolean).join(' · '));
+          setStudentLabel([row.firstName, row.name].filter(Boolean).join(' '));
           setOpen(true);
         },
       }),

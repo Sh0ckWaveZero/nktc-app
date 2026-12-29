@@ -82,7 +82,7 @@ const BadnessAllReportPage = () => {
                 loading={isPending}
                 getRowId={getRowId}
                 initialState={{ pagination: { paginationModel: { page: 0, pageSize } } }}
-                card={{ subtitle: ['studentId', 'name'] }}
+                card={{ subtitle: ['name'] }}
               />
             </Grid>
           </Grid>

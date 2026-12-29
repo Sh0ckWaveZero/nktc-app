@@ -6,7 +6,7 @@ import { matchesFacet } from '@/@core/components/list-page/facet.utils';
 import VisitImagePreviewCell from '@/views/apps/visit/list/components/visit-image-preview-cell';
 import VisitRowActions from '@/views/apps/visit/list/components/VisitRowActions';
 import VisitStatusChip from '@/views/apps/visit/list/components/visit-status-chip';
-import VisitStudentCell from '@/views/apps/visit/list/components/visit-student-cell';
+import StudentIdentity from '@/components/student-identity';
 import { useAuth } from '@/hooks/useAuth';
 import { type TeacherVisitStudentRow, useTeacherVisitStudents } from '@/hooks/queries/useVisits';
 import { sortStudentsByStudentId } from '@/utils/student-sort';
@@ -150,7 +150,14 @@ export const useVisitList = () => {
         field: 'fullName',
         headerName: 'ชื่อ-นามสกุล',
         sortable: false,
-        renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => <VisitStudentCell row={row} />,
+        renderCell: ({ row }: GridRenderCellParams<TeacherVisitStudentRow>) => (
+          <StudentIdentity
+            studentKey={row.studentKey}
+            fullName={row.fullName}
+            studentId={row.studentId}
+            mobileClassroom={row.classroomName}
+          />
+        ),
       },
       {
         flex: 0.14,

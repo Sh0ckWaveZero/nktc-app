@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
+import { visitDialogSlots } from './visit-dialog-layout';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import Link from '@mui/material/Link';
@@ -35,8 +36,6 @@ const getStudentInfoRows = (student: StudentDetail): StudentInfoRow[] => {
       ) : null,
     },
     { label: 'ที่อยู่', value: formatStudentAddress(account) },
-    { label: 'ระดับชั้น', value: student?.level?.levelFullName },
-    { label: 'สาขาวิชา', value: student?.program?.name },
     { label: 'วันเกิด', value: formatVisitDate(account?.birthDate ?? null) },
   ];
   return rows.filter(({ value }) => value && value !== '-');
@@ -50,19 +49,28 @@ const getStudentFullName = (student: StudentDetail, row: TeacherVisitStudentRow 
 
 interface VisitDetailContentProps {
   row: TeacherVisitStudentRow;
+  visitMapData: ReturnType<typeof getVisitMapData>;
+  images: string[];
   student: StudentDetail;
   error: unknown;
   isLoading: boolean;
   onOpenImage: (src: string) => void;
 }
 
-const VisitDetailContent = ({ row, student, error, isLoading, onOpenImage }: VisitDetailContentProps) => {
-  const visitMapData = getVisitMapData(row.visitDetail, row.visitMap);
+const VisitDetailContent = ({
+  row,
+  visitMapData,
+  images,
+  student,
+  error,
+  isLoading,
+  onOpenImage,
+}: VisitDetailContentProps) => {
   const studentInfoRows = getStudentInfoRows(student);
   const showStudentInfo = isLoading || studentInfoRows.length > 0;
 
   return (
-    <Grid container spacing={6}>
+    <Grid container spacing={{ xs: 3, sm: 4 }}>
       {error ? (
         <Grid size={12}>
           <Alert severity='warning' id='visit-detail-error-alert'>
@@ -70,17 +78,17 @@ const VisitDetailContent = ({ row, student, error, isLoading, onOpenImage }: Vis
           </Alert>
         </Grid>
       ) : null}
+      <Grid size={{ xs: 12, sm: 6 }}>
+        <VisitDetailImagesSection key={row.id} rowId={row.id} images={images} onOpenImage={onOpenImage} />
+      </Grid>
+      <Grid size={{ xs: 12, sm: 6 }}>
+        <VisitDetailMapSection mapData={visitMapData} />
+      </Grid>
       {showStudentInfo ? (
-        <Grid size={{ xs: 12, md: 6 }}>
+        <Grid size={12}>
           <VisitStudentInfoSection rows={studentInfoRows} isLoading={isLoading} />
         </Grid>
       ) : null}
-      <Grid size={{ xs: 12, md: showStudentInfo ? 6 : 12 }}>
-        <VisitDetailMapSection mapData={visitMapData} />
-      </Grid>
-      <Grid size={12}>
-        <VisitDetailImagesSection rowId={row.id} images={row.images.filter(Boolean)} onOpenImage={onOpenImage} />
-      </Grid>
     </Grid>
   );
 };
@@ -96,6 +104,8 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const { data: student, error, isLoading: isStudentLoading } = useStudent(open && row ? row.studentKey : '');
 
+  const visitMapData = getVisitMapData(row?.visitDetail, row?.visitMap);
+  const images = row?.images.filter(Boolean) ?? [];
   const isRecorded = row?.visitStatus === 'recorded';
 
   return (
@@ -105,22 +115,28 @@ const VisitDetailDialog = ({ open, row, onClose, onRecord }: VisitDetailDialogPr
         open={open}
         onClose={onClose}
         fullWidth
-        maxWidth='md'
+        maxWidth={images.length || visitMapData ? 'md' : 'sm'}
+        scroll='paper'
+        slotProps={visitDialogSlots}
         aria-labelledby='visit-detail-dialog-title'
       >
         <VisitDetailHeader
           row={row}
           studentFullName={getStudentFullName(student, row)}
           studentAvatar={student?.user?.account?.avatar ?? undefined}
+          levelName={student?.level?.levelFullName ?? undefined}
+          programName={student?.program?.name ?? undefined}
           classroomName={student?.classroom?.name || row?.classroomName}
           isRecorded={isRecorded}
           onClose={onClose}
         />
 
-        <DialogContent id='visit-detail-dialog-content'>
+        <DialogContent dividers id='visit-detail-dialog-content' sx={{ py: 4 }}>
           {row ? (
             <VisitDetailContent
               row={row}
+              visitMapData={visitMapData}
+              images={images}
               student={student}
               error={error}
               isLoading={isStudentLoading}

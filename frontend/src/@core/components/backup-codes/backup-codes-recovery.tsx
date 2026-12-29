@@ -1,13 +1,19 @@
 'use client';
 
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
 import { textShade } from '@/@core/theme/textShade';
-import { ContentCopyRounded, DownloadRounded, KeyRounded, VisibilityOffRounded, VisibilityRounded } from '@/@core/components/icon/lucide';
+import {
+  ContentCopyRounded,
+  DownloadRounded,
+  KeyRounded,
+  VisibilityOffRounded,
+  VisibilityRounded,
+} from '@/@core/components/icon/lucide';
 
 interface BackupCodesRecoveryProps {
   codes: string[];
@@ -61,7 +67,7 @@ const BackupCodesRecovery = ({
             แต่ละรหัสใช้ได้ครั้งเดียว ควรเก็บไว้ในที่ปลอดภัย
           </Typography>
         </Box>
-        <Chip size='small' label={`${codes.length} รหัส`} color='warning' variant='outlined' />
+        <StatusBadge label={`${codes.length} รหัส`} tone='warning' />
       </Stack>
 
       <Stack spacing={1.5}>

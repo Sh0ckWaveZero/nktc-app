@@ -1,6 +1,8 @@
 'use client';
+import StudentIdentity from '@/components/student-identity';
+import { studentProfileHref } from '@/utils/student-profile-navigation';
 
-import Chip from '@mui/material/Chip';
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import type { ReactNode } from 'react';
 import NextLink from 'next/link';
 import Card from '@mui/material/Card';
@@ -9,7 +11,7 @@ import CardHeader from '@mui/material/CardHeader';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
-import ListItemText from '@mui/material/ListItemText';
+import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import type { StudentBehaviorRow } from '../teacher-home.utils';
 import CustomAvatar from '@/@core/components/mui/avatar';
@@ -47,17 +49,13 @@ const StudentListCard = ({ id, title, icon, color, emptyText, rows }: StudentLis
             <ListItemButton
               id={`teacher-home-${id}-${row.id}`}
               component={NextLink}
-              href={`/apps/student/view/${row.id}`}
+              href={studentProfileHref(row.id, '/home')}
               sx={{ px: 6, gap: 3 }}
             >
-              <ListItemText primary={row.name} secondary={row.studentId} />
-              <Chip
-                size='small'
-                variant='outlined'
-                color={color}
-                label={`${row.count} ครั้ง`}
-                sx={{ color: 'text.primary' }}
-              />
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <StudentIdentity fullName={row.name} studentId={row.studentId} />
+              </Box>
+              <StatusBadge tone={color} label={`${row.count} ครั้ง`} />
               <ChevronRight fontSize='small' />
             </ListItemButton>
           </ListItem>

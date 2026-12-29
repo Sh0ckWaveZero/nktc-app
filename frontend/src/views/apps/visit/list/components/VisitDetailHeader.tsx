@@ -1,5 +1,5 @@
 import Avatar from '@mui/material/Avatar';
-import Chip from '@mui/material/Chip';
+import VisitStatusChip from './visit-status-chip';
 import Stack from '@mui/material/Stack';
 import { alpha } from '@mui/material/styles';
 import type { TeacherVisitStudentRow } from '@/hooks/queries/useVisits';
@@ -10,6 +10,8 @@ interface VisitDetailHeaderProps {
   row: TeacherVisitStudentRow | null;
   studentFullName: string;
   studentAvatar?: string;
+  levelName?: string;
+  programName?: string;
   classroomName?: string;
   isRecorded: boolean;
   onClose: () => void;
@@ -19,6 +21,8 @@ const VisitDetailHeader = ({
   row,
   studentFullName,
   studentAvatar,
+  levelName,
+  programName,
   classroomName,
   isRecorded,
   onClose,
@@ -45,10 +49,14 @@ const VisitDetailHeader = ({
     description={
       <Stack direction='row' useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center', columnGap: 3, rowGap: 0.5 }}>
         <span>รหัสนักเรียน {row?.studentId}</span>
-        <span>{classroomName}</span>
+        <span>
+          {[levelName, classroomName, programName && !classroomName?.includes(programName) ? programName : null]
+            .filter(Boolean)
+            .join(' ')}
+        </span>
         {row?.visitDate ? <span>วันที่เยี่ยมบ้าน {formatVisitDate(row.visitDate)}</span> : null}
         {row?.visitNo ? <span>ครั้งที่ {row.visitNo}</span> : null}
-        {isRecorded ? null : <Chip id='visit-detail-status-chip' size='small' color='warning' label='รอบันทึก' />}
+        {row && !isRecorded ? <VisitStatusChip id='visit-detail-status-chip' row={row} /> : null}
       </Stack>
     }
     onClose={onClose}

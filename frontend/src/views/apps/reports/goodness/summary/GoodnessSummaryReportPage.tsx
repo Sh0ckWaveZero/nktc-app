@@ -96,7 +96,7 @@ const GoodnessSummaryReportPage = () => {
   const handleClickOpen = useCallback((row: GoodnessSummaryRow) => {
     setOpen(true);
     setInfo(row.records);
-    setStudentLabel([getGoodnessFullName(row), row.classroomName].filter(Boolean).join(' · '));
+    setStudentLabel([getGoodnessFullName(row), row.classroomName].filter(Boolean).join(' '));
   }, []);
 
   const handleClose = () => {

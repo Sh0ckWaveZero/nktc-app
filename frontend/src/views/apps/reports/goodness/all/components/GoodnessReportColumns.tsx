@@ -1,4 +1,4 @@
-import StudentProfileLink from '@/components/StudentProfileLink';
+import StudentIdentity from '@/components/student-identity';
 import { useMemo } from 'react';
 import { GridColDef } from '@mui/x-data-grid';
 import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
@@ -19,38 +19,8 @@ export const useGoodnessReportColumns = ({ onDetailClick }: UseGoodnessReportCol
   return useMemo(
     () => [
       {
-        flex: 0.15,
-        minWidth: 180,
-        field: 'studentId',
-        headerName: 'รหัสนักเรียน',
-        editable: false,
-        sortable: false,
-        hideSortIcons: true,
-        renderCell: ({ row }: CellType) => {
-          // Get studentId - prioritize student.studentId (actual student ID number)
-          const displayStudentId = row?.student?.studentId || row?.studentId || row?.id || '-';
-
-          return (
-            <Typography
-              variant='subtitle2'
-              component='span'
-              sx={{
-                fontWeight: FONT_WEIGHTS.medium,
-                color: 'text.primary',
-                textDecoration: 'none',
-                fontSize: TYPE_SCALE.body.size,
-                whiteSpace: 'normal',
-                wordBreak: 'break-word',
-              }}
-            >
-              {displayStudentId}
-            </Typography>
-          );
-        },
-      },
-      {
-        flex: 0.25,
-        minWidth: 220,
+        flex: 0.3,
+        minWidth: 240,
         field: 'fullName',
         headerName: 'ชื่อ-นามสกุล',
         editable: false,
@@ -60,23 +30,11 @@ export const useGoodnessReportColumns = ({ onDetailClick }: UseGoodnessReportCol
           // Pass row.student to getStudentName since data structure is { student: { user: { account } } }
           const fullName = getStudentName(row.student || row);
           return (
-            <StudentProfileLink studentKey={row.studentKey ?? row.student?.id}>
-              <Typography
-                data-student-name
-                variant='subtitle2'
-                component='span'
-                sx={{
-                  fontWeight: FONT_WEIGHTS.medium,
-                  color: 'text.primary',
-                  textDecoration: 'none',
-                  fontSize: TYPE_SCALE.body.size,
-                  whiteSpace: 'normal',
-                  wordBreak: 'break-word',
-                }}
-              >
-                {fullName}
-              </Typography>
-            </StudentProfileLink>
+            <StudentIdentity
+              studentKey={row.studentKey ?? row.student?.id}
+              fullName={fullName}
+              studentId={row.student?.studentId || row.studentId}
+            />
           );
         },
       },

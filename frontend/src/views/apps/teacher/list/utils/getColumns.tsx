@@ -1,3 +1,4 @@
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
 import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 import { Fragment } from 'react';
@@ -5,7 +6,6 @@ import { Box, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import Link from 'next/link';
 import { styled } from '@mui/material/styles';
 import RenderAvatar from '@/@core/components/avatar';
-import CustomChip from '@/@core/components/mui/chip';
 import { userRoleType, userStatusType } from '@/@core/utils/types';
 import { USER_STATUS_COLORS } from '../constants';
 import {
@@ -208,15 +208,7 @@ export const getColumns = ({
 
       if (status === 'active') return <Typography variant='body2'>{label}</Typography>;
 
-      return (
-        <CustomChip
-          skin='light'
-          size='small'
-          label={label}
-          color={USER_STATUS_COLORS[status]}
-          sx={{ textTransform: 'capitalize', color: 'text.primary' }}
-        />
-      );
+      return <StatusBadge label={label} tone={USER_STATUS_COLORS[status]} />;
     },
   },
   {

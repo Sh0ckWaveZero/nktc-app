@@ -29,12 +29,13 @@ describe('getAppBarTitle', () => {
     }
   });
 
-  it('prefixes the group title for a child of a menu group', () => {
-    expect(getAppBarTitle('/apps/record-goodness/individual/')).toBe('บันทึกความดี · รายบุคคล');
+  it('shows only the child menu title', () => {
+    expect(getAppBarTitle('/apps/visit/list/')).toBe('รายชื่อนักเรียน');
+    expect(getAppBarTitle('/apps/record-goodness/individual/')).toBe('รายบุคคล');
   });
 
-  it('prefixes the group title for a settings child route without an explicit route title', () => {
-    expect(getAppBarTitle('/apps/settings/program/')).toBe('การตั้งค่าระบบ · สาขาวิชา');
+  it('shows only the settings child title', () => {
+    expect(getAppBarTitle('/apps/settings/program/')).toBe('สาขาวิชา');
   });
 
   it('keeps the plain title for a top-level route under a section header', () => {

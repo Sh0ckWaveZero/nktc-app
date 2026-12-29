@@ -1,3 +1,4 @@
+import { withoutNameTitle } from '@/utils/student-name';
 export const formatVisitDate = (value: string | Date | null) => {
   if (!value) return '-';
   const date = value instanceof Date ? value : new Date(value);
@@ -11,7 +12,6 @@ export const formatVisitDate = (value: string | Date | null) => {
 };
 
 /** นางสาว comes before นาง, which it starts with. */
-export const withoutNameTitle = (fullName: string) => fullName.trim().replace(/^(นางสาว|นาย|นาง)\s*/, '');
 
 export const getNameInitials = (fullName: string) => {
   const segments = withoutNameTitle(fullName).split(/\s+/).filter(Boolean);

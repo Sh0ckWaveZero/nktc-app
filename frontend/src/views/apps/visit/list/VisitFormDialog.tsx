@@ -5,6 +5,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Alert from '@mui/material/Alert';
 import Dialog from '@mui/material/Dialog';
+import { visitDialogSlots } from './visit-dialog-layout';
 import DialogContent from '@mui/material/DialogContent';
 import Grid from '@mui/material/Grid';
 import { toast } from 'react-toastify';
@@ -82,13 +83,15 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
       }}
       fullWidth
       maxWidth='md'
+      scroll='paper'
+      slotProps={visitDialogSlots}
       aria-labelledby='visit-record-dialog-title'
     >
       <VisitFormHeader row={row} visitDate={visitDate} isSaving={isSaving} onClose={onClose} />
 
-      <DialogContent id='visit-record-dialog-content'>
+      <DialogContent dividers id='visit-record-dialog-content'>
         {row ? (
-          <Grid container spacing={6}>
+          <Grid container spacing={3}>
             {dialogError ? (
               <Grid size={12}>
                 <Alert severity='error' id='visit-record-dialog-error'>
@@ -102,17 +105,16 @@ const VisitFormDialog = ({ open, row, onClose }: VisitFormDialogProps) => {
                 initialMapData={getVisitMapData(row.visitDetail, row.visitMap)}
                 mapError={mapError}
                 onMapErrorChange={setMapError}
-              />
-            </Grid>
-            <Grid size={12}>
-              <VisitImageFields
-                images={images}
-                resizingSlots={resizingSlots}
-                isSaving={isSaving}
-                errorMessage={errors.images?.message}
-                onAddImage={(file) => void addImage(file)}
-                onRemoveImage={removeImage}
-              />
+              >
+                <VisitImageFields
+                  images={images}
+                  resizingSlots={resizingSlots}
+                  isSaving={isSaving}
+                  errorMessage={errors.images?.message}
+                  onAddImage={(file) => void addImage(file)}
+                  onRemoveImage={removeImage}
+                />
+              </VisitMapFields>
             </Grid>
           </Grid>
         ) : null}

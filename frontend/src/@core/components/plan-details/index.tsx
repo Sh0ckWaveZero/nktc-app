@@ -4,7 +4,7 @@ import { styled } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import Box, { BoxProps } from '@mui/material/Box';
 import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
-import CustomChip from '@/@core/components/mui/chip';
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import { PricingPlanProps } from './types';
 import { CircleOutline } from '@/@core/components/icon/lucide';
 
@@ -45,22 +45,7 @@ const PlanDetails = (props: PricingPlanProps) => {
       }}
     >
       {data?.popularPlan ? (
-        <CustomChip
-          skin='light'
-          label='Popular'
-          color='primary'
-          sx={{
-            top: 11,
-            right: 12,
-            height: 20,
-            position: 'absolute',
-            '& .MuiChip-label': {
-              px: 1.75,
-              fontWeight: 600,
-              fontSize: '0.75rem',
-            },
-          }}
-        />
+        <StatusBadge compact label='Popular' tone='primary' style={{ top: 11, right: 12, position: 'absolute' }} />
       ) : null}
       <Box sx={{ display: 'flex', justifyContent: 'center' }}>
         <img

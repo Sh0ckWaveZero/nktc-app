@@ -315,7 +315,7 @@ const RowCard = ({ id, row, titleId, layout, selection, onOpen }: RowCardProps) 
                 color: 'inherit',
                 whiteSpace: 'normal',
               },
-              '& > span + span::before': { content: '" · "' },
+              '& > span + span': { marginInlineStart: 1 },
             }}
           >
             {subtitle.map((column) => (

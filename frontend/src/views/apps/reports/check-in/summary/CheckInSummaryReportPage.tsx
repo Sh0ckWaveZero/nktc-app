@@ -160,7 +160,7 @@ const CheckInSummaryReportPage = () => {
                     },
                   }}
                   pageSizeOptions={[pageSize]}
-                  card={{ subtitle: ['studentId'] }}
+
                 />
               )}
             </Box>

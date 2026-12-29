@@ -1,7 +1,7 @@
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import type { ReactNode } from 'react';
-import { Clock3 } from 'lucide-react';
-import { Box, Button, Chip, LinearProgress, Tooltip, Typography } from '@mui/material';
-import { alpha, darken } from '@mui/material/styles';
+import { Box, Button, LinearProgress, Tooltip, Typography } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import { visuallyHidden } from '@mui/utils';
 
 import { ChevronDown } from '@/@core/components/icon/lucide';
@@ -37,21 +37,7 @@ const getTeacherName = (classroom: CheckInClassroom): string | undefined => {
 
 const RoomStatus = ({ classroom, unit }: { classroom: CheckInClassroom; unit: string }) => {
   if (!classroom.checkInDate) {
-    return (
-      <Chip
-        size='small'
-        icon={<Clock3 aria-hidden size={14} />}
-        label='ยังไม่ได้เช็กชื่อ'
-        sx={{
-          mt: 0.75,
-          fontWeight: 500,
-          bgcolor: (theme) => alpha(theme.palette.warning.main, 0.13),
-          color: (theme) =>
-            theme.palette.mode === 'dark' ? theme.palette.warning.light : darken(theme.palette.warning.dark, 0.35),
-          '& .MuiChip-icon': { color: 'inherit', ml: 1 },
-        }}
-      />
-    );
+    return <StatusBadge tone='warning' label='ยังไม่ได้เช็กชื่อ' mt={0.75} />;
   }
   const teacher = unit === 'คน' ? getTeacherName(classroom) : undefined;
   return teacher ? (

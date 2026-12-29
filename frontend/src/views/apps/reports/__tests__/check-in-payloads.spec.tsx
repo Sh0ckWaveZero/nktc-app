@@ -26,6 +26,8 @@ vi.mock('@/hooks/useRole', () => ({ useRole: () => ({ isAdmin: false }) }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
   redirect: vi.fn(),
+  usePathname: () => '/apps/reports/check-in',
+  useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('react-toastify', () => ({
   toast: {

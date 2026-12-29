@@ -1,11 +1,11 @@
 'use client';
 
-import StudentProfileLink from '@/components/StudentProfileLink';
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
+import StudentIdentity from '@/components/student-identity';
 import type { ReactElement } from 'react';
 import { Typography, alpha, styled } from '@mui/material';
 import { gridClasses, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid';
 import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
-import CustomChip from '@/@core/components/mui/chip';
 import type { ThemeColor } from '@/@core/layouts/types';
 import type { DailyReportRow } from '../daily-report.types';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
@@ -106,30 +106,8 @@ const DailyCheckInDataGrid = ({
 
   const columns: GridColDef[] = [
     {
-      flex: 0.15,
-      minWidth: 160,
-      field: 'studentId',
-      headerName: 'รหัสนักเรียน',
-      editable: false,
-      sortable: false,
-      hideSortIcons: true,
-      renderCell: ({ row }: CellType) => {
-        const { student } = row;
-        return (
-          <Typography
-            noWrap
-            variant='subtitle2'
-            component='span'
-            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-          >
-            {student.studentId}
-          </Typography>
-        );
-      },
-    },
-    {
-      flex: 0.25,
-      minWidth: 220,
+      flex: 0.3,
+      minWidth: 240,
       field: 'fullName',
       headerName: 'ชื่อ-นามสกุล',
       editable: false,
@@ -138,17 +116,12 @@ const DailyCheckInDataGrid = ({
       renderCell: ({ row }: CellType) => {
         const { account } = row;
         return (
-          <StudentProfileLink studentKey={row.student.id}>
-            <Typography
-              data-student-name
-              noWrap
-              variant='subtitle2'
-              component='span'
-              sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-            >
-              {account.title + '' + account.firstName + ' ' + account.lastName}
-            </Typography>
-          </StudentProfileLink>
+          <StudentIdentity
+            studentKey={row.student.id}
+            fullName={`${account.title ?? ''}${account.firstName} ${account.lastName}`}
+            studentId={row.student.studentId}
+            avatar={account}
+          />
         );
       },
     },
@@ -163,13 +136,10 @@ const DailyCheckInDataGrid = ({
       renderCell: ({ row }: CellType) => {
         const { checkInStatus } = row;
         return (
-          <CustomChip
+          <StatusBadge
             icon={STATUS_ICONS[checkInStatus]}
-            skin='light'
-            size='small'
             label={statusLabels[checkInStatus]}
-            color={STATUS_COLORS[checkInStatus]}
-            sx={{ textTransform: 'capitalize' }}
+            tone={STATUS_COLORS[checkInStatus]}
           />
         );
       },

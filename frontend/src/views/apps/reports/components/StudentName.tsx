@@ -1,26 +1,25 @@
-import StudentProfileLink from '@/components/StudentProfileLink';
-import { Box, Typography } from '@mui/material';
-
-import RenderAvatar from '@/@core/components/avatar';
-import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
+import StudentIdentity from '@/components/student-identity';
 
 import type { CheckInRow } from './CheckInStatusGrid';
 
-const StudentName = ({ row }: { row: CheckInRow }) => (
-  <StudentProfileLink studentKey={row.id} newTab>
-    <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
-      <RenderAvatar row={row.avatar} />
-      <Box sx={{ minWidth: 0 }}>
-        <Typography
-          data-student-name
-          sx={{ fontWeight: FONT_WEIGHTS.medium, fontSize: TYPE_SCALE.body.size, color: 'text.primary' }}
-        >
-          {row.fullName}
-        </Typography>
-        <Typography sx={{ fontSize: TYPE_SCALE.label.size, color: 'text.secondary' }}>@{row.studentId}</Typography>
-      </Box>
-    </Box>
-  </StudentProfileLink>
+interface StudentNameProps {
+  row: CheckInRow;
+  /** Leaving the page now would lose attendance that is not saved yet. */
+  hasUnsavedWork: boolean;
+}
+
+/** True once a student who can still be changed has a status. */
+export const hasUnsavedCheckIn = (rows: CheckInRow[], checkedIds: Record<string, ReadonlySet<string>>) =>
+  rows.some(({ id, isLocked }) => !isLocked && Object.values(checkedIds).some((ids) => ids.has(id)));
+
+const StudentName = ({ row, hasUnsavedWork }: StudentNameProps) => (
+  <StudentIdentity
+    studentKey={row.id}
+    newTab={hasUnsavedWork}
+    fullName={row.fullName}
+    studentId={row.studentId}
+    avatar={row.avatar}
+  />
 );
 
 export default StudentName;

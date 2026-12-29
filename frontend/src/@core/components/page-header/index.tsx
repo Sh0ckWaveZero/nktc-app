@@ -1,12 +1,12 @@
 'use client';
 
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import type { ReactNode } from 'react';
 
 import Link from 'next/link';
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
-import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
@@ -86,13 +86,7 @@ const PageHeader = ({
   return (
     <Stack id={id} component='header' sx={{ gap: { xs: 3, md: 4 } }}>
       {breadcrumb && breadcrumb.length > 0 && (
-        <Breadcrumbs
-          aria-label='เส้นทาง'
-          maxItems={3}
-          itemsBeforeCollapse={1}
-          itemsAfterCollapse={1}
-          sx={{ mb: 1.5 }}
-        >
+        <Breadcrumbs aria-label='เส้นทาง' maxItems={3} itemsBeforeCollapse={1} itemsAfterCollapse={1} sx={{ mb: 1.5 }}>
           {breadcrumb.map((item, index) => {
             const isLast = index === breadcrumb.length - 1;
             const itemKey = `${item.href ?? 'current'}:${item.label}`;
@@ -163,13 +157,7 @@ const PageHeader = ({
               {title}
             </Typography>
             {chip && (
-              <Chip
-                id={id ? `${id}-status` : undefined}
-                label={chip.label}
-                size='small'
-                variant='outlined'
-                color={chip.color ?? 'default'}
-              />
+              <StatusBadge id={id ? `${id}-status` : undefined} label={chip.label} tone={chip.color ?? 'default'} />
             )}
           </Stack>
           {visibleFacts.length > 0 && (

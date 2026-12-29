@@ -133,7 +133,7 @@ function renderPage() {
 
 async function findRenderedGrid(): Promise<HTMLElement> {
   const grid = await screen.findByRole('grid');
-  await waitFor(() => expect(within(grid).getByText('68001')).toBeInTheDocument());
+  await waitFor(() => expect(within(grid).getByText('@68001')).toBeInTheDocument());
 
   return grid;
 }
@@ -189,9 +189,9 @@ describe('GoodnessSummaryReportPage', () => {
 
     await waitFor(() => expect(hoisted.useGoodnessSummary).toHaveBeenLastCalledWith({ skip: 10, take: 10 }));
 
-    const secondPageRow = (await within(grid).findByText('68011')).closest('[role="row"]') as HTMLElement;
+    const secondPageRow = (await within(grid).findByText('@68011')).closest('[role="row"]') as HTMLElement;
     expect(within(secondPageRow).getByText('11')).toBeInTheDocument();
-    expect(within(grid).queryByText('68001')).not.toBeInTheDocument();
+    expect(within(grid).queryByText('@68001')).not.toBeInTheDocument();
   });
 
   it('ลบบันทึกผ่าน dialog ยืนยันแล้วให้ cache ของสรุปถูก invalidate', async () => {

@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box';
 import Link from 'next/link';
+import { useStudentProfileHref } from '@/hooks/use-student-profile-href';
 import type { ReactNode } from 'react';
 import { useContext } from 'react';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
@@ -16,6 +17,7 @@ interface StudentProfileLinkProps {
 /** ช่องชื่อนักเรียนในตาราง กดแล้วไปหน้าโปรไฟล์ ใช้เหมือนกันทุกตาราง คนที่ไม่มีสิทธิ์ดูโปรไฟล์จะเห็นแค่ชื่อ */
 const StudentProfileLink = ({ studentKey, newTab = false, children }: StudentProfileLinkProps) => {
   const ability = useContext(AbilityContext);
+  const href = useStudentProfileHref(studentKey);
 
   if (!studentKey || !ability?.can('read', 'view-student-page')) return children;
 
@@ -23,7 +25,7 @@ const StudentProfileLink = ({ studentKey, newTab = false, children }: StudentPro
     <Box
       id={`student-profile-link-${studentKey}`}
       component={Link}
-      href={`/apps/student/view/${studentKey}`}
+      href={href}
       prefetch={false}
       {...(newTab ? { target: '_blank', rel: 'noopener' } : {})}
       // แถวของบางตารางกดเลือกได้ การเปิดโปรไฟล์ต้องไม่ไปติ๊กแถว

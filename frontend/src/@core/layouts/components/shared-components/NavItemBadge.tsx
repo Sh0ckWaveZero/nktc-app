@@ -1,4 +1,4 @@
-import Chip from '@mui/material/Chip';
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 
 import type { NavLink } from '@/@core/layouts/types';
 
@@ -10,17 +10,7 @@ interface NavItemBadgeProps {
 
 const NavItemBadge = ({ item, ml, mr }: NavItemBadgeProps) =>
   item.badgeContent ? (
-    <Chip
-      label={item.badgeContent}
-      color={item.badgeColor || 'primary'}
-      sx={{
-        ml,
-        mr,
-        height: 20,
-        fontWeight: 500,
-        '& .MuiChip-label': { px: 1.5, textTransform: 'capitalize' },
-      }}
-    />
+    <StatusBadge compact label={item.badgeContent} tone={item.badgeColor || 'primary'} ml={ml} mr={mr} />
   ) : null;
 
 export default NavItemBadge;

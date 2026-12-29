@@ -12,6 +12,7 @@ import Typography from '@mui/material/Typography';
 import { visuallyHidden } from '@mui/utils';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { studentProfileHref } from '@/utils/student-profile-navigation';
 import { AppTextField } from '@/@core/components/form';
 import { Close, Magnify } from '@/@core/components/icon/lucide';
 import VerticalNavItems from '@/navigation/vertical';
@@ -183,7 +184,10 @@ const AutocompleteComponent = ({ hidden }: Props) => {
   const handleSelect = (result: SearchResult | undefined) => {
     if (!result) return;
     closePalette();
-    router.push(result.path);
+    const profile = result.path.match(/^\/apps\/student\/view\/([^/]+)$/);
+    router.push(
+      profile ? studentProfileHref(profile[1], window.location.pathname + window.location.search) : result.path,
+    );
   };
 
   const handleInputKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {

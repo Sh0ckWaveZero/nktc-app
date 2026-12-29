@@ -1,5 +1,5 @@
-import StudentProfileLink from '@/components/StudentProfileLink';
-import { Box, Stack, Typography } from '@mui/material';
+import StudentIdentity from '@/components/student-identity';
+import { Box, Typography } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 import ReportDetailRowAction from '@/views/apps/reports/components/ReportDetailRowAction';
@@ -69,18 +69,7 @@ export const getScoreSummaryColumns = <Row,>({
     renderCell: ({ row }) => {
       const { fullName, studentCode } = toItem(row);
 
-      return (
-        <StudentProfileLink studentKey={toItem(row).id}>
-          <Stack sx={{ minWidth: 0, py: 2 }}>
-            <Typography data-student-name component='span' sx={{ fontWeight: FONT_WEIGHTS.medium }}>
-              {fullName || '-'}
-            </Typography>
-            <Typography component='span' variant='caption' sx={{ fontVariantNumeric: 'tabular-nums' }}>
-              {studentCode}
-            </Typography>
-          </Stack>
-        </StudentProfileLink>
-      );
+      return <StudentIdentity studentKey={toItem(row).id} fullName={fullName || '-'} studentId={studentCode} />;
     },
   },
   {

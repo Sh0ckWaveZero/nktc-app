@@ -1,9 +1,10 @@
+import { useStudentProfileHref } from '@/hooks/use-student-profile-href';
+import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import { useRef, useState, type Ref } from 'react';
 import {
   Alert,
   Box,
   Button,
-  Chip,
   Drawer,
   IconButton,
   ListItemButton,
@@ -70,73 +71,76 @@ interface EntryProfileProps {
   isRange: boolean;
 }
 
-const EntryProfile = ({ profile, room, periodLabel, isRange }: EntryProfileProps) => (
-  <>
-    <DialogContent>
-      <Box sx={{ display: 'flex', gap: 3, alignItems: 'center', mb: 6 }}>
-        <RenderAvatar row={profile} customStyle={{ width: 58, height: 58 }} />
-        <Box>
-          <Typography variant='h6' component='h3'>
-            {profile.name || 'ไม่พบชื่อในทะเบียน'}
-          </Typography>
-          <Chip size='small' color={getStatusColor(room.status)} label={room.title} sx={{ mt: 1 }} />
+const EntryProfile = ({ profile, room, periodLabel, isRange }: EntryProfileProps) => {
+  const profileHref = useStudentProfileHref(profile.studentId);
+  return (
+    <>
+      <DialogContent>
+        <Box sx={{ display: 'flex', gap: 3, alignItems: 'center', mb: 6 }}>
+          <RenderAvatar row={profile} customStyle={{ width: 58, height: 58 }} />
+          <Box>
+            <Typography variant='h6' component='h3'>
+              {profile.name || 'ไม่พบชื่อในทะเบียน'}
+            </Typography>
+            <StatusBadge tone={getStatusColor(room.status)} label={room.title} mt={1} />
+          </Box>
         </Box>
-      </Box>
-      <Box
-        component='dl'
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: 'auto minmax(0,1fr)',
-          columnGap: 4,
-          rowGap: 3,
-          m: 0,
-          '& dt': { display: 'flex', alignItems: 'center', gap: 1.5, color: 'text.secondary' },
-          '& dd': { m: 0, overflowWrap: 'anywhere' },
-        }}
-      >
-        <Box component='dt'>
-          <IdCard size={18} aria-hidden />
-          รหัสนักเรียน
-        </Box>
-        <Box component='dd'>{profile.code || 'ไม่ระบุ'}</Box>
-        <Box component='dt'>
-          <GraduationCap size={18} aria-hidden />
-          ห้องเรียน
-        </Box>
-        <Box component='dd'>{room.label}</Box>
-        <Box component='dt'>
-          <CalendarDays size={18} aria-hidden />
-          วันที่
-        </Box>
-        <Box component='dd'>{formatLongDateThai(profile.date)}</Box>
-      </Box>
-      {isRange && (
-        <Box sx={{ mt: 6, pt: 4, borderTop: 1, borderColor: 'divider' }}>
-          <Typography component='h3' variant='subtitle1'>
-            ช่วงรายงาน
-          </Typography>
-          <Typography sx={{ mt: 2, p: 3, bgcolor: 'action.hover', borderRadius: 1 }}>{periodLabel}</Typography>
-        </Box>
-      )}
-    </DialogContent>
-    {profile.studentId && (
-      <DialogActions>
-        <Button
-          component='a'
-          id='entry-open-student-button'
-          variant='outlined'
-          color='inherit'
-          href={'/apps/student/view/' + encodeURIComponent(profile.studentId)}
-          target='_blank'
-          rel='noopener noreferrer'
-          endIcon={<ArrowUpRight size={17} />}
+        <Box
+          component='dl'
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'auto minmax(0,1fr)',
+            columnGap: 4,
+            rowGap: 3,
+            m: 0,
+            '& dt': { display: 'flex', alignItems: 'center', gap: 1.5, color: 'text.secondary' },
+            '& dd': { m: 0, overflowWrap: 'anywhere' },
+          }}
         >
-          เปิดประวัตินักเรียนในแท็บใหม่
-        </Button>
-      </DialogActions>
-    )}
-  </>
-);
+          <Box component='dt'>
+            <IdCard size={18} aria-hidden />
+            รหัสนักเรียน
+          </Box>
+          <Box component='dd'>{profile.code || 'ไม่ระบุ'}</Box>
+          <Box component='dt'>
+            <GraduationCap size={18} aria-hidden />
+            ห้องเรียน
+          </Box>
+          <Box component='dd'>{room.label}</Box>
+          <Box component='dt'>
+            <CalendarDays size={18} aria-hidden />
+            วันที่
+          </Box>
+          <Box component='dd'>{formatLongDateThai(profile.date)}</Box>
+        </Box>
+        {isRange && (
+          <Box sx={{ mt: 6, pt: 4, borderTop: 1, borderColor: 'divider' }}>
+            <Typography component='h3' variant='subtitle1'>
+              ช่วงรายงาน
+            </Typography>
+            <Typography sx={{ mt: 2, p: 3, bgcolor: 'action.hover', borderRadius: 1 }}>{periodLabel}</Typography>
+          </Box>
+        )}
+      </DialogContent>
+      {profile.studentId && (
+        <DialogActions>
+          <Button
+            component='a'
+            id='entry-open-student-button'
+            variant='outlined'
+            color='inherit'
+            href={profileHref}
+            target='_blank'
+            rel='noopener noreferrer'
+            endIcon={<ArrowUpRight size={17} />}
+          >
+            เปิดประวัตินักเรียนในแท็บใหม่
+          </Button>
+        </DialogActions>
+      )}
+    </>
+  );
+};
 
 interface EntryListProps {
   entries: Entry[];

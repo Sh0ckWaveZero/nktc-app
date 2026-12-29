@@ -1,13 +1,9 @@
-import StudentProfileLink from '@/components/StudentProfileLink';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
+import StudentIdentity from '@/components/student-identity';
 import type { GridColDef, GridPaginationModel } from '@mui/x-data-grid';
 import { ROW_ACTIONS_COLUMN, RowActionMenuItem, RowActionsMenu } from '@/@core/components/data-grid/row-actions';
 import { PencilLine } from '@/@core/components/icon/lucide';
-import RenderAvatar from '@/@core/components/avatar';
 import { TableEmptyState } from '@/@core/components/check-in/CustomNoRowsOverlay';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
-import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 import { getStudentName } from '@/utils/student';
 import type { BehaviorRecordEntry, IndividualRecordStudent } from '@/views/apps/record-goodness/types';
 
@@ -43,17 +39,12 @@ const StudentCell = ({ row }: { row: IndividualRecordStudent }) => {
   const account = row.user?.account;
 
   return (
-    <StudentProfileLink studentKey={row.id}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, py: 1.5 }}>
-        <RenderAvatar row={{ ...row, account }} />
-        <Box sx={{ minWidth: 0 }}>
-          <Typography data-student-name sx={{ fontSize: TYPE_SCALE.body.size, fontWeight: FONT_WEIGHTS.medium }}>
-            {`${account?.title ?? ''}${account?.firstName ?? ''} ${account?.lastName ?? ''}`.trim()}
-          </Typography>
-          <Typography variant='caption'>@{row.user?.username}</Typography>
-        </Box>
-      </Box>
-    </StudentProfileLink>
+    <StudentIdentity
+      studentKey={row.id}
+      fullName={getStudentName(row)}
+      studentId={row.user?.username}
+      avatar={account}
+    />
   );
 };
 

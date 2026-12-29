@@ -1,4 +1,4 @@
-import StudentProfileLink from '@/components/StudentProfileLink';
+import StudentIdentity from '@/components/student-identity';
 import { Typography } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 
@@ -29,30 +29,8 @@ const formatPercent = (value: number) => (isNaN(value) || isEmpty(value) ? '0.00
 
 export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
   {
-    flex: 0.13,
-    minWidth: 130,
-    field: 'studentId',
-    headerName: 'รหัสนักเรียน',
-    editable: false,
-    sortable: false,
-    hideSortIcons: true,
-    renderCell: ({ row }: CellType) => {
-      const { student } = row;
-      return (
-        <Typography
-          noWrap
-          variant='subtitle2'
-          component='span'
-          sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-        >
-          {student.studentId}
-        </Typography>
-      );
-    },
-  },
-  {
-    flex: 0.15,
-    minWidth: 200,
+    flex: 0.3,
+    minWidth: 240,
     field: 'fullName',
     headerName: 'ชื่อ-นามสกุล',
     editable: false,
@@ -62,17 +40,12 @@ export const CHECK_IN_SUMMARY_COLUMNS: GridColDef[] = [
       const { account } = row;
       const fullName = `${account.title}${account?.firstName} ${account?.lastName}`;
       return (
-        <StudentProfileLink studentKey={row.student.id}>
-          <Typography
-            data-student-name
-            noWrap
-            variant='subtitle2'
-            component='span'
-            sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}
-          >
-            {fullName}
-          </Typography>
-        </StudentProfileLink>
+        <StudentIdentity
+          studentKey={row.student.id}
+          fullName={fullName}
+          studentId={row.student.studentId}
+          avatar={account}
+        />
       );
     },
   },

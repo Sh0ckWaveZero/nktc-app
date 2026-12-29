@@ -1,5 +1,6 @@
 'use client';
 
+import { useStudentProfileHref } from '@/hooks/use-student-profile-href';
 import Divider from '@mui/material/Divider';
 import { RowActionMenuItem, RowActionsMenu } from '@/@core/components/data-grid/row-actions';
 import {
@@ -37,6 +38,7 @@ const StudentRowActions = ({
   onGraduate,
   onDelete,
 }: StudentRowActionsProps) => {
+  const profileHref = useStudentProfileHref(row?.id);
   const isGraduated = row.studentStatus === 'graduated' || row.isGraduation === true;
   const fullName =
     `${row?.user?.account?.title ?? ''}${row?.user?.account?.firstName ?? ''} ${row?.user?.account?.lastName ?? ''}`.trim();
@@ -52,7 +54,7 @@ const StudentRowActions = ({
         id={`view-student-${row?.id}`}
         icon={<EyeOutline fontSize='small' sx={{ mr: 2 }} />}
         label='ดูข้อมูล'
-        href={`/apps/student/view/${row?.id}`}
+        href={profileHref}
       />
       <RowActionMenuItem
         id={`edit-student-${row?.id}`}
