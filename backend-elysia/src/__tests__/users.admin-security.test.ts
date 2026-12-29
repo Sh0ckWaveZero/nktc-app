@@ -5,6 +5,7 @@ process.env.JWT_SECRET = "test-jwt-secret-minimum-32-chars!!";
 // --- Prisma mocks ---
 const mockUserFindUnique = mock();
 const mockUserFindFirst = mock();
+const mockUserFindMany = mock();
 const mockAuthUserFindUnique = mock();
 const mockAuthTwoFactorCount = mock();
 const mockAuthPasskeyCount = mock();
@@ -14,6 +15,8 @@ const mockAuthPasskeyDeleteMany = mock();
 const mockAuthSessionDeleteMany = mock();
 const mockAuthUserUpdate = mock();
 const mockAuditLogCreate = mock();
+const mockAuditLogFindMany = mock();
+const mockAuditLogCount = mock();
 const mockTeacherFindUnique = mock();
 const mockStudentFindUnique = mock();
 
@@ -31,14 +34,15 @@ const mockTransaction = mock(async (cb: (tx: typeof txMock) => Promise<unknown>)
 
 mock.module("@/libs/prisma", () => ({
 	prisma: {
-		user: { findUnique: mockUserFindUnique, findFirst: mockUserFindFirst },
+		user: { findUnique: mockUserFindUnique, findFirst: mockUserFindFirst, findMany: mockUserFindMany },
+		account: { findMany: async () => [{ title: "นาย" }, { title: null }] },
 		teacher: { findUnique: mockTeacherFindUnique },
 		student: { findUnique: mockStudentFindUnique },
 		authUser: { findUnique: mockAuthUserFindUnique },
 		authTwoFactor: { count: mockAuthTwoFactorCount, deleteMany: mockAuthTwoFactorDeleteMany },
 		authPasskey: { count: mockAuthPasskeyCount, deleteMany: mockAuthPasskeyDeleteMany },
 		authSession: { count: mockAuthSessionCount, deleteMany: mockAuthSessionDeleteMany },
-		auditLog: { create: mockAuditLogCreate },
+		auditLog: { create: mockAuditLogCreate, findMany: mockAuditLogFindMany, count: mockAuditLogCount },
 		$transaction: mockTransaction,
 	},
 }));
@@ -53,10 +57,11 @@ const { jwt } = await import("@elysiajs/jwt");
 const { authGuard } = await import("@/middleware/auth");
 const { errorHandler } = await import("@/plugins/error-handler");
 const { users } = await import("@/modules/users");
+const { auditLog } = await import("@/modules/audit-log");
 const { UserService } = await import("@/modules/users/service");
 
 // Real users module mounted with error handler
-const testApp = new Elysia().use(errorHandler).use(users);
+const testApp = new Elysia().use(errorHandler).use(users).use(auditLog);
 
 async function signToken(payload: Record<string, unknown>): Promise<string> {
 	const res = await new Elysia()
@@ -262,6 +267,127 @@ describe("users admin security routes", () => {
 			expect(res.status).toBe(200);
 			const body = (await res.json()) as Record<string, unknown>;
 			expect(body.twoFactorEnabled).toBe(false);
+		});
+	});
+
+	describe("GET /audit-log", () => {
+		const getAll = async (role: string, query = "") => {
+			mockAuthUser(`all-${role}`, "a1", role);
+			const token = await signToken({ sub: `all-${role}`, username: "a1", roles: role });
+			return testApp.handle(
+				new Request(`http://localhost/audit-log?${query}`, { headers: { Authorization: `Bearer ${token}` } }),
+			);
+		};
+
+		it.each(["Teacher", "Student"])("refuses %s", async (role) => {
+			mockAuditLogFindMany.mockClear();
+			expect((await getAll(role)).status).toBe(403);
+			expect(mockAuditLogFindMany).not.toHaveBeenCalled();
+		});
+
+		it("gives an admin everyone's logs with the name of who did each", async () => {
+			const user = { id: "u9", username: "t9", role: "Teacher", account: { title: "นาย", firstName: "ก", lastName: "ข" } };
+			mockUserFindMany.mockResolvedValueOnce([{ id: "u9", username: "t9" }]).mockResolvedValueOnce([user]);
+			// แถวเก่าบางส่วนเก็บผู้ทำเป็น id
+			mockAuditLogFindMany.mockResolvedValueOnce([
+				{ id: "1", createdBy: "t9" },
+				{ id: "2", createdBy: "u9" },
+				{ id: "3", createdBy: "gone" },
+			]);
+			mockAuditLogCount.mockResolvedValueOnce(3);
+
+			const res = await getAll("Admin", `skip=20&take=20&type=login&actor=${encodeURIComponent("นายก ข")}`);
+			expect(res.status).toBe(200);
+			// คำนำหน้าติดกับชื่อเหมือนที่แสดงในตาราง
+			expect(mockUserFindMany.mock.calls.at(-2)?.[0].where.AND[0].OR[1].account.is.OR).toContainEqual({
+				title: "นาย",
+				firstName: { contains: "ก", mode: "insensitive" },
+			});
+			const actor = { username: "t9", name: "นายก ข", role: "Teacher" };
+			expect((await res.json()).data.map((row: { actor: unknown }) => row.actor)).toEqual([actor, actor, null]);
+			expect(mockAuditLogFindMany).toHaveBeenLastCalledWith(
+				expect.objectContaining({
+					skip: 20,
+					take: 20,
+					where: {
+						action: { in: ["Login", "LoginFailed"] },
+						AND: [{ OR: [{ createdBy: { in: ["u9", "t9"] } }, { createdBy: { contains: "นายก ข", mode: "insensitive" } }] }],
+					},
+				}),
+			);
+		});
+
+		it("limits the page size", async () => {
+			expect((await getAll("Admin", "take=5000")).status).toBeGreaterThanOrEqual(400);
+		});
+	});
+
+	describe("GET /users/audit-logs/:username", () => {
+		const getLogs = async (query: string) => {
+			mockAuthUser("u1", "t1", "Teacher");
+			const token = await signToken({ sub: "u1", username: "t1", roles: "Teacher" });
+			return testApp.handle(
+				new Request(`http://localhost/users/audit-logs/t1?${query}`, {
+					headers: { Authorization: `Bearer ${token}` },
+				}),
+			);
+		};
+
+		it("returns one page with the full count, filtered by type and Bangkok day", async () => {
+			mockAuditLogFindMany.mockResolvedValueOnce([{ id: "a1" }]);
+			mockAuditLogCount.mockResolvedValueOnce(41);
+
+			const res = await getLogs("skip=20&take=20&type=login&date=2026-12-29");
+
+			expect(res.status).toBe(200);
+			expect(await res.json()).toEqual({ data: [{ id: "a1" }], total: 41 });
+			const where = {
+				createdBy: { in: ["t1", "u1"] },
+				action: { in: ["Login", "LoginFailed"] },
+				createdAt: {
+					gte: new Date("2026-12-28T17:00:00.000Z"),
+					lte: new Date("2026-12-29T16:59:59.999Z"),
+				},
+			};
+			expect(mockAuditLogFindMany).toHaveBeenLastCalledWith(
+				expect.objectContaining({ where, skip: 20, take: 20 }),
+			);
+			expect(mockAuditLogCount).toHaveBeenLastCalledWith({ where });
+		});
+
+		it.each([
+			["/users/audit-logs/t1", "Teacher"],
+			["/users/audit-logs/t1", "Admin"],
+			["/audit-log/t1", "Student"],
+			["/audit-log/t1", "Admin"],
+		])("forbids %s for another user (%s)", async (path, role) => {
+			mockAuditLogFindMany.mockClear();
+			const id = `other-${path}-${role}`;
+			mockAuthUser(id, "someone-else", role);
+			const token = await signToken({ sub: id, username: "someone-else", roles: role });
+
+			const res = await testApp.handle(
+				new Request(`http://localhost${path}`, { headers: { Authorization: `Bearer ${token}` } }),
+			);
+
+			expect(res.status).toBe(403);
+			expect(mockAuditLogFindMany).not.toHaveBeenCalled();
+		});
+
+		it("returns the owner's logs from /audit-log/:username", async () => {
+			mockAuditLogFindMany.mockResolvedValueOnce([{ id: "a1" }]);
+			mockAuthUser("u-own", "t1", "Teacher");
+			const token = await signToken({ sub: "u-own", username: "t1", roles: "Teacher" });
+
+			const res = await testApp.handle(
+				new Request("http://localhost/audit-log/t1", { headers: { Authorization: `Bearer ${token}` } }),
+			);
+
+			expect(res.status).toBe(200);
+		});
+
+		it("rejects a malformed date", async () => {
+			expect((await getLogs("date=yesterday")).status).toBeGreaterThanOrEqual(400);
 		});
 	});
 

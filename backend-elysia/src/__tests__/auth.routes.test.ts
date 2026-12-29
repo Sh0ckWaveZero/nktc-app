@@ -33,12 +33,14 @@ mock.module("@/modules/auth/service", () => ({
   },
 }));
 
+const mockUserFindFirst = mock();
 mock.module("@/libs/prisma", () => ({
   prisma: {
     userPreference: { findUnique: findPreference, upsert: savePreference },
     user: {
       update: mockUserUpdate,
       findUnique: mock(() => Promise.resolve(null)),
+      findFirst: mockUserFindFirst,
     },
     auditLog: { create: mockAuditLogCreate },
   },
@@ -286,6 +288,34 @@ describe("auth routes: login", () => {
 
 describe("auth routes: Better Auth compatibility", () => {
   beforeEach(() => {
+    mockPrepareBetterAuthLogin.mockReset();
+  });
+
+  it.each(["login", "prepare-better-auth"])("records a wrong password on /%s, but not an unknown username", async (path) => {
+    const { UnauthorizedError } = await import("@/libs/errors");
+    const attempt = () =>
+      app.handle(
+        new Request(`http://localhost/auth/${path}`, {
+          method: "POST",
+          headers: { ...JSON_HEADERS, "x-forwarded-for": `failed-${path}` },
+          body: VALID_LOGIN_BODY,
+        })
+      );
+    mockLogin.mockRejectedValueOnce(new UnauthorizedError("Invalid credentials"));
+    mockPrepareBetterAuthLogin.mockRejectedValueOnce(new UnauthorizedError("Invalid credentials"));
+    mockAuditLogCreate.mockReset();
+    mockUserFindFirst.mockResolvedValueOnce({ id: "u1", username: "admin" });
+    expect((await attempt()).status).toBe(401);
+    expect(mockAuditLogCreate.mock.calls[0][0].data).toMatchObject({ action: "LoginFailed", createdBy: "admin" });
+
+    mockLogin.mockReset();
+    mockPrepareBetterAuthLogin.mockReset();
+    mockLogin.mockRejectedValueOnce(new UnauthorizedError("Invalid credentials"));
+    mockPrepareBetterAuthLogin.mockRejectedValueOnce(new UnauthorizedError("Invalid credentials"));
+    mockUserFindFirst.mockResolvedValueOnce(null);
+    expect((await attempt()).status).toBe(401);
+    expect(mockAuditLogCreate).toHaveBeenCalledTimes(1);
+    mockLogin.mockReset();
     mockPrepareBetterAuthLogin.mockReset();
   });
 

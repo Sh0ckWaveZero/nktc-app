@@ -11,6 +11,7 @@ import { initializeDatabase } from "./libs/prisma";
 import { auth as betterAuthServer } from "./libs/better-auth";
 
 // Modules
+import { activityLog } from "./middleware/activity-log";
 import { auth } from "./modules/auth";
 import { users } from "./modules/users";
 import { accounts } from "./modules/accounts";
@@ -120,6 +121,7 @@ const app = new Elysia()
   .group("/api", (app) =>
     app
       .get("/health", () => ({ status: "ok" }))
+      .use(activityLog)
       .use(auth)
       .use(systemSettings)
       .use(users)

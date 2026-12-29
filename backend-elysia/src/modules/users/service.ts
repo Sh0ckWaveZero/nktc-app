@@ -134,19 +134,6 @@ export abstract class UserService {
 		});
 	}
 
-	static async getAuditLogsByUsername(
-		username: string,
-		skip: number = 0,
-		take: number = 20,
-	) {
-		return prisma.auditLog.findMany({
-			where: { createdBy: username },
-			skip,
-			take,
-			orderBy: { createdAt: "desc" },
-		});
-	}
-
 	/**
 	 * ดึงสถานะความปลอดภัยของ user (MFA, passkey, session)
 	 * @param identifier id หรือ username ของ user

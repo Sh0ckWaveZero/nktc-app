@@ -4,6 +4,8 @@ const mockTeacherFindMany = mock();
 const mockTeacherCount = mock();
 const mockAuditLogFindMany = mock();
 const mockAuditLogDeleteMany = mock();
+const mockAuditLogCount = mock();
+const mockAuditLogFindFirst = mock();
 const mockAuditLogCreate = mock();
 
 mock.module("@/libs/prisma", () => ({
@@ -15,6 +17,8 @@ mock.module("@/libs/prisma", () => ({
     auditLog: {
       findMany: mockAuditLogFindMany,
       deleteMany: mockAuditLogDeleteMany,
+      count: mockAuditLogCount,
+      findFirst: mockAuditLogFindFirst,
       create: mockAuditLogCreate,
     },
   },
@@ -210,7 +214,7 @@ describe("TeacherService.resetAllLoginDays", () => {
     mockAuditLogCreate.mockReset();
   });
 
-  it("deletes login audit logs for all teacher usernames and records the reset action", async () => {
+  it("restarts the count from the last reset without deleting login history", async () => {
     mockTeacherFindMany.mockResolvedValueOnce([
       {
         id: "teacher-1",
@@ -231,7 +235,8 @@ describe("TeacherService.resetAllLoginDays", () => {
         },
       },
     ]);
-    mockAuditLogDeleteMany.mockResolvedValueOnce({ count: 4 });
+    mockAuditLogCount.mockResolvedValueOnce(4);
+    mockAuditLogFindFirst.mockResolvedValueOnce({ createdAt: new Date("2026-12-01T00:00:00Z") });
     mockAuditLogCreate.mockResolvedValueOnce({ id: "audit-1" });
 
     const result = await TeacherService.resetAllLoginDays({
@@ -248,7 +253,8 @@ describe("TeacherService.resetAllLoginDays", () => {
         },
       },
     });
-    expect(mockAuditLogDeleteMany).toHaveBeenCalledWith({
+    expect(mockAuditLogDeleteMany).not.toHaveBeenCalled();
+    expect(mockAuditLogCount).toHaveBeenCalledWith({
       where: {
         createdBy: {
           in: ["alice", "bob"],
@@ -257,6 +263,7 @@ describe("TeacherService.resetAllLoginDays", () => {
           equals: "Login",
           mode: "insensitive",
         },
+        createdAt: { gt: new Date("2026-12-01T00:00:00Z") },
       },
     });
     expect(mockAuditLogCreate).toHaveBeenCalledWith({

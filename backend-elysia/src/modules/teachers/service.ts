@@ -20,6 +20,24 @@ type LoginCountByUserSummary = {
   count: number;
 };
 
+const LOGIN_RESET_ACTION = "RESET_ALL_TEACHER_LOGIN_DAYS";
+
+/** การรีเซ็ตเริ่มนับใหม่จากเวลานี้ ประวัติการเข้าสู่ระบบก่อนหน้ายังอยู่ครบ */
+const findLastLoginReset = async (): Promise<Date | undefined> =>
+  (
+    await prisma.auditLog.findFirst({
+      where: { action: LOGIN_RESET_ACTION },
+      orderBy: { createdAt: "desc" },
+      select: { createdAt: true },
+    })
+  )?.createdAt;
+
+const loginsSinceReset = (usernames: string[], lastReset?: Date) => ({
+  createdBy: { in: usernames },
+  action: { equals: "Login", mode: "insensitive" as const },
+  ...(lastReset && { createdAt: { gt: lastReset } }),
+});
+
 const buildLoginCountByUsername = (
   auditLogs: Array<{ createdAt: Date; createdBy: string | null }>,
 ) => {
@@ -116,15 +134,7 @@ export abstract class TeacherService {
       usernames.length > 0
         ? buildLoginCountByUsername(
             await prisma.auditLog.findMany({
-              where: {
-                createdBy: {
-                  in: usernames,
-                },
-                action: {
-                  equals: "Login",
-                  mode: "insensitive",
-                },
-              },
+              where: loginsSinceReset(usernames, await findLastLoginReset()),
               select: {
                 createdAt: true,
                 createdBy: true,
@@ -186,24 +196,16 @@ export abstract class TeacherService {
       .map((teacher) => teacher.user?.username)
       .filter((username): username is string => Boolean(username));
 
-    const { count } =
+    const count =
       usernames.length > 0
-        ? await prisma.auditLog.deleteMany({
-            where: {
-              createdBy: {
-                in: usernames,
-              },
-              action: {
-                equals: "Login",
-                mode: "insensitive",
-              },
-            },
+        ? await prisma.auditLog.count({
+            where: loginsSinceReset(usernames, await findLastLoginReset()),
           })
-        : { count: 0 };
+        : 0;
 
     await prisma.auditLog.create({
       data: {
-        action: "RESET_ALL_TEACHER_LOGIN_DAYS",
+        action: LOGIN_RESET_ACTION,
         model: "Teacher",
         detail: `Reset login day history for ${usernames.length} teachers`,
         oldValue: String(count),
@@ -214,7 +216,7 @@ export abstract class TeacherService {
 
     log.info("[TeacherService] reset all login days", {
       teacherCount: usernames.length,
-      deleted: count,
+      loginCount: count,
       resetBy: resetBy.username,
     });
 

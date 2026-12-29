@@ -69,7 +69,7 @@ export const teachers = new Elysia({ prefix: "/teachers" })
           },
           {
             detail: {
-              summary: "Reset login day history for all teachers",
+              summary: "Restart login day counts for all teachers (login history is kept)",
             },
           },
         )

@@ -1,9 +1,22 @@
 import { Elysia } from "elysia";
 import { jwt } from "@elysiajs/jwt";
 import { prisma } from "@/libs/prisma";
-import { UnauthorizedError } from "@/libs/errors";
+import { ForbiddenError, UnauthorizedError } from "@/libs/errors";
 
 export type JwtPayload = { id: string; sub: string; username: string; roles: string };
+
+/** ให้ผ่านเฉพาะเจ้าของข้อมูล ผู้ดูแลระบบก็ดูของคนอื่นไม่ได้ */
+export const requireSelf = (user: JwtPayload | null, username: string): JwtPayload => {
+  if (!user) throw new UnauthorizedError();
+  if (user.username !== username) throw new ForbiddenError();
+  return user;
+};
+
+export const requireAdmin = (user: JwtPayload | null): JwtPayload => {
+  if (!user) throw new UnauthorizedError();
+  if (user.roles !== "Admin") throw new ForbiddenError();
+  return user;
+};
 
 type CacheEntry = { user: JwtPayload; expiresAt: number };
 const userCache = new Map<string, CacheEntry>();

@@ -83,6 +83,42 @@ const writeLoginAudit = async (
   }
 };
 
+/** บันทึกเฉพาะชื่อผู้ใช้ที่มีจริง เพราะบางคนพิมพ์รหัสผ่านลงในช่องชื่อผู้ใช้ */
+const writeFailedLoginAudit = async (
+  username: string,
+  headers: Record<string, string | undefined>
+): Promise<void> => {
+  try {
+    const user = await prisma.user.findFirst({ where: { username }, select: { id: true, username: true } });
+    if (!user) return;
+    await prisma.auditLog.create({
+      data: {
+        action: "LoginFailed",
+        model: "User",
+        recordId: user.id,
+        ipAddr: extractIp(headers),
+        browser: headers["user-agent"] ?? null,
+        createdBy: user.username,
+      },
+    });
+  } catch (error) {
+    log.warn("[auth] failed to write failed-login audit log", { error });
+  }
+};
+
+const recordFailedLogin = async <T>(
+  attempt: Promise<T>,
+  username: string,
+  headers: Record<string, string | undefined>
+): Promise<T> => {
+  try {
+    return await attempt;
+  } catch (error) {
+    if (error instanceof UnauthorizedError) await writeFailedLoginAudit(username, headers);
+    throw error;
+  }
+};
+
 export const auth = new Elysia({ prefix: "/auth" })
   .use(
     jwt({
@@ -106,7 +142,11 @@ export const auth = new Elysia({ prefix: "/auth" })
             extractIp(headers),
             "Too many login attempts"
           );
-          const user = await AuthService.prepareBetterAuthLogin(body);
+          const user = await recordFailedLogin(
+            AuthService.prepareBetterAuthLogin(body),
+            body.username,
+            headers
+          );
           return { success: true, data: user };
         },
         {
@@ -202,7 +242,7 @@ export const auth = new Elysia({ prefix: "/auth" })
 
           loginRateLimiter.checkOrThrow(clientIp, "Too many login attempts");
 
-          const result = await AuthService.login(body);
+          const result = await recordFailedLogin(AuthService.login(body), body.username, headers);
           if (await AuthService.isMfaEnabled(result.userId)) {
             throw new UnauthorizedError("MFA_REQUIRED");
           }

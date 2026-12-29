@@ -13,6 +13,11 @@ export const UserModel = {
 	auditLogsQuery: t.Object({
 		skip: t.Optional(t.String()),
 		take: t.Optional(t.String()),
+		/** ชื่อหรือรหัสที่อยู่ในรายละเอียด */
+		q: t.Optional(t.String({ maxLength: 100 })),
+		type: t.Optional(t.Union([t.Literal("login"), t.Literal("other")])),
+		/** วันตามเวลาไทย รูปแบบ YYYY-MM-DD */
+		date: t.Optional(t.String({ pattern: "^\\d{4}-\\d{2}-\\d{2}$" })),
 	}),
 } as const;
 

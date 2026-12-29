@@ -1,7 +1,8 @@
 import { Elysia } from "elysia";
 import { UserService } from "./service";
+import { AuditLogService } from "@/modules/audit-log/service";
 import { UserModel } from "./model";
-import { authGuard, type JwtPayload } from "@/middleware/auth";
+import { authGuard, requireSelf, type JwtPayload } from "@/middleware/auth";
 import { UnauthorizedError, ForbiddenError } from "@/libs/errors";
 
 function requireAdmin(user: unknown): JwtPayload {
@@ -100,15 +101,20 @@ export const users = new Elysia({ prefix: "/users" })
 			)
 			.get(
 				"/audit-logs/:username",
-				async ({ params: { username }, query }) => {
+				async ({ params: { username }, query, user }) => {
+					const owner = requireSelf(user, username);
 					const skip = Number(query.skip ?? 0);
 					const take = Number(query.take ?? 20);
-					return UserService.getAuditLogsByUsername(username, skip, take);
+					return AuditLogService.getByOwner(owner, skip, take, {
+						type: query.type,
+						date: query.date,
+						q: query.q,
+					});
 				},
 				{
 					query: UserModel.auditLogsQuery,
 					detail: {
-						summary: "Get audit logs for a user",
+						summary: "Get the current user's own audit logs",
 					},
 				},
 			),

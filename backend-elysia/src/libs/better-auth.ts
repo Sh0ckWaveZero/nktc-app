@@ -4,6 +4,7 @@ import { betterAuth } from "better-auth";
 import { twoFactor, username } from "better-auth/plugins";
 
 import { prisma } from "@/libs/prisma";
+import { securityAuditDatabaseHooks, securityAuditHooks } from "@/libs/security-audit";
 
 const BETTER_AUTH_BASE_PATH = "/api/auth/better-auth";
 
@@ -103,6 +104,8 @@ export const auth = betterAuth({
 			ipAddressHeaders: ["x-forwarded-for", "x-real-ip"],
 		},
 	},
+	hooks: securityAuditHooks,
+	databaseHooks: securityAuditDatabaseHooks,
 	plugins: [
 		username({
 			minUsernameLength: 1,
