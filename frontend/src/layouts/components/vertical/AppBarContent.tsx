@@ -45,10 +45,10 @@ const AppBarContent = (props: Props) => {
             id='menu-toggle-button'
             color='inherit'
             aria-label='เปิดเมนู'
-            sx={{ ml: -2, mr: 1 }}
+            sx={{ width: { xs: 44, sm: 36 }, height: { xs: 44, sm: 36 }, ml: { xs: -2, sm: -1.5 }, mr: 0.5 }}
             onClick={toggleNavVisibility}
           >
-            <MenuIcon />
+            <MenuIcon sx={{ fontSize: 18 }} />
           </IconButton>
         ) : (
           <IconButton
@@ -56,15 +56,15 @@ const AppBarContent = (props: Props) => {
             color='inherit'
             aria-label={settings.navCollapsed ? 'ขยายเมนู' : 'ย่อเมนู'}
             aria-pressed={settings.navCollapsed}
-            sx={{ ml: -2, mr: 1 }}
+            sx={{ width: { xs: 44, sm: 36 }, height: { xs: 44, sm: 36 }, ml: { xs: -2, sm: -1.5 }, mr: 0.5 }}
             onClick={() => saveSettings({ ...settings, navCollapsed: !settings.navCollapsed })}
           >
-            <PanelLeft />
+            <PanelLeft sx={{ fontSize: 18 }} />
           </IconButton>
         )}
         {pageTitle !== undefined && (
           <>
-            <Divider orientation='vertical' flexItem sx={{ height: 16, alignSelf: 'center', ml: 1, mr: 3 }} />
+            <Divider orientation='vertical' flexItem sx={{ height: 16, alignSelf: 'center', ml: 1, mr: 2.5 }} />
             <Typography
               variant='body2'
               noWrap
