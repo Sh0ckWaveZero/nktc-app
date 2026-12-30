@@ -17,7 +17,7 @@ concurrency:
 jobs:
   backend:
     name: Backend (Typecheck, Test, Build)
-    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["self-hosted", "Linux", "X64"]') }}
+    runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 15
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci?schema=public
@@ -68,7 +68,7 @@ jobs:
 
   frontend:
     name: Frontend (Lint, Test, Build)
-    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["self-hosted", "Linux", "X64"]') }}
+    runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 20
     env:
       NEXT_PUBLIC_APP_URL: http://localhost:3000

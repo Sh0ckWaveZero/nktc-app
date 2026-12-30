@@ -17,11 +17,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Match secret-scan.yml: run push/schedule/manual scans on self-hosted Linux X64,
-  # and isolate pull_request runs on ubuntu-latest to protect the production runner.
+  # Run all security scan jobs on the self-hosted Linux X64 runner.
   dependency-audit:
     name: Dependency Audit (Bun)
-    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["self-hosted", "Linux", "X64"]') }}
+    runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 10
     steps:
       - name: Checkout repository
@@ -40,7 +39,7 @@ jobs:
 
   semgrep:
     name: Semgrep SAST
-    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["self-hosted", "Linux", "X64"]') }}
+    runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 15
     steps:
       - name: Checkout repository
@@ -66,7 +65,7 @@ jobs:
 
   trivy:
     name: Trivy Filesystem Scan
-    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["self-hosted", "Linux", "X64"]') }}
+    runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 15
     steps:
       - name: Checkout repository
@@ -89,7 +88,7 @@ jobs:
 
   osv-scanner:
     name: OSV-Scanner
-    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["self-hosted", "Linux", "X64"]') }}
+    runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 15
     steps:
       - name: Checkout repository

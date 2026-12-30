@@ -8,9 +8,9 @@
 
 ```mermaid
 flowchart LR
-    PR["Pull Request"] --> CI["CI (ubuntu-latest)"]
-    PR --> SEC["Security Scan (ubuntu-latest)"]
-    PR --> GITLEAKS["Secret Scan (ubuntu-latest)"]
+    PR["Pull Request"] --> CI["CI (self-hosted)"]
+    PR --> SEC["Security Scan (self-hosted)"]
+    PR --> GITLEAKS["Secret Scan (self-hosted)"]
     CI --> MERGE["Merge to main"]
     SEC --> MERGE
     GITLEAKS --> MERGE
@@ -24,17 +24,17 @@ flowchart LR
 
 | Workflow | ไฟล์ | Trigger | Runner Policy | Timeout |
 |---|---|---|---|---|
-| **CI** | [ci.yml](file:///C:/Works/nktc-app/.github/workflows/ci.yml) | `pull_request`, `push main`, `workflow_dispatch` | PR -> `ubuntu-latest`, อื่นๆ -> `self-hosted` | 15-20 นาที |
-| **Security Scan** | [security-scan.yml](file:///C:/Works/nktc-app/.github/workflows/security-scan.yml) | `pull_request`, `push main`, รายสัปดาห์, `workflow_dispatch` | PR -> `ubuntu-latest`, อื่นๆ -> `self-hosted` | 10-15 นาที |
-| **Secret Scan** | [secret-scan.yml](file:///C:/Works/nktc-app/.github/workflows/secret-scan.yml) | `pull_request`, `push` | PR -> `ubuntu-latest`, อื่นๆ -> `self-hosted` | 10 นาที |
-| **Deploy** | [deploy.yml](file:///C:/Works/nktc-app/.github/workflows/deploy.yml) | `push main`, `workflow_dispatch` | `self-hosted` (`production` environment) | 30 นาที |
+| **CI** | [ci.yml](file:///C:/Works/nktc-app/.github/workflows/ci.yml) | `pull_request`, `push main`, `workflow_dispatch` | `self-hosted, Linux, X64` | 15-20 นาที |
+| **Security Scan** | [security-scan.yml](file:///C:/Works/nktc-app/.github/workflows/security-scan.yml) | `pull_request`, `push main`, รายสัปดาห์, `workflow_dispatch` | `self-hosted, Linux, X64` | 10-15 นาที |
+| **Secret Scan** | [secret-scan.yml](file:///C:/Works/nktc-app/.github/workflows/secret-scan.yml) | `pull_request`, `push` | `self-hosted, Linux, X64` | 10 นาที |
+| **Deploy** | [deploy.yml](file:///C:/Works/nktc-app/.github/workflows/deploy.yml) | `push main`, `workflow_dispatch` | `self-hosted, Linux, X64` (`production` environment) | 30 นาที |
 
 ---
 
 ## มาตรฐานความปลอดภัยที่ใช้ทุก Workflow
 
 1. **Least Privilege**: ตั้ง `permissions: contents: read` และ `persist-credentials: false` ทุก checkout
-2. **Fork PR Isolation**: งานจาก `pull_request` รันบน `ubuntu-latest` เพื่อไม่ให้โค้ดจาก PR เข้าถึง self-hosted runner ที่ถือ production secrets
+2. **Self-Hosted Runner Policy**: ทุก workflow รันบน `[self-hosted, Linux, X64]` ตามที่กำหนด (สำหรับ repo สาธารณะ แนะนำเปิด Settings > Actions > "Require approval for all external contributors" เพื่อป้องกัน fork PR รันโค้ดโดยไม่ได้รับอนุญาตบนเครื่อง self-hosted)
 3. **SHA Pinning**: GitHub Actions ทั้งหมด (`actions/checkout`, `oven-sh/setup-bun`) pin เป็น commit SHA เพื่อลดความเสี่ยง supply-chain
 4. **Concurrency & Timeout**: ใช้ `concurrency` กับ `cancel-in-progress: true` (ยกเว้น `deploy.yml` ที่ตั้ง `false` เพื่อกัน deploy ชนกัน) และตั้ง `timeout-minutes` ทุกงาน
 5. **Read-Only Container Mount**: Semgrep, Trivy, และ OSV-Scanner mount โค้ดแบบ `:ro`
