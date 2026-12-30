@@ -165,6 +165,7 @@ const orOwn = (permission: Permission, isOwn: Check): Check => async (target) =>
 
 /** สิทธิ์ของทุก route ใต้ /api route ที่ไม่อยู่ในนี้จะถูกปฏิเสธ มีเทสต์ตรวจว่าครบ */
 export const ACCESS_POLICY: Record<string, Rule> = {
+	"GET /auth/passkey-config": "public",
 	"POST /auth/prepare-better-auth": "public",
 	"POST /auth/token-exchange": "public",
 	"POST /auth/register": "public",

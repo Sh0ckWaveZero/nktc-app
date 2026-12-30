@@ -159,6 +159,7 @@ interface CredentialsFormProps {
   showPassword: boolean;
   isLoading: boolean;
   isPasskeySupported: boolean;
+  passkeyMismatchRpId?: string;
   onSubmit: FormEventHandler<HTMLFormElement>;
   onTogglePassword: () => void;
   onMouseDownPassword: (event: MouseEvent<HTMLButtonElement>) => void;
@@ -173,6 +174,7 @@ const CredentialsForm = ({
   showPassword,
   isLoading,
   isPasskeySupported,
+  passkeyMismatchRpId,
   onSubmit,
   onTogglePassword,
   onMouseDownPassword,
@@ -212,13 +214,18 @@ const CredentialsForm = ({
           size='large'
           type='button'
           variant='outlined'
-          disabled={isLoading}
+          disabled={isLoading || Boolean(passkeyMismatchRpId)}
           onClick={onPasskeyLogin}
           startIcon={<Fingerprint aria-hidden='true' />}
           sx={{ minHeight: 44, textTransform: 'none' }}
         >
           เข้าสู่ระบบด้วย Passkey
         </Button>
+        {passkeyMismatchRpId ? (
+          <Typography variant='caption' color='warning.main' sx={{ mt: 1, textAlign: 'center' }}>
+            Passkey รองรับเฉพาะโดเมน {passkeyMismatchRpId}
+          </Typography>
+        ) : null}
       </>
     ) : null}
     <Typography

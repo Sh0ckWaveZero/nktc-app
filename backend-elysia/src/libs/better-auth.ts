@@ -44,7 +44,8 @@ const trustedOrigins = Array.from(
 	),
 );
 
-const rpID = process.env.BETTER_AUTH_RP_ID?.trim() || new URL(appOrigin).hostname;
+export const passkeyRpId = process.env.BETTER_AUTH_RP_ID?.trim() || new URL(appOrigin).hostname;
+const rpID = passkeyRpId;
 const betterAuthSecret = process.env.BETTER_AUTH_SECRET || process.env.JWT_SECRET;
 
 if (!betterAuthSecret) {

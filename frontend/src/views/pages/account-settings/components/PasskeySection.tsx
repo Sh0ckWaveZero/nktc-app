@@ -6,6 +6,7 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
+import { usePasskeyRpCheck } from '@/hooks/usePasskeyRpCheck';
 import SettingsTextField from './settings-text-field';
 import type { AuthenticationMethodsState } from '../hooks/useAuthenticationMethods';
 import PasskeyList from './PasskeyList';
@@ -15,6 +16,7 @@ const getPasskeySupport = (): boolean => window.isSecureContext && 'PublicKeyCre
 
 const PasskeySection = ({ methods }: { methods: AuthenticationMethodsState }) => {
   const isPasskeySupported = useSyncExternalStore(emptySubscribe, getPasskeySupport, () => false);
+  const { rpId, isRpMismatch } = usePasskeyRpCheck(isPasskeySupported);
   const {
     isBusy,
     passkeyName,
@@ -44,6 +46,10 @@ const PasskeySection = ({ methods }: { methods: AuthenticationMethodsState }) =>
       {!isPasskeySupported ? (
         <Alert severity='warning' sx={{ mt: 3 }}>
           อุปกรณ์หรือหน้าเว็บนี้ไม่รองรับ Passkey กรุณาใช้ HTTPS หรือ localhost
+        </Alert>
+      ) : isRpMismatch ? (
+        <Alert severity='warning' sx={{ mt: 3 }}>
+          Passkey ตั้งค่าไว้สำหรับโดเมน {rpId} จึงไม่สามารถลงทะเบียนหรือใช้งานผ่านโดเมนนี้ได้
         </Alert>
       ) : (
         <>

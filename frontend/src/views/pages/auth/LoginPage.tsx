@@ -27,6 +27,7 @@ import { useSearchParams } from 'next/navigation';
 import CollegeLogo from '@/@core/components/college-logo';
 import httpClient from '@/@core/utils/http';
 import { useSettings } from '@/@core/hooks/useSettings';
+import { usePasskeyRpCheck } from '@/hooks/usePasskeyRpCheck';
 import ModeToggler from '@/@core/layouts/components/shared-components/ModeToggler';
 import { authConfig } from '@/configs/auth';
 import OtpInput from '@/@core/components/otp-input/otp-input';
@@ -256,6 +257,7 @@ const LoginPage = () => {
   const theme = useTheme();
   const { settings, saveSettings } = useSettings();
   const isPasskeySupported = useSyncExternalStore(emptySubscribe, getPasskeySupport, () => false);
+  const { rpId, isRpMismatch } = usePasskeyRpCheck(isPasskeySupported);
 
   // autoFocus only on desktop — avoids keyboard pop-up on mobile
   const isDesktop = useMediaQuery(theme.breakpoints.up('sm'));
@@ -473,6 +475,7 @@ const LoginPage = () => {
                   showPassword={showPassword}
                   isLoading={isAuthenticating}
                   isPasskeySupported={isPasskeySupported}
+                  passkeyMismatchRpId={isRpMismatch ? rpId : undefined}
                   onSubmit={handleSubmit(onSubmit)}
                   onTogglePassword={handleTogglePassword}
                   onMouseDownPassword={handleMouseDownPassword}

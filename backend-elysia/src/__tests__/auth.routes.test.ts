@@ -620,4 +620,24 @@ describe("auth routes: /me, /logout, /update/password", () => {
     );
     expect(res.status).toBe(200);
   });
+
+  it("GET /auth/passkey-config returns rpId publicly", async () => {
+    const res = await app.handle(new Request("http://localhost/auth/passkey-config"));
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { rpId?: string };
+    expect(typeof body.rpId).toBe("string");
+    expect(body.rpId!.length).toBeGreaterThan(0);
+  });
+
+  it("extractIp prefers cf-connecting-ip over x-forwarded-for", async () => {
+    const { extractIp } = await import("@/middleware/rate-limiter");
+    expect(
+      extractIp({
+        "cf-connecting-ip": "203.0.113.20",
+        "x-forwarded-for": "198.51.100.5, 10.0.0.1",
+      })
+    ).toBe("203.0.113.20");
+    expect(extractIp({ "x-forwarded-for": "198.51.100.5, 10.0.0.1" })).toBe("198.51.100.5");
+    expect(extractIp({})).toBe("unknown");
+  });
 });

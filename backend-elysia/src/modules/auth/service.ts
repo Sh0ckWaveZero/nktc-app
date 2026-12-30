@@ -112,7 +112,7 @@ export abstract class AuthService {
 			},
 		});
 
-		const { password: _, ...userWithoutPassword } = user;
+		const { password: _, refreshToken: __, ...userWithoutPassword } = user;
 		return userWithoutPassword;
 	}
 
@@ -261,7 +261,7 @@ export abstract class AuthService {
 			teacherOnClassroom = toc.map((item) => item.classroomId);
 		}
 
-		const { password: _, ...rest } = { ...userData, teacherOnClassroom };
+		const { password: _, refreshToken: __, ...rest } = { ...userData, teacherOnClassroom };
 		return rest;
 	}
 

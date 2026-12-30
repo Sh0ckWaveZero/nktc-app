@@ -47,6 +47,16 @@ const buildForwardHeaders = (request: NextRequest, path: string, token?: string)
     headers.set('authorization', `Bearer ${token}`);
   }
 
+  const clientIp =
+    request.headers.get('cf-connecting-ip')?.trim() ||
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip')?.trim();
+  if (clientIp && !headers.has('x-forwarded-for')) {
+    headers.set('x-forwarded-for', clientIp);
+  }
+  if (clientIp && !headers.has('x-real-ip')) {
+    headers.set('x-real-ip', clientIp);
+  }
   if (!headers.has('x-forwarded-host')) {
     headers.set('x-forwarded-host', request.headers.get('host') || '');
   }

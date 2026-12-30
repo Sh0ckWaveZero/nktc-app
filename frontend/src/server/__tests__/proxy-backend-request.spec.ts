@@ -110,4 +110,17 @@ describe('proxyBackendRequest session cookies', () => {
     expect(sentHeaders().get('x-forwarded-host')).toBe('app1.midseelee.com');
     expect(sentHeaders().get('x-forwarded-proto')).toBe('https');
   });
+
+  it('should normalize client IP headers from cf-connecting-ip when forwarded IP is missing', async () => {
+    backend.mockResolvedValue(Response.json([]));
+
+    await send('students', {
+      headers: {
+        'cf-connecting-ip': '203.0.113.10',
+      },
+    });
+
+    expect(sentHeaders().get('x-forwarded-for')).toBe('203.0.113.10');
+    expect(sentHeaders().get('x-real-ip')).toBe('203.0.113.10');
+  });
 });

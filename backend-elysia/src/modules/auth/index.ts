@@ -12,7 +12,7 @@ import {
   extractIp,
 } from "@/middleware/rate-limiter";
 import { createLogger } from "@/infrastructure/logging";
-import { auth as betterAuthServer } from "@/libs/better-auth";
+import { auth as betterAuthServer, passkeyRpId } from "@/libs/better-auth";
 
 const jwtSecret = process.env.JWT_SECRET;
 if (!jwtSecret) throw new Error("JWT_SECRET environment variable is required");
@@ -135,6 +135,15 @@ export const auth = new Elysia({ prefix: "/auth" })
   )
   .guard({ detail: { tags: ["Auth"] } }, (app) =>
     app
+      .get(
+        "/passkey-config",
+        () => ({ rpId: passkeyRpId }),
+        {
+          detail: {
+            summary: "Get public Passkey relying party ID",
+          },
+        }
+      )
       .post(
         "/prepare-better-auth",
         async ({ body, headers }) => {
