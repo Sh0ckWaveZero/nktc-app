@@ -29,7 +29,7 @@
     "@prisma/client-runtime-utils": "^7.10.1",
     "bcryptjs": "^3.0.3",
     "better-auth": "^1.7.32",
-    "dotenv": "^16.6.1",
+    "dotenv": "^18.0.10",
     "elysia": "^1.4.34",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
@@ -39,7 +39,7 @@
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "bun-types": "latest",
     "prisma": "^7.10.1",
