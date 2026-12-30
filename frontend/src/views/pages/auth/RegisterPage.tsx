@@ -80,16 +80,53 @@ const RegisterPage = () => {
           <Typography variant='h5' component='h1' sx={{ mb: 3 }}>
             สมัครสมาชิก
           </Typography>
-          <form noValidate autoComplete='off' onSubmit={(e) => e.preventDefault()}>
-            <AppTextField autoFocus id='username' label='ชื่อผู้ใช้' sx={{ marginBottom: 4 }} />
-            <AppTextField id='auth-register-email' type='email' label='อีเมล' sx={{ marginBottom: 4 }} />
+          <form noValidate onSubmit={(e) => e.preventDefault()}>
             <AppTextField
+              autoFocus
+              required
+              id='username'
+              name='username'
+              label='ชื่อผู้ใช้'
+              autoComplete='username'
+              slotProps={{
+                htmlInput: {
+                  autoCapitalize: 'none',
+                  autoCorrect: 'off',
+                  enterKeyHint: 'next',
+                  spellCheck: false,
+                },
+              }}
+              sx={{ marginBottom: 4 }}
+            />
+            <AppTextField
+              required
+              id='auth-register-email'
+              name='email'
+              type='email'
+              label='อีเมล'
+              autoComplete='email'
+              slotProps={{
+                htmlInput: {
+                  enterKeyHint: 'next',
+                  spellCheck: false,
+                },
+              }}
+              sx={{ marginBottom: 4 }}
+            />
+            <AppTextField
+              required
               id='auth-register-password'
+              name='password'
               label='รหัสผ่าน'
+              autoComplete='new-password'
               value={values.password}
               onChange={handleChange('password')}
               type={values.showPassword ? 'text' : 'password'}
               slotProps={{
+                htmlInput: {
+                  enterKeyHint: 'done',
+                  spellCheck: false,
+                },
                 input: {
                   endAdornment: (
                     <InputAdornment position='end'>

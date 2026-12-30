@@ -1,4 +1,4 @@
-import type { Metadata } from 'next/types';
+import type { Metadata, Viewport } from 'next/types';
 import { Kanit } from 'next/font/google';
 import localFont from 'next/font/local';
 
@@ -45,6 +45,10 @@ const parseAppUrl = (value: string | undefined): URL => {
 };
 
 const APP_URL = parseAppUrl(process.env.NEXT_PUBLIC_APP_URL);
+
+export const viewport: Viewport = {
+  colorScheme: 'light dark',
+};
 
 export const metadata: Metadata = {
   title: {

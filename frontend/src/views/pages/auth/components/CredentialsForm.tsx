@@ -29,6 +29,7 @@ const UsernameField = ({ control, errors, shouldAutoFocus }: UsernameFieldProps)
         id='login-username'
         name='username'
         autoFocus={shouldAutoFocus}
+        required
         label='ชื่อผู้ใช้งาน'
         autoComplete='username webauthn'
         spellCheck={false}
@@ -39,6 +40,10 @@ const UsernameField = ({ control, errors, shouldAutoFocus }: UsernameFieldProps)
         helperText={errors.username?.message}
         slotProps={{
           htmlInput: {
+            autoCapitalize: 'none',
+            autoCorrect: 'off',
+            enterKeyHint: 'next',
+            spellCheck: false,
             'aria-describedby': errors.username ? 'login-username-error' : undefined,
             'aria-invalid': errors.username ? true : undefined,
           },
@@ -76,6 +81,7 @@ const PasswordField = ({
         inputRef={ref}
         id='login-password'
         name='password'
+        required
         label='รหัสผ่าน'
         type={showPassword ? 'text' : 'password'}
         autoComplete='current-password'
@@ -86,7 +92,6 @@ const PasswordField = ({
         }}
         slotProps={{
           input: {
-            spellCheck: false,
             endAdornment: (
               <InputAdornment position='end'>
                 <IconButton
@@ -104,6 +109,8 @@ const PasswordField = ({
             ),
           },
           htmlInput: {
+            enterKeyHint: 'done',
+            spellCheck: false,
             'aria-describedby': errors.password ? 'login-password-error' : undefined,
             'aria-invalid': errors.password ? true : undefined,
           },

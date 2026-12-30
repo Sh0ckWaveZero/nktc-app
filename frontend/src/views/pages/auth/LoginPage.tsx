@@ -183,8 +183,12 @@ const MfaForm = ({
         helperText={error}
         slotProps={{
           htmlInput: {
+            autoCapitalize: 'none',
+            autoCorrect: 'off',
+            enterKeyHint: 'done',
             inputMode: 'text',
             maxLength: 64,
+            spellCheck: false,
           },
         }}
         sx={{ mb: 1.5 }}
