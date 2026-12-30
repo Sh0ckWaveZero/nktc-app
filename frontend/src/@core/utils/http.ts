@@ -8,6 +8,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { authConfig } from '@/configs/auth';
 import { clearClientSession } from '@/configs/session';
 import { useAcademicYearStore } from '@/store/academic-year';
+import { ensureTrailingSlash } from './ensure-trailing-slash';
 
 const httpClient = axios.create({
   baseURL: apiConfig.basePath,
@@ -34,6 +35,9 @@ const refreshSession = (): Promise<void> => {
 
 // Records belong to one academic year, so the backend needs the year that is on screen
 httpClient.interceptors.request.use((config) => {
+  if (config.url) {
+    config.url = ensureTrailingSlash(config.url);
+  }
   const { academicYear, version } = useAcademicYearStore.getState();
   if (academicYear !== null && !config.url?.includes('/academic-years')) {
     config.headers.set('X-Academic-Year', String(academicYear));
