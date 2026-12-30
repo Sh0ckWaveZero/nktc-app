@@ -43,7 +43,6 @@
     "@types/pg": "^8.23.1",
     "bun-types": "latest",
     "prisma": "^7.10.1",
-    "prismabox": "^1.1.26",
     "typescript": "^5.9.3"
   },
   "overrides": {

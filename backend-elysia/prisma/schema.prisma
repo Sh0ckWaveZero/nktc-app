@@ -3,14 +3,6 @@ generator client {
   output   = "../generated/client"
 }
 
-generator prismabox {
-  provider                    = "prismabox"
-  output                      = "../generated/prismabox"
-  typeboxImportDependencyName = "elysia"
-  typeboxImportVariableName   = "t"
-  inputModel                  = true
-}
-
 datasource db {
   provider = "postgresql"
 }

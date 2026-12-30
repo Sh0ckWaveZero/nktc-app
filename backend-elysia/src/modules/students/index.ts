@@ -3,10 +3,6 @@ import { StudentService } from "./service";
 import { StudentModel } from "./model";
 import { authGuard, requireUser } from "@/middleware/auth";
 import { prisma } from "@/libs/prisma";
-import {
-	StudentPlainInputCreate,
-	StudentPlainInputUpdate,
-} from "../../../generated/prismabox/Student";
 
 export const students = new Elysia({ prefix: "/students" })
 	.use(authGuard)
