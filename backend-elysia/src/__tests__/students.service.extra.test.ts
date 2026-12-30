@@ -152,13 +152,13 @@ describe("StudentService.getList", () => {
     expect(student.user.account.idCard).toMatch(/^x-xxxx-xxxxx-x-\d{2}$/);
   });
 
-  it("returns non-13-digit idCard unchanged", async () => {
+  it("masks non-13-digit idCard values", async () => {
     mockStudentFindMany.mockResolvedValueOnce([STUDENT_SHORT_ID_CARD]);
     mockStudentCount.mockResolvedValueOnce(1);
 
     const result = await StudentService.getList();
     const student = result.data[0] as any;
-    expect(student.user.account.idCard).toBe("123");
+    expect(student.user.account.idCard).toBe("*23");
   });
 
   it("handles student with null account", async () => {

@@ -10,11 +10,11 @@ const maskIdCard = (idCard?: string | null) => {
   if (!idCard) return idCard ?? null;
   const digits = idCard.replace(/\D/g, "");
 
-  if (digits.length !== 13) {
-    return idCard;
+  if (digits.length === 13) {
+    return `x-xxxx-xxxxx-x-${digits.slice(-2)}`;
   }
 
-  return `x-xxxx-xxxxx-x-${digits.slice(-2)}`;
+  return idCard.length > 2 ? `${"*".repeat(Math.min(idCard.length - 2, 10))}${idCard.slice(-2)}` : "**";
 };
 
 const maskStudentSensitiveFields = <

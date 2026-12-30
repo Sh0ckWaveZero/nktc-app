@@ -33,8 +33,11 @@ export const accounts = new Elysia({ prefix: "/accounts" })
 					summary: "Get all accounts",
 				},
 			})
-			.get("/:id", async ({ params: { id } }) => {
-				return AccountService.getById(id);
+			.get("/:id", async ({ params: { id }, user }) => {
+				return AccountService.getById(id, {
+					userId: user?.sub ?? user?.id,
+					isAdmin: user?.roles === "Admin",
+				});
 			}, {
 				detail: {
 					summary: "Get account by ID",

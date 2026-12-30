@@ -124,9 +124,14 @@ export const teachers = new Elysia({ prefix: "/teachers" })
         .put(
           "/:id/profile",
           async ({ params: { id }, body, user }) => {
-            // ทุกคนแก้โปรไฟล์ตัวเองได้ แต่เปลี่ยนสถานะบัญชีได้เฉพาะคนที่มีสิทธิ์แก้ข้อมูลครู
-            const { status: _, ...teacher } = body.teacher;
-            return TeacherService.updateProfile(id, (await PermissionService.may(user?.roles ?? "", "teachers.update")) ? body : { ...body, teacher });
+            // ทุกคนแก้โปรไฟล์ตัวเองได้ แต่เปลี่ยนสถานะบัญชีหรือห้องที่ปรึกษาได้เฉพาะคนที่มีสิทธิ์แก้ข้อมูลครู
+            const canUpdateTeachers = await PermissionService.may(user?.roles ?? "", "teachers.update");
+            if (canUpdateTeachers) {
+              return TeacherService.updateProfile(id, body);
+            }
+            const { status: _status, ...teacher } = body.teacher;
+            const { classrooms: _classrooms, ...rest } = body;
+            return TeacherService.updateProfile(id, { ...rest, teacher });
           },
           {
             body: TeacherModel.updateBody,

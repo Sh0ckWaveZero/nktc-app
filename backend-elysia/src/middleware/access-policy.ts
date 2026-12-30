@@ -345,14 +345,54 @@ const isAllowed = async (rule: Exclude<Rule, "public">, target: Target): Promise
 /** route ที่แก้บัญชีผู้ใช้ บทบาทอื่นที่ได้สิทธิ์นี้ต้องแตะบัญชีผู้ดูแลระบบ หรือตั้งใครเป็นผู้ดูแลระบบไม่ได้ */
 const CHANGES_USERS = /^(?!GET)\S+ \/(users|accounts|teachers)(\/|$)/;
 
+const hasAdminRoleValue = (value: unknown, seen = new Set<unknown>()): boolean => {
+	if (!value || typeof value !== "object" || seen.has(value)) return false;
+	seen.add(value);
+	if (Array.isArray(value)) return value.some((item) => hasAdminRoleValue(item, seen));
+	for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+		if (key.toLowerCase() === "role" && typeof entry === "string" && entry.trim().toLowerCase() === "admin") {
+			return true;
+		}
+		if (hasAdminRoleValue(entry, seen)) return true;
+	}
+	return false;
+};
+
+const collectTargetIds = (paramId: string | undefined, body: Record<string, unknown>): string[] => {
+	const candidates = new Set<string>();
+	const add = (value: unknown) => {
+		if (typeof value === "string" && value.trim()) candidates.add(value.trim());
+	};
+	add(paramId);
+	add(body.userId);
+	add(body.accountId);
+	add(body.teacherId);
+	add(body.studentId);
+	for (const key of ["user", "account", "teacher", "student"] as const) {
+		const nested = body[key];
+		if (nested && typeof nested === "object" && !Array.isArray(nested)) {
+			add((nested as Record<string, unknown>).id);
+			add((nested as Record<string, unknown>).userId);
+		}
+	}
+	return [...candidates];
+};
+
 const reachesAdmin = async ({ user, params: { id }, body }: Target): Promise<boolean> => {
 	if (user.roles === "Admin") return false;
-	if (/"role":"Admin"/i.test(JSON.stringify(body))) return true;
-	if (!id) return false;
+	if (hasAdminRoleValue(body)) return true;
+	const targetIds = collectTargetIds(id, body);
+	if (targetIds.length === 0) return false;
 	const admin = await prisma.user.findFirst({
 		where: {
 			role: "Admin",
-			OR: [{ id }, { username: id }, { account: { id } }, { teacher: { id } }, { student: { id } }],
+			OR: targetIds.flatMap((targetId) => [
+				{ id: targetId },
+				{ username: targetId },
+				{ account: { id: targetId } },
+				{ teacher: { id: targetId } },
+				{ student: { id: targetId } },
+			]),
 		},
 		select: { id: true },
 	});

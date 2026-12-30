@@ -3,7 +3,7 @@ import { prisma } from "@/libs/prisma";
 import { teacherInclude, type TeacherModel } from "./model";
 import { userMinimalSelect } from "@/libs/prisma/userSelectExclude";
 import { hash } from "bcryptjs";
-import { BadRequestError, ConflictError, NotFoundError } from "@/libs/errors";
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "@/libs/errors";
 import { Role } from "../../../generated/client";
 import { createLogger } from "@/infrastructure/logging";
 import * as XLSX from "xlsx";
@@ -329,38 +329,51 @@ export abstract class TeacherService {
       : undefined;
 
     await prisma.$transaction(async (tx) => {
-      if (account?.id) {
+      const existingTeacher = await tx.teacher.findUnique({
+        where: { id },
+        select: { userId: true },
+      });
+      if (!existingTeacher) {
+        throw new NotFoundError("Teacher not found");
+      }
+
+      if (account?.id || account?.firstName !== undefined || account?.lastName !== undefined || account?.title !== undefined || account?.idCard !== undefined || account?.birthDate !== undefined) {
+        if (!existingTeacher.userId) {
+          throw new ForbiddenError("Teacher is not linked to an account");
+        }
+        if (account?.id) {
+          const targetAccount = await tx.account.findUnique({
+            where: { id: account.id },
+            select: { userId: true },
+          });
+          if (!targetAccount || targetAccount.userId !== existingTeacher.userId) {
+            throw new ForbiddenError("Account does not belong to this teacher");
+          }
+        }
         await tx.account.update({
-          where: { id: account.id },
+          where: { userId: existingTeacher.userId },
           data: {
-            firstName: account.firstName,
-            lastName: account.lastName,
-            title: account.title,
-            idCard: account.idCard || null,
-            birthDate: account.birthDate || null,
+            ...(account.firstName !== undefined ? { firstName: account.firstName } : {}),
+            ...(account.lastName !== undefined ? { lastName: account.lastName } : {}),
+            ...(account.title !== undefined ? { title: account.title } : {}),
+            ...(account.idCard !== undefined ? { idCard: account.idCard || null } : {}),
+            ...(account.birthDate !== undefined ? { birthDate: account.birthDate || null } : {}),
             updatedBy: user?.id,
           },
         });
         log.debug("[TeacherService] update - account updated", {
-          accountId: account.id,
+          userId: existingTeacher.userId,
         });
       }
 
-      if (normalizedStatus) {
-        const existingTeacher = await tx.teacher.findUnique({
-          where: { id },
-          select: { userId: true },
+      if (normalizedStatus && existingTeacher.userId) {
+        await tx.user.update({
+          where: { id: existingTeacher.userId },
+          data: {
+            status: normalizedStatus,
+            updatedBy: user?.id,
+          },
         });
-
-        if (existingTeacher?.userId) {
-          await tx.user.update({
-            where: { id: existingTeacher.userId },
-            data: {
-              status: normalizedStatus,
-              updatedBy: user?.id,
-            },
-          });
-        }
       }
 
       await tx.teacher.update({
@@ -416,20 +429,34 @@ export abstract class TeacherService {
       });
 
       if (existing?.userId && accountData) {
-        const { id: _accountId, ...accountFields } = accountData as any;
         await tx.account.update({
           where: { userId: existing.userId },
           data: {
-            ...accountFields,
-            birthDate: accountFields.birthDate ? new Date(accountFields.birthDate) : null,
+            ...(accountData.title !== undefined ? { title: accountData.title } : {}),
+            ...(accountData.firstName !== undefined ? { firstName: accountData.firstName } : {}),
+            ...(accountData.lastName !== undefined ? { lastName: accountData.lastName } : {}),
+            ...(accountData.idCard !== undefined ? { idCard: accountData.idCard } : {}),
+            ...(accountData.avatar !== undefined ? { avatar: accountData.avatar } : {}),
+            ...(accountData.birthDate !== undefined
+              ? { birthDate: accountData.birthDate ? new Date(accountData.birthDate) : null }
+              : {}),
           },
         });
         log.debug("[TeacherService] updateProfile - account updated", { userId: existing.userId });
       }
 
       if (teacherData) {
-        const { id: _teacherId, ...teacherFields } = teacherData as any;
-        await tx.teacher.update({ where: { id }, data: teacherFields });
+        await tx.teacher.update({
+          where: { id },
+          data: {
+            ...(teacherData.jobTitle !== undefined ? { jobTitle: teacherData.jobTitle } : {}),
+            ...(teacherData.academicStanding !== undefined
+              ? { academicStanding: teacherData.academicStanding }
+              : {}),
+            ...(teacherData.departmentId !== undefined ? { departmentId: teacherData.departmentId } : {}),
+            ...(teacherData.status !== undefined ? { status: teacherData.status } : {}),
+          },
+        });
         log.debug("[TeacherService] updateProfile - teacher updated", { id });
       }
     });
