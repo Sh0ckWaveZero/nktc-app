@@ -35,6 +35,7 @@ import { authClient } from '@/libs/better-auth/client';
 import { exchangeBetterAuthSession } from '@/libs/better-auth/exchange-session';
 
 // ** Components
+import { usePasskeyConditionalLogin } from './hooks/usePasskeyConditionalLogin';
 import CredentialsForm from './components/CredentialsForm';
 import LoginArtwork from './components/login-artwork';
 import LoginGlobalStyles from './components/LoginGlobalStyles';
@@ -290,6 +291,11 @@ const LoginPage = () => {
     await exchangeBetterAuthSession();
     window.location.href = resolveReturnUrl(searchParams.get('returnUrl'), window.location.origin);
   }, [searchParams]);
+
+  usePasskeyConditionalLogin({
+    enabled: isPasskeySupported && Boolean(rpId) && !isRpMismatch && !isMfaStep,
+    onSuccess: completeLogin,
+  });
 
   const onSubmit = useCallback(
     async (data: LoginFormData) => {

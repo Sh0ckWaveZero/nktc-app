@@ -44,7 +44,7 @@ const UsernameField = ({ control, errors, shouldAutoFocus }: UsernameFieldProps)
             autoCorrect: 'off',
             enterKeyHint: 'next',
             spellCheck: false,
-            'aria-describedby': errors.username ? 'login-username-error' : undefined,
+            'aria-describedby': errors.username ? 'login-welcome-title login-username-error' : 'login-welcome-title',
             'aria-invalid': errors.username ? true : undefined,
           },
           formHelperText: {

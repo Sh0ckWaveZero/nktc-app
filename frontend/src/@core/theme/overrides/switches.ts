@@ -33,10 +33,15 @@ const Switch = (theme: Theme) => {
           '& .MuiSwitch-switchBase, & .MuiSwitch-switchBase:hover, & .MuiSwitch-switchBase.Mui-checked:hover': {
             backgroundColor: 'transparent',
           },
-          '& .MuiSwitch-thumb': { boxShadow: 'none', backgroundColor: theme.palette.common.white },
+          '& .MuiSwitch-thumb': {
+            boxShadow: 'none',
+            backgroundColor: theme.palette.common.white,
+            '@media (forced-colors: active)': { backgroundColor: 'CanvasText' },
+          },
           '& .MuiSwitch-track': {
             opacity: 1,
             backgroundColor: `rgba(${theme.palette.customColors.main}, 0.24)`,
+            '@media (forced-colors: active)': { border: '1px solid CanvasText' },
           },
           '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
             opacity: 1,

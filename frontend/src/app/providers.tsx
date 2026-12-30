@@ -115,6 +115,7 @@ const ToastContainerWrapper = ({ children }: { children: ReactNode }) => {
       {isClient && (
         <StyledToastContainer
           className='toast-container'
+          aria-label='การแจ้งเตือน'
           position='top-right'
           autoClose={3000}
           hideProgressBar={false}

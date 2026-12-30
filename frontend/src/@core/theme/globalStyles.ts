@@ -143,6 +143,18 @@ const GlobalStyles = (theme: Theme, settings: Settings) => {
       color: theme.palette.text.primary,
       border: `1px solid ${theme.palette.divider}`,
     },
+    '@media (forced-colors: active)': {
+      ':focus-visible': {
+        outline: '2px solid Highlight',
+        outlineOffset: 2,
+      },
+      '.MuiAlert-root, .swal2-container .swal2-popup, .Toastify__toast': {
+        border: '1px solid CanvasText',
+      },
+      '.MuiButton-contained': {
+        border: '1px solid ButtonText',
+      },
+    },
   };
 };
 

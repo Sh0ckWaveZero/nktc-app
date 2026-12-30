@@ -52,6 +52,10 @@ const Checkbox = (theme: Theme) => ({
           '&.Mui-focusVisible .app-checkbox-box': {
             borderColor: tone.main,
             boxShadow: `0 0 0 3px color-mix(in srgb, ${tone.main} 40%, transparent)`,
+            '@media (forced-colors: active)': {
+              outline: '2px solid Highlight',
+              outlineOffset: 2,
+            },
           },
           '&.Mui-disabled .app-checkbox-box': { opacity: 0.5 },
         };
