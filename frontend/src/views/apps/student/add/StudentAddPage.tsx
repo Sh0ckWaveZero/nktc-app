@@ -33,6 +33,7 @@ import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
 import { alpha, useTheme } from '@mui/material/styles';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/hooks/useAuth';
+import { useBeforeUnload } from '@/hooks/useBeforeUnload';
 import useImageCompression from '@/hooks/useImageCompression';
 import { useRouter } from 'next/navigation';
 import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
@@ -474,6 +475,7 @@ const StudentAddPage = () => {
   const { data: classroomsData = [], isLoading: isClassroomLoading } = useClassrooms();
   const { mutate: createStudent } = useCreateStudent();
   const { reset, control, handleSubmit, errors, isDirty, isValid, setError, clearErrors } = useStudentAddForm();
+  useBeforeUnload(isDirty);
 
   const classroom = useMemo<ClassroomOption[]>(() => {
     if (!classroomsData?.length) return [];

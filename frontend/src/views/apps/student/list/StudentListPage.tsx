@@ -1,12 +1,15 @@
 'use client';
 
 import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Grid from '@mui/material/Grid';
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import React, { useCallback, useMemo } from 'react';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
+import { THAI_GRID_PAGINATION } from '@/@core/theme/overrides/dataGrid';
 import { useStudentList } from '@/hooks/features/student';
 import { studentKeys } from '@/libs/react-query/queryKeys';
 import TableHeader from '@/views/apps/student/list/TableHeader';
@@ -76,6 +79,11 @@ const StudentListPage = () => {
   );
 
   const hasTools = Boolean(mayPromote || mayImport || mayDeleteClassroom);
+  const hasFilter = Boolean(
+    list.searchValue.fullName || list.searchValue.studentId || list.searchValue.studentStatus,
+  );
+  const hasLoadError = list.isClassroomError || list.isStudentError;
+  const hasNoClassrooms = !list.loadingClassroom && !list.isClassroomError && list.classrooms.length === 0;
 
   return (
     <React.Fragment>
@@ -129,18 +137,46 @@ const StudentListPage = () => {
             studentStatus={list.searchValue.studentStatus}
           />
           <Box id='student-list-data-grid'>
-            <AppDataGrid
-              fillHeight
-              rows={students}
-              columns={columns}
-              loading={list.loadingStudent}
-              initialState={{
-                pagination: {
-                  paginationModel: { pageSize, page: 0 },
-                },
-              }}
-              onPaginationModelChange={handlePaginationModelChange}
-            />
+            {hasLoadError ? (
+              <Alert
+                severity='error'
+                action={
+                  <Button
+                    color='inherit'
+                    size='small'
+                    onClick={() => {
+                      if (list.isClassroomError) list.refetchClassrooms();
+                      if (list.isStudentError) list.refetchStudents();
+                    }}
+                  >
+                    ลองอีกครั้ง
+                  </Button>
+                }
+              >
+                {list.isClassroomError ? 'โหลดรายการห้องเรียนไม่สำเร็จ' : 'โหลดรายชื่อนักเรียนไม่สำเร็จ'}
+              </Alert>
+            ) : hasNoClassrooms ? (
+              <Alert severity='info'>ยังไม่มีห้องเรียนในระบบ กรุณาเพิ่มห้องเรียนก่อนจัดการรายชื่อนักเรียน</Alert>
+            ) : (
+              <AppDataGrid
+                fillHeight
+                rows={students}
+                columns={columns}
+                loading={list.loadingStudent}
+                initialState={{
+                  pagination: {
+                    paginationModel: { pageSize, page: 0 },
+                  },
+                }}
+                onPaginationModelChange={handlePaginationModelChange}
+                localeText={{
+                  ...THAI_GRID_PAGINATION,
+                  noRowsLabel: hasFilter
+                    ? 'ไม่พบนักเรียนที่ตรงกับเงื่อนไข ลองเปลี่ยนคำค้นหาหรือล้างตัวกรอง'
+                    : 'ยังไม่มีนักเรียนในห้องเรียนนี้',
+                }}
+              />
+            )}
           </Box>
         </Grid>
       </Grid>

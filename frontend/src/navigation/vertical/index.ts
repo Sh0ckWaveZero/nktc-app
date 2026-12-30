@@ -139,7 +139,7 @@ const navigation = (): VerticalNavItemsType => {
           icon: 'bi:calendar2-date',
           action: 'read',
           subject: 'report-check-in-daily-page',
-          path: '/apps/reports/activity-check-in/daily',
+          path: '/apps/reports/check-in/daily',
         },
         {
           title: 'รายงานสรุป',
@@ -197,7 +197,7 @@ const navigation = (): VerticalNavItemsType => {
           icon: 'bi:calendar2-date',
           action: 'read',
           subject: 'daily-check-in-report-activity-page',
-          path: '/apps/reports/check-in/daily',
+          path: '/apps/reports/activity-check-in/daily',
         },
         {
           title: 'รายงานสรุป',

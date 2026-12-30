@@ -10,6 +10,7 @@ import type { GridColDef, GridPaginationModel } from '@mui/x-data-grid';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
 import type { SvgIconComponent } from '@/@core/components/icon/lucide';
 import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
+import { useBeforeUnload } from '@/hooks/useBeforeUnload';
 
 import { fitPageSize, PAGE_SIZE_OPTIONS } from '../utils/page-size';
 import CheckInStudentList from './CheckInStudentList';
@@ -98,6 +99,8 @@ const CheckInStatusGrid = ({
   onToggleAll,
 }: CheckInStatusGridProps) => {
   const isPhone = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'), { noSsr: true });
+  const hasUnsavedWork = hasUnsavedCheckIn(rows, checkedIds);
+  useBeforeUnload(hasUnsavedWork);
 
   if (isPhone) {
     return (
@@ -113,7 +116,6 @@ const CheckInStatusGrid = ({
     );
   }
 
-  const hasUnsavedWork = hasUnsavedCheckIn(rows, checkedIds);
   const columns: GridColDef<CheckInRow>[] = [
     {
       field: 'fullName',

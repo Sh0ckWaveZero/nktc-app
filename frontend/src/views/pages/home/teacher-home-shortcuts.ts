@@ -57,7 +57,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       {
         id: 'check-in-daily',
         title: 'เสาธง รายวัน',
-        path: '/apps/reports/activity-check-in/daily',
+        path: '/apps/reports/check-in/daily',
         subject: 'report-check-in-daily-page',
       },
       {
@@ -69,7 +69,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       {
         id: 'activity-daily',
         title: 'กิจกรรม รายวัน',
-        path: '/apps/reports/check-in/daily',
+        path: '/apps/reports/activity-check-in/daily',
         subject: 'daily-check-in-report-activity-page',
       },
       {

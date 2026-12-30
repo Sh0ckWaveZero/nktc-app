@@ -30,10 +30,14 @@ interface UseStudentListReturn {
   initClassroom: any | null;
   currentClassroomId: string | null;
   loadingClassroom: boolean;
+  isClassroomError: boolean;
+  refetchClassrooms: () => void;
 
   // Student state
   students: any[];
   loadingStudent: boolean;
+  isStudentError: boolean;
+  refetchStudents: () => void;
   searchValue: SearchValue;
 
   // Delete dialog state
@@ -153,7 +157,12 @@ export const useStudentList = (): UseStudentListReturn => {
 
   // ─── React Query ─────────────────────────────────────────────────────────────
 
-  const { data: allClassrooms = [], isLoading: loadingClassroom } = useClassrooms();
+  const {
+    data: allClassrooms = [],
+    isLoading: loadingClassroom,
+    isError: isClassroomError,
+    refetch: refetchClassrooms,
+  } = useClassrooms();
   const { mutate: deleteStudent } = useDeleteStudent();
   const { mutate: deleteAllClassroom, isPending: isDeletingAll } = useDeleteAllClassroom();
   const { mutate: graduateStudent } = useGraduateStudent();
@@ -225,6 +234,7 @@ export const useStudentList = (): UseStudentListReturn => {
   const {
     data: students = [],
     isLoading: loadingStudent,
+    isError: isStudentError,
     refetch: refetchStudents,
   } = useStudentsWithParams(
     {
@@ -642,8 +652,12 @@ export const useStudentList = (): UseStudentListReturn => {
     initClassroom,
     currentClassroomId,
     loadingClassroom,
+    isClassroomError,
+    refetchClassrooms: () => void refetchClassrooms(),
     students,
     loadingStudent,
+    isStudentError,
+    refetchStudents: () => void refetchStudents(),
     searchValue,
     openDeletedConfirm,
     deletedStudent,
