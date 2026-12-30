@@ -80,6 +80,13 @@ nktc-app/
 - Secret scanning runs via `.github/workflows/secret-scan.yml` (Gitleaks CLI `v8.30.1` with SHA256 verification and `--redact`); see `THREAT-MODEL.md` for security invariants and trust boundaries.
 - Never commit `.env` files or plaintext credentials.
 
+## Pre-Push Verification Rules (Mandatory)
+
+- Always re-run `tsc --noEmit` and tests **after the final file edit** (including newly added `*.test.ts` / `*.spec.tsx` files) before committing or pushing.
+- For backend changes: run `cd backend-elysia && bunx tsc --noEmit` and isolated per-file `bun test` runs (matching `.github/workflows/ci.yml`). Avoid self-referential `typeof mockObj` annotations (`TS7022`) and export every named symbol imported by mocked modules (e.g. `unscopedPrisma` alongside `prisma` for Bun 1.4.5 on CI).
+- For frontend changes: run `cd frontend && bunx tsc --noEmit`, ESLint on changed files, and `cd frontend && bun run test -- --run` before pushing.
+- Enforced automatically on push by `.husky/pre-push` (runs frontend lint and backend `tsc --noEmit`).
+
 ## Core Development Commands
 
 ### Project Setup

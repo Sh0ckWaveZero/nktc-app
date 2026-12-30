@@ -1,4 +1,8 @@
 #!/bin/sh
+set -e
 
 # Run ESLint in frontend before push
-cd frontend && npm run lint
+(cd frontend && npm run lint)
+
+# Run TypeScript check in backend (includes test files, prevents TS7022/type errors in CI)
+(cd backend-elysia && bunx tsc --noEmit)

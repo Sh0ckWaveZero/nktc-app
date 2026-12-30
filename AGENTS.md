@@ -231,3 +231,14 @@ describe('useStudents', () => {
 - Use early returns to avoid nesting
 - Use JSDoc comments for public APIs (Thai with English keywords)
 - Always run `react-doctor` on frontend changes before committing (on Windows, pass `--no-parallel` if parallel workers hang: `cd frontend && npx -y react-doctor@latest . --verbose --scope changed --no-parallel -y`).
+
+## Pre-Push Verification Rules (Mandatory)
+
+- **Re-run after the final edit**: Whenever any source or test file is created or edited (even a new `*.test.ts` or `*.spec.tsx` added after an earlier check), re-run typecheck and tests **after that final edit** before committing or pushing. Never rely on a check that ran earlier in the session.
+- **Backend checks** (whenever `backend-elysia/` is touched):
+  - Run `cd backend-elysia && bunx tsc --noEmit` (must exit 0 with zero errors, including test files). Avoid self-referential `typeof mockObj` types inside mock initializers (`TS7022`).
+  - Run affected tests (and full suite before pushing) **isolated per file** to mirror `.github/workflows/ci.yml` and catch `mock.module` leakage.
+  - Export every named symbol imported from a mocked module (e.g., always export `unscopedPrisma` alongside `prisma` when mocking `@/libs/prisma`, required by Bun 1.4.5 on CI).
+- **Frontend checks** (whenever `frontend/` is touched):
+  - Run `cd frontend && bunx tsc --noEmit`, ESLint on changed files, and `cd frontend && bun run test -- --run` before pushing.
+- **Automatic enforcement**: `.husky/pre-push` runs both frontend lint and backend `tsc --noEmit` before allowing a push.
