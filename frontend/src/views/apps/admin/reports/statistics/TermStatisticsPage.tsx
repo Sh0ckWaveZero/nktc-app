@@ -13,6 +13,7 @@ import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
 import { formatDateForAPI, formatThaiDate } from '@/@core/components/mui/date-picker-thai/utils';
 import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { useDepartments, usePrograms, useTermStatistics } from '@/hooks/queries';
+import { useAcademicCalendarSettings } from '@/hooks/queries/useAcademicCalendar';
 import type { TermStatisticsResponse } from '@/hooks/queries/useStatistics';
 import { formatCount, getErrorMessage } from '@/views/pages/home/admin-home.utils';
 
@@ -22,7 +23,7 @@ import StudentStatusWidget from './components/StudentStatusWidget';
 import TeacherActivityTable, { type TeacherStatusFilter } from './components/TeacherActivityTable';
 import TeacherUsageWidget from './components/TeacherUsageWidget';
 import { exportStatisticsWorkbook } from './statistics-export.utils';
-import { getActivePreset, getPresetStartDate, type PeriodPreset } from './statistics-page.utils';
+import { getActivePreset, getPresetDateRange, getPresetStartDate, type PeriodPreset } from './statistics-page.utils';
 
 type StatisticsView = 'overview' | 'teachers' | 'daily';
 
@@ -174,6 +175,7 @@ const TermStatisticsPage = () => {
     [departmentId, endDateParam, isRangeReversed, programId, startDateParam],
   );
 
+  const { data: calendarSettings } = useAcademicCalendarSettings();
   const { data: statistics, error, isLoading } = useTermStatistics(queryParams);
 
   const handleShowInactive = () => {
@@ -183,11 +185,30 @@ const TermStatisticsPage = () => {
 
   const handlePresetChange = (nextPreset: PeriodPreset | 'custom') => {
     if (nextPreset === 'custom') return;
+    const range = getPresetDateRange(nextPreset, today, calendarSettings);
+    if (!range) return;
 
     setPreset(nextPreset);
-    setStartDate(getPresetStartDate(nextPreset, today));
-    setEndDate(today);
+    setStartDate(range.start);
+    setEndDate(range.end);
   };
+
+  const periodOptions = useMemo(() => {
+    const options: Array<{ value: PeriodPreset | 'custom'; label: string; id: string }> = [
+      { value: 'year', label: 'ปีการศึกษานี้', id: 'term-statistics-period-year' },
+    ];
+    if (calendarSettings) {
+      options.push(
+        { value: 'term1', label: calendarSettings.term1Name, id: 'term-statistics-period-term1' },
+        { value: 'term2', label: calendarSettings.term2Name, id: 'term-statistics-period-term2' },
+      );
+    }
+    options.push(
+      { value: 'month', label: 'เดือนนี้', id: 'term-statistics-period-month' },
+      { value: 'recent', label: '30 วันล่าสุด', id: 'term-statistics-period-recent' },
+    );
+    return options;
+  }, [calendarSettings]);
 
   const handleDepartmentChange = (nextDepartmentId: string) => {
     setDepartmentId(nextDepartmentId);
@@ -242,14 +263,10 @@ const TermStatisticsPage = () => {
             ]}
           />
           <SegmentedControl<PeriodPreset | 'custom'>
-            value={getActivePreset(startDate, endDate, today, preset)}
+            value={getActivePreset(startDate, endDate, today, preset, calendarSettings)}
             onChange={handlePresetChange}
             aria-label='ช่วงเวลา'
-            options={[
-              { value: 'year', label: 'ปีการศึกษานี้', id: 'term-statistics-period-year' },
-              { value: 'month', label: 'เดือนนี้', id: 'term-statistics-period-month' },
-              { value: 'recent', label: '30 วันล่าสุด', id: 'term-statistics-period-recent' },
-            ]}
+            options={periodOptions}
           />
         </Box>
         <ListFilterBar

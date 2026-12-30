@@ -14,7 +14,13 @@ import type { TermStatisticsResponse } from '@/hooks/queries/useStatistics';
 import { formatCount } from '@/views/pages/home/admin-home.utils';
 
 import { formatThaiShortDate } from '../statistics-format.utils';
-import { FOLLOW_UP_BELOW_RATE, countFollowUpDays, getLowestDay, getMonthlyBars } from '../statistics-page.utils';
+import {
+  FOLLOW_UP_BELOW_RATE,
+  countFollowUpDays,
+  getLowestDay,
+  getMonthlyBars,
+  getRepresentativeDailyData,
+} from '../statistics-page.utils';
 
 const MIN_CHART_HEIGHT = 300;
 // The chart takes what is left of the card without making the card taller
@@ -38,8 +44,21 @@ const AttendanceTrendWidget = ({ statistics }: AttendanceTrendWidgetProps) => {
   const [view, setView] = useState<'daily' | 'monthly'>('daily');
   const { studentCheckInStats: stats, dailyChartData } = statistics;
   const monthlyBars = useMemo(() => getMonthlyBars(dailyChartData), [dailyChartData]);
-  const lowestDay = getLowestDay(dailyChartData);
+  const { data: representativeDays, excludedCount } = useMemo(
+    () => getRepresentativeDailyData(dailyChartData),
+    [dailyChartData],
+  );
+  const lowestDay = getLowestDay(representativeDays);
+  const followUpDays = countFollowUpDays(representativeDays);
   const hasData = dailyChartData.length > 0;
+  const followUpCaption =
+    excludedCount > 0
+      ? `ต่ำกว่า ${FOLLOW_UP_BELOW_RATE}% จำนวน ${formatCount(followUpDays)} วัน (จาก ${formatCount(representativeDays.length)} วันปกติ)`
+      : `ต่ำกว่า ${FOLLOW_UP_BELOW_RATE}% จำนวน ${formatCount(followUpDays)} วัน`;
+  const dailyChartCaption =
+    excludedCount > 0
+      ? `เส้นประคือเกณฑ์ติดตาม ${FOLLOW_UP_BELOW_RATE}% (ไม่แสดงวันเสาร์-อาทิตย์หรือวันเช็คชื่อน้อยผิดปกติ ${formatCount(excludedCount)} วัน)`
+      : `เส้นประคือเกณฑ์ติดตาม ${FOLLOW_UP_BELOW_RATE}%`;
 
   return (
     <DashboardWidget id='term-statistics-attendance-widget'>
@@ -69,7 +88,7 @@ const AttendanceTrendWidget = ({ statistics }: AttendanceTrendWidgetProps) => {
           {
             label: 'วันที่มีการเช็คชื่อ',
             value: `${formatCount(stats.totalCheckInDays)} วัน`,
-            caption: `ต่ำกว่า ${FOLLOW_UP_BELOW_RATE}% จำนวน ${formatCount(countFollowUpDays(dailyChartData))} วัน`,
+            caption: followUpCaption,
           },
           {
             label: 'วันที่เข้าแถวน้อยที่สุด',
@@ -92,11 +111,11 @@ const AttendanceTrendWidget = ({ statistics }: AttendanceTrendWidgetProps) => {
           <>
             <Box sx={CHART_AREA_SX}>
               <Box sx={CHART_SX}>
-                <DailyAttendanceChart dailyData={dailyChartData} height='100%' />
+                <DailyAttendanceChart dailyData={representativeDays} height='100%' />
               </Box>
             </Box>
             <Typography component='p' variant='caption' sx={{ mt: 1 }}>
-              เส้นประคือเกณฑ์ติดตาม {FOLLOW_UP_BELOW_RATE}%
+              {dailyChartCaption}
             </Typography>
           </>
         )}

@@ -9,6 +9,19 @@ const mockState = vi.hoisted(() => ({
   statistics: undefined as unknown,
   error: null as unknown,
   params: null as unknown,
+  calendarSettings: {
+    academicYear: 2569,
+    selectedTerm: 2,
+    term1Start: '2026-05-18',
+    term2Start: '2026-10-26',
+    term1Name: 'ภาคเรียนที่ 1/2569',
+    term2Name: 'ภาคเรียนที่ 2/2569',
+    startWeekOnMonday: true,
+  } as unknown,
+}));
+
+vi.mock('@/hooks/queries/useAcademicCalendar', () => ({
+  useAcademicCalendarSettings: () => ({ data: mockState.calendarSettings }),
 }));
 
 vi.mock('@/hooks/queries', () => ({
@@ -143,5 +156,46 @@ describe('TermStatisticsPage', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('โหลดไม่สำเร็จ');
     expect(screen.getByRole('button', { name: 'ดาวน์โหลด Excel' })).toBeDisabled();
+  });
+
+  it('excludes weekend outliers from the lowest day and explains the excluded count', () => {
+    const base = makeStatistics();
+    const withSunday = [
+      ...base.dailyBreakdown,
+      {
+        date: '2026-12-06', // Sunday
+        present: 0,
+        absent: 14,
+        late: 0,
+        leave: 0,
+        internship: 0,
+        checkedRecords: 14,
+        totalStudents: 120,
+        attendanceRate: 0,
+      },
+    ];
+    mockState.statistics = {
+      ...base,
+      studentCheckInStats: { ...base.studentCheckInStats, totalCheckInDays: 3 },
+      dailyChartData: withSunday,
+      dailyBreakdown: withSunday,
+    };
+
+    renderPage();
+
+    expect(screen.getByText('3 วัน')).toBeInTheDocument();
+    expect(screen.getByText('60.00%')).toBeInTheDocument();
+    expect(screen.queryByText('0.00%')).toBeNull();
+    expect(screen.getByText(/ไม่แสดงวันเสาร์-อาทิตย์หรือวันเช็คชื่อน้อยผิดปกติ 1 วัน/)).toBeInTheDocument();
+  });
+
+  it('shows term1 and term2 buttons from calendar settings and applies their date ranges', () => {
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'ภาคเรียนที่ 1/2569' }));
+    expect(mockState.params).toMatchObject({ startDate: '2026-05-18', endDate: '2026-10-25' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'ภาคเรียนที่ 2/2569' }));
+    expect(mockState.params).toMatchObject({ startDate: '2026-10-26' });
   });
 });
