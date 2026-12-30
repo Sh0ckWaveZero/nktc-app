@@ -1,6 +1,6 @@
 import Box, { type BoxProps } from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { styled } from '@mui/material/styles';
+import { alpha, styled } from '@mui/material/styles';
 import React from 'react';
 
 const StyledGridOverlay = styled(Box)(({ theme }) => ({
@@ -10,36 +10,21 @@ const StyledGridOverlay = styled(Box)(({ theme }) => ({
   justifyContent: 'center',
   height: '100%',
   '& .ant-empty-img-1': {
-    fill: '#aeb8c2',
-    ...theme.applyStyles('dark', {
-      fill: '#262626',
-    }),
+    fill: theme.palette.text.disabled,
+    fillOpacity: 0.45,
   },
   '& .ant-empty-img-2': {
-    fill: '#f5f5f7',
-    ...theme.applyStyles('dark', {
-      fill: '#595959',
-    }),
+    fill: theme.palette.action.hover,
   },
   '& .ant-empty-img-3': {
-    fill: '#dce0e6',
-    ...theme.applyStyles('dark', {
-      fill: '#434343',
-    }),
+    fill: theme.palette.divider,
   },
   '& .ant-empty-img-4': {
-    fill: '#fff',
-    ...theme.applyStyles('dark', {
-      fill: '#1c1c1c',
-    }),
+    fill: theme.palette.background.paper,
   },
   '& .ant-empty-img-5': {
     fillOpacity: '0.8',
-    fill: '#f5f5f5',
-    ...theme.applyStyles('dark', {
-      fillOpacity: '0.08',
-      fill: '#fff',
-    }),
+    fill: alpha(theme.palette.text.primary, 0.06),
   },
 }));
 

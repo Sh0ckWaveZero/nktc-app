@@ -62,7 +62,7 @@ const BrandingBackgroundGallery = ({
             ...(isAnimated(background) ? { aspectRatio: '16 / 10' } : { height: 88 }),
             borderRadius: 'var(--shape-control, 6px)',
             overflow: 'hidden',
-            bgcolor: background.src ? '#d9e7f4' : 'background.default',
+            bgcolor: background.src ? 'action.hover' : 'background.default',
           }}
         >
           {isAnimated(background) && (

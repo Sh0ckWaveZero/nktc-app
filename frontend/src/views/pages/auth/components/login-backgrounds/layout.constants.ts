@@ -1,7 +1,9 @@
 import type { SxProps, Theme } from '@mui/material/styles';
 
 /** สีส้มของเฟืองในโลโก้ ใช้เป็นจุดเน้นจุดเดียวของทุกพื้นหลัง */
-export const ACCENT_COLOR = '#FF9800';
+import { DESIGN_COLORS } from '@/@core/theme/tokens/colors';
+
+export const ACCENT_COLOR = DESIGN_COLORS.brandAccent;
 
 /** จอมือถือแนวตั้ง ฟอร์มไม่มีการ์ดรอง วัดจากกรอบของพื้นหลัง ตัวอย่างในหน้าตั้งค่าจึงได้ผลเดียวกัน */
 export const PHONE_FRAME = '@container (max-width: 599.95px) and (max-aspect-ratio: 1/1)';

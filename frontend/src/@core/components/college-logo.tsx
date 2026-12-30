@@ -9,7 +9,9 @@ interface CollegeLogoProps {
 }
 
 const NAV_SIZE = 30;
-const LOGO_GEAR_COLOR = '#FF9800';
+import { DESIGN_COLORS } from '@/@core/theme/tokens/colors';
+
+const LOGO_GEAR_COLOR = DESIGN_COLORS.brandAccent;
 const TOOTH_ANGLES = [0, 60, 120, 180, 240, 300] as const;
 const LARGE_SIZE = { xs: 64, sm: 76, md: 88 };
 const LOGO_PATH = 'M7 33V9C7 6.8 9.8 6 11.1 7.8L28.9 32.2C30.2 34 33 33.2 33 31V19';

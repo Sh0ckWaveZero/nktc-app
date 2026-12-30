@@ -140,6 +140,18 @@ export const DESIGN_COLORS = {
       other: '#67439B',
     },
   },
+  /** Soft surface/foreground pairs shared by StatusBadge and MuiAlert. */
+  softStatus: {
+    success: { light: ['#ECFDF5', '#047857'], dark: ['#133D32', '#83E8BC'] },
+    warning: { light: ['#FFF7ED', '#B45309'], dark: ['#402D19', '#FFD08C'] },
+    error: { light: ['#FFF1F2', '#BE123C'], dark: ['#48232D', '#FDA4AF'] },
+    info: { light: ['#EFF6FF', '#1D4ED8'], dark: ['#183353', '#A6D1FF'] },
+    primary: { light: ['#EAF4FF', '#075DA4'], dark: ['#143957', '#ACDCFF'] },
+    secondary: { light: ['#F5F3FF', '#6D28D9'], dark: ['#352953', '#D6BCFF'] },
+    neutral: { light: ['#F1F5F9', '#475569'], dark: ['#303A49', '#D0DAE7'] },
+  },
+  /** Brand gear accent used in the college emblem and matching illustrations. */
+  brandAccent: '#FF9800',
   fixed: {
     white: '#FFFFFF',
     black: '#000000',

@@ -14,7 +14,9 @@ const RIBBON_LAYERS = [
   { width: 42, opacity: 0.14 },
   { width: 24, opacity: 1 },
 ] as const;
-const ACCENT_COLOR = '#FF9800';
+import { DESIGN_COLORS } from '@/@core/theme/tokens/colors';
+
+const ACCENT_COLOR = DESIGN_COLORS.brandAccent;
 const TOOTH_ANGLES = [0, 60, 120, 180, 240, 300] as const;
 // จุดปลายเส้นอยู่ที่ 0,0 และต้องตรงกับ offset-path ใน status-page.module.css
 const FLIGHT_PATH = 'M-100 60C-108 22 -84 -6 -58 6S-52 48 -76 36S-64 -12 0 0';
@@ -53,7 +55,7 @@ const PaperPlane = () => {
   return (
     <g transform='translate(334 24)' fill='none' stroke='currentColor' strokeLinecap='round' strokeLinejoin='round'>
       <mask id={maskId} maskUnits='userSpaceOnUse' x='-130' y='-30' width='150' height='110'>
-        <path className={styles.trail} d={FLIGHT_PATH} pathLength={1} stroke='#fff' strokeWidth='8' />
+        <path className={styles.trail} d={FLIGHT_PATH} pathLength={1} stroke='var(--mui-palette-common-white, #FFFFFF)' strokeWidth='8' />
       </mask>
       <path d={FLIGHT_PATH} strokeWidth='2' strokeDasharray='5 9' opacity='.55' mask={`url(#${maskId})`} />
       <path className={styles.plane} d='M12 2L70 -14L38 36L30 12ZM70 -14L30 12' strokeWidth='3' />

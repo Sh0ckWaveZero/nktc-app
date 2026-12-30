@@ -2,6 +2,7 @@
 
 import { CircleCheck, CircleMinus, CircleX, Clock, Info, Tag } from 'lucide-react';
 import Chip from '@mui/material/Chip';
+import { DESIGN_COLORS } from '@/@core/theme/tokens/colors';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 import type { ReactElement, CSSProperties, ReactNode } from 'react';
 import type { ThemeColor } from '@/@core/layouts/types';
@@ -20,14 +21,14 @@ interface StatusBadgeProps {
   'aria-hidden'?: boolean | 'true';
 }
 
-const neutral = { icon: CircleMinus, light: ['#F1F5F9', '#475569'], dark: ['#303A49', '#D0DAE7'] };
+const neutral = { icon: CircleMinus, ...DESIGN_COLORS.softStatus.neutral };
 const tones = {
-  success: { icon: CircleCheck, light: ['#ECFDF5', '#047857'], dark: ['#133D32', '#83E8BC'] },
-  warning: { icon: Clock, light: ['#FFF7ED', '#B45309'], dark: ['#402D19', '#FFD08C'] },
-  error: { icon: CircleX, light: ['#FFF1F2', '#BE123C'], dark: ['#48232D', '#FDA4AF'] },
-  info: { icon: Info, light: ['#EFF6FF', '#1D4ED8'], dark: ['#183353', '#A6D1FF'] },
-  primary: { icon: Tag, light: ['#EAF4FF', '#075DA4'], dark: ['#143957', '#ACDCFF'] },
-  secondary: { icon: Tag, light: ['#F5F3FF', '#6D28D9'], dark: ['#352953', '#D6BCFF'] },
+  success: { icon: CircleCheck, ...DESIGN_COLORS.softStatus.success },
+  warning: { icon: Clock, ...DESIGN_COLORS.softStatus.warning },
+  error: { icon: CircleX, ...DESIGN_COLORS.softStatus.error },
+  info: { icon: Info, ...DESIGN_COLORS.softStatus.info },
+  primary: { icon: Tag, ...DESIGN_COLORS.softStatus.primary },
+  secondary: { icon: Tag, ...DESIGN_COLORS.softStatus.secondary },
   neutral,
   default: neutral,
   other: neutral,

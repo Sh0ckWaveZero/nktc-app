@@ -24,7 +24,7 @@
   width: 88px;
   height: 88px;
   object-fit: contain;
-  color: var(--mui-palette-primary-main, #096ebc);
+  color: var(--mui-palette-primary-main, #0A6DB9);
 }
 @media (max-width: 899px) {
   .loader > :is(svg, img) { width: 76px; height: 76px; }

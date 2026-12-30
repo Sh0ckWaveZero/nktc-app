@@ -39,12 +39,12 @@
   width: 100%;
   height: auto;
   overflow: visible;
-  color: var(--mui-palette-primary-main, #1976d2);
+  color: var(--mui-palette-primary-main, #0A6DB9);
 }
 
 .title {
   margin: 0 0 8px;
-  color: var(--mui-palette-text-primary, #333);
+  color: var(--mui-palette-text-primary, #17212F);
   font-size: clamp(1.375rem, 5vw, 1.75rem);
   font-weight: 600;
   line-height: 1.45;
@@ -52,7 +52,7 @@
 
 .description {
   margin: 0 0 28px;
-  color: var(--mui-palette-text-secondary, #555);
+  color: var(--mui-palette-text-secondary, #596779);
   text-wrap: balance;
 }
 
@@ -65,8 +65,8 @@
   padding: 0 20px;
   border: none;
   border-radius: var(--shape-control, 6px);
-  background-color: var(--mui-palette-primary-main, #1976d2);
-  color: var(--mui-palette-primary-contrastText, #fff);
+  background-color: var(--mui-palette-primary-main, #0A6DB9);
+  color: var(--mui-palette-primary-contrastText, #FFFFFF);
   font-family: inherit;
   font-size: 14px;
   font-weight: 500;
@@ -76,7 +76,7 @@
 }
 
 .action:focus-visible {
-  outline: 2px solid var(--mui-palette-primary-main, #1976d2);
+  outline: 2px solid var(--mui-palette-primary-main, #0A6DB9);
   outline-offset: 3px;
 }
 
