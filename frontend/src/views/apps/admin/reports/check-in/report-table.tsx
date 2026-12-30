@@ -1,4 +1,4 @@
-import { Box, ButtonBase, Typography, useMediaQuery } from '@mui/material';
+import { Box, ButtonBase, Card, Typography, useMediaQuery } from '@mui/material';
 import type { Theme } from '@mui/material/styles';
 import type { GridColDef } from '@mui/x-data-grid';
 
@@ -173,7 +173,7 @@ const ReportGroups = ({ report, onSelect }: ReportTableProps) => {
   const { isActivity, unit, showPercent, toggleLevel } = report;
   const { visible, openLevels } = report.view;
   return (
-    <>
+    <Card sx={{ overflow: 'hidden', '& > details:first-of-type': { borderTop: 0 } }}>
       {visible.map(({ level, group, sections }) => (
         <AttendanceGroup
           key={level}
@@ -217,7 +217,7 @@ const ReportGroups = ({ report, onSelect }: ReportTableProps) => {
           ))}
         </AttendanceGroup>
       ))}
-    </>
+    </Card>
   );
 };
 

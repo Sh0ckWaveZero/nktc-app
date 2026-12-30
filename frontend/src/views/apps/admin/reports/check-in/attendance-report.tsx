@@ -52,15 +52,15 @@ const ReportContent = ({ report, onSelect }: ReportContentProps) => {
   return (
     <>
       <ReportFilters report={report} />
-      <Card sx={{ overflow: 'visible' }}>
-        {view.visible.length ? (
-          <ReportTable report={report} onSelect={onSelect} />
-        ) : (
+      {view.visible.length ? (
+        <ReportTable report={report} onSelect={onSelect} />
+      ) : (
+        <Card>
           <Typography role='status' sx={{ p: 5 }} align='center'>
             {filters.isPendingOnly ? 'ไม่พบห้องที่ยังไม่ได้เช็กชื่อตามตัวกรองที่เลือก' : 'ไม่พบห้องเรียนตามที่เลือก'}
           </Typography>
-        )}
-      </Card>
+        </Card>
+      )}
     </>
   );
 };

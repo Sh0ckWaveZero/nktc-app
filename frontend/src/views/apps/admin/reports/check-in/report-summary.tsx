@@ -1,3 +1,4 @@
+import { alpha } from '@mui/material/styles';
 import { Box, Card, Skeleton, Typography } from '@mui/material';
 
 import { getActivityTypeLabel } from '../activity-check-in/report-utils';
@@ -52,6 +53,7 @@ const SummaryCard = ({ report, status, title, index }: SummaryCardProps) => {
       sx={{
         position: 'relative',
         borderColor: isSelected ? 'primary.main' : 'divider',
+        bgcolor: (theme) => (isSelected ? alpha(theme.palette.primary.main, 0.06) : theme.palette.background.paper),
         gridColumn: getCardColumn(isActivity, index),
         p: { xs: 2, sm: 3 },
         fontVariantNumeric: 'tabular-nums',
@@ -97,11 +99,11 @@ const SummaryCard = ({ report, status, title, index }: SummaryCardProps) => {
           inset: 0,
           width: '100%',
           border: 0,
+          borderRadius: 'inherit',
           bgcolor: 'transparent',
           cursor: 'pointer',
           '&:hover': { bgcolor: 'action.hover' },
-          '&:focus-visible': { outlineOffset: '-3px !important', outlineColor: 'primary.main' },
-          '&[aria-pressed=true]': { boxShadow: (theme) => 'inset 0 0 0 2px ' + theme.palette.primary.main },
+          '&:focus-visible': { outlineOffset: '-2px !important', outlineColor: 'primary.main' },
         }}
       />
     </Card>
