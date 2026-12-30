@@ -6,6 +6,7 @@ import { Settings } from '@/@core/context/settingsContext';
 
 // ** Util Import
 import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
+import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
 const GlobalStyles = (theme: Theme, settings: Settings) => {
   // ** Vars
@@ -106,6 +107,41 @@ const GlobalStyles = (theme: Theme, settings: Settings) => {
         position: 'fixed',
         backgroundColor: theme.palette.primary.main,
       },
+    },
+
+    '.swal2-container .swal2-popup': {
+      backgroundColor: theme.palette.background.paper,
+      color: theme.palette.text.primary,
+      border: `1px solid ${theme.palette.divider}`,
+      borderRadius: SHAPE_TOKENS.surface,
+      boxShadow: 'none',
+      fontFamily: theme.typography.fontFamily,
+      padding: theme.spacing(6),
+    },
+    '.swal2-container .swal2-title': {
+      color: theme.palette.text.primary,
+      fontSize: '1.125rem',
+      fontWeight: 600,
+    },
+    '.swal2-container .swal2-html-container': {
+      color: theme.palette.text.secondary,
+      fontSize: '0.875rem',
+      lineHeight: 1.5,
+    },
+    '.swal2-container .swal2-actions button': {
+      borderRadius: SHAPE_TOKENS.control,
+      boxShadow: 'none',
+      fontFamily: theme.typography.fontFamily,
+      fontWeight: 500,
+    },
+    '.swal2-container .swal2-confirm': {
+      backgroundColor: theme.palette.primary.main,
+      color: theme.palette.primary.contrastText,
+    },
+    '.swal2-container .swal2-cancel': {
+      backgroundColor: 'transparent',
+      color: theme.palette.text.primary,
+      border: `1px solid ${theme.palette.divider}`,
     },
   };
 };
