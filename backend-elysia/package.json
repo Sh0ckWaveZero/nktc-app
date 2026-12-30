@@ -15,6 +15,7 @@
     "prisma:migrate:deploy": "bun prisma/deploy-migrations.ts",
     "prisma:push": "bunx --bun prisma db push",
     "seed": "bun prisma/seed.ts",
+    "recover-admin": "bun src/scripts/recover-admin.ts",
     "postinstall": "bun run prisma:generate"
   },
   "dependencies": {
