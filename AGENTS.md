@@ -231,3 +231,4 @@ describe('useStudents', () => {
 - One export per file (except utilities)
 - Use early returns to avoid nesting
 - Use JSDoc comments for public APIs (Thai with English keywords)
+- Always run `react-doctor` on frontend changes before committing (on Windows, pass `--no-parallel` if parallel workers hang: `cd frontend && npx -y react-doctor@latest . --verbose --scope changed --no-parallel -y`).
