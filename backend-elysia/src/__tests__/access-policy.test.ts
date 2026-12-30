@@ -69,7 +69,7 @@ const prisma = new Proxy({} as Record<string, unknown>, {
 		return cache[name];
 	},
 });
-mock.module("@/libs/prisma", () => ({ prisma }));
+mock.module("@/libs/prisma", () => ({ prisma, unscopedPrisma: prisma }));
 mock.module("@/infrastructure/logging", () => {
 	const logger = { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} };
 	return { logger, createLogger: () => logger };
