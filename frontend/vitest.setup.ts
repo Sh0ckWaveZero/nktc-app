@@ -43,6 +43,16 @@ global.ResizeObserver = class ResizeObserver {
   unobserve() {}
 } as any;
 
+// happy-dom@21 rejects animation.finished on cancel() even when callers never observe it (e.g. motion@15 cleanup).
+if (typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function') {
+  const originalAnimate = Element.prototype.animate;
+  Element.prototype.animate = function (...args: Parameters<typeof Element.prototype.animate>) {
+    const animation = originalAnimate.apply(this, args);
+    animation.finished?.catch(() => undefined);
+    return animation;
+  };
+}
+
 // Suppress console errors for tests (optional)
 const originalError = console.error;
 beforeAll(() => {

@@ -44,7 +44,7 @@
     "date-fns": "^4.4.0",
     "json5": "^2.2.3",
     "lucide-react": "^1.96.0",
-    "motion": "^13.5.1",
+    "motion": "^15.0.3",
     "next": "^16.5.3",
     "nprogress": "^0.2.0",
     "pdf-lib": "^1.17.1",
