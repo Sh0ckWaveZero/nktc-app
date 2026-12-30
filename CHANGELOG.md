@@ -1,5 +1,33 @@
 # Changelog
 
+## [Unreleased] - 2026-12-30
+
+### หัวข้อ
+
+- เสริมความปลอดภัย (Backend Access Policy, Gitleaks CI, GitHub Secret Scanning/Push Protection), ปรับธีมเป็น Flat Design พร้อม Color Token กลาง และปรับปรุง Accessibility / Modern Web Guidance
+
+### รายละเอียดการแก้ไข
+
+- **ความปลอดภัยและ CI/CD**:
+  - ขยาย `reachesAdmin` ใน `backend-elysia/src/middleware/access-policy.ts` ให้ตรวจครบทั้ง `id`, `username`, `account.id`, `teacher.id` และ `student.id`
+  - จำกัดการเชื่อถือ `cf-connecting-ip` เฉพาะเมื่อตั้งค่า `TRUST_CF_HEADERS=true` และตัด header ที่ไม่น่าเชื่อถือใน frontend proxy
+  - เพิ่ม `invalidateAuthUserCache(userId)` หลังการแก้ไขผู้ใช้ รหัสผ่าน MFA และ Passkey
+  - เพิ่มเอกสาร `THREAT-MODEL.md` และ redact รหัสผ่านเก่าออกจาก `docs/SECURITY_REMEDIATION.md`
+  - เพิ่ม workflow `.github/workflows/secret-scan.yml` (Gitleaks CLI `v8.30.1` ตรวจ SHA256, `--redact`, แยก `pull_request` ไป `ubuntu-latest`) และเปิด GitHub Secret Scanning กับ Push Protection
+- **ธีม สี และ Alerts/Toasts**:
+  - รวมสี soft status และ brand accent ไว้ใน `DESIGN_COLORS` (`frontend/src/@core/theme/tokens/colors.ts`) และลดสี hardcode ใน `frontend/src` จาก 81 จุด (18 ไฟล์) เหลือ 16 จุดที่เป็นข้อยกเว้น (fallback CSS var, print A4, alpha mask)
+  - ปรับ `MuiAlert` (MUI v9 `variants`), `SweetAlert2` และ `react-toastify` เป็นแบบ flat (ไม่มี shadow ใช้เส้นขอบ `1px` จาก `divider`) พร้อมเพิ่ม `aria-label='การแจ้งเตือน'` บน Toast container
+  - เพิ่ม `@media (forced-colors: active)` ใน `globalStyles.ts`, `checkbox.tsx` และ `switches.ts` เพื่อรองรับ Windows High Contrast Mode
+- **Modern Web Guidance และ UX**:
+  - เพิ่ม `viewport.colorScheme: 'light dark'` ใน `frontend/src/app/layout.tsx`
+  - เพิ่ม Passkey Conditional UI (`usePasskeyConditionalLogin` ด้วย `autoFill: true`) และปรับ `aria-describedby`, `required`, `autoComplete`, `autoCapitalize`, `autoCorrect`, `spellCheck`, `enterKeyHint` ในฟอร์ม login/register
+  - แก้ route และเมนูรายงานรายวันที่สลับกัน (`apps/reports/check-in/daily/` และ `apps/reports/activity-check-in/daily/`)
+  - เพิ่ม `useBeforeUnload` เตือนก่อนปิดหน้าที่มีการแก้ไขค้างไว้ในหน้าเช็คชื่อและหน้าเพิ่มนักเรียน
+  - เพิ่ม error/empty state พร้อมปุ่มลองอีกครั้งในหน้ารายชื่อนักเรียน และแยก `StudentListContent.tsx` เพื่อลดความซับซ้อน (React Doctor **100 / 100**)
+- **เอกสารและกฎโปรเจกต์**:
+  - เพิ่มกฎบังคับรัน `react-doctor` ก่อน commit ใน `AGENTS.md` และ `CLAUDE.md`
+  - อัปเดต `README.md`, `CLAUDE.md`, `CHANGELOG.md` และ `docs/SECURITY_REMEDIATION.md`
+
 ## [1.0.5] - 2026-05-30
 
 ### หัวข้อ

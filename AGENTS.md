@@ -27,7 +27,6 @@ bun run build:backend
 # Lint
 bun run lint
 cd frontend && bun run lint
-cd backend-elysia && bun run lint
 
 # Format
 cd frontend && bun run format
@@ -48,12 +47,12 @@ bun run test -- --run path/to/test.spec.ts  # Run once (no watch)
 bun run test:ui                 # Open Vitest UI
 bun run test:coverage           # Run with coverage
 
-# Backend tests (Vitest)
+# Backend tests (Bun test)
 cd backend-elysia
-bun run test                     # Run all tests
-bun run test -- path/to/test.spec.ts  # Run single test file
+bun run test                     # Run all tests (bun test src/__tests__)
+bun run test -- path/to/test.ts  # Run single test file
 bun run test:watch               # Watch mode
-bun run test:cov                 # With coverage
+bun run test:coverage            # With coverage
 ```
 
 ## Database Commands
@@ -113,7 +112,7 @@ import { unwrapResponse } from './utils';
 - Use `const` for component declarations
 - Extract business logic into custom hooks
 - Use React Query for server state, Zustand for UI state
-- Use React Hook Form + Yup for forms
+- Use React Hook Form + Zod (or Yup in legacy forms) for forms
 
 ### Material-UI & UI Design Conventions
 
@@ -131,7 +130,7 @@ import { unwrapResponse } from './utils';
 - **Backend Framework**: Backend is ElysiaJS (`backend-elysia`), NOT NestJS
 - **MUI v9 Grid**: Do NOT use `item` prop on Grid. Use `<Grid size={{ xs: ..., md: ... }}>` and pass flex alignment in `sx`
 - **MUI Typography**: Do NOT use deprecated `paragraph` prop. Use `gutterBottom` or `sx={{ mb: ... }}`
-- **Icons**: Prefer `@mui/icons-material` or `mdi-material-ui` native SVG React components over string-based Iconify
+- **Icons**: Use `lucide-react` native SVG React components (or project wrappers in `@/@core/components/icon`)
 - **60-30-10 Color System**: Apply 60-30-10 color ratio (60% Neutral Canvas, 30% Structural Surfaces, 10% Focal Accents), but do not render design-system explanation banners in user-facing UI
 
 ### State Management Pattern

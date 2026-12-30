@@ -29,10 +29,10 @@ The following secrets were found in git history and MUST be rotated:
   - Various endpoints (IP addresses, domain names)
 - ✋ **MINIO_ROOT_USER** & **MINIO_ROOT_PASSWORD**
   - Username: `admin-minio`
-  - Password: `znt@rmd8ARC@rkt2xph`
+  - Password: `[REDACTED - rotate if still active]`
 - ✋ **POSTGRES_USER** & **POSTGRES_PASSWORD** (Container credentials)
   - Username: `adminpostgres`
-  - Password: `4BFvHJamWEWqeYDh3wUJKxwmvUTXsoVPBlHl6rAD35wNGZ278krK9IfHS7C3`
+  - Password: `[REDACTED - rotate if still active]`
 
 ### Affected Git Branches
 
@@ -210,22 +210,13 @@ fi
 
 ### 2. Secret Scanning Tools
 
-Integrate into CI/CD:
+Status updated **2026-12-30**:
 
-- **GitHub**: Enable secret scanning in repository settings
-- **GitLab**: Use Secret Detection in CI/CD pipeline
-- **Pre-commit**: Use `detect-secrets` hook
-
-```bash
-# Install detect-secrets
-pip install detect-secrets
-
-# Scan repository
-detect-secrets scan > .secrets.baseline
-
-# Add to pre-commit
-pre-commit install -t pre-commit
-```
+- ✅ **GitHub Secret Scanning**: Enabled on `Sh0ckWaveZero/nktc-app`
+- ✅ **GitHub Push Protection**: Enabled on `Sh0ckWaveZero/nktc-app`
+- ✅ **Gitleaks CI Workflow**: Added at `.github/workflows/secret-scan.yml` (pinned Gitleaks CLI `v8.30.1` with SHA256 verification, `--redact`, `persist-credentials: false`). Runs `push` on `[self-hosted, Linux, X64]` and `pull_request` on `ubuntu-latest` to isolate fork PRs from the production runner.
+- ✅ **Threat Model**: Draft added at `THREAT-MODEL.md` documenting trust boundaries, principals, assets, and invariants.
+- **Pre-commit (optional local check)**: Use `gitleaks protect --staged --redact` or `detect-secrets` hook locally before pushing.
 
 ### 3. Environment Management Best Practices
 
@@ -262,6 +253,10 @@ pre-commit install -t pre-commit
 1. **`.gitignore`** - Updated with comprehensive .env file patterns
 2. **`backend-elysia/.env.example`** - Updated with missing variables (JWT_SECRET, JWT_REFRESH_SECRET)
 3. **`frontend/.env.example`** - Created with placeholder values
+4. **`.github/workflows/secret-scan.yml`** - Added Gitleaks CLI secret scanning workflow for `push` and `pull_request` (verified passing on PR #173)
+5. **GitHub Security Settings** - Enabled `secret_scanning` and `secret_scanning_push_protection`
+6. **`THREAT-MODEL.md`** - Added repository threat model covering auth, proxy, access policy, users, and file handling
+7. **Redacted plaintext passwords** in this report (note: historical git commits still contain prior exposures until rotated/cleaned)
 
 ### 📋 Pending
 
