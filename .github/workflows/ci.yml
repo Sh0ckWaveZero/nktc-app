@@ -54,7 +54,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          bun run --cwd backend-elysia test
+          cd backend-elysia
+          for file in src/__tests__/*.test.ts; do
+            echo "Running $file"
+            NODE_ENV=test bun test "$file"
+          done
 
       - name: Build backend
         shell: bash

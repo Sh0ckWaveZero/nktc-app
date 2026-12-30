@@ -30,7 +30,11 @@ describe("field-crypto (AES-256-GCM)", () => {
     const encrypted = encryptField("secret-data", TEST_KEY);
     const wrongKey = crypto.randomBytes(32).toString("hex");
     expect(() => decryptField(encrypted, wrongKey)).toThrow();
-    const tampered = `${encrypted.slice(0, -1)}${encrypted.endsWith("A") ? "B" : "A"}`;
+    const parts = encrypted.split(":");
+    const cipherBytes = Buffer.from(parts[4], "base64url");
+    cipherBytes[0] ^= 0xff;
+    parts[4] = cipherBytes.toString("base64url");
+    const tampered = parts.join(":");
     expect(() => decryptField(tampered, TEST_KEY)).toThrow();
   });
 });
