@@ -170,6 +170,51 @@ describe("users admin security routes", () => {
 				authUser: { select: { twoFactorEnabled: true, _count: { select: { passkeys: true } } } },
 			});
 		});
+
+		it("filters users by status and security flags", async () => {
+			const token = await signToken({ sub: "a-filter-1", username: "admin-filter", roles: "Admin" });
+			mockAuthUser("a-filter-1", "admin-filter", "Admin");
+			mockUserFindMany.mockResolvedValueOnce([]);
+			const res = await testApp.handle(
+				new Request("http://localhost/users?status=active&security=mfa", {
+					headers: { Authorization: `Bearer ${token}` },
+				}),
+			);
+			expect(res.status).toBe(200);
+			const activeMfaWhere = mockUserFindMany.mock.calls.at(-1)?.[0].where;
+			expect(activeMfaWhere.AND).toContainEqual({
+				OR: [{ status: null }, { status: { equals: "active", mode: "insensitive" } }],
+			});
+			expect(activeMfaWhere.AND).toContainEqual({ authUser: { is: { twoFactorEnabled: true } } });
+
+			mockUserFindMany.mockResolvedValueOnce([]);
+			const res2 = await testApp.handle(
+				new Request("http://localhost/users?status=inactive&security=no_mfa", {
+					headers: { Authorization: `Bearer ${token}` },
+				}),
+			);
+			expect(res2.status).toBe(200);
+			const inactiveWhere = mockUserFindMany.mock.calls.at(-1)?.[0].where;
+			expect(inactiveWhere.AND).toContainEqual({ status: { equals: "inactive", mode: "insensitive" } });
+			expect(inactiveWhere.AND).toContainEqual({
+				OR: [
+					{ authUser: { is: null } },
+					{ authUser: { is: { twoFactorEnabled: false } } },
+					{ authUser: { is: { twoFactorEnabled: null } } },
+				],
+			});
+
+			mockUserFindMany.mockResolvedValueOnce([]);
+			const res3 = await testApp.handle(
+				new Request("http://localhost/users?security=passkey", {
+					headers: { Authorization: `Bearer ${token}` },
+				}),
+			);
+			expect(res3.status).toBe(200);
+			expect(mockUserFindMany.mock.calls.at(-1)?.[0].where.AND).toContainEqual({
+				authUser: { is: { passkeys: { some: {} } } },
+			});
+		});
 	});
 
 	describe("POST /users and PATCH /users/:id", () => {

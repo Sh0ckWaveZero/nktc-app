@@ -13,15 +13,34 @@ export const users = new Elysia({ prefix: "/users" })
 		},
 	}, (app) =>
 		app
-			.get("/", ({ query }) => UserService.listUsers(query.q ?? "", query.skip ?? 0, query.take ?? 25, query.role), {
-				query: t.Object({
-					q: t.Optional(t.String({maxLength: 100})),
-					role: t.Optional(t.Union([t.Literal("Admin"), t.Literal("Teacher"), t.Literal("Student"), t.Literal("Parent"), t.Literal("User")])),
-					skip: t.Optional(t.Integer({minimum: 0, maximum: 10000000})),
-					take: t.Optional(t.Integer({minimum: 1, maximum: 100})),
-				}),
-				detail: { summary: "List user accounts" },
-			})
+			.get(
+				"/",
+				({ query }) =>
+					UserService.listUsers(query.q ?? "", query.skip ?? 0, query.take ?? 25, {
+						role: query.role,
+						status: query.status,
+						security: query.security,
+					}),
+				{
+					query: t.Object({
+						q: t.Optional(t.String({ maxLength: 100 })),
+						role: t.Optional(
+							t.Union([
+								t.Literal("Admin"),
+								t.Literal("Teacher"),
+								t.Literal("Student"),
+								t.Literal("Parent"),
+								t.Literal("User"),
+							]),
+						),
+						status: t.Optional(t.Union([t.Literal("active"), t.Literal("inactive")])),
+						security: t.Optional(t.Union([t.Literal("mfa"), t.Literal("no_mfa"), t.Literal("passkey")])),
+						skip: t.Optional(t.Integer({ minimum: 0, maximum: 10000000 })),
+						take: t.Optional(t.Integer({ minimum: 1, maximum: 100 })),
+					}),
+					detail: { summary: "List user accounts" },
+				},
+			)
 			.post(
 				"/",
 				async ({ body, user, set }) => {

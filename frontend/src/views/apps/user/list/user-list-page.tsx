@@ -40,6 +40,15 @@ const roles: Record<string, string> = {
   User: 'ผู้ใช้งาน',
 };
 const ROLE_OPTIONS = Object.entries(roles).map(([value, label]) => ({ value, label }));
+const STATUS_OPTIONS = [
+  { value: 'active', label: 'ใช้งานอยู่' },
+  { value: 'inactive', label: 'ระงับบัญชี' },
+];
+const SECURITY_OPTIONS = [
+  { value: 'mfa', label: 'เปิด MFA' },
+  { value: 'no_mfa', label: 'ยังไม่เปิด MFA' },
+  { value: 'passkey', label: 'มี Passkey' },
+];
 const fullName = (row: UserDirectoryRow): string =>
   [row.account?.firstName, row.account?.lastName].filter(Boolean).join(' ');
 
@@ -222,9 +231,9 @@ const UserListPage = () => {
   );
 
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState({ q: '', role: '', page: 0, pageSize: 25 });
-  const { q, role, page, pageSize } = filters;
-  const isFiltered = Boolean(q || role);
+  const [filters, setFilters] = useState({ q: '', role: '', status: '', security: '', page: 0, pageSize: 25 });
+  const { q, role, status, security, page, pageSize } = filters;
+  const isFiltered = Boolean(q || role || status || security);
 
   useEffect(() => {
     const next = search.trim();
@@ -238,7 +247,14 @@ const UserListPage = () => {
     queryFn: async ({ signal }) =>
       (
         await httpClient.get<UserList>(authConfig.userEndpoint!, {
-          params: { q, role: role || undefined, skip: page * pageSize, take: pageSize },
+          params: {
+            q,
+            role: role || undefined,
+            status: status || undefined,
+            security: security || undefined,
+            skip: page * pageSize,
+            take: pageSize,
+          },
           signal,
         })
       ).data,
@@ -259,7 +275,7 @@ const UserListPage = () => {
 
   const handleResetFilters = () => {
     setSearch('');
-    setFilters((current) => ({ ...current, q: '', role: '', page: 0 }));
+    setFilters((current) => ({ ...current, q: '', role: '', status: '', security: '', page: 0 }));
   };
 
   return (
@@ -275,7 +291,7 @@ const UserListPage = () => {
             onAdd={() => setFormState({ open: true, editing: null })}
           />
         }
-        onReset={search || role ? handleResetFilters : undefined}
+        onReset={search || role || status || security ? handleResetFilters : undefined}
       >
         <ListSearchField
           id='user-search'
@@ -291,6 +307,26 @@ const UserListPage = () => {
           single
           value={role ? [role] : []}
           onChange={([selectedRole = '']) => setFilters((current) => ({ ...current, role: selectedRole, page: 0 }))}
+        />
+        <FacetFilter
+          id='user-status'
+          label='สถานะ'
+          options={STATUS_OPTIONS}
+          single
+          value={status ? [status] : []}
+          onChange={([selectedStatus = '']) =>
+            setFilters((current) => ({ ...current, status: selectedStatus, page: 0 }))
+          }
+        />
+        <FacetFilter
+          id='user-security'
+          label='ความปลอดภัย'
+          options={SECURITY_OPTIONS}
+          single
+          value={security ? [security] : []}
+          onChange={([selectedSecurity = '']) =>
+            setFilters((current) => ({ ...current, security: selectedSecurity, page: 0 }))
+          }
         />
       </ListFilterBar>
       {isError ? (

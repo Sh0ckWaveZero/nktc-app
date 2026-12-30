@@ -2,6 +2,8 @@ import { prisma } from "@/libs/prisma";
 import { NotFoundError, BadRequestError, ConflictError } from "@/libs/errors";
 
 type UserRoleName = "Admin" | "Teacher" | "Student" | "Parent" | "User";
+type UserStatusFilter = "active" | "inactive";
+type UserSecurityFilter = "mfa" | "no_mfa" | "passkey";
 
 const USER_DIRECTORY_SELECT = {
 	id: true,
@@ -55,19 +57,59 @@ export abstract class UserService {
 
 		throw new NotFoundError("User not found");
 	}
-	/** ค้นหาบัญชีทุกบทบาท รวมถึงผู้ใช้ที่ไม่มีทะเบียนบุคลากร */
-	static async listUsers(query: string, skip: number, take: number, role?: UserRoleName) {
+	/** ค้นหาบัญชีทุกบทบาท รวมถึงผู้ใช้ที่ไม่มีทะเบียนบุคลากร พร้อมตัวกรองสถานะและความปลอดภัย */
+	static async listUsers(
+		query: string,
+		skip: number,
+		take: number,
+		filters?: {
+			role?: UserRoleName;
+			status?: UserStatusFilter;
+			security?: UserSecurityFilter;
+		},
+	) {
 		const terms = query.trim().split(/\s+/).filter(Boolean);
-		const where = {
-			role,
-			AND: terms.map((term) => {
-				const contains = { contains: term, mode: "insensitive" as const };
-				return { OR: [
+		const andClauses: Record<string, unknown>[] = terms.map((term) => {
+			const contains = { contains: term, mode: "insensitive" as const };
+			return {
+				OR: [
 					{ username: contains },
 					{ account: { firstName: contains } },
 					{ account: { lastName: contains } },
-				] };
-			}),
+				],
+			};
+		});
+
+		if (filters?.status === "active") {
+			andClauses.push({
+				OR: [
+					{ status: null },
+					{ status: { equals: "active", mode: "insensitive" as const } },
+				],
+			});
+		} else if (filters?.status === "inactive") {
+			andClauses.push({
+				status: { equals: "inactive", mode: "insensitive" as const },
+			});
+		}
+
+		if (filters?.security === "mfa") {
+			andClauses.push({ authUser: { is: { twoFactorEnabled: true } } });
+		} else if (filters?.security === "no_mfa") {
+			andClauses.push({
+				OR: [
+					{ authUser: { is: null } },
+					{ authUser: { is: { twoFactorEnabled: false } } },
+					{ authUser: { is: { twoFactorEnabled: null } } },
+				],
+			});
+		} else if (filters?.security === "passkey") {
+			andClauses.push({ authUser: { is: { passkeys: { some: {} } } } });
+		}
+
+		const where = {
+			role: filters?.role,
+			AND: andClauses,
 		};
 		const [rows, total] = await Promise.all([
 			prisma.user.findMany({
