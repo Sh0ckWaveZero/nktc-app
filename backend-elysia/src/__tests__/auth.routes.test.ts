@@ -629,15 +629,29 @@ describe("auth routes: /me, /logout, /update/password", () => {
     expect(body.rpId!.length).toBeGreaterThan(0);
   });
 
-  it("extractIp prefers cf-connecting-ip over x-forwarded-for", async () => {
+  it("extractIp ignores cf-connecting-ip unless TRUST_CF_HEADERS=true", async () => {
     const { extractIp } = await import("@/middleware/rate-limiter");
-    expect(
-      extractIp({
-        "cf-connecting-ip": "203.0.113.20",
-        "x-forwarded-for": "198.51.100.5, 10.0.0.1",
-      })
-    ).toBe("203.0.113.20");
-    expect(extractIp({ "x-forwarded-for": "198.51.100.5, 10.0.0.1" })).toBe("198.51.100.5");
-    expect(extractIp({})).toBe("unknown");
+    const original = process.env.TRUST_CF_HEADERS;
+    try {
+      delete process.env.TRUST_CF_HEADERS;
+      expect(
+        extractIp({
+          "cf-connecting-ip": "203.0.113.20",
+          "x-forwarded-for": "198.51.100.5, 10.0.0.1",
+        })
+      ).toBe("198.51.100.5");
+
+      process.env.TRUST_CF_HEADERS = "true";
+      expect(
+        extractIp({
+          "cf-connecting-ip": "203.0.113.20",
+          "x-forwarded-for": "198.51.100.5, 10.0.0.1",
+        })
+      ).toBe("203.0.113.20");
+      expect(extractIp({})).toBe("unknown");
+    } finally {
+      if (original === undefined) delete process.env.TRUST_CF_HEADERS;
+      else process.env.TRUST_CF_HEADERS = original;
+    }
   });
 });

@@ -1,5 +1,6 @@
 import { prisma } from "@/libs/prisma";
 import { NotFoundError, BadRequestError, ConflictError } from "@/libs/errors";
+import { invalidateAuthUserCache } from "@/middleware/auth";
 
 type UserRoleName = "Admin" | "Teacher" | "Student" | "Parent" | "User";
 type UserStatusFilter = "active" | "inactive";
@@ -324,6 +325,7 @@ export abstract class UserService {
 			return tx.user.findUniqueOrThrow({ where: { id }, select: USER_DIRECTORY_SELECT });
 		});
 
+		invalidateAuthUserCache(id);
 		await this.writeSecurityAudit(
 			data.status === "inactive" ? "SuspendUser" : "UpdateUser",
 			id,
@@ -416,6 +418,7 @@ export abstract class UserService {
 				where: { userId: userData.id },
 			});
 		});
+		invalidateAuthUserCache(userData.id);
 	}
 
 	static async updatePasswordByAdmin(
@@ -455,6 +458,7 @@ export abstract class UserService {
 			return { revokedSessions: sessions.count };
 		});
 
+		invalidateAuthUserCache(id);
 		await this.writeSecurityAudit(
 			"ResetPassword",
 			id,
@@ -521,6 +525,7 @@ export abstract class UserService {
 			};
 		});
 
+		invalidateAuthUserCache(id);
 		await this.writeSecurityAudit(
 			"ResetMFA",
 			id,
@@ -557,6 +562,7 @@ export abstract class UserService {
 			};
 		});
 
+		invalidateAuthUserCache(id);
 		await this.writeSecurityAudit(
 			"ResetPasskey",
 			id,

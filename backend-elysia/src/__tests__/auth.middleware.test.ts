@@ -151,6 +151,35 @@ describe("authGuard", () => {
     expect(mockFindUnique).toHaveBeenCalledTimes(1);
   });
 
+  it("re-checks DB immediately after invalidateAuthUserCache is called", async () => {
+    const { invalidateAuthUserCache } = await import("@/middleware/auth");
+    const token = await signToken({ sub: "invalidate-user", username: "inv", roles: "Teacher" });
+    mockFindUnique.mockResolvedValueOnce({
+      id: "invalidate-user",
+      username: "inv",
+      role: "Teacher",
+      status: "active",
+    });
+
+    const first = await testApp.handle(
+      new Request("http://localhost/me", { headers: { Authorization: `Bearer ${token}` } }),
+    );
+    expect(first.status).toBe(200);
+
+    invalidateAuthUserCache("invalidate-user");
+    mockFindUnique.mockResolvedValueOnce({
+      id: "invalidate-user",
+      username: "inv",
+      role: "Teacher",
+      status: "inactive",
+    });
+
+    const second = await testApp.handle(
+      new Request("http://localhost/me", { headers: { Authorization: `Bearer ${token}` } }),
+    );
+    expect(second.status).toBe(401);
+  });
+
   it("returns 401 for deactivated user not yet in cache", async () => {
     const token = await signToken({ sub: "deact-user", username: "deact", roles: "User" });
     mockFindUnique.mockResolvedValueOnce({

@@ -111,16 +111,30 @@ describe('proxyBackendRequest session cookies', () => {
     expect(sentHeaders().get('x-forwarded-proto')).toBe('https');
   });
 
-  it('should normalize client IP headers from cf-connecting-ip when forwarded IP is missing', async () => {
+  it('should strip untrusted cf-connecting-ip unless TRUST_CF_HEADERS=true', async () => {
     backend.mockResolvedValue(Response.json([]));
+    const original = process.env.TRUST_CF_HEADERS;
+    try {
+      delete process.env.TRUST_CF_HEADERS;
+      await send('students', {
+        headers: {
+          'cf-connecting-ip': '203.0.113.10',
+        },
+      });
+      expect(sentHeaders().get('cf-connecting-ip')).toBeNull();
+      expect(sentHeaders().get('x-forwarded-for')).toBeNull();
 
-    await send('students', {
-      headers: {
-        'cf-connecting-ip': '203.0.113.10',
-      },
-    });
-
-    expect(sentHeaders().get('x-forwarded-for')).toBe('203.0.113.10');
-    expect(sentHeaders().get('x-real-ip')).toBe('203.0.113.10');
+      process.env.TRUST_CF_HEADERS = 'true';
+      await send('students', {
+        headers: {
+          'cf-connecting-ip': '203.0.113.10',
+        },
+      });
+      expect(sentHeaders().get('x-forwarded-for')).toBe('203.0.113.10');
+      expect(sentHeaders().get('x-real-ip')).toBe('203.0.113.10');
+    } finally {
+      if (original === undefined) delete process.env.TRUST_CF_HEADERS;
+      else process.env.TRUST_CF_HEADERS = original;
+    }
   });
 });

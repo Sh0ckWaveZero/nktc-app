@@ -27,6 +27,11 @@ type CacheEntry = { user: JwtPayload; expiresAt: number };
 const userCache = new Map<string, CacheEntry>();
 const CACHE_TTL_MS = 60_000;
 
+/** ล้างแคชสิทธิ์ผู้ใช้ทันทีหลังระงับบัญชี เปลี่ยนบทบาท หรือรีเซ็ตข้อมูลยืนยันตัวตน */
+export const invalidateAuthUserCache = (userId: string): void => {
+  userCache.delete(userId);
+};
+
 const _jwtSecret = process.env.JWT_SECRET;
 if (!_jwtSecret) throw new Error("JWT_SECRET environment variable is required");
 

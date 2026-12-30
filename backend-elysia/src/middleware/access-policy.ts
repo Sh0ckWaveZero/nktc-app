@@ -341,7 +341,10 @@ const reachesAdmin = async ({ user, params: { id }, body }: Target): Promise<boo
 	if (/"role":"Admin"/i.test(JSON.stringify(body))) return true;
 	if (!id) return false;
 	const admin = await prisma.user.findFirst({
-		where: { role: "Admin", OR: [{ id }, { account: { id } }, { teacher: { id } }] },
+		where: {
+			role: "Admin",
+			OR: [{ id }, { username: id }, { account: { id } }, { teacher: { id } }, { student: { id } }],
+		},
 		select: { id: true },
 	});
 	return Boolean(admin);

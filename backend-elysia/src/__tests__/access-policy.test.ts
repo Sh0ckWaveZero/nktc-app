@@ -34,7 +34,12 @@ const answers: Record<string, (args: Args) => unknown> = {
 		stored[args.where.name] = (args as unknown as { update: { permissions: Record<string, boolean> } }).update.permissions;
 	},
 	"user.findFirst": ({ where }) =>
-		(where.OR as unknown as { id?: string }[] | undefined)?.some(({ id }) => id === "user-Admin") ? { id: "user-Admin" } : null,
+		(where.OR as unknown as { id?: string; username?: string; student?: { id?: string } }[] | undefined)?.some(
+			({ id, username, student }) =>
+				id === "user-Admin" || username === "name-Admin" || student?.id === "student-Admin",
+		)
+			? { id: "user-Admin" }
+			: null,
 	"auditLog.create": (args) => audits(args as unknown as { data: Record<string, string> }),
 	"user.findUnique": ({ where }) => USERS[where.id] ?? null,
 	"teacher.findFirst": ({ where }) => (where.userId === "user-Teacher" ? { id: "teacher-1" } : null),
@@ -293,7 +298,11 @@ describe("access policy", () => {
 		it("never lets another role reach an admin's account, or make one", async () => {
 			stored = { Teacher: { "accounts.update": true, "teachers.create": true, "teachers.update": true } };
 			expect(await status("Teacher", "PUT", "/users/update/password/user-Admin", { newPassword: "Abcdef12345!" })).toBe(403);
+			expect(await status("Teacher", "PUT", "/users/update/password/name-Admin", { newPassword: "Abcdef12345!" })).toBe(403);
+			expect(await status("Teacher", "PATCH", "/users/name-Admin", { status: "inactive" })).toBe(403);
 			expect(await status("Teacher", "POST", "/users/user-Admin/reset-mfa", {})).toBe(403);
+			expect(await status("Teacher", "POST", "/users/name-Admin/reset-mfa", {})).toBe(403);
+			expect(await status("Teacher", "POST", "/users/student-Admin/reset-passkey", {})).toBe(403);
 			expect(await status("Teacher", "POST", "/users/someone/reset-mfa", {})).not.toBe(403);
 			const teacher = { username: "x", password: "y", firstName: "a", lastName: "b", role: "Admin" };
 			expect((await status("Teacher", "POST", "/teachers", { user: { id: "u" }, teacher })) >= 400).toBe(true);
