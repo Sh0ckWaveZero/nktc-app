@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,9 +17,12 @@ jobs:
   deploy:
     name: Deploy
     runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 30
     environment: production
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
 
       - name: Write env files
         run: |
