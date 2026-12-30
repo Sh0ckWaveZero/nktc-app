@@ -10,11 +10,15 @@ const mockUserDeleteMany = mock(() => Promise.resolve({ count: 0 }));
 const mockStudentDeleteMany = mock(() => Promise.resolve({ count: 0 }));
 const mockAuditLogCreate = mock(() => Promise.resolve({}));
 
+const mockGoodnesFindMany = mock(() => Promise.resolve([]));
+const mockBadnessFindMany = mock(() => Promise.resolve([]));
+const mockVisitFindMany = mock(() => Promise.resolve([]));
+
 const mockTx = {
   student: { findMany: mockStudentFindMany, deleteMany: mockStudentDeleteMany },
-  goodnessIndividual: { deleteMany: mockGoodnesDeleteMany },
-  badnessIndividual: { deleteMany: mockBadnessDeleteMany },
-  visitStudent: { deleteMany: mockVisitDeleteMany },
+  goodnessIndividual: { findMany: mockGoodnesFindMany, deleteMany: mockGoodnesDeleteMany },
+  badnessIndividual: { findMany: mockBadnessFindMany, deleteMany: mockBadnessDeleteMany },
+  visitStudent: { findMany: mockVisitFindMany, deleteMany: mockVisitDeleteMany },
   user: { deleteMany: mockUserDeleteMany },
   auditLog: { create: mockAuditLogCreate },
 };
@@ -155,7 +159,7 @@ describe("StudentService.deleteAllByClassroom", () => {
     expect(mockTransaction).toHaveBeenCalled();
     expect(mockStudentFindMany).toHaveBeenCalledWith({
       where: { classroomId: "class-1" },
-      select: { id: true, userId: true },
+      select: { id: true, userId: true, user: { select: { account: { select: { avatar: true } } } } },
     });
   });
 

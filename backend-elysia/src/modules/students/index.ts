@@ -2,6 +2,7 @@ import { Elysia, t } from "elysia";
 import { StudentService } from "./service";
 import { StudentModel } from "./model";
 import { authGuard, requireUser } from "@/middleware/auth";
+import { extractAuditClient, writeAuditLogBestEffort } from "@/libs/audit-log";
 import { prisma } from "@/libs/prisma";
 
 export const students = new Elysia({ prefix: "/students" })
@@ -60,8 +61,18 @@ export const students = new Elysia({ prefix: "/students" })
 				query: t.Object({ studentId: t.String() }),
 				detail: { summary: "Check if studentId is already taken" },
 			})
-			.get("/profile/:id", async ({ params: { id } }) => {
-				return StudentService.getById(id);
+			.get("/profile/:id", async ({ params: { id }, user, headers }) => {
+				const student = await StudentService.getById(id);
+				const payload = requireUser(user);
+				await writeAuditLogBestEffort({
+					action: "VIEW_STUDENT_PROFILE",
+					model: "Student",
+					recordId: student.id,
+					detail: `เปิดดูข้อมูลนักเรียน (${student.studentId ?? student.id})`,
+					createdBy: payload.username,
+					...extractAuditClient(headers),
+				});
+				return student;
 			}, {
 				detail: {
 					summary: "Get student profile by ID",
@@ -120,10 +131,15 @@ export const students = new Elysia({ prefix: "/students" })
 			}))
 			.post(
 				"/promote-classroom",
-				async ({ body, user }) => {
+				async ({ body, user, headers }) => {
 					const payload = requireUser(user);
 					const { sourceClassroomId, targetClassroomId } = body as StudentModel["promoteBody"];
-					return StudentService.promoteClassroom(sourceClassroomId, targetClassroomId, payload.sub);
+					return StudentService.promoteClassroom(
+						sourceClassroomId,
+						targetClassroomId,
+						payload.username,
+						extractAuditClient(headers),
+					);
 				},
 				{
 					body: StudentModel.promoteBody,
@@ -132,10 +148,16 @@ export const students = new Elysia({ prefix: "/students" })
 			)
 			.post(
 				"/graduate-classroom",
-				async ({ body, user }) => {
+				async ({ body, user, headers }) => {
 					const payload = requireUser(user);
 					const { classroomId, graduationYear, graduationDate } = body as StudentModel["graduateClassroomBody"];
-					return StudentService.graduateClassroom(classroomId, graduationYear, payload.sub, graduationDate);
+					return StudentService.graduateClassroom(
+						classroomId,
+						graduationYear,
+						payload.username,
+						graduationDate,
+						extractAuditClient(headers),
+					);
 				},
 				{
 					body: StudentModel.graduateClassroomBody,
@@ -144,9 +166,9 @@ export const students = new Elysia({ prefix: "/students" })
 			)
 			.delete(
 				"/classroom/:id",
-				async ({ params: { id }, user }) => {
+				async ({ params: { id }, user, headers }) => {
 					const payload = requireUser(user);
-					return StudentService.deleteAllByClassroom(id, payload.sub);
+					return StudentService.deleteAllByClassroom(id, payload.username, extractAuditClient(headers));
 				},
 				{
 					detail: { summary: "Delete all students in a classroom" },

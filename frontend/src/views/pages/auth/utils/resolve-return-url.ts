@@ -7,7 +7,10 @@ export const resolveReturnUrl = (returnUrl: string | null, origin: string): stri
   try {
     // Browsers read `/\host` as `//host`, so compare the parsed origin instead of the raw prefix.
     const url = new URL(returnUrl, origin);
-    return url.origin === origin ? url.href : DEFAULT_LANDING_PATH;
+    if (url.origin !== origin || url.pathname === '/login' || url.pathname.startsWith('/login/')) {
+      return DEFAULT_LANDING_PATH;
+    }
+    return url.href;
   } catch {
     return DEFAULT_LANDING_PATH;
   }

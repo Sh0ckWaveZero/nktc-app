@@ -8,7 +8,7 @@ describe('resolveReturnUrl', () => {
     expect(resolveReturnUrl('/apps/teacher/list?page=2#top', ORIGIN)).toBe(`${ORIGIN}/apps/teacher/list?page=2#top`);
   });
 
-  it.each([null, '', '/', 'home', 'https://evil.example', '//evil.example', '/\\evil.example', '/\t/evil.example', '//', 'javascript:alert(1)'])(
+  it.each([null, '', '/', '/login', '/login/?returnUrl=/home', 'home', 'https://evil.example', '//evil.example', '/\\evil.example', '/\t/evil.example', '//', 'javascript:alert(1)'])(
     'falls back to /home for %j',
     (returnUrl) => {
       expect(resolveReturnUrl(returnUrl, ORIGIN)).toBe('/home');

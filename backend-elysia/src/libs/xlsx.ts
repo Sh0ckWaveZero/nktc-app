@@ -237,6 +237,7 @@ export async function importStudentsFromXLSX(
               password: hashedPassword,
               role: Role.Student,
               email,
+              mustChangePassword: true,
               createdBy,
             },
             select: { id: true },
@@ -342,6 +343,7 @@ export async function importStudentsFromXLSX(
             password: hashedPassword,
             role: Role.Student,
             email,
+            mustChangePassword: true,
             createdBy,
           },
         });

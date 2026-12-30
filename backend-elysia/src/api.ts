@@ -23,6 +23,7 @@ import { attendanceSummary } from "./modules/attendance-summary";
 import { students } from "./modules/students";
 import { statics } from "./modules/statics";
 import { systemSettings } from "./modules/system-settings";
+import { privacy, privacyPublic } from "./modules/privacy";
 
 /** route ทั้งหมดใต้ /api แยกจาก index.ts เพื่อให้เทสต์เรียกของจริงได้โดยไม่เปิด server */
 export const api = new Elysia()
@@ -32,7 +33,9 @@ export const api = new Elysia()
     .use(accessPolicy)
     .use(activityLog)
     .use(auth)
+    .use(privacyPublic)
     .use(systemSettings)
+    .use(privacy)
     .use(users)
     .use(permissions)
     .use(accounts)

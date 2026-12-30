@@ -2,6 +2,7 @@ import { Elysia, t } from "elysia";
 import { GoodnessService } from "./service";
 import { GoodnessModel } from "./model";
 import { authGuard } from "@/middleware/auth";
+import { extractAuditClient } from "@/libs/audit-log";
 
 export const goodnessIndividual = new Elysia({ prefix: "/goodness-individual" })
 	.use(authGuard)
@@ -14,8 +15,8 @@ export const goodnessIndividual = new Elysia({ prefix: "/goodness-individual" })
 		app
 			.delete(
 				"/reset-all",
-				async ({ user }) => {
-					return GoodnessService.resetAllRecords((user as any).username);
+				async ({ user, headers }) => {
+					return GoodnessService.resetAllRecords((user as any).username, extractAuditClient(headers));
 				},
 				{
 					detail: {

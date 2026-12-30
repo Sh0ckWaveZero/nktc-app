@@ -21,6 +21,9 @@ model User {
   sessions     Session[]
   userRole     UserRole[]
   preference   UserPreference?
+  consents     DataConsent[]
+  dataRequests DataSubjectRequest[]
+  mustChangePassword Boolean @default(false) @map("must_change_password")
   status       String?    @default("active")
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @updatedAt @map("updated_at")
@@ -534,6 +537,10 @@ model AuditLog {
   createdAt DateTime @default(now()) @map("created_at")
   createdBy String?
 
+  @@index([createdAt], name: "audit_log_created_at_idx")
+  @@index([action], name: "audit_log_action_idx")
+  @@index([createdBy], name: "audit_log_created_by_idx")
+  @@index([recordId], name: "audit_log_record_id_idx")
   @@map("audit_log")
 }
 
@@ -697,6 +704,9 @@ model SystemSetting {
   collegeName          String
   collegeNameEn        String?
   securityEmail        String
+  dpoName              String?  @map("dpo_name")
+  dpoEmail             String?  @map("dpo_email")
+  dpoPhone             String?  @map("dpo_phone")
   primaryDataResidency String
   primaryServerDetail  String
   drRegion             String?
@@ -718,4 +728,43 @@ enum Role {
   Student
   Teacher
   Parent
+}
+
+// ความยินยอมตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)
+model DataConsent {
+  id            String   @id @default(cuid())
+  userId        String   @map("user_id")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose       String
+  policyVersion String   @map("policy_version")
+  granted       Boolean
+  grantedByRole String?  @map("granted_by_role")
+  guardianNote  String?  @map("guardian_note")
+  ipAddr        String?  @map("ip_addr")
+  userAgent     String?  @map("user_agent")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, purpose], name: "data_consent_user_purpose")
+  @@index([userId])
+  @@map("data_consent")
+}
+
+// คำขอใช้สิทธิของเจ้าของข้อมูล (DSAR)
+model DataSubjectRequest {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  status    String    @default("PENDING")
+  reason    String?
+  adminNote String?   @map("admin_note")
+  handledBy String?   @map("handled_by")
+  handledAt DateTime? @map("handled_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@index([status])
+  @@map("data_subject_request")
 }

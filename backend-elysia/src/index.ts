@@ -9,6 +9,7 @@ import { logger } from "./libs/logger";
 import { createLogger } from "./infrastructure/logging";
 import { initializeDatabase } from "./libs/prisma";
 import { auth as betterAuthServer } from "./libs/better-auth";
+import { isAllowedCorsOrigin } from "./libs/cors";
 import { api } from "./api";
 import { withAcademicYearRequest } from "./modules/academic-years/request-scope";
 
@@ -42,11 +43,7 @@ const app = new Elysia()
           .map((d) => d.trim())
           .filter(Boolean);
 
-        const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-        const isAllowedDomain = allowedDomains.some((domain) => origin.endsWith(domain));
-        const isDevOrigin = devOrigins.includes(origin);
-
-        return isLocalhost || isAllowedDomain || isDevOrigin;
+        return isAllowedCorsOrigin(origin, allowedDomains, devOrigins);
       },
       methods: (process.env.CORS_PRODUCTION_METHODS || "GET,POST,PUT,PATCH,DELETE,OPTIONS")
         .split(",")

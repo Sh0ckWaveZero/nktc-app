@@ -76,6 +76,28 @@ describe("VisitService", () => {
 		);
 	});
 
+	it("scopes VisitService.getAll to advisor classrooms unless canReadAll is true", async () => {
+		await VisitService.getAll({}, { userId: "user-1", canReadAll: false });
+		expect(mockVisitFindMany).toHaveBeenCalledWith(
+			expect.objectContaining({
+				where: { classroomId: { in: ["class-1"] } },
+			}),
+		);
+
+		mockVisitFindMany.mockClear();
+		await expect(
+			VisitService.getAll({ classroomId: "class-2" }, { userId: "user-1", canReadAll: false }),
+		).rejects.toBeInstanceOf(ForbiddenError);
+		expect(mockVisitFindMany).not.toHaveBeenCalled();
+
+		await VisitService.getAll({ classroomId: "class-2" }, { userId: "admin-1", canReadAll: true });
+		expect(mockVisitFindMany).toHaveBeenCalledWith(
+			expect.objectContaining({
+				where: { classroomId: "class-2" },
+			}),
+		);
+	});
+
 	it("aggregates admin visit summary by advisor classrooms with recorded and total students", async () => {
 		mockVisitFindMany.mockResolvedValueOnce([
 			{

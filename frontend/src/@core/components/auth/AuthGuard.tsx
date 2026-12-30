@@ -24,6 +24,13 @@ const AuthGuard = ({ children, fallback }: AuthGuardProps) => {
     redirect(pathname === '/' ? '/login' : `/login?returnUrl=${encodeURIComponent(pathname)}`);
   }
 
+  const mustChangePassword = Boolean((user as { mustChangePassword?: boolean }).mustChangePassword);
+  const isPasswordChangeAllowedPath =
+    pathname.startsWith('/pages/account-settings') || pathname.startsWith('/privacy');
+  if (mustChangePassword && !isPasswordChangeAllowedPath) {
+    redirect('/pages/account-settings?tab=security&forcePasswordChange=1');
+  }
+
   return <>{children}</>;
 };
 

@@ -322,6 +322,15 @@ export const ACCESS_POLICY: Record<string, Rule> = {
 	"GET /system-settings": "signed-in",
 	"PUT /system-settings": "settings.update",
 	"PUT /system-settings/branding": "branding.update",
+	"GET /privacy/policy": "public",
+	"GET /privacy/consents": "signed-in",
+	"PUT /privacy/consents": "signed-in",
+	"GET /privacy/my-data/export": "signed-in",
+	"GET /privacy/requests/me": "signed-in",
+	"POST /privacy/requests": "signed-in",
+	"GET /privacy/requests": "admin",
+	"PATCH /privacy/requests/:id": "admin",
+	"POST /privacy/requests/:id/anonymize": "admin",
 };
 
 const findRule = (method: string, route: string): Rule | undefined =>

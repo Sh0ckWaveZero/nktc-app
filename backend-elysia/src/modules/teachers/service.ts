@@ -63,14 +63,35 @@ const buildLoginCountByUsername = (
   );
 };
 
+const maskIdCard = (idCard?: string | null): string | null => {
+  if (!idCard) return idCard ?? null;
+  const digits = idCard.replace(/\D/g, "");
+  if (digits.length === 13) {
+    return `x-xxxx-xxxxx-x-${digits.slice(-2)}`;
+  }
+  return idCard.length > 2 ? `${"*".repeat(idCard.length - 2)}${idCard.slice(-2)}` : "*".repeat(idCard.length);
+};
+
 const stripSensitive = (teacher: any) => {
   const { user, classrooms, ...rest } = teacher;
   return {
     ...rest,
     user: user
       ? (() => {
-          const { password, accessToken, refreshToken, expiresAt, ...u } = user;
-          return u;
+          const { password, accessToken, refreshToken, expiresAt, account, ...u } = user;
+          return {
+            ...u,
+            ...(account !== undefined
+              ? {
+                  account: account
+                    ? {
+                        ...account,
+                        ...("idCard" in account ? { idCard: maskIdCard(account.idCard) } : {}),
+                      }
+                    : account,
+                }
+              : {}),
+          };
         })()
       : user,
     teacherOnClassroom: classrooms?.map((c: any) => c.classroomId) || [],
@@ -234,6 +255,7 @@ export abstract class TeacherService {
 
   static async create(data: TeacherModel["createBody"]) {
     const { user, teacher } = data;
+    const isDefaultPassword = !teacher.password;
     const hashedPassword = await hash(teacher.password || "password123", 12);
 
     const status = this.normalizeStatus(
@@ -262,6 +284,7 @@ export abstract class TeacherService {
           email: teacher.email || null,
           role: (teacher.role || "Teacher") as Role,
           status: status,
+          mustChangePassword: isDefaultPassword,
           createdBy: user?.id || "system",
           updatedBy: user?.id || "system",
           account: {
@@ -890,6 +913,7 @@ export abstract class TeacherService {
               email: normalizedEmail,
               role: Role.Teacher,
               status: normalizedStatus,
+              mustChangePassword: true,
               createdBy,
               updatedBy: createdBy,
             },

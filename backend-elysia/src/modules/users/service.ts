@@ -1,6 +1,7 @@
 import { prisma } from "@/libs/prisma";
 import { NotFoundError, BadRequestError, ConflictError } from "@/libs/errors";
 import { invalidateAuthUserCache } from "@/middleware/auth";
+import { writeAuditLogBestEffort, type AuditClientMeta } from "@/libs/audit-log";
 
 type UserRoleName = "Admin" | "Teacher" | "Student" | "Parent" | "User";
 type UserStatusFilter = "active" | "inactive";
@@ -15,6 +16,61 @@ const USER_DIRECTORY_SELECT = {
 	account: { select: { title: true, firstName: true, lastName: true } },
 	authUser: { select: { twoFactorEnabled: true, _count: { select: { passkeys: true } } } },
 } as const;
+
+const USER_PROFILE_SAFE_SELECT = {
+	id: true,
+	username: true,
+	email: true,
+	role: true,
+	status: true,
+	createdAt: true,
+	updatedAt: true,
+	account: {
+		select: {
+			id: true,
+			title: true,
+			firstName: true,
+			lastName: true,
+			avatar: true,
+			phone: true,
+		},
+	},
+	student: {
+		select: {
+			id: true,
+			studentId: true,
+			status: true,
+			studentStatus: true,
+			classroom: { select: { id: true, name: true } },
+			department: { select: { id: true, name: true } },
+		},
+	},
+	teacher: {
+		select: {
+			id: true,
+			teacherId: true,
+			jobTitle: true,
+			academicStanding: true,
+			status: true,
+			department: { select: { id: true, name: true } },
+			classrooms: { select: { classroom: { select: { id: true, name: true } } } },
+		},
+	},
+} as const;
+
+const maskIdCard = (idCard?: string | null): string | null => {
+	if (!idCard) return idCard ?? null;
+	const digits = idCard.replace(/\D/g, "");
+	if (digits.length === 13) {
+		return `x-xxxx-xxxxx-x-${digits.slice(-2)}`;
+	}
+	return idCard.length > 2 ? `${"*".repeat(idCard.length - 2)}${idCard.slice(-2)}` : "*".repeat(idCard.length);
+};
+
+interface UserLookupScope {
+	requesterId?: string;
+	canReadAccounts?: boolean;
+}
 
 const normalizeOptionalText = (value?: string | null): string | null | undefined => {
 	if (value === undefined) return undefined;
@@ -134,6 +190,7 @@ export abstract class UserService {
 			lastName?: string | null;
 		},
 		adminUsername: string,
+		client: AuditClientMeta = {},
 	) {
 		const username = data.username.trim();
 		if (!username) {
@@ -217,6 +274,7 @@ export abstract class UserService {
 			created.username,
 			adminUsername,
 			`Admin ${adminUsername} created user ${created.username} (${created.role})`,
+			client,
 		);
 		return created;
 	}
@@ -233,6 +291,7 @@ export abstract class UserService {
 			lastName?: string | null;
 		},
 		actor: { id: string; username: string },
+		client: AuditClientMeta = {},
 	) {
 		const { id, username } = await this.resolveUserIdentity(identifier);
 		if (id === actor.id && data.status === "inactive") {
@@ -332,6 +391,7 @@ export abstract class UserService {
 			username,
 			actor.username,
 			`Admin ${actor.username} updated user ${username}`,
+			client,
 		);
 		return updated;
 	}
@@ -350,13 +410,26 @@ export abstract class UserService {
 			throw new NotFoundError("User not found");
 		}
 
-		const { password: _, refreshToken: __, ...rest } = userData;
+		const { password: _, refreshToken: __, accessToken: ___, expiresAt: ____, ...rest } = userData;
 		return rest;
 	}
 
-	static async getUserByIdentifier(identifier: string) {
-		// resolve id/username/teacher.id/student.id -> user.id ก่อน แล้วค่อย fetch full
+	static async getUserByIdentifier(identifier: string, scope: UserLookupScope = {}) {
+		// resolve id/username/teacher.id/student.id -> user.id ก่อน แล้วค่อย fetch ตามสิทธิ์ผู้ขอ
 		const { id } = await this.resolveUserIdentity(identifier);
+		const isSelf = Boolean(scope.requesterId && scope.requesterId === id);
+
+		if (!isSelf && !scope.canReadAccounts) {
+			const safeUser = await prisma.user.findUnique({
+				where: { id },
+				select: USER_PROFILE_SAFE_SELECT,
+			});
+			if (!safeUser) {
+				throw new NotFoundError("User not found");
+			}
+			return safeUser;
+		}
+
 		const userData = await prisma.user.findUnique({
 			where: { id },
 			include: {
@@ -370,8 +443,17 @@ export abstract class UserService {
 			throw new NotFoundError("User not found");
 		}
 
-		const { password: _, refreshToken: __, ...rest } = userData;
-		return rest;
+		const { password: _, refreshToken: __, accessToken: ___, expiresAt: ____, ...rest } = userData;
+		if (isSelf || !rest.account) {
+			return rest;
+		}
+		return {
+			...rest,
+			account: {
+				...rest.account,
+				idCard: maskIdCard(rest.account.idCard),
+			},
+		};
 	}
 
 	static async updatePassword(
@@ -402,7 +484,7 @@ export abstract class UserService {
 		await prisma.$transaction(async (tx) => {
 			await tx.user.update({
 				where: { id: userData.id },
-				data: { password: hashed, refreshToken: null },
+				data: { password: hashed, refreshToken: null, mustChangePassword: false },
 			});
 			const credentialAccount = await tx.authAccount.findFirst({
 				where: { userId: userData.id, providerId: "credential" },
@@ -426,6 +508,7 @@ export abstract class UserService {
 		newPassword: string,
 		adminUsername = "system",
 		confirmPassword?: string,
+		client: AuditClientMeta = {},
 	): Promise<{ revokedSessions: number }> {
 		if (newPassword.length < 8) {
 			throw new BadRequestError("รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 8 ตัวอักษร", "newPassword");
@@ -440,7 +523,7 @@ export abstract class UserService {
 		const result = await prisma.$transaction(async (tx) => {
 			await tx.user.update({
 				where: { id },
-				data: { password: hashed, refreshToken: null },
+				data: { password: hashed, refreshToken: null, mustChangePassword: true },
 			});
 			const credentialAccount = await tx.authAccount.findFirst({
 				where: { userId: id, providerId: "credential" },
@@ -465,6 +548,7 @@ export abstract class UserService {
 			username,
 			adminUsername,
 			`Admin ${adminUsername} reset password for user ${username}`,
+			client,
 		);
 
 		return result;
@@ -505,6 +589,7 @@ export abstract class UserService {
 	static async resetMfa(
 		identifier: string,
 		adminUsername: string,
+		client: AuditClientMeta = {},
 	): Promise<{ twoFactorCount: number; revokedSessions: number }> {
 		const { id, username } = await this.resolveUserIdentity(identifier);
 
@@ -532,6 +617,7 @@ export abstract class UserService {
 			username,
 			adminUsername,
 			`Admin ${adminUsername} reset MFA for user ${username}`,
+			client,
 		);
 
 		return result;
@@ -546,6 +632,7 @@ export abstract class UserService {
 	static async resetPasskey(
 		identifier: string,
 		adminUsername: string,
+		client: AuditClientMeta = {},
 	): Promise<{ passkeyCount: number; revokedSessions: number }> {
 		const { id, username } = await this.resolveUserIdentity(identifier);
 
@@ -569,6 +656,7 @@ export abstract class UserService {
 			username,
 			adminUsername,
 			`Admin ${adminUsername} reset passkeys for user ${username}`,
+			client,
 		);
 
 		return result;
@@ -580,27 +668,19 @@ export abstract class UserService {
 	private static async writeSecurityAudit(
 		action: string,
 		userId: string,
-		username: string,
+		_username: string,
 		adminUsername: string,
 		detail: string,
+		client: AuditClientMeta = {},
 	): Promise<void> {
-		try {
-			await prisma.auditLog.create({
-				data: {
-					action,
-					model: "AuthUser",
-					recordId: userId,
-					detail,
-					createdBy: adminUsername,
-				},
-			});
-		} catch (error) {
-			console.error(`[users] failed to write ${action} audit log`, {
-				userId,
-				username,
-				adminUsername,
-				error,
-			});
-		}
+		await writeAuditLogBestEffort({
+			action,
+			model: "AuthUser",
+			recordId: userId,
+			detail,
+			createdBy: adminUsername,
+			ipAddr: client.ipAddr,
+			browser: client.browser,
+		});
 	}
 }

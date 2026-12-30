@@ -7,6 +7,7 @@ import {
 	UnauthorizedError,
 	BadRequestError,
 } from "@/libs/errors";
+import { invalidateAuthUserCache } from "@/middleware/auth";
 
 interface LegacyCredentialUser {
 	id: string;
@@ -293,7 +294,7 @@ export abstract class AuthService {
 		await prisma.$transaction(async (transaction) => {
 			await transaction.user.update({
 				where: { id: userData.id },
-				data: { password: hashed },
+				data: { password: hashed, refreshToken: null, mustChangePassword: false },
 			});
 
 			const credentialAccount = await transaction.authAccount.findFirst({
@@ -310,7 +311,12 @@ export abstract class AuthService {
 					data: { password: hashed },
 				});
 			}
+
+			await transaction.authSession.deleteMany({
+				where: { userId: userData.id },
+			});
 		});
+		invalidateAuthUserCache(userData.id);
 	}
 
 	static async hashToken(token: string) {

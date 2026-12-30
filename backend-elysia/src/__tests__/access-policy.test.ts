@@ -128,6 +128,10 @@ describe("access policy", () => {
 		expect(await status(null, "GET", "/system-settings/branding")).not.toBe(401);
 	});
 
+	it("shows the privacy notice without a login", async () => {
+		expect(await status(null, "GET", "/privacy/policy")).not.toBe(401);
+	});
+
 	it("leaves the Better Auth handler mounted next to it open", async () => {
 		const res = await app.handle(new Request("http://localhost/api/auth/better-auth/get-session"));
 		expect(res.status).toBe(200);

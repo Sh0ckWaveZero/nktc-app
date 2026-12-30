@@ -20,7 +20,10 @@ import {
 } from '@/@core/components/icon/lucide';
 import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { useSystemSettings } from '@/hooks/queries';
+import { useAuth } from '@/hooks/useAuth';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
+import AdminDsarSection from './components/AdminDsarSection';
+import PrivacyRightsSection from './components/PrivacyRightsSection';
 
 interface Practice {
   id: string;
@@ -52,8 +55,10 @@ const PRACTICES: Practice[] = [
 
 const SecurityTrustCenterPage = () => {
   const ability = useContext(AbilityContext);
+  const { user } = useAuth();
   const { settings } = useSystemSettings();
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const isAdmin = user?.role === 'Admin';
 
   const handleCopyEmail = async () => {
     try {
@@ -94,8 +99,10 @@ const SecurityTrustCenterPage = () => {
           </DashboardWidget>
         ))}
       </Box>
+      <PrivacyRightsSection />
+      <AdminDsarSection isAdmin={isAdmin} />
       <DashboardWidget id='security-contact-card' sx={{ height: 'auto' }}>
-        <WidgetHeader id='security-contact-title' icon={<EmailOutline />} title='แจ้งปัญหาความปลอดภัย' />
+        <WidgetHeader id='security-contact-title' icon={<EmailOutline />} title='แจ้งปัญหาความปลอดภัยและ PDPA' />
         <Stack direction='row' useFlexGap sx={{ gap: 3, alignItems: 'center', flexWrap: 'wrap' }}>
           <Link id='security-email-link' href={`mailto:${settings.securityEmail}`} sx={{ overflowWrap: 'anywhere' }}>
             {settings.securityEmail}
@@ -109,6 +116,15 @@ const SecurityTrustCenterPage = () => {
             sx={{ minWidth: 128 }}
           >
             {copiedEmail ? 'คัดลอกแล้ว' : 'คัดลอกอีเมล'}
+          </Button>
+          <Button
+            id='security-privacy-policy-link'
+            component={NextLink}
+            href='/privacy'
+            variant='text'
+            size='small'
+          >
+            อ่านนโยบายความเป็นส่วนตัว (PDPA)
           </Button>
         </Stack>
       </DashboardWidget>

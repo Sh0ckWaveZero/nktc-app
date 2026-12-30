@@ -47,7 +47,7 @@ describe("GoodnessService.resetAllRecords", () => {
     mockGoodnessDeleteMany.mockResolvedValueOnce("goodness-delete");
     mockAuditLogCreate.mockResolvedValueOnce("goodness-audit");
 
-    const result = await GoodnessService.resetAllRecords("admin");
+    const result = await GoodnessService.resetAllRecords("admin", { ipAddr: "127.0.0.1", browser: "bun-test" });
 
     expect(mockGoodnessCount).toHaveBeenCalledTimes(1);
     expect(mockGoodnessDeleteMany).toHaveBeenCalledWith({});
@@ -58,6 +58,8 @@ describe("GoodnessService.resetAllRecords", () => {
         detail: "Reset all goodness summary records (8 records)",
         oldValue: "8",
         newValue: "0",
+        ipAddr: "127.0.0.1",
+        browser: "bun-test",
         createdBy: "admin",
       },
     });
@@ -91,6 +93,8 @@ describe("BadnessService.resetAllRecords", () => {
         detail: "Reset all badness summary records (5 records)",
         oldValue: "5",
         newValue: "0",
+        ipAddr: null,
+        browser: null,
         createdBy: "admin",
       },
     });

@@ -1,7 +1,7 @@
 'use client';
 
 // ** React Imports
-import { useState, type MouseEvent, useCallback, useSyncExternalStore } from 'react';
+import { useState, useEffect, type MouseEvent, useCallback, useSyncExternalStore } from 'react';
 
 // ** MUI Components
 import Box from '@mui/material/Box';
@@ -11,6 +11,7 @@ import CardContent from '@mui/material/CardContent';
 import CircularProgress from '@mui/material/CircularProgress';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
+import Skeleton from '@mui/material/Skeleton';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { styled, useTheme } from '@mui/material/styles';
 import MuiCard, { type CardProps } from '@mui/material/Card';
@@ -21,13 +22,16 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 // ** Next Imports
+import NextLink from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
 // ** Hooks & Utils
 import CollegeLogo from '@/@core/components/college-logo';
 import httpClient from '@/@core/utils/http';
 import { useSettings } from '@/@core/hooks/useSettings';
+import { useAuth } from '@/hooks/useAuth';
 import { usePasskeyRpCheck } from '@/hooks/usePasskeyRpCheck';
+import { hasSessionHint } from '@/configs/session';
 import ModeToggler from '@/@core/layouts/components/shared-components/ModeToggler';
 import { authConfig } from '@/configs/auth';
 import OtpInput from '@/@core/components/otp-input/otp-input';
@@ -261,8 +265,11 @@ const LoginPage = () => {
   const searchParams = useSearchParams();
   const theme = useTheme();
   const { settings, saveSettings } = useSettings();
+  const { user, loading: isAuthLoading } = useAuth();
   const isPasskeySupported = useSyncExternalStore(emptySubscribe, getPasskeySupport, () => false);
+  const hasActiveSessionHint = useSyncExternalStore(emptySubscribe, hasSessionHint, () => false);
   const { rpId, isRpMismatch } = usePasskeyRpCheck(isPasskeySupported);
+  const isCheckingSession = (isAuthLoading && hasActiveSessionHint) || Boolean(user);
 
   // autoFocus only on desktop — avoids keyboard pop-up on mobile
   const isDesktop = useMediaQuery(theme.breakpoints.up('sm'));
@@ -292,8 +299,13 @@ const LoginPage = () => {
     window.location.href = resolveReturnUrl(searchParams.get('returnUrl'), window.location.origin);
   }, [searchParams]);
 
+  useEffect(() => {
+    if (isAuthLoading || !user || isAuthenticating || isMfaStep) return;
+    window.location.replace(resolveReturnUrl(searchParams.get('returnUrl'), window.location.origin));
+  }, [isAuthLoading, user, isAuthenticating, isMfaStep, searchParams]);
+
   usePasskeyConditionalLogin({
-    enabled: isPasskeySupported && Boolean(rpId) && !isRpMismatch && !isMfaStep,
+    enabled: isPasskeySupported && Boolean(rpId) && !isRpMismatch && !isMfaStep && !isAuthLoading && !user,
     onSuccess: completeLogin,
   });
 
@@ -450,48 +462,75 @@ const LoginPage = () => {
               }}
             >
               <Logo />
-              {!isMfaStep ? <WelcomeText /> : null}
-
-              {isMfaStep ? (
-                <MfaForm
-                  code={mfaCode}
-                  isBackupCode={isBackupCode}
-                  isLoading={isAuthenticating}
-                  error={mfaError}
-                  trustDevice={trustDevice}
-                  onBack={handleBackToCredentials}
-                  onCodeChange={(value) => {
-                    setMfaCode(value);
-                    if (mfaError) setMfaError(undefined);
-                  }}
-                  onAutoSubmit={(value) => void handleMfaSubmit(value)}
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void handleMfaSubmit();
-                  }}
-                  onToggleBackupCode={() => {
-                    setIsBackupCode((value) => !value);
-                    setMfaCode('');
-                    setMfaError(undefined);
-                  }}
-                  onTrustDeviceChange={setTrustDevice}
-                />
+              {isCheckingSession ? (
+                <Box
+                  role='status'
+                  aria-label='กำลังตรวจสอบสถานะการเข้าสู่ระบบ'
+                  sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2, py: 2 }}
+                >
+                  <Skeleton variant='rounded' height={28} sx={{ width: '60%', mx: 'auto' }} />
+                  <Skeleton variant='rounded' height={48} />
+                  <Skeleton variant='rounded' height={48} />
+                  <Skeleton variant='rounded' height={48} />
+                </Box>
               ) : (
-                <CredentialsForm
-                  control={control}
-                  errors={errors}
-                  loginError={loginError}
-                  shouldAutoFocus={isDesktop}
-                  showPassword={showPassword}
-                  isLoading={isAuthenticating}
-                  isPasskeySupported={isPasskeySupported}
-                  passkeyMismatchRpId={isRpMismatch ? rpId : undefined}
-                  onSubmit={handleSubmit(onSubmit)}
-                  onTogglePassword={handleTogglePassword}
-                  onMouseDownPassword={handleMouseDownPassword}
-                  onPasskeyLogin={handlePasskeyLogin}
-                />
+                <>
+                  {!isMfaStep ? <WelcomeText /> : null}
+
+                  {isMfaStep ? (
+                    <MfaForm
+                      code={mfaCode}
+                      isBackupCode={isBackupCode}
+                      isLoading={isAuthenticating}
+                      error={mfaError}
+                      trustDevice={trustDevice}
+                      onBack={handleBackToCredentials}
+                      onCodeChange={(value) => {
+                        setMfaCode(value);
+                        if (mfaError) setMfaError(undefined);
+                      }}
+                      onAutoSubmit={(value) => void handleMfaSubmit(value)}
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        void handleMfaSubmit();
+                      }}
+                      onToggleBackupCode={() => {
+                        setIsBackupCode((value) => !value);
+                        setMfaCode('');
+                        setMfaError(undefined);
+                      }}
+                      onTrustDeviceChange={setTrustDevice}
+                    />
+                  ) : (
+                    <CredentialsForm
+                      control={control}
+                      errors={errors}
+                      loginError={loginError}
+                      shouldAutoFocus={isDesktop}
+                      showPassword={showPassword}
+                      isLoading={isAuthenticating}
+                      isPasskeySupported={isPasskeySupported}
+                      passkeyMismatchRpId={isRpMismatch ? rpId : undefined}
+                      onSubmit={handleSubmit(onSubmit)}
+                      onTogglePassword={handleTogglePassword}
+                      onMouseDownPassword={handleMouseDownPassword}
+                      onPasskeyLogin={handlePasskeyLogin}
+                    />
+                  )}
+                </>
               )}
+              <Box sx={{ mt: 3, textAlign: 'center' }}>
+                <Typography
+                  id='login-privacy-link'
+                  component={NextLink}
+                  href='/privacy'
+                  variant='caption'
+                  color='text.secondary'
+                  sx={{ textDecoration: 'underline' }}
+                >
+                  นโยบายความเป็นส่วนตัว (PDPA)
+                </Typography>
+              </Box>
             </Box>
           </CardContent>
         </Card>

@@ -1,4 +1,5 @@
 import { BadRequestError, ForbiddenError, NotFoundError } from "@/libs/errors";
+import { writeAuditLogBestEffort, type AuditClientMeta } from "@/libs/audit-log";
 import { prisma } from "@/libs/prisma";
 import type { Prisma } from "../../../generated/client";
 import { getAcademicYearContext } from "@/libs/academic-year-context";
@@ -105,12 +106,29 @@ type AdminVisitReportRow = {
 	studentCount: number;
 };
 
+type VisitListScope = {
+	userId: string;
+	canReadAll: boolean;
+};
+
 export abstract class VisitService {
-	static async getAll(params: VisitListParams) {
+	static async getAll(params: VisitListParams, scope: VisitListScope) {
 		const { classroomId, academicYear, visitNo } = params;
+		let scopedClassroomIds: string[] | undefined;
+		if (!scope.canReadAll) {
+			const teacherScope = await this.getTeacherScope(scope.userId, classroomId);
+			if (teacherScope.scopedClassroomIds.length === 0) {
+				return [];
+			}
+			scopedClassroomIds = teacherScope.scopedClassroomIds;
+		}
 		const visits = await prisma.visitStudent.findMany({
 			where: {
-				...(classroomId ? { classroomId } : {}),
+				...(scopedClassroomIds
+					? { classroomId: { in: scopedClassroomIds } }
+					: classroomId
+						? { classroomId }
+						: {}),
 				...(academicYear ? { academicYear } : {}),
 				...(visitNo ? { visitNo: Number(visitNo) } : {}),
 			},
@@ -522,7 +540,7 @@ export abstract class VisitService {
 			});
 	}
 
-	static async getById(userId: string, id: string) {
+	static async getById(userId: string, id: string, viewer: AuditClientMeta & { username?: string } = {}) {
 		const visit = await prisma.visitStudent.findUnique({
 			where: { id },
 			include: VISIT_INCLUDE,
@@ -533,6 +551,17 @@ export abstract class VisitService {
 		}
 
 		await this.assertTeacherCanAccessVisit(userId, visit.classroomId);
+
+		// บันทึกประวัติการเปิดดูข้อมูลเยี่ยมบ้านและ SDQ (ข้อมูลอ่อนไหวตาม PDPA)
+		await writeAuditLogBestEffort({
+			action: "VIEW_VISIT",
+			model: "VisitStudent",
+			recordId: id,
+			detail: `เปิดดูข้อมูลเยี่ยมบ้านนักเรียน (${visit.studentId})`,
+			createdBy: viewer.username ?? userId,
+			ipAddr: viewer.ipAddr,
+			browser: viewer.browser,
+		});
 
 		return visit;
 	}

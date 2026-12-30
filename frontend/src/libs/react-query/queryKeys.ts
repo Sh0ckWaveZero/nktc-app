@@ -198,6 +198,14 @@ export const systemSettingsKeys = {
   config: () => [...systemSettingsKeys.all, 'config'] as const,
 };
 
+export const privacyKeys = {
+  all: ['privacy'] as const,
+  policy: () => [...privacyKeys.all, 'policy'] as const,
+  consents: () => [...privacyKeys.all, 'consents'] as const,
+  myRequests: () => [...privacyKeys.all, 'requests', 'me'] as const,
+  allRequests: (status?: string) => [...privacyKeys.all, 'requests', 'all', status ?? 'all'] as const,
+};
+
 /**
  * Helper function to invalidate all queries for an entity
  *
@@ -228,4 +236,5 @@ export const queryKeys = {
   users: userKeys,
   systemSettings: systemSettingsKeys,
   permissions: permissionKeys,
+  privacy: privacyKeys,
 } as const;

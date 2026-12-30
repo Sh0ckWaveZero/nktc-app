@@ -40,3 +40,6 @@ export * from './useVisits';
 
 // System Settings hooks
 export * from './useSystemSettings';
+
+// Privacy / PDPA hooks
+export * from './usePrivacy';

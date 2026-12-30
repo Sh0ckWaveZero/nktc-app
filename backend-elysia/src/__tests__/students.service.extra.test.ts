@@ -26,10 +26,14 @@ const mockTxAccountCreate = mock(() => Promise.resolve({}));
 const mockTxUserCreate = mock(() => Promise.resolve({ id: "new-user-id" }));
 const mockTxClassroomFindUnique = mock();
 
+const mockGoodnesFindMany = mock(() => Promise.resolve([]));
+const mockBadnessFindMany = mock(() => Promise.resolve([]));
+const mockVisitFindMany = mock(() => Promise.resolve([]));
+
 const mockTx = {
-  goodnessIndividual: { deleteMany: mockGoodnesDeleteMany },
-  badnessIndividual: { deleteMany: mockBadnessDeleteMany },
-  visitStudent: { deleteMany: mockVisitDeleteMany },
+  goodnessIndividual: { findMany: mockGoodnesFindMany, deleteMany: mockGoodnesDeleteMany },
+  badnessIndividual: { findMany: mockBadnessFindMany, deleteMany: mockBadnessDeleteMany },
+  visitStudent: { findMany: mockVisitFindMany, deleteMany: mockVisitDeleteMany },
   user: { delete: mockUserDelete, create: mockTxUserCreate },
   student: { delete: mockStudentDelete, findUnique: mockTxStudentFindUnique, update: mockTxStudentUpdate, create: mockTxStudentCreate },
   account: { update: mockTxAccountUpdate, create: mockTxAccountCreate },
@@ -47,8 +51,9 @@ mock.module("@/libs/prisma", () => ({
       updateMany: mockStudentUpdateMany,
     },
     user: { findMany: mockUserFindMany, findFirst: mockUserFindFirst },
-    goodnessIndividual: { aggregate: mockGoodnessAggregate },
-    badnessIndividual: { aggregate: mockBadnessAggregate },
+    goodnessIndividual: { aggregate: mockGoodnessAggregate, findMany: mockGoodnesFindMany },
+    badnessIndividual: { aggregate: mockBadnessAggregate, findMany: mockBadnessFindMany },
+    visitStudent: { findMany: mockVisitFindMany },
     teacherOnClassroom: { findMany: mockTeacherOnClassroomFindMany },
     teacher: { findMany: mockTeacherFindMany },
     classroom: { findUnique: mockClassroomFindUnique },

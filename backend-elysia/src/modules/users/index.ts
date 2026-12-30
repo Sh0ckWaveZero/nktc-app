@@ -3,6 +3,8 @@ import { UserService } from "./service";
 import { AuditLogService } from "@/modules/audit-log/service";
 import { UserModel } from "./model";
 import { authGuard, requireSelf, requireUser } from "@/middleware/auth";
+import { extractAuditClient, writeAuditLogBestEffort } from "@/libs/audit-log";
+import { PermissionService } from "@/modules/permissions/service";
 
 export const users = new Elysia({ prefix: "/users" })
 	.use(authGuard)
@@ -43,9 +45,9 @@ export const users = new Elysia({ prefix: "/users" })
 			)
 			.post(
 				"/",
-				async ({ body, user, set }) => {
+				async ({ body, user, set, headers }) => {
 					const payload = requireUser(user);
-					const created = await UserService.createUser(body, payload.username);
+					const created = await UserService.createUser(body, payload.username, extractAuditClient(headers));
 					set.status = 201;
 					return created;
 				},
@@ -56,9 +58,14 @@ export const users = new Elysia({ prefix: "/users" })
 			)
 			.patch(
 				"/:id",
-				async ({ params: { id }, body, user }) => {
+				async ({ params: { id }, body, user, headers }) => {
 					const payload = requireUser(user);
-					return UserService.updateUser(id, body, { id: payload.sub, username: payload.username });
+					return UserService.updateUser(
+						id,
+						body,
+						{ id: payload.sub, username: payload.username },
+						extractAuditClient(headers),
+					);
 				},
 				{
 					body: UserModel.updateUser,
@@ -72,8 +79,24 @@ export const users = new Elysia({ prefix: "/users" })
 					summary: "Get current user profile",
 				},
 			})
-			.get("/:id", async ({ params: { id } }) => {
-				return UserService.getUserByIdentifier(id);
+			.get("/:id", async ({ params: { id }, user, headers }) => {
+				const payload = requireUser(user);
+				const canReadAccounts = await PermissionService.may(payload.roles, "accounts.read");
+				const target = await UserService.getUserByIdentifier(id, {
+					requesterId: payload.sub,
+					canReadAccounts,
+				});
+				if (target.id !== payload.sub) {
+					await writeAuditLogBestEffort({
+						action: "VIEW_USER_PROFILE",
+						model: "User",
+						recordId: target.id,
+						detail: `เปิดดูข้อมูลผู้ใช้ (${target.username})`,
+						createdBy: payload.username,
+						...extractAuditClient(headers),
+					});
+				}
+				return target;
 			}, {
 				detail: {
 					summary: "Get user profile by identifier (ID or Username)",
@@ -94,13 +117,14 @@ export const users = new Elysia({ prefix: "/users" })
 			)
 			.put(
 				"/update/password/:id",
-				async ({ params: { id }, body, user }) => {
+				async ({ params: { id }, body, user, headers }) => {
 					const payload = requireUser(user);
 					const result = await UserService.updatePasswordByAdmin(
 						id,
 						body.newPassword,
 						payload.username,
 						body.confirmPassword,
+						extractAuditClient(headers),
 					);
 					return { message: "password_update_success", ...result };
 				},
@@ -124,9 +148,9 @@ export const users = new Elysia({ prefix: "/users" })
 			)
 			.post(
 				"/:id/reset-mfa",
-				async ({ params: { id }, user }) => {
+				async ({ params: { id }, user, headers }) => {
 					const payload = requireUser(user);
-					const result = await UserService.resetMfa(id, payload.username);
+					const result = await UserService.resetMfa(id, payload.username, extractAuditClient(headers));
 					return { message: "mfa_reset_success", ...result };
 				},
 				{
@@ -137,9 +161,9 @@ export const users = new Elysia({ prefix: "/users" })
 			)
 			.post(
 				"/:id/reset-passkey",
-				async ({ params: { id }, user }) => {
+				async ({ params: { id }, user, headers }) => {
 					const payload = requireUser(user);
-					const result = await UserService.resetPasskey(id, payload.username);
+					const result = await UserService.resetPasskey(id, payload.username, extractAuditClient(headers));
 					return { message: "passkey_reset_success", ...result };
 				},
 				{

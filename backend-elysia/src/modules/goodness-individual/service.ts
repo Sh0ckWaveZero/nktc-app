@@ -53,6 +53,8 @@ async function findStudentsByFullName(searchTerm: string): Promise<{ id: string 
   });
 }
 
+import type { AuditClientMeta } from "@/libs/audit-log";
+
 export abstract class GoodnessService {
   static async getByStudent(
     studentId: string,
@@ -296,7 +298,7 @@ export abstract class GoodnessService {
     await prisma.goodnessIndividual.delete({ where: { id } });
   }
 
-  static async resetAllRecords(resetBy: string) {
+  static async resetAllRecords(resetBy: string, client: AuditClientMeta = {}) {
     const count = await prisma.goodnessIndividual.count();
     await prisma.$transaction([
       prisma.goodnessIndividual.deleteMany({}),
@@ -307,6 +309,8 @@ export abstract class GoodnessService {
           detail: `Reset all goodness summary records (${count} records)`,
           oldValue: String(count),
           newValue: "0",
+          ipAddr: client.ipAddr ?? null,
+          browser: client.browser ?? null,
           createdBy: resetBy,
         },
       }),

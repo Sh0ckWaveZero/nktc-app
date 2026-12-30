@@ -1,0 +1,103 @@
+name: Security Scan
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-scan-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Match secret-scan.yml: run push/schedule/manual scans on self-hosted Linux X64,
+  # and isolate pull_request runs on ubuntu-latest to protect the production runner.
+  dependency-audit:
+    name: Dependency Audit (Bun)
+    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["self-hosted", "Linux", "X64"]') }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Run dependency audit (high/critical)
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun audit --audit-level=high
+
+  semgrep:
+    name: Semgrep SAST
+    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["self-hosted", "Linux", "X64"]') }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Run Semgrep OWASP & TypeScript rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/src:ro" \
+            -w /src \
+            semgrep/semgrep:latest \
+            semgrep scan \
+              --config p/owasp-top-ten \
+              --config p/typescript \
+              --exclude node_modules \
+              --exclude generated \
+              --exclude .next \
+              --error
+
+  trivy:
+    name: Trivy Filesystem Scan
+    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["self-hosted", "Linux", "X64"]') }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Scan repository filesystem for HIGH/CRITICAL vulnerabilities
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/src:ro" \
+            ghcr.io/aquasecurity/trivy:latest \
+            fs /src \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --skip-dirs node_modules,generated,.next \
+            --exit-code 1
+
+  osv-scanner:
+    name: OSV-Scanner
+    runs-on: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["self-hosted", "Linux", "X64"]') }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Scan lockfiles with OSV-Scanner
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/src:ro" \
+            ghcr.io/google/osv-scanner:latest \
+            scan source -r /src
