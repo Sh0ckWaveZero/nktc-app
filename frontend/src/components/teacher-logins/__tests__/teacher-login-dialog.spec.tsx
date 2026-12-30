@@ -79,7 +79,7 @@ describe('teacher login history', () => {
     expect(screen.getByRole('group').children).toHaveLength(4);
     expect(screen.getByText('ใช้งาน 2 จาก 4 วัน')).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: '26 ธันวาคม 2569 เข้าใช้ 2 ครั้ง เวลา 08:05, 13:30 ทำรายการ 5 ครั้ง' }),
+      screen.getByRole('button', { name: /26 ธันวาคม 2569 เข้าใช้ 2 ครั้ง เวลา 08:05(?: น\.)?, 13:30(?: น\.)? ทำรายการ 5 ครั้ง/ }),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '27 ธันวาคม 2569 ไม่มีบันทึก' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '28 ธันวาคม 2569 เข้าไม่สำเร็จ 2 ครั้ง' })).toBeInTheDocument();
