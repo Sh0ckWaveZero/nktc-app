@@ -93,8 +93,6 @@ const nextConfig = {
       '@pdf-lib/fontkit',
 
       // Animation & UI Enhancement
-      'react-spring',
-      'react-confetti',
       'sweetalert2',
 
       // Utilities
