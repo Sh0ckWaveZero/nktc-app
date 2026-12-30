@@ -1,9 +1,9 @@
 'use client';
 
-import { yupResolver } from '@hookform/resolvers/yup';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, Button, Dialog, DialogActions, DialogContent, Stack } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
-import * as yup from 'yup';
+import { z } from 'zod';
 
 import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 import { AppTextField } from '@/@core/components/form';
@@ -26,10 +26,10 @@ interface NewYearInput {
   term2Start: string;
 }
 
-const validDate = yup
+const validDate = z
   .string()
-  .required('กรุณาระบุวันเปิดภาคเรียน')
-  .test('date', 'วันที่ไม่ถูกต้อง', (value) => isValidCalendarDate(value || ''));
+  .min(1, 'กรุณาระบุวันเปิดภาคเรียน')
+  .refine((value) => isValidCalendarDate(value), 'วันที่ไม่ถูกต้อง');
 
 const CreateAcademicYearDialog = ({
   activeAcademicYear,
@@ -38,34 +38,35 @@ const CreateAcademicYearDialog = ({
   onClose,
   onSave,
 }: CreateAcademicYearDialogProps) => {
-  const schema: yup.ObjectSchema<NewYearInput> = yup.object({
-    academicYear: yup
-      .number()
-      .typeError('กรุณากรอกปี พ.ศ.')
-      .integer()
-      .min(activeAcademicYear + 1, 'ต้องมากกว่าปีที่ใช้งาน')
-      .max(9999)
-      .required(),
-    term1Start: validDate.test('year', 'วันเปิดเทอม 1 ต้องอยู่ในปี พ.ศ. ที่ระบุ', function (value) {
-      const year: number = this.parent.academicYear;
-      return !value || Number(value.slice(0, 4)) === year - 543;
-    }),
-    term2Start: validDate.test('order', 'วันเปิดเทอม 2 ต้องหลังเทอม 1 และไม่เกินปีถัดไป', function (value) {
-      const input: NewYearInput = this.parent;
-      return (
-        !value ||
-        !input.term1Start ||
-        (value > input.term1Start && Number(value.slice(0, 4)) <= input.academicYear - 542)
-      );
-    }),
-  });
+  const schema = z
+    .object({
+      academicYear: z
+        .number({ message: 'กรุณากรอกปี พ.ศ.' })
+        .int()
+        .min(activeAcademicYear + 1, 'ต้องมากกว่าปีที่ใช้งาน')
+        .max(9999),
+      term1Start: validDate,
+      term2Start: validDate,
+    })
+    .superRefine((input, ctx) => {
+      if (input.term1Start && Number(input.term1Start.slice(0, 4)) !== input.academicYear - 543) {
+        ctx.addIssue({ code: 'custom', path: ['term1Start'], message: 'วันเปิดเทอม 1 ต้องอยู่ในปี พ.ศ. ที่ระบุ' });
+      }
+      if (
+        input.term2Start &&
+        input.term1Start &&
+        !(input.term2Start > input.term1Start && Number(input.term2Start.slice(0, 4)) <= input.academicYear - 542)
+      ) {
+        ctx.addIssue({ code: 'custom', path: ['term2Start'], message: 'วันเปิดเทอม 2 ต้องหลังเทอม 1 และไม่เกินปีถัดไป' });
+      }
+    });
   const {
     control,
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<NewYearInput>({
-    resolver: yupResolver(schema),
+    resolver: zodResolver(schema),
     defaultValues: { academicYear: suggestedYear, term1Start: '', term2Start: '' },
   });
   const handleSave = async (input: NewYearInput): Promise<void> =>

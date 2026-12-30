@@ -1,14 +1,14 @@
 'use client';
 
-import { yupResolver } from '@hookform/resolvers/yup';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, Button, Dialog, DialogActions, DialogContent, Grid, MenuItem } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
-import * as yup from 'yup';
+import { z } from 'zod';
 
 import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 import { AppTextField } from '@/@core/components/form';
 import { ContentSaveOutline } from '@/@core/components/icon/lucide';
-import type { CalendarEvent, CalendarEventCategory, CalendarEventInput } from '@/types/apps/academic-calendar';
+import type { CalendarEvent, CalendarEventInput } from '@/types/apps/academic-calendar';
 import { normalizeTime, CALENDAR_EVENT_CATEGORIES, isValidCalendarDate } from '@/utils/academic-calendar';
 
 import DateField from './date-field';
@@ -22,36 +22,40 @@ interface CalendarEventDialogProps {
   onSave: (event: CalendarEventInput) => Promise<void>;
 }
 
-const validDate = yup
+const validDate = z
   .string()
-  .required('กรุณาระบุวันที่')
-  .test('date', 'วันที่ไม่ถูกต้อง', (value) => isValidCalendarDate(value || ''));
+  .min(1, 'กรุณาระบุวันที่')
+  .refine((value) => isValidCalendarDate(value), 'วันที่ไม่ถูกต้อง');
 
-const validTime = yup
+const validTime = z
   .string()
-  .default('')
-  .transform((value: string) => normalizeTime(value))
-  .matches(/^(([01]\d|2[0-3]):[0-5]\d)?$/, 'เวลาไม่ถูกต้อง ใช้รูปแบบ 08:30');
+  .optional()
+  .transform((value) => normalizeTime(value ?? ''))
+  .refine((value) => /^(([01]\d|2[0-3]):[0-5]\d)?$/.test(value), 'เวลาไม่ถูกต้อง ใช้รูปแบบ 08:30');
 
-const schema: yup.ObjectSchema<CalendarEventInput> = yup.object({
-  title: yup.string().trim().required('กรุณาระบุชื่อกิจกรรม').max(150),
-  category: yup.mixed<CalendarEventCategory>().oneOf(['holiday', 'activity', 'exam', 'meeting']).required(),
-  startDate: validDate,
-  endDate: validDate.test('date-order', 'วันสิ้นสุดต้องไม่ก่อนวันเริ่มต้น', function (value) {
-    const startDate: string = this.parent.startDate;
-    return !value || !isValidCalendarDate(startDate) || value >= startDate;
-  }),
-  startTime: validTime.test('start-time', 'กรุณาระบุเวลาเริ่ม', function (value) {
-    return Boolean(value) || !this.parent.endTime;
-  }),
-  endTime: validTime.test('time-order', 'เวลาสิ้นสุดต้องอยู่หลังเวลาเริ่ม', function (value) {
-    const { startDate, endDate, startTime } = this.parent as CalendarEventInput;
-    return !value || !startTime || startDate !== endDate || value > startTime;
-  }),
-  location: yup.string().trim().max(150, 'สถานที่ยาวเกิน 150 ตัวอักษร').optional(),
-  participants: yup.string().trim().max(300, 'ผู้เข้าร่วมยาวเกิน 300 ตัวอักษร').optional(),
-  description: yup.string().trim().max(1000).optional(),
-});
+const schema = z
+  .object({
+    title: z.string().trim().min(1, 'กรุณาระบุชื่อกิจกรรม').max(150),
+    category: z.enum(['holiday', 'activity', 'exam', 'meeting']),
+    startDate: validDate,
+    endDate: validDate,
+    startTime: validTime,
+    endTime: validTime,
+    location: z.string().trim().max(150, 'สถานที่ยาวเกิน 150 ตัวอักษร').optional(),
+    participants: z.string().trim().max(300, 'ผู้เข้าร่วมยาวเกิน 300 ตัวอักษร').optional(),
+    description: z.string().trim().max(1000).optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.endDate && isValidCalendarDate(value.startDate) && value.endDate < value.startDate) {
+      ctx.addIssue({ code: 'custom', path: ['endDate'], message: 'วันสิ้นสุดต้องไม่ก่อนวันเริ่มต้น' });
+    }
+    if (!value.startTime && value.endTime) {
+      ctx.addIssue({ code: 'custom', path: ['startTime'], message: 'กรุณาระบุเวลาเริ่ม' });
+    }
+    if (value.endTime && value.startTime && value.startDate === value.endDate && value.endTime <= value.startTime) {
+      ctx.addIssue({ code: 'custom', path: ['endTime'], message: 'เวลาสิ้นสุดต้องอยู่หลังเวลาเริ่ม' });
+    }
+  });
 
 const TIME_FIELDS = [
   { name: 'startTime', id: 'calendar-event-start-time', label: 'เวลาเริ่ม' },
@@ -69,7 +73,7 @@ const CalendarEventDialog = ({ event, initialDate, isSaving, onClose, onSave }: 
     handleSubmit,
     formState: { errors },
   } = useForm<CalendarEventInput>({
-    resolver: yupResolver(schema),
+    resolver: zodResolver(schema),
     defaultValues: {
       title: event?.title ?? '',
       category: event?.category ?? 'activity',

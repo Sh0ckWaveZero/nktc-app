@@ -1,6 +1,6 @@
 'use client';
 
-import { yupResolver } from '@hookform/resolvers/yup';
+import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Box,
   Button,
@@ -16,7 +16,7 @@ import {
 } from '@mui/material';
 import { useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import * as yup from 'yup';
+import { z } from 'zod';
 
 import SegmentedControl from '@/@core/components/dashboard/SegmentedControl';
 import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
@@ -24,7 +24,7 @@ import { AppTextField } from '@/@core/components/form';
 import { ContentSaveOutline, Restore } from '@/@core/components/icon/lucide';
 import { formatThaiDate } from '@/@core/components/mui/date-picker-thai/utils';
 import { fetchCalendarSettingsForYear } from '@/hooks/queries/useAcademicCalendar';
-import type { AcademicCalendarSettings, AcademicTerm } from '@/types/apps/academic-calendar';
+import type { AcademicCalendarSettings } from '@/types/apps/academic-calendar';
 import {
   createEmptyCalendarSettings,
   getAcademicWeeks,
@@ -45,30 +45,33 @@ interface TermSettingsDialogProps {
   onSave: (settings: AcademicCalendarSettings) => Promise<void>;
 }
 
-const validDate = yup
+const validDate = z
   .string()
-  .required('กรุณาระบุวันที่')
-  .test('date', 'วันที่ไม่ถูกต้อง', (value) => isValidCalendarDate(value || ''));
+  .min(1, 'กรุณาระบุวันที่')
+  .refine((value) => isValidCalendarDate(value), 'วันที่ไม่ถูกต้อง');
 
-const schema: yup.ObjectSchema<AcademicCalendarSettings> = yup.object({
-  academicYear: yup.number().integer().min(544).max(9999).required(),
-  selectedTerm: yup.mixed<AcademicTerm>().oneOf([1, 2]).required(),
-  term1Start: validDate,
-  term2Start: validDate.test('term-order', 'วันเปิดเทอม 2 ต้องหลังวันเปิดเทอม 1', function (value) {
-    const term1Start: string = this.parent.term1Start;
-    return !value || !isValidCalendarDate(term1Start) || value > term1Start;
-  }),
-  term1Name: yup.string().trim().required('กรุณาระบุชื่อภาคเรียน').max(100),
-  term2Name: yup.string().trim().required('กรุณาระบุชื่อภาคเรียน').max(100),
-  startWeekOnMonday: yup.boolean().required(),
-});
+const schema = z
+  .object({
+    academicYear: z.number().int().min(544).max(9999),
+    selectedTerm: z.union([z.literal(1), z.literal(2)]),
+    term1Start: validDate,
+    term2Start: validDate,
+    term1Name: z.string().trim().min(1, 'กรุณาระบุชื่อภาคเรียน').max(100),
+    term2Name: z.string().trim().min(1, 'กรุณาระบุชื่อภาคเรียน').max(100),
+    startWeekOnMonday: z.boolean(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.term2Start && isValidCalendarDate(value.term1Start) && value.term2Start <= value.term1Start) {
+      ctx.addIssue({ code: 'custom', path: ['term2Start'], message: 'วันเปิดเทอม 2 ต้องหลังวันเปิดเทอม 1' });
+    }
+  });
 
 const useTermSettingsForm = (initialSettings: AcademicCalendarSettings, onSave: TermSettingsDialogProps['onSave']) => {
   const [yearInput, setYearInput] = useState(String(initialSettings.academicYear));
   const [isLoadingYear, setIsLoadingYear] = useState(false);
   const [isNewYear, setIsNewYear] = useState(!initialSettings.term1Start);
   const savedSettings = useRef(initialSettings);
-  const form = useForm<AcademicCalendarSettings>({ resolver: yupResolver(schema), defaultValues: initialSettings });
+  const form = useForm<AcademicCalendarSettings>({ resolver: zodResolver(schema), defaultValues: initialSettings });
 
   const loadYear = async () => {
     const year = Number(yearInput);
