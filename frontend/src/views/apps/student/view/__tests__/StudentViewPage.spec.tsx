@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ComponentProps, ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AnyAbility } from '@casl/ability';
+import type { AppAbility } from '@/configs/acl';
 import type { UseQueryResult } from '@tanstack/react-query';
 import ThemeComponent from '@/@core/theme/ThemeComponent';
 import type { Settings } from '@/@core/context/settingsContext';
@@ -189,7 +189,7 @@ const settings: Settings = {
   skin: 'default',
 };
 
-const renderPage = (canEdit = true, ability = { can: vi.fn(() => canEdit) } as unknown as AnyAbility) => {
+const renderPage = (canEdit = true, ability = { can: vi.fn(() => canEdit) } as unknown as AppAbility) => {
   return render(<StudentViewPage id='s1' />, {
     wrapper: ({ children }: { children: ReactNode }) => (
       <ThemeComponent settings={settings}>
@@ -403,7 +403,7 @@ describe('StudentViewPage', () => {
   it('neither requests nor shows the behavior records that the role may not read', () => {
     const ability = {
       can: vi.fn((_action: string, subject: string) => !['goodness.read', 'badness.read'].includes(subject)),
-    } as unknown as AnyAbility;
+    } as unknown as AppAbility;
     renderPage(true, ability);
 
     expect(useStudentGoodnessRecords).toHaveBeenCalledWith(expect.any(String), 0, 30, { enabled: false });

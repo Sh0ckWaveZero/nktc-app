@@ -1,6 +1,6 @@
 import { createContext } from 'react';
-import type { AnyAbility } from '@casl/ability';
+import type { AppAbility } from '@/configs/acl';
 
-const AbilityContext = createContext<AnyAbility>(undefined!);
+const AbilityContext = createContext<AppAbility>(undefined!);
 
 export default AbilityContext;

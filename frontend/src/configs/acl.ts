@@ -1,5 +1,3 @@
-import { AbilityBuilder, Ability } from '@casl/ability';
-
 import {
   DEFAULT_PERMISSIONS,
   PERMISSIONS,
@@ -12,12 +10,55 @@ import {
 export type Subjects = string;
 export type Actions = 'manage' | 'create' | 'read' | 'update' | 'delete';
 
-export type AppAbility = Ability<[Actions, Subjects]>;
+export interface AbilityRule {
+  action: Actions | readonly Actions[];
+  subject: Subjects | readonly Subjects[];
+}
 
-export const AppAbilityClass = Ability as any;
+export interface AppAbility {
+  can(action: Actions | string | undefined, subject: Subjects | string | undefined): boolean;
+}
+
 export type ACLObj = {
   action: Actions;
   subject: string;
+};
+
+/** สร้างตัวตรวจสิทธิ์แบบ lightweight จากรายการ rule แทน @casl/ability */
+export const createAppAbility = (rules: readonly AbilityRule[]): AppAbility => {
+  const manageSubjects = new Set<string>();
+  const actionSubjects = new Set<string>();
+  let hasGlobalManage = false;
+
+  for (const rule of rules) {
+    const actions = Array.isArray(rule.action) ? rule.action : [rule.action];
+    const subjects = Array.isArray(rule.subject) ? rule.subject : [rule.subject];
+    for (const action of actions) {
+      for (const subject of subjects) {
+        if (action === 'manage' && subject === 'all') {
+          hasGlobalManage = true;
+        } else if (action === 'manage') {
+          manageSubjects.add(subject);
+        } else if (subject === 'all') {
+          actionSubjects.add(`${action}:all`);
+        } else {
+          actionSubjects.add(`${action}:${subject}`);
+        }
+      }
+    }
+  }
+
+  return {
+    can(action, subject) {
+      if (!action || !subject) return false;
+      return (
+        hasGlobalManage ||
+        manageSubjects.has(subject) ||
+        actionSubjects.has(`${action}:all`) ||
+        actionSubjects.has(`${action}:${subject}`)
+      );
+    },
+  };
 };
 
 type Access = (may: (permission: Permission) => boolean) => boolean;
@@ -120,12 +161,9 @@ const PERSONAL_PAGES: Record<PermissionRole, string[]> = {
 
 const isPermissionRole = (role: string): role is PermissionRole => (ROLES as readonly string[]).includes(role);
 
-const defineRulesFor = (role: string, subject: string, permissions?: Permissions) => {
-  const { can, rules } = new AbilityBuilder(AppAbilityClass);
-
+const defineRulesFor = (role: string, subject: string, permissions?: Permissions): AbilityRule[] => {
   if (!isPermissionRole(role)) {
-    can(['read', 'create', 'update', 'delete'], subject);
-    return rules;
+    return [{ action: ['read', 'create', 'update', 'delete'], subject }];
   }
 
   const granted = permissions ?? DEFAULT_PERMISSIONS[role];
@@ -133,14 +171,9 @@ const defineRulesFor = (role: string, subject: string, permissions?: Permissions
   const pages = [PAGES, WITH_ALL_RECORDS, ROLE_PAGES[role] ?? {}].flatMap((group) =>
     Object.keys(group).filter((page) => group[page](may)),
   );
-  can(['manage'], [...PERSONAL_PAGES[role], ...pages, ...PERMISSIONS.filter(may)]);
 
-  return rules;
+  return [{ action: 'manage', subject: [...PERSONAL_PAGES[role], ...pages, ...PERMISSIONS.filter(may)] }];
 };
 
-export const buildAbilityFor = (role: string, subject: string, permissions?: Permissions): AppAbility => {
-  return new AppAbilityClass(defineRulesFor(role, subject, permissions), {
-    // https://casl.js.org/v5/en/guide/subject-type-detection
-    detectSubjectType: (object: any) => object!.type,
-  });
-};
+export const buildAbilityFor = (role: string, subject: string, permissions?: Permissions): AppAbility =>
+  createAppAbility(defineRulesFor(role, subject, permissions));

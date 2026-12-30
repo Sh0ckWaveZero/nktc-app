@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { createMongoAbility } from '@casl/ability';
+import { createAppAbility } from '@/configs/acl';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from 'react-toastify';
@@ -118,7 +118,7 @@ function respondWith(pages: Record<number, GoodnessSummaryResponse>) {
 
 function renderPage() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const ability = createMongoAbility([
+  const ability = createAppAbility([
     { action: 'read', subject: 'student-goodness-summary-report' },
     { action: 'manage', subject: 'goodness.delete' },
     { action: 'manage', subject: 'goodness.all' },
@@ -242,7 +242,7 @@ describe('GoodnessSummaryReportPage', () => {
   it('ไม่ render ตัวหน้าเมื่อไม่มีสิทธิ์อ่าน', () => {
     respondWith({ 0: PAGE_ONE });
     const queryClient = new QueryClient();
-    const ability = createMongoAbility([]);
+    const ability = createAppAbility([]);
 
     const { container } = render(
       <QueryClientProvider client={queryClient}>

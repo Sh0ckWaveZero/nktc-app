@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { createMongoAbility } from '@casl/ability';
+import { createAppAbility } from '@/configs/acl';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Settings } from '@/@core/context/settingsContext';
@@ -31,7 +31,7 @@ const baseSettings: Settings = {
   verticalNavToggleType: 'accordion',
   fontScale: 1,
 };
-const ability = createMongoAbility([{ action: 'manage', subject: 'all' }]);
+const ability = createAppAbility([{ action: 'manage', subject: 'all' }]);
 const permission = { action: 'read', subject: 'page' };
 
 // UserLayout builds the items on every render, so each call must return new objects.

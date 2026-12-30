@@ -1,4 +1,4 @@
-import type { AnyAbility } from '@casl/ability';
+import type { AppAbility } from '@/configs/acl';
 
 interface Shortcut {
   id: string;
@@ -113,7 +113,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
 ];
 
 /** Shortcut groups holding only the pages the user may read; empty groups are dropped. */
-export const getReadableShortcutGroups = (ability: AnyAbility) =>
+export const getReadableShortcutGroups = (ability: AppAbility) =>
   SHORTCUT_GROUPS.map((group) => ({
     ...group,
     items: group.items.filter((item) => ability.can('read', item.subject)),

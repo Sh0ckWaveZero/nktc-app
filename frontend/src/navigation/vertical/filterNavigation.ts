@@ -1,10 +1,9 @@
-import type { AnyAbility } from '@casl/ability';
 import type { NavGroup, NavLink, NavSectionTitle, VerticalNavItemsType } from '@/@core/layouts/types';
-import type { Actions } from '@/configs/acl';
+import type { Actions, AppAbility } from '@/configs/acl';
 
 type NavigationItem = NavLink | NavGroup | NavSectionTitle;
 
-const canAccess = (ability: AnyAbility, item: NavLink | NavGroup | NavSectionTitle): boolean =>
+const canAccess = (ability: AppAbility, item: NavLink | NavGroup | NavSectionTitle): boolean =>
   Boolean(item.action && item.subject && ability.can(item.action as Actions, item.subject));
 
 const getDestinationKey = (path: string): string => {
@@ -15,7 +14,7 @@ const getDestinationKey = (path: string): string => {
 
 const filterItem = (
   item: NavLink | NavGroup,
-  ability: AnyAbility,
+  ability: AppAbility,
   destinations: Set<string>,
 ): NavLink | NavGroup | null => {
   if ('children' in item && item.children) {
@@ -35,7 +34,7 @@ const filterItem = (
 };
 
 /** เมนูที่แสดงและค้นหาได้ต้องผ่าน ACL ชุดเดียวกัน พร้อมตัดหัวข้อว่างและปลายทางซ้ำ */
-export const filterNavigationForAbility = (items: VerticalNavItemsType, ability: AnyAbility): VerticalNavItemsType => {
+export const filterNavigationForAbility = (items: VerticalNavItemsType, ability: AppAbility): VerticalNavItemsType => {
   const result: NavigationItem[] = [];
   let pendingSection: NavSectionTitle | null = null;
   const destinations = new Set<string>();

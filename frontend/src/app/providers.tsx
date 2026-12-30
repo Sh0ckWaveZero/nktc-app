@@ -60,10 +60,7 @@ const ACLProvider = ({ children }: { children: ReactNode }) => {
   const permissions = useCurrentPermissions();
   const ability = buildAbilityFor(auth?.user?.role || 'guest', 'all', permissions);
 
-  // Type assertion to handle React 19 compatibility with CASL
-  const Provider = AbilityContext.Provider as React.ComponentType<{ value: any; children: ReactNode }>;
-
-  return <Provider value={ability}>{children}</Provider>;
+  return <AbilityContext.Provider value={ability}>{children}</AbilityContext.Provider>;
 };
 
 // ** Settings Inner Provider Component

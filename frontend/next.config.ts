@@ -99,7 +99,6 @@ const nextConfig = {
       'clsx',
       'date-fns',
       'dayjs',
-      'react-use',
       'react-password-strength-bar',
     ],
   },

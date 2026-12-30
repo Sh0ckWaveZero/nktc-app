@@ -1,4 +1,4 @@
-import { createMongoAbility } from '@casl/ability';
+import { createAppAbility } from '@/configs/acl';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
@@ -27,7 +27,7 @@ const settings: Settings = {
   fontScale: 1,
   fontFamily: 'system',
 };
-const ability = createMongoAbility([{ action: 'manage', subject: 'all' }]);
+const ability = createAppAbility([{ action: 'manage', subject: 'all' }]);
 const permission = { action: 'read', subject: 'page' };
 
 const createGroup = () => (

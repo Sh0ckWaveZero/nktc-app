@@ -1,4 +1,4 @@
-import { createMongoAbility } from '@casl/ability';
+import { createAppAbility } from '@/configs/acl';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '@mui/material/styles';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -55,7 +55,7 @@ vi.mock('@/navigation/vertical', () => ({
 
 import AutocompleteComponent from '../Autocomplete';
 
-const ability = createMongoAbility([{ action: 'manage', subject: 'all' }]);
+const ability = createAppAbility([{ action: 'manage', subject: 'all' }]);
 
 // จอ desktop — media query แบบ min-width เป็น true
 const stubDesktop = () =>

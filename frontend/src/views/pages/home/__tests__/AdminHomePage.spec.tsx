@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
 import { Suspense, lazy } from 'react';
 import type { ComponentProps, ComponentType } from 'react';
-import { createMongoAbility } from '@casl/ability';
+import { createAppAbility } from '@/configs/acl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { appTheme } from '@/@core/theme/__tests__/fixtures';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
@@ -167,11 +167,11 @@ const visitRowsData: AdminVisitSummaryRow[] = [
 ];
 
 const pageRules = [
-  { action: 'read', subject: 'admin-statistics-page' },
-  { action: 'read', subject: 'admin-report-check-in-page' },
-  { action: 'read', subject: 'student-page' },
+  { action: 'read' as const, subject: 'admin-statistics-page' },
+  { action: 'read' as const, subject: 'admin-report-check-in-page' },
+  { action: 'read' as const, subject: 'student-page' },
 ];
-const ability = createMongoAbility([
+const ability = createAppAbility([
   ...pageRules,
   { action: 'manage', subject: ['statistics.read', 'visits.read', 'visits.all'] },
 ]);
@@ -245,7 +245,7 @@ describe('AdminHomePage', () => {
   });
 
   it('neither requests nor shows the statistics and visits that the role may not read', () => {
-    renderPage(createMongoAbility(pageRules));
+    renderPage(createAppAbility(pageRules));
 
     expect(enabledRequests).toEqual({ statistics: false, visits: false });
     expect(screen.queryByRole('heading', { name: 'อัตราการเข้าแถวหน้าเสาธง' })).not.toBeInTheDocument();

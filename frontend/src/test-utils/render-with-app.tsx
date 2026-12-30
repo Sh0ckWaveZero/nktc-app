@@ -1,4 +1,4 @@
-import { createMongoAbility } from '@casl/ability';
+import { createAppAbility } from '@/configs/acl';
 import { ThemeProvider } from '@mui/material/styles';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
@@ -25,11 +25,11 @@ export const renderWithApp = (page: ReactElement, permissions: readonly Permissi
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
   });
-  const ability = createMongoAbility(permissions.map((subject) => ({ action: 'manage', subject })));
+  const ability = createAppAbility(permissions.map((subject) => ({ action: 'manage', subject })));
 
   return render(
     <ThemeProvider theme={appTheme}>
-      <AbilityContext.Provider value={ability as never}>
+      <AbilityContext.Provider value={ability}>
         <QueryClientProvider client={client}>{page}</QueryClientProvider>
       </AbilityContext.Provider>
     </ThemeProvider>,
