@@ -47,7 +47,7 @@ const prismaMock = {
 		findMany: async () => mockState.students,
 		count: async () => mockState.students.length,
 	},
-	$transaction: async (fn: (tx: typeof prismaMock) => unknown) => fn(prismaMock),
+	$transaction: async (fn: (tx: unknown) => unknown) => fn(prismaMock),
 };
 
 mock.module("@/libs/prisma", () => ({ prisma: prismaMock, unscopedPrisma: prismaMock }));
