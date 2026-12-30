@@ -33,7 +33,7 @@ nktc-app/
 
 - **Next.js 16.5.3** with App Router and Turbopack bundler
 - **React 19.3.1** with functional components and hooks
-- **TypeScript 5.9.3** for type safety
+- **TypeScript 6.0.3** for type safety
 - **Material-UI 9.6.0** as primary UI framework (MUI v9)
   - MUI Lab 9.0.0-beta.11
   - MUI X Data Grid 8.29.7
