@@ -79,7 +79,7 @@ describe('admin activity reports', () => {
         }),
       );
       fireEvent.click(screen.getByRole('button', { name: 'รีเซ็ต' }));
-      expect(screen.getByRole('status').textContent).toBe('2 ห้อง');
+      expect(screen.getAllByRole('status').map((el) => el.textContent)).toContain('2 ห้อง');
       fireEvent.change(screen.getByRole('textbox', { name: 'ค้นหาห้องหรือแผนก' }), { target: { value: 'ไม่พบข้อมูล' } });
       expect((await screen.findByRole('button', { name: /ดาวน์โหลด Excel/ })).hasAttribute('disabled')).toBe(true);
     },
@@ -108,7 +108,7 @@ describe('admin attendance reports', () => {
       expect(heading.parentElement?.parentElement?.textContent).toContain('16');
       fireEvent.change(screen.getByRole('textbox', { name: 'ค้นหาห้องหรือแผนก' }), { target: { value: '1/1' } });
       expect(heading.parentElement?.parentElement?.textContent).toContain('8');
-      expect(screen.getByRole('status').textContent).toBe('1 ห้อง');
+      expect(screen.getAllByRole('status').map((el) => el.textContent)).toContain('1 ห้อง');
       fireEvent.click(screen.getByRole('button', { name: /ดาวน์โหลด Excel/ }));
       expect(exportReport).toHaveBeenLastCalledWith(
         expect.objectContaining({
@@ -119,7 +119,7 @@ describe('admin attendance reports', () => {
         }),
       );
       fireEvent.click(screen.getByRole('button', { name: 'รีเซ็ต' }));
-      expect(screen.getByRole('status').textContent).toBe('2 ห้อง');
+      expect(screen.getAllByRole('status').map((el) => el.textContent)).toContain('2 ห้อง');
       fireEvent.click(screen.getByRole('button', { name: 'เฉพาะห้องที่ยังไม่ได้เช็กชื่อ' }));
       expect((await screen.findByRole('button', { name: /ดาวน์โหลด Excel/ })).hasAttribute('disabled')).toBe(true);
     },
