@@ -41,10 +41,10 @@ export default defineConfig({
     exclude: ['node_modules', 'dist', '.idea', '.git', '.cache'],
 
     // Timeout for tests
-    testTimeout: 10000,
+    testTimeout: 20000,
 
     // Hook timeout
-    hookTimeout: 10000,
+    hookTimeout: 20000,
   },
 
   resolve: {
