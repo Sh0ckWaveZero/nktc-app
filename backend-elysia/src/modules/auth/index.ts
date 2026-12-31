@@ -24,6 +24,9 @@ if (!jwtRefreshSecret)
 const isRegistrationAllowed = (): boolean =>
   process.env.ALLOW_REGISTRATION?.trim().toLowerCase() === "true";
 
+const isRegistrationExplicitlyDisabled = (): boolean =>
+  process.env.ALLOW_REGISTRATION?.trim().toLowerCase() === "false";
+
 const log = createLogger();
 
 interface TokenSigner {
@@ -208,10 +211,14 @@ export const auth = new Elysia({ prefix: "/auth" })
         "/register",
         async ({ body, set, headers }) => {
           if (
-            process.env.NODE_ENV === "production" &&
-            !isRegistrationAllowed()
+            isRegistrationExplicitlyDisabled() ||
+            (process.env.NODE_ENV === "production" && !isRegistrationAllowed())
           ) {
-            throw new ForbiddenError("Registration is disabled in production");
+            throw new ForbiddenError(
+              process.env.NODE_ENV === "production"
+                ? "Registration is disabled in production"
+                : "Registration is disabled"
+            );
           }
 
           const regSecret = headers["x-registration-secret"];

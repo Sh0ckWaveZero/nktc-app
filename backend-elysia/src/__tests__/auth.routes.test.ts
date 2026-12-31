@@ -34,16 +34,19 @@ mock.module("@/modules/auth/service", () => ({
 }));
 
 const mockUserFindFirst = mock();
-mock.module("@/libs/prisma", () => ({
-  prisma: {
-    userPreference: { findUnique: findPreference, upsert: savePreference },
-    user: {
-      update: mockUserUpdate,
-      findUnique: mock(() => Promise.resolve(null)),
-      findFirst: mockUserFindFirst,
-    },
-    auditLog: { create: mockAuditLogCreate },
+const mockPrisma = {
+  userPreference: { findUnique: findPreference, upsert: savePreference },
+  user: {
+    update: mockUserUpdate,
+    findUnique: mock(() => Promise.resolve(null)),
+    findFirst: mockUserFindFirst,
   },
+  auditLog: { create: mockAuditLogCreate },
+};
+
+mock.module("@/libs/prisma", () => ({
+  prisma: mockPrisma,
+  unscopedPrisma: mockPrisma,
 }));
 
 mock.module("@/infrastructure/logging", () => ({
@@ -135,6 +138,45 @@ describe("auth routes: registration guards", () => {
       })
     );
     expect(res.status).toBe(403);
+  });
+
+  it("blocks registration in development when ALLOW_REGISTRATION=false", async () => {
+    process.env.NODE_ENV = "development";
+    process.env.ALLOW_REGISTRATION = "false";
+
+    const res = await app.handle(
+      new Request("http://localhost/auth/register", {
+        method: "POST",
+        headers: JSON_HEADERS,
+        body: JSON.stringify({
+          username: "new",
+          password: "Pass@123",
+          role: "Student",
+        }),
+      })
+    );
+    expect(res.status).toBe(403);
+    expect(mockRegister).not.toHaveBeenCalled();
+  });
+
+  it("blocks registration when ALLOW_REGISTRATION=false even with correct REGISTRATION_SECRET", async () => {
+    process.env.NODE_ENV = "development";
+    process.env.ALLOW_REGISTRATION = "false";
+    process.env.REGISTRATION_SECRET = "correct-secret";
+
+    const res = await app.handle(
+      new Request("http://localhost/auth/register", {
+        method: "POST",
+        headers: { ...JSON_HEADERS, "x-registration-secret": "correct-secret" },
+        body: JSON.stringify({
+          username: "new",
+          password: "Pass@123",
+          role: "Student",
+        }),
+      })
+    );
+    expect(res.status).toBe(403);
+    expect(mockRegister).not.toHaveBeenCalled();
   });
 
   it("blocks registration with wrong REGISTRATION_SECRET", async () => {
