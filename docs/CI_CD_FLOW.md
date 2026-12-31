@@ -15,8 +15,11 @@ flowchart LR
     SEC --> MERGE
     GITLEAKS --> MERGE
     MERGE --> POST["CI + Security + Secret Scan (self-hosted)"]
-    MERGE --> DEPLOY["Deploy Production (self-hosted)"]
+    POST --> REL["Publish GitHub Release (v*.*.*)"]
+    REL --> DEPLOY["Deploy Production (self-hosted)"]
 ```
+
+> ดูขั้นตอนการจัดการ branch, SemVer tag, release notes และการ rollback แบบละเอียดได้ที่ [RELEASE_FLOW.md](./RELEASE_FLOW.md)
 
 ---
 
@@ -26,8 +29,8 @@ flowchart LR
 |---|---|---|---|---|
 | **CI** | [ci.yml](file:///C:/Works/nktc-app/.github/workflows/ci.yml) | `pull_request`, `push main`, `workflow_dispatch` | `self-hosted, Linux, X64` | 15-20 นาที |
 | **Security Scan** | [security-scan.yml](file:///C:/Works/nktc-app/.github/workflows/security-scan.yml) | `pull_request`, `push main`, รายสัปดาห์, `workflow_dispatch` | `self-hosted, Linux, X64` | 10-15 นาที |
-| **Secret Scan** | [secret-scan.yml](file:///C:/Works/nktc-app/.github/workflows/secret-scan.yml) | `pull_request`, `push` | `self-hosted, Linux, X64` | 10 นาที |
-| **Deploy** | [deploy.yml](file:///C:/Works/nktc-app/.github/workflows/deploy.yml) | `push main`, `workflow_dispatch` | `self-hosted, Linux, X64` (`production` environment) | 30 นาที |
+| **Secret Scan** | [secret-scan.yml](../.github/workflows/secret-scan.yml) | `pull_request`, `push main`, `workflow_dispatch` | `self-hosted, Linux, X64` | 10 นาที |
+| **Deploy** | [deploy.yml](../.github/workflows/deploy.yml) | `release: published`, `workflow_dispatch` (รับ `ref`) | `self-hosted, Linux, X64` (`production` environment) | 30 นาที |
 
 ---
 
@@ -67,6 +70,7 @@ bun run build
 
 # Frontend
 cd ../frontend
+bunx tsc --noEmit
 bunx eslint src/
 bun run test -- --run
 bun run build

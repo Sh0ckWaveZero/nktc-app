@@ -1,0 +1,33 @@
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+      - duplicate
+  categories:
+    - title: Security & PDPA
+      labels:
+        - security
+        - pdpa
+    - title: Features
+      labels:
+        - feat
+        - feature
+        - enhancement
+    - title: Bug Fixes
+      labels:
+        - fix
+        - bug
+        - hotfix
+    - title: Dependencies
+      labels:
+        - dependencies
+    - title: Maintenance & Docs
+      labels:
+        - chore
+        - refactor
+        - perf
+        - ci
+        - docs
+    - title: Other Changes
+      labels:
+        - "*"
