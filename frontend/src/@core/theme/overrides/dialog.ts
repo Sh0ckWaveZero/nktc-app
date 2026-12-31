@@ -3,11 +3,12 @@ import { Theme } from '@mui/material/styles';
 
 // ** Util Import
 import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
-import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
+import { FONT_WEIGHTS, MOTION_DURATION, MOTION_EASING, TYPE_SCALE } from '@/@core/theme/tokens';
 
 export const dialogBackdrop = (theme: Theme) => ({
   backgroundColor: `rgba(${theme.palette.customColors.main}, 0.4)`,
   backdropFilter: 'blur(3px)',
+  transition: `opacity ${MOTION_DURATION.base}ms ${MOTION_EASING.standard}, backdrop-filter ${MOTION_DURATION.base}ms ${MOTION_EASING.standard}`,
   ...theme.applyStyles('dark', {
     backgroundColor: hexToRGBA(theme.palette.background.default, 0.7),
   }),
@@ -45,6 +46,9 @@ const labelAbove = (theme: Theme) => ({
 const Dialog = (theme: Theme) => {
   return {
     MuiDialog: {
+      defaultProps: {
+        transitionDuration: { enter: MOTION_DURATION.base, exit: MOTION_DURATION.fast },
+      },
       styleOverrides: {
         root: {
           '& > .MuiBackdrop-root': dialogBackdrop(theme),

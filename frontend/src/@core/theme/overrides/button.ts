@@ -3,7 +3,7 @@ import { Theme } from '@mui/material/styles';
 
 // ** Theme Token Imports
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
-import { CONTROL_DENSITY, FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
+import { CONTROL_DENSITY, FONT_WEIGHTS, MOTION_TRANSITION, TYPE_SCALE } from '@/@core/theme/tokens';
 
 // ** Theme Config Imports
 import themeConfig from '@/configs/themeConfig';
@@ -22,6 +22,8 @@ const Button = (theme: Theme) => {
           lineHeight: 1.5,
           letterSpacing: '0.3px',
           padding: `${theme.spacing(1, 2.5)}`,
+          transition: `background-color ${MOTION_TRANSITION.control}, border-color ${MOTION_TRANSITION.control}, color ${MOTION_TRANSITION.control}, transform ${MOTION_TRANSITION.control}`,
+          '&:active:not(:disabled):not(.Mui-disabled)': { transform: 'scale(0.985)' },
           [theme.breakpoints.down('sm')]: { minHeight: CONTROL_DENSITY.button.mobile },
           variants: [
             {

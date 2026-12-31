@@ -5,7 +5,7 @@ import type { Theme } from '@mui/material/styles';
 import type { ReactElement } from 'react';
 
 import { AccountGroup, AccountSchool, HumanMaleBoard, ShieldCheckOutline } from '@/@core/components/icon/lucide';
-import { FONT_WEIGHTS } from '@/@core/theme/tokens';
+import { FONT_WEIGHTS, MOTION_TRANSITION } from '@/@core/theme/tokens';
 import { ROLES, ROLE_LABELS, type PermissionRole } from '@/configs/permissions';
 
 interface RoleTabsProps {
@@ -21,7 +21,7 @@ const ROLE_ICONS: Record<PermissionRole, ReactElement> = {
 };
 
 // Same movement as the section menu of the account settings page
-const SLIDE = '220ms cubic-bezier(0.25, 0.8, 0.25, 1)';
+const SLIDE = MOTION_TRANSITION.surface;
 
 /** แท็บบทบาท: แนวตั้งข้างเนื้อหาบนจอกว้าง และแถวเลื่อนได้เหนือเนื้อหาบนจอเล็ก */
 const RoleTabs = ({ role, onChange }: RoleTabsProps) => {
@@ -64,8 +64,9 @@ const RoleTabs = ({ role, onChange }: RoleTabsProps) => {
           fontWeight: FONT_WEIGHTS.regular,
           color: 'text.secondary',
           borderRadius: 'var(--shape-control, 6px)',
-          transition: `color ${SLIDE}, background-color ${SLIDE}`,
-          '& .MuiTab-icon': { m: 0, transition: `color ${SLIDE}` },
+          transition: `color ${MOTION_TRANSITION.control}, background-color ${MOTION_TRANSITION.control}, transform ${MOTION_TRANSITION.control}`,
+          '& .MuiTab-icon': { m: 0, transition: `color ${MOTION_TRANSITION.control}` },
+          '&:active:not(.Mui-disabled)': { transform: 'scale(0.985)' },
           '@media (prefers-reduced-motion: reduce)': { '&, & .MuiTab-icon': { transition: 'none' } },
           '&:hover': { bgcolor: 'action.hover' },
           '&.Mui-selected': {

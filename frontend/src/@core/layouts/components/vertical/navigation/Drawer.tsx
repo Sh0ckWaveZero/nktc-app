@@ -9,6 +9,7 @@ import SwipeableDrawer from '@mui/material/SwipeableDrawer';
 
 // ** Type Import
 import { Settings } from '@/@core/context/settingsContext';
+import { MOTION_TRANSITION } from '@/@core/theme/tokens';
 
 interface Props {
   hidden: boolean;
@@ -60,7 +61,7 @@ const Drawer = (props: Props) => {
       {...(hidden ? { ...MobileDrawerProps } : { ...DesktopDrawerProps })}
       sx={{
         overflowX: 'hidden',
-        transition: 'width .25s ease-in-out',
+        transition: `width ${MOTION_TRANSITION.surface}`,
         width: !hidden && navCollapsed ? collapsedNavWidth : navWidth,
         flexShrink: 0,
         '& ul': {
@@ -74,7 +75,7 @@ const Drawer = (props: Props) => {
           left: 'unset',
           right: 'unset',
           overflowX: 'hidden',
-          transition: 'width .25s ease-in-out, box-shadow .25s ease-in-out',
+          transition: `width ${MOTION_TRANSITION.surface}, box-shadow ${MOTION_TRANSITION.surface}`,
           width: !hidden && navCollapsed ? collapsedNavWidth : navWidth,
           '& .MuiListItemIcon-root': {
             fontSize: '1.3rem',

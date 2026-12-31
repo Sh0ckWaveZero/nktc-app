@@ -32,6 +32,7 @@ import NavItemBadge from '@/@core/layouts/components/shared-components/NavItemBa
 // ** Utils & Styles
 import { isNavLinkActive } from '@/@core/layouts/utils';
 import { getActiveRowColor, getNavRowPadding } from './nav-styles';
+import { MOTION_TRANSITION } from '@/@core/theme/tokens';
 
 interface Props {
   parent?: boolean;
@@ -55,7 +56,7 @@ const MenuNavLink = styled(ListItemButton)<
   width: '100%',
   borderRadius: 'var(--shape-control, 6px)',
   color: theme.palette.text.primary,
-  transition: 'padding-left .25s ease-in-out',
+  transition: `padding-left ${MOTION_TRANSITION.surface}, background-color ${MOTION_TRANSITION.control}, color ${MOTION_TRANSITION.control}`,
   '&.active': {
     '&, &:hover': {
       boxShadow: 'none',
@@ -77,7 +78,7 @@ const MenuItemTextMetaWrapper = styled(Box)<BoxProps>(({ theme }) => ({
   alignItems: 'center',
   gap: theme.spacing(2),
   justifyContent: 'space-between',
-  transition: 'opacity .25s ease-in-out',
+  transition: `opacity ${MOTION_TRANSITION.surface}`,
   ...(themeConfig.menuTextTruncate && { overflow: 'hidden' }),
 }));
 
@@ -91,7 +92,7 @@ const VerticalNavLinkIcon = ({ icon, isRail, hasParent }: VerticalNavLinkIconPro
   <ListItemIcon
     sx={{
       color: 'text.primary',
-      transition: 'margin .25s ease-in-out',
+      transition: `margin ${MOTION_TRANSITION.surface}`,
       minWidth: 0,
       justifyContent: 'center',
       ...(isRail ? { mr: 0 } : { mr: 2.5 }),

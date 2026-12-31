@@ -2,11 +2,15 @@
 import { Theme } from '@mui/material/styles';
 
 // ** Theme Type Import
+import { MOTION_DURATION } from '@/@core/theme/tokens';
 import { Skin } from '@/@core/layouts/types';
 
 const Popover = (theme: Theme, skin: Skin) => {
   return {
     MuiPopover: {
+      defaultProps: {
+        transitionDuration: { enter: MOTION_DURATION.fast, exit: MOTION_DURATION.instant },
+      },
       styleOverrides: {
         root: {
           '& .MuiPopover-paper': {

@@ -147,7 +147,7 @@ const AccountSettings = () => {
                   borderColor: 'var(--settings-divider)',
                   borderRadius: 'var(--settings-control-radius)',
                   '@media (prefers-reduced-motion: no-preference)': {
-                    transition: 'transform 220ms cubic-bezier(0.25, 0.8, 0.25, 1)',
+                    transition: 'transform 220ms cubic-bezier(0.22, 0.61, 0.36, 1)',
                   },
                 }}
               />

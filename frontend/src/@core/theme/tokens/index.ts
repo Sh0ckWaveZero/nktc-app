@@ -15,3 +15,4 @@ export {
 } from './typography';
 export { APP_BAR_HEIGHT, CONTENT_GUTTER, CONTENT_MAX_WIDTH, HORIZONTAL_NAV_HEIGHT } from './layout';
 export { COLOR_PRESETS, COLOR_PRESET_IDS, isColorPresetId, type ColorPresetId } from './colors';
+export { MOTION_DURATION, MOTION_EASING, MOTION_TRANSITION } from './motion';

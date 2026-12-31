@@ -12,7 +12,7 @@ import Footer from './components/shared-components/footer';
 import ScrollToTop from '@/@core/components/scroll-to-top';
 import DatePickerWrapper from '@/@core/styles/libs/react-datepicker';
 import { ArrowUp } from '@/@core/components/icon/lucide';
-import { CONTENT_GUTTER, CONTENT_MAX_WIDTH } from '@/@core/theme/tokens';
+import { CONTENT_GUTTER, CONTENT_MAX_WIDTH, MOTION_TRANSITION } from '@/@core/theme/tokens';
 import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 
 const VerticalLayoutWrapper = styled('div')(({ theme }) => ({
@@ -43,7 +43,7 @@ const ContentWrapper = styled('main')(({ theme }) => ({
   width: '100%',
   maxWidth: 'none',
   padding: theme.spacing(CONTENT_GUTTER.desktop),
-  transition: 'padding .25s ease-in-out',
+  transition: `padding ${MOTION_TRANSITION.surface}`,
   [theme.breakpoints.down('sm')]: { padding: theme.spacing(CONTENT_GUTTER.mobile) },
 }));
 

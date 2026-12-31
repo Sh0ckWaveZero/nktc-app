@@ -25,6 +25,7 @@ import NavMenuText from './NavMenuText';
 import CanViewNavGroup from '@/layouts/components/acl/CanViewNavGroup';
 import NavItemBadge from '@/@core/layouts/components/shared-components/NavItemBadge';
 import { ChevronLeft, ChevronRight } from '@/@core/components/icon/lucide';
+import { MOTION_TRANSITION } from '@/@core/theme/tokens';
 
 interface Props {
   item: NavGroup;
@@ -45,18 +46,18 @@ const MenuItemTextWrapper = styled(Box)<BoxProps>(() => ({
   width: '100%',
   display: 'flex',
   justifyContent: 'space-between',
-  transition: 'opacity .25s ease-in-out',
+  transition: `opacity ${MOTION_TRANSITION.surface}`,
   ...(themeConfig.menuTextTruncate && { overflow: 'hidden' }),
 }));
 
 const MenuGroupToggleRightIcon = styled(ChevronRight)(({ theme }) => ({
   color: theme.palette.text.primary,
-  transition: 'transform .25s ease-in-out',
+  transition: `transform ${MOTION_TRANSITION.surface}`,
 }));
 
 const MenuGroupToggleLeftIcon = styled(ChevronLeft)(({ theme }) => ({
   color: theme.palette.text.primary,
-  transition: 'transform .25s ease-in-out',
+  transition: `transform ${MOTION_TRANSITION.surface}`,
 }));
 
 interface VerticalNavGroupIconProps {
@@ -69,7 +70,7 @@ const VerticalNavGroupIcon = ({ icon, isRail, hasParent }: VerticalNavGroupIconP
   <ListItemIcon
     sx={{
       color: 'text.primary',
-      transition: 'margin .25s ease-in-out',
+      transition: `margin ${MOTION_TRANSITION.surface}`,
       minWidth: 0,
       justifyContent: 'center',
       ...(isRail ? { mr: 0 } : { mr: 2.5 }),
