@@ -1,5 +1,6 @@
 'use client';
 
+import { DepartmentLabel } from '@/components/department-label';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, Button, Dialog, DialogActions, DialogContent, Grid, MenuItem } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
@@ -9,6 +10,7 @@ import { z } from 'zod';
 import { AppTextField } from '@/@core/components/form';
 import type { DepartmentItem, LevelItem, ProgramItem, ProgramPayload } from '@/hooks/queries/useDepartments';
 import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ignoreBackdropClose } from '@/@core/components/dialogs/preventDismissClose';
 import { ContentSaveOutline, Plus } from '@/@core/components/icon/lucide';
 
 interface ProgramFormDialogProps {
@@ -52,9 +54,10 @@ const ProgramFormDialog = ({
     control,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isValid, isDirty },
   } = useForm<ProgramFormValues>({
     resolver: zodResolver(schema),
+    mode: 'onChange',
     defaultValues: {
       programId: '',
       name: '',
@@ -90,7 +93,7 @@ const ProgramFormDialog = ({
   };
 
   return (
-    <Dialog open={open} fullWidth maxWidth='sm' onClose={isSubmitting ? undefined : onClose}>
+    <Dialog open={open} fullWidth maxWidth='sm' onClose={isSubmitting ? undefined : ignoreBackdropClose(onClose)}>
       <AppDialogTitle
         title={mode === 'create' ? 'เพิ่มสาขาวิชา' : 'แก้ไขข้อมูลสาขาวิชา'}
         isCloseDisabled={isSubmitting}
@@ -98,7 +101,13 @@ const ProgramFormDialog = ({
         closeId='close-program-form-button'
       />
       <DialogContent>
-        <Box component='form' id='program-form' aria-label='แบบฟอร์มสาขาวิชา' onSubmit={handleSubmit(handleFormSubmit)}>
+        <Box
+          component='form'
+          id='program-form'
+          aria-label='แบบฟอร์มสาขาวิชา'
+          noValidate
+          onSubmit={handleSubmit(handleFormSubmit)}
+        >
           <Grid container spacing={4}>
             <Controller
               name='programId'
@@ -110,6 +119,7 @@ const ProgramFormDialog = ({
                     id='program-form-code'
                     label='รหัสสาขา'
                     placeholder='เช่น P001'
+                    required
                     disabled={mode === 'edit'}
                     error={Boolean(errors.programId)}
                     helperText={
@@ -130,6 +140,7 @@ const ProgramFormDialog = ({
                     id='program-form-name'
                     label='ชื่อสาขา'
                     placeholder='เช่น เทคโนโลยีสารสนเทศ'
+                    required
                     error={Boolean(errors.name)}
                     helperText={errors.name?.message}
                   />
@@ -172,7 +183,7 @@ const ProgramFormDialog = ({
                     <MenuItem value=''>ไม่ระบุแผนก</MenuItem>
                     {departments.map((department) => (
                       <MenuItem key={department.id} value={department.id}>
-                        {department.name}
+                        <DepartmentLabel department={department} />
                       </MenuItem>
                     ))}
                   </AppTextField>
@@ -214,6 +225,7 @@ const ProgramFormDialog = ({
                     id='program-form-status'
                     select
                     label='สถานะ'
+                    required
                     error={Boolean(errors.status)}
                     helperText={errors.status?.message}
                   >
@@ -245,7 +257,7 @@ const ProgramFormDialog = ({
           type='submit'
           form='program-form'
           variant='contained'
-          disabled={isSubmitting}
+          disabled={isSubmitting || !isValid || (mode === 'edit' && !isDirty)}
         >
           {mode === 'create' ? 'เพิ่มสาขาวิชา' : 'บันทึกการแก้ไข'}
         </Button>

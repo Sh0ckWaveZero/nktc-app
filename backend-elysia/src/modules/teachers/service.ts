@@ -286,6 +286,7 @@ export abstract class TeacherService {
               lastName: teacher.lastName || "",
               idCard: encryptIdCard(teacher.idCard || null),
               birthDate: teacher.birthDate ? new Date(teacher.birthDate) : null,
+              avatar: teacher.avatar || null,
               createdBy: user?.id || "system",
               updatedBy: user?.id || "system",
             },
@@ -329,7 +330,15 @@ export abstract class TeacherService {
         throw new NotFoundError("Teacher not found");
       }
 
-      if (account?.id || account?.firstName !== undefined || account?.lastName !== undefined || account?.title !== undefined || account?.idCard !== undefined || account?.birthDate !== undefined) {
+      if (
+        account?.id ||
+        account?.firstName !== undefined ||
+        account?.lastName !== undefined ||
+        account?.title !== undefined ||
+        account?.idCard !== undefined ||
+        account?.birthDate !== undefined ||
+        account?.avatar !== undefined
+      ) {
         if (!existingTeacher.userId) {
           throw new ForbiddenError("Teacher is not linked to an account");
         }
@@ -349,7 +358,10 @@ export abstract class TeacherService {
             ...(account.lastName !== undefined ? { lastName: account.lastName } : {}),
             ...(account.title !== undefined ? { title: account.title } : {}),
             ...(account.idCard !== undefined ? { idCard: encryptIdCard(account.idCard || null) } : {}),
-            ...(account.birthDate !== undefined ? { birthDate: account.birthDate || null } : {}),
+            ...(account.birthDate !== undefined
+              ? { birthDate: account.birthDate ? new Date(account.birthDate) : null }
+              : {}),
+            ...(account.avatar !== undefined ? { avatar: account.avatar } : {}),
             updatedBy: user?.id,
           },
         });

@@ -12,6 +12,7 @@ import PasswordVisibilityAdornment from '@/@core/components/form/PasswordVisibil
 import PasswordStrengthBar from 'react-password-strength-bar';
 import { zodResolver } from '@hookform/resolvers/zod';
 import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ignoreBackdropClose } from '@/@core/components/dialogs/preventDismissClose';
 import { LockReset } from '@/@core/components/icon/lucide';
 
 const Transition = forwardRef(function Transition(
@@ -51,7 +52,7 @@ const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUs
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isValid, isSubmitting },
   } = useForm({
     defaultValues,
     mode: 'onChange',
@@ -70,7 +71,7 @@ const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUs
       fullWidth
       open={show}
       maxWidth='sm'
-      onClose={onClose}
+      onClose={ignoreBackdropClose(onClose)}
       slots={{ transition: Transition }}
       aria-labelledby='dialog-reset-password-title'
     >
@@ -123,7 +124,13 @@ const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUs
           <Button variant='outlined' color='inherit' onClick={onClose}>
             ยกเลิก
           </Button>
-          <Button startIcon={<LockReset />} id='reset-password-submit-button' variant='contained' type='submit'>
+          <Button
+            startIcon={<LockReset />}
+            id='reset-password-submit-button'
+            variant='contained'
+            type='submit'
+            disabled={!isValid || isSubmitting}
+          >
             เปลี่ยนรหัสผ่าน
           </Button>
         </DialogActions>

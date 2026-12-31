@@ -25,9 +25,9 @@ describe('responsive settings forms', () => {
     render(<DepartmentFormDialog {...sharedProps} />);
 
     expect(screen.getByRole('form')).toHaveAttribute('id', 'department-form');
-    expect(screen.getByLabelText('รหัสแผนก')).toBeInTheDocument();
-    expect(screen.getByLabelText('ชื่อแผนก')).toBeInTheDocument();
-    expect(screen.getByLabelText('คำอธิบาย')).toBeInTheDocument();
+    expect(screen.getByLabelText(/^รหัสแผนก/)).toBeRequired();
+    expect(screen.getByLabelText(/^ชื่อแผนก/)).toBeRequired();
+    expect(screen.getByLabelText('คำอธิบาย')).not.toBeRequired();
     expect(screen.getByRole('button', { name: 'เพิ่มแผนกวิชา' })).toHaveAttribute('form', 'department-form');
   });
 
@@ -35,9 +35,9 @@ describe('responsive settings forms', () => {
     render(<ProgramFormDialog {...sharedProps} departments={[]} levels={[]} />);
 
     expect(screen.getByRole('form')).toHaveAttribute('id', 'program-form');
-    expect(screen.getByLabelText('รหัสสาขา')).toBeInTheDocument();
-    expect(screen.getByLabelText('ชื่อสาขา')).toBeInTheDocument();
-    expect(screen.getByLabelText('คำอธิบาย')).toBeInTheDocument();
+    expect(screen.getByLabelText(/^รหัสสาขา/)).toBeRequired();
+    expect(screen.getByLabelText(/^ชื่อสาขา/)).toBeRequired();
+    expect(screen.getByLabelText('คำอธิบาย')).not.toBeRequired();
     expect(screen.getByRole('button', { name: 'เพิ่มสาขาวิชา' })).toHaveAttribute('form', 'program-form');
   });
 
@@ -45,9 +45,9 @@ describe('responsive settings forms', () => {
     render(<ClassroomFormDialog {...sharedProps} departments={[]} programs={[]} levels={[]} />);
 
     expect(screen.getByRole('form')).toHaveAttribute('id', 'classroom-form');
-    expect(screen.getByLabelText('รหัสห้องเรียน')).toBeInTheDocument();
-    expect(screen.getByLabelText('ชื่อห้องเรียน')).toBeInTheDocument();
-    expect(screen.getByLabelText('คำอธิบาย')).toBeInTheDocument();
+    expect(screen.getByLabelText(/^รหัสห้องเรียน/)).toBeRequired();
+    expect(screen.getByLabelText(/^ชื่อห้องเรียน/)).toBeRequired();
+    expect(screen.getByLabelText('คำอธิบาย')).not.toBeRequired();
     expect(screen.getByRole('button', { name: 'เพิ่มห้องเรียน' })).toHaveAttribute('form', 'classroom-form');
   });
 });

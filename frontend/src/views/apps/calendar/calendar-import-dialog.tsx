@@ -18,6 +18,7 @@ import { toast } from 'react-toastify';
 
 import StatusBadge, { type StatusTone } from '@/@core/components/dashboard/StatusBadge';
 import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ignoreBackdropClose } from '@/@core/components/dialogs/preventDismissClose';
 import { FileImportOutline, UploadOutline } from '@/@core/components/icon/lucide';
 import { formatThaiDate } from '@/@core/components/mui/date-picker-thai/utils';
 import { FONT_WEIGHTS } from '@/@core/theme/tokens';
@@ -151,7 +152,7 @@ const CalendarImportDialog = ({ onClose, onImported }: CalendarImportDialogProps
   };
 
   return (
-    <Dialog id='calendar-import-dialog' open fullWidth maxWidth='sm' onClose={isBusy ? undefined : onClose}>
+    <Dialog id='calendar-import-dialog' open fullWidth maxWidth='sm' onClose={isBusy ? undefined : ignoreBackdropClose(onClose)}>
       <AppDialogTitle
         title='นำเข้ากิจกรรมจากไฟล์'
         onClose={onClose}

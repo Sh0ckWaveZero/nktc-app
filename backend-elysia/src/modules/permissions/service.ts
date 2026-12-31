@@ -10,7 +10,13 @@ import {
 	type RoleName,
 } from "./registry";
 
-const LABELS: Record<RoleName, string> = { Admin: "ผู้ดูแลระบบ", Teacher: "ครู", Student: "นักเรียน", Parent: "ผู้ปกครอง" };
+const LABELS: Record<RoleName, string> = {
+	Admin: "ผู้ดูแลระบบ",
+	Executive: "ผู้บริหาร",
+	Teacher: "ครู",
+	Student: "นักเรียน",
+	Parent: "ผู้ปกครอง",
+};
 
 const isRole = (role: string): role is RoleName => (ROLES as readonly string[]).includes(role);
 
@@ -45,6 +51,20 @@ export abstract class PermissionService {
 
 	static async may(role: string, permission: Permission): Promise<boolean> {
 		return Boolean((await this.getFor(role))[permission]);
+	}
+
+	static async getRoleCounts(): Promise<Record<RoleName, number>> {
+		const grouped = await prisma.user.groupBy({
+			by: ["role"],
+			_count: { _all: true },
+		});
+		const counts = Object.fromEntries(ROLES.map((role) => [role, 0])) as Record<RoleName, number>;
+		for (const row of grouped) {
+			if (isRole(row.role)) {
+				counts[row.role] = row._count._all;
+			}
+		}
+		return counts;
 	}
 
 	static async update(changes: Record<string, Record<string, boolean>>, updatedBy: string) {

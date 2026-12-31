@@ -6,6 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ignoreBackdropClose } from '@/@core/components/dialogs/preventDismissClose';
 import { AppTextField } from '@/@core/components/form';
 import { ContentSaveOutline } from '@/@core/components/icon/lucide';
 import type { CalendarEvent, CalendarEventInput } from '@/types/apps/academic-calendar';
@@ -74,6 +75,7 @@ const CalendarEventDialog = ({ event, initialDate, isSaving, onClose, onSave }: 
     formState: { errors },
   } = useForm<CalendarEventInput>({
     resolver: zodResolver(schema),
+    mode: 'onChange',
     defaultValues: {
       title: event?.title ?? '',
       category: event?.category ?? 'activity',
@@ -88,7 +90,7 @@ const CalendarEventDialog = ({ event, initialDate, isSaving, onClose, onSave }: 
   });
 
   return (
-    <Dialog id='calendar-event-dialog' open fullWidth maxWidth='sm' onClose={isSaving ? undefined : onClose}>
+    <Dialog id='calendar-event-dialog' open fullWidth maxWidth='sm' onClose={isSaving ? undefined : ignoreBackdropClose(onClose)}>
       <AppDialogTitle
         title={event ? 'แก้ไขกิจกรรม' : 'เพิ่มกิจกรรม'}
         onClose={onClose}

@@ -1,5 +1,6 @@
 'use client';
 
+import { DepartmentLabel } from '@/components/department-label';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, Button, Dialog, DialogActions, DialogContent, Grid, MenuItem } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
@@ -10,6 +11,7 @@ import { AppTextField } from '@/@core/components/form';
 import type { ClassroomItem, ClassroomPayload } from '@/hooks/queries/useClassrooms';
 import type { DepartmentItem, LevelItem, ProgramItem } from '@/hooks/queries/useDepartments';
 import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ignoreBackdropClose } from '@/@core/components/dialogs/preventDismissClose';
 import { ContentSaveOutline, Plus } from '@/@core/components/icon/lucide';
 
 interface ClassroomFormDialogProps {
@@ -57,9 +59,10 @@ const ClassroomFormDialog = ({
     handleSubmit,
     reset,
     watch,
-    formState: { errors },
+    formState: { errors, isValid, isDirty },
   } = useForm<ClassroomFormValues>({
     resolver: zodResolver(schema),
+    mode: 'onChange',
     defaultValues: {
       classroomId: '',
       name: '',
@@ -103,7 +106,7 @@ const ClassroomFormDialog = ({
   };
 
   return (
-    <Dialog open={open} fullWidth maxWidth='sm' onClose={isSubmitting ? undefined : onClose}>
+    <Dialog open={open} fullWidth maxWidth='sm' onClose={isSubmitting ? undefined : ignoreBackdropClose(onClose)}>
       <AppDialogTitle
         title={mode === 'create' ? 'เพิ่มห้องเรียน' : 'แก้ไขข้อมูลห้องเรียน'}
         isCloseDisabled={isSubmitting}
@@ -111,7 +114,13 @@ const ClassroomFormDialog = ({
         closeId='close-classroom-form-button'
       />
       <DialogContent>
-        <Box component='form' id='classroom-form' aria-label='แบบฟอร์มห้องเรียน' onSubmit={handleSubmit(handleFormSubmit)}>
+        <Box
+          component='form'
+          id='classroom-form'
+          aria-label='แบบฟอร์มห้องเรียน'
+          noValidate
+          onSubmit={handleSubmit(handleFormSubmit)}
+        >
           <Grid container spacing={4}>
             <Controller
               name='classroomId'
@@ -123,6 +132,7 @@ const ClassroomFormDialog = ({
                     id='classroom-form-code'
                     label='รหัสห้องเรียน'
                     placeholder='เช่น CR001'
+                    required
                     disabled={mode === 'edit'}
                     error={Boolean(errors.classroomId)}
                     helperText={
@@ -143,6 +153,7 @@ const ClassroomFormDialog = ({
                     id='classroom-form-name'
                     label='ชื่อห้องเรียน'
                     placeholder='เช่น ปวช.1/1-เทคโนโลยีสารสนเทศ'
+                    required
                     error={Boolean(errors.name)}
                     helperText={errors.name?.message}
                   />
@@ -185,7 +196,7 @@ const ClassroomFormDialog = ({
                     <MenuItem value=''>ไม่ระบุแผนก</MenuItem>
                     {departments.map((department) => (
                       <MenuItem key={department.id} value={department.id}>
-                        {department.name}
+                        <DepartmentLabel department={department} />
                       </MenuItem>
                     ))}
                   </AppTextField>
@@ -251,6 +262,7 @@ const ClassroomFormDialog = ({
                     id='classroom-form-status'
                     select
                     label='สถานะ'
+                    required
                     error={Boolean(errors.status)}
                     helperText={errors.status?.message}
                   >
@@ -282,7 +294,7 @@ const ClassroomFormDialog = ({
           type='submit'
           form='classroom-form'
           variant='contained'
-          disabled={isSubmitting}
+          disabled={isSubmitting || !isValid || (mode === 'edit' && !isDirty)}
         >
           {mode === 'create' ? 'เพิ่มห้องเรียน' : 'บันทึกการแก้ไข'}
         </Button>

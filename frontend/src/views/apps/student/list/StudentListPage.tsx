@@ -127,6 +127,7 @@ const StudentListPage = () => {
           <TableHeader
             classrooms={list.classrooms}
             defaultClassroom={list.initClassroom}
+            defaultSearchText={list.initialSearchText}
             loading={list.loadingClassroom}
             onHandleChange={list.handleChangeClassroom}
             onHandleStudentId={list.handleStudentId}

@@ -27,6 +27,7 @@ const labelAbove = (theme: Theme) => ({
     lineHeight: TYPE_SCALE.body.lineHeight,
     pointerEvents: 'auto',
     '&, &.Mui-focused': { color: theme.palette.text.primary },
+    '& .MuiFormLabel-asterisk, & .MuiInputLabel-asterisk': { color: theme.palette.error.main },
     '&.Mui-error': { color: theme.palette.error.main },
     '&.Mui-disabled': { color: theme.palette.text.disabled, backgroundColor: 'transparent' },
   },

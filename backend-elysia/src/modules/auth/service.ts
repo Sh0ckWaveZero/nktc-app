@@ -3,10 +3,17 @@ import { Role } from "../../../generated/client";
 
 import {
 	ConflictError,
+	ForbiddenError,
 	NotFoundError,
 	UnauthorizedError,
 	BadRequestError,
 } from "@/libs/errors";
+import {
+	getAccountSecurityPolicy,
+	getLockedAccountMessage,
+	isUserInactivePastLimit,
+} from "@/libs/account-security";
+import { writeAuditLogBestEffort } from "@/libs/audit-log";
 import { invalidateAuthUserCache } from "@/middleware/auth";
 
 interface LegacyCredentialUser {
@@ -161,6 +168,8 @@ export abstract class AuthService {
 			throw new UnauthorizedError("Invalid credentials");
 		}
 
+		await this.assertAccountCanLogin(user);
+
 		let teacherOnClassroom: string[] = [];
 		if (user.teacher) {
 			const toc = await prisma.teacherOnClassroom.findMany({
@@ -176,6 +185,72 @@ export abstract class AuthService {
 			username: user.username,
 			roles: user.role,
 		};
+	}
+
+	/** ตรวจสอบว่าบัญชีถูกระงับ ถูกล็อก หรือไม่ได้เข้าใช้งานเกินเกณฑ์หรือไม่ และล็อกอัตโนมัติเมื่อเกินกำหนด */
+	static async assertAccountCanLogin(user: {
+		id: string;
+		username: string;
+		status?: string | null;
+		lockedAt?: Date | null;
+		lockedReason?: string | null;
+		lastLoginAt?: Date | null;
+		createdAt: Date;
+	}): Promise<void> {
+		const normalizedStatus = user.status?.trim().toLowerCase();
+		if (normalizedStatus && normalizedStatus !== "active") {
+			throw new ForbiddenError(
+				"บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ",
+				"ACCOUNT_SUSPENDED",
+			);
+		}
+
+		const policy = await getAccountSecurityPolicy();
+		if (user.lockedAt) {
+			const errorCode =
+				user.lockedReason === "inactivity" ? "ACCOUNT_LOCKED_INACTIVITY" : "ACCOUNT_LOCKED";
+			throw new ForbiddenError(
+				getLockedAccountMessage(user.lockedReason, policy.inactiveLockDays),
+				errorCode,
+			);
+		}
+
+		const now = new Date();
+		if (isUserInactivePastLimit(user, policy, now)) {
+			await prisma.$transaction(async (tx) => {
+				await tx.user.update({
+					where: { id: user.id },
+					data: {
+						lockedAt: now,
+						lockedReason: "inactivity",
+						refreshToken: null,
+					},
+				});
+				await tx.authSession.deleteMany({
+					where: { userId: user.id },
+				});
+			});
+			invalidateAuthUserCache(user.id);
+			await writeAuditLogBestEffort({
+				action: "AccountLocked",
+				model: "User",
+				recordId: user.id,
+				detail: `Auto-locked user ${user.username} after ${policy.inactiveLockDays} days of inactivity`,
+				createdBy: "system",
+			});
+			throw new ForbiddenError(
+				getLockedAccountMessage("inactivity", policy.inactiveLockDays),
+				"ACCOUNT_LOCKED_INACTIVITY",
+			);
+		}
+	}
+
+	/** บันทึกเวลาเข้าสู่ระบบล่าสุดเพื่อใช้คำนวณกฎล็อกบัญชี */
+	static async recordSuccessfulLogin(userId: string): Promise<void> {
+		await prisma.user.update({
+			where: { id: userId },
+			data: { lastLoginAt: new Date() },
+		});
 	}
 
 	static async prepareBetterAuthLogin(data: { username: string; password: string }) {
@@ -277,6 +352,10 @@ export abstract class AuthService {
 		userId: string,
 		data: { currentPassword: string; newPassword: string },
 	) {
+		if (data.newPassword.length < 8) {
+			throw new BadRequestError("รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 8 ตัวอักษร", "newPassword");
+		}
+
 		const userData = await prisma.user.findUnique({
 			where: { id: userId },
 		});
@@ -289,12 +368,24 @@ export abstract class AuthService {
 		if (!isMatch) {
 			throw new BadRequestError("Current password is incorrect", "currentPassword");
 		}
+		if (data.newPassword === data.currentPassword) {
+			throw new BadRequestError("รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม", "newPassword");
+		}
+		if (data.newPassword.toLowerCase() === userData.username.toLowerCase()) {
+			throw new BadRequestError("รหัสผ่านใหม่ต้องไม่ตรงกับชื่อผู้ใช้งาน", "newPassword");
+		}
 
+		const wasForced = Boolean(userData.mustChangePassword);
 		const hashed = await Bun.password.hash(data.newPassword);
 		await prisma.$transaction(async (transaction) => {
 			await transaction.user.update({
 				where: { id: userData.id },
-				data: { password: hashed, refreshToken: null, mustChangePassword: false },
+				data: {
+					password: hashed,
+					refreshToken: null,
+					mustChangePassword: false,
+					passwordChangedAt: new Date(),
+				},
 			});
 
 			const credentialAccount = await transaction.authAccount.findFirst({
@@ -317,6 +408,15 @@ export abstract class AuthService {
 			});
 		});
 		invalidateAuthUserCache(userData.id);
+		await writeAuditLogBestEffort({
+			action: wasForced ? "ForcePasswordChanged" : "PasswordChanged",
+			model: "User",
+			recordId: userData.id,
+			detail: wasForced
+				? `User ${userData.username} completed mandatory password change`
+				: `User ${userData.username} changed password`,
+			createdBy: userData.username,
+		});
 	}
 
 	static async hashToken(token: string) {

@@ -1,4 +1,5 @@
 // Vercel best practice: Import directly from component files to avoid loading entire library (bundle-barrel-imports)
+import { renderDepartmentGroup } from '@/components/department-options';
 import Autocomplete from '@mui/material/Autocomplete';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -205,6 +206,7 @@ export default function DialogClassroomGoodnessGroup({
                 placeholder='ค้นหาห้องเรียน'
               />
             )}
+            renderGroup={renderDepartmentGroup(sortedClassrooms)}
             groupBy={(option: any) => option?.department?.name}
             noOptionsText='ไม่พบข้อมูล'
           />

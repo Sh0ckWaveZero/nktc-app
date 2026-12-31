@@ -6,6 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ignoreBackdropClose } from '@/@core/components/dialogs/preventDismissClose';
 import { AppTextField } from '@/@core/components/form';
 import { Plus } from '@/@core/components/icon/lucide';
 import type { AcademicCalendarSettings } from '@/types/apps/academic-calendar';
@@ -62,11 +63,11 @@ const CreateAcademicYearDialog = ({
     });
   const {
     control,
-    register,
     handleSubmit,
     formState: { errors },
   } = useForm<NewYearInput>({
     resolver: zodResolver(schema),
+    mode: 'onChange',
     defaultValues: { academicYear: suggestedYear, term1Start: '', term2Start: '' },
   });
   const handleSave = async (input: NewYearInput): Promise<void> =>
@@ -78,7 +79,7 @@ const CreateAcademicYearDialog = ({
       startWeekOnMonday: true,
     });
   return (
-    <Dialog id='create-academic-year-dialog' open fullWidth maxWidth='xs' onClose={isSaving ? undefined : onClose}>
+    <Dialog id='create-academic-year-dialog' open fullWidth maxWidth='xs' onClose={isSaving ? undefined : ignoreBackdropClose(onClose)}>
       <AppDialogTitle
         title='เพิ่มปีการศึกษา'
         description='ปีใหม่จะรอเปิดใช้จนกว่าจะกดเปิดใช้ปีนี้ ระหว่างนี้ทุกคนยังใช้ปีเดิม'
@@ -89,16 +90,26 @@ const CreateAcademicYearDialog = ({
       <DialogContent>
         <Box component='form' id='create-academic-year-form' onSubmit={handleSubmit(handleSave)} noValidate>
           <Stack sx={{ gap: 4 }}>
-            <AppTextField
-              {...register('academicYear', { valueAsNumber: true })}
-              id='new-academic-year'
-              label='ปีการศึกษา (พ.ศ.)'
-              type='number'
-              required
-              disabled={isSaving}
-              error={Boolean(errors.academicYear)}
-              helperText={errors.academicYear?.message}
-              slotProps={{ htmlInput: { min: activeAcademicYear + 1, max: 9999 } }}
+            <Controller
+              name='academicYear'
+              control={control}
+              render={({ field }) => (
+                <AppTextField
+                  id='new-academic-year'
+                  label='ปีการศึกษา (พ.ศ.)'
+                  type='text'
+                  required
+                  disabled={isSaving}
+                  value={Number.isNaN(field.value) ? '' : String(field.value)}
+                  error={Boolean(errors.academicYear)}
+                  helperText={errors.academicYear?.message}
+                  slotProps={{ htmlInput: { inputMode: 'numeric', pattern: '[0-9]*', maxLength: 4 } }}
+                  onChange={(event) => {
+                    const digits = event.target.value.replace(/\D/g, '').slice(0, 4);
+                    field.onChange(digits ? Number(digits) : Number.NaN);
+                  }}
+                />
+              )}
             />
             <Controller
               name='term1Start'

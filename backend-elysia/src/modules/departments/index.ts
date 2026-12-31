@@ -26,6 +26,17 @@ export const departments = new Elysia({ prefix: "/departments" })
           },
         )
         .get(
+          "/org-chart",
+          async () => {
+            return DepartmentService.getOrgChart();
+          },
+          {
+            detail: {
+              summary: "Get college executive and department hierarchy chart",
+            },
+          },
+        )
+        .get(
           "/download-template",
           ({ set }) => {
             const buffer = DepartmentService.generateTemplate();

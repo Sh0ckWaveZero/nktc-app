@@ -4,6 +4,7 @@
 import { useState, useEffect, type MouseEvent, useCallback, useSyncExternalStore } from 'react';
 
 // ** MUI Components
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
@@ -502,7 +503,13 @@ const LoginPage = () => {
                       onTrustDeviceChange={setTrustDevice}
                     />
                   ) : (
-                    <CredentialsForm
+                    <>
+                      {searchParams.get('passwordChanged') === '1' && !loginError && (
+                        <Alert id='login-password-changed-alert' severity='success' sx={{ mb: 2.5, width: '100%' }}>
+                          เปลี่ยนรหัสผ่านสำเร็จ กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่
+                        </Alert>
+                      )}
+                      <CredentialsForm
                       control={control}
                       errors={errors}
                       loginError={loginError}
@@ -516,6 +523,7 @@ const LoginPage = () => {
                       onMouseDownPassword={handleMouseDownPassword}
                       onPasskeyLogin={handlePasskeyLogin}
                     />
+                    </>
                   )}
                 </>
               )}

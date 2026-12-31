@@ -4,6 +4,7 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import type { Theme } from '@mui/material/styles';
 import type { ReactElement } from 'react';
 
+import { Landmark } from 'lucide-react';
 import { AccountGroup, AccountSchool, HumanMaleBoard, ShieldCheckOutline } from '@/@core/components/icon/lucide';
 import { FONT_WEIGHTS, MOTION_TRANSITION } from '@/@core/theme/tokens';
 import { ROLES, ROLE_LABELS, type PermissionRole } from '@/configs/permissions';
@@ -15,6 +16,7 @@ interface RoleTabsProps {
 
 const ROLE_ICONS: Record<PermissionRole, ReactElement> = {
   Admin: <ShieldCheckOutline fontSize='small' />,
+  Executive: <Landmark size={18} strokeWidth={1.75} />,
   Teacher: <HumanMaleBoard fontSize='small' />,
   Student: <AccountSchool fontSize='small' />,
   Parent: <AccountGroup fontSize='small' />,

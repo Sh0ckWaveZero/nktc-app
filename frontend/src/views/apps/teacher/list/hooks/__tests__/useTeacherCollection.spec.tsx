@@ -88,6 +88,7 @@ const renderCollection = async () => {
 describe('useTeacherCollection', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.history.replaceState(null, '', '/apps/teacher/list');
     teachers = Array.from({ length: 25 }, (_, index) => buildTeacher(index));
     installServer();
   });
@@ -237,5 +238,22 @@ describe('useTeacherCollection', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.teachers).toEqual([]);
+  });
+
+  it('should restore search, page and pageSize from URL query params and keep them synced', async () => {
+    window.history.replaceState(null, '', '/apps/teacher/list?q=user12&pageSize=25');
+
+    const result = await renderCollection();
+
+    expect(result.current.searchValue).toBe('user12');
+    expect(result.current.pageSize).toBe(25);
+    expect(idsOf(result)).toEqual(['t-12']);
+    expect(listCalls()[0]?.[1]).toEqual({ params: { q: 'user12', skip: 0, take: 25 } });
+
+    act(() => result.current.handleFilter(''));
+    await waitFor(() => expect(window.location.search).toBe('?pageSize=25'));
+
+    act(() => result.current.handleFilter('nk200'));
+    await waitFor(() => expect(window.location.search).toBe('?pageSize=25&q=nk200'));
   });
 });

@@ -1,3 +1,4 @@
+import { classroomOption } from '@/components/department-options';
 import StudentIdentity from '@/components/student-identity';
 import { useMemo } from 'react';
 import Stack from '@mui/material/Stack';
@@ -120,7 +121,7 @@ const SdqStudentPicker = ({
         <FacetFilter
           id='sdq-classroom-filter'
           label='ห้องเรียน'
-          options={classroomOptions.map(({ id, name }) => ({ value: id, label: name }))}
+          options={classroomOptions.map((room) => classroomOption(room, room.id))}
           value={selectedClassroomIds}
           onChange={onClassroomChange}
         />

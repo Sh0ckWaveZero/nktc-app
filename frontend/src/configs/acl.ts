@@ -153,8 +153,10 @@ const PERSONAL_PAGES: Record<PermissionRole, string[]> = {
     'account-page',
     'history-page',
     'settings-permissions-page',
+    'org-chart-page',
   ],
-  Teacher: [...SECTIONS, 'home-page', 'account-page', 'account-settings', 'history-page'],
+  Executive: [...SECTIONS, 'home-page', 'account-page', 'account-settings', 'history-page', 'org-chart-page'],
+  Teacher: [...SECTIONS, 'home-page', 'account-page', 'account-settings', 'history-page', 'org-chart-page'],
   Student: [...SECTIONS, 'student-overview-page', 'student-change-password'],
   Parent: [...SECTIONS, 'home-page'],
 };

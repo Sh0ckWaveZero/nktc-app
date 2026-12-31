@@ -1,4 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import httpClient from '@/@core/utils/http';
+import { authConfig } from '@/configs/auth';
 import { apiService } from '@/services/apiService';
 import { queryKeys } from '@/libs/react-query/queryKeys';
 
@@ -76,7 +78,7 @@ export const useResetPasskeyForAdmin = () => {
 export interface CreateUserPayload {
   username: string;
   password: string;
-  role: 'Admin' | 'Teacher' | 'Student' | 'Parent' | 'User';
+  role: 'Admin' | 'Executive' | 'Teacher' | 'Student' | 'Parent' | 'User';
   email?: string | null;
   title?: string | null;
   firstName?: string | null;
@@ -85,7 +87,7 @@ export interface CreateUserPayload {
 
 export interface UpdateUserPayload {
   id: string;
-  role?: 'Admin' | 'Teacher' | 'Student' | 'Parent' | 'User';
+  role?: 'Admin' | 'Executive' | 'Teacher' | 'Student' | 'Parent' | 'User';
   status?: 'active' | 'inactive';
   email?: string | null;
   title?: string | null;
@@ -112,6 +114,71 @@ export const useUpdateUser = () => {
   return useMutation({
     mutationFn: ({ id, ...payload }: UpdateUserPayload) => apiService.patch(`/users/${encodeURIComponent(id)}`, payload),
     onSuccess: (_data, { id }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.detail(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.lists() });
+    },
+  });
+};
+
+export interface AccountSecurityPolicy {
+  inactiveLockEnabled: boolean;
+  inactiveLockDays: number;
+  inactiveLockActivatedAt: string | null;
+}
+
+export const useAccountSecurityPolicy = () => {
+  return useQuery({
+    queryKey: [...queryKeys.users.all, 'security-policy'] as const,
+    queryFn: async () => (await httpClient.get<AccountSecurityPolicy>(`${authConfig.userEndpoint}/security-policy`)).data,
+    staleTime: 60 * 1000,
+  });
+};
+
+export const useUpdateAccountSecurityPolicy = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: { inactiveLockEnabled: boolean; inactiveLockDays: number }) =>
+      (await httpClient.put<AccountSecurityPolicy>(`${authConfig.userEndpoint}/security-policy`, payload)).data,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...queryKeys.users.all, 'security-policy'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.lists() });
+    },
+  });
+};
+
+export const useUnlockUser = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, requirePasswordChange }: { id: string; requirePasswordChange?: boolean }) =>
+      apiService.post(`/users/${encodeURIComponent(id)}/unlock`, { requirePasswordChange }),
+    onSuccess: (_data, { id }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.detail(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.lists() });
+    },
+  });
+};
+
+export const useLockUser = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
+      apiService.post(`/users/${encodeURIComponent(id)}/lock`, { reason }),
+    onSuccess: (_data, { id }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.detail(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.lists() });
+    },
+  });
+};
+
+export const useRequirePasswordChange = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => apiService.post(`/users/${encodeURIComponent(id)}/require-password-change`),
+    onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users.detail(id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.users.lists() });
     },

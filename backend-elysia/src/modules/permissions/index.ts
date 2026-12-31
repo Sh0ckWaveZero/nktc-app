@@ -15,7 +15,11 @@ export const permissions = new Elysia({ prefix: "/permissions" })
 			})
 			.get("/roles", async ({ user }) => {
 				requireAdmin(user);
-				return { roles: await PermissionService.getAll(), defaults: DEFAULT_PERMISSIONS };
+				const [roles, counts] = await Promise.all([
+					PermissionService.getAll(),
+					PermissionService.getRoleCounts(),
+				]);
+				return { roles, counts, defaults: DEFAULT_PERMISSIONS };
 			}, {
 				detail: { summary: "Get what every role may do (Admin only)" },
 			})
@@ -23,7 +27,11 @@ export const permissions = new Elysia({ prefix: "/permissions" })
 				"/roles",
 				async ({ body, user }) => {
 					const admin = requireAdmin(user);
-					return { roles: await PermissionService.update(body.roles, admin.username), defaults: DEFAULT_PERMISSIONS };
+					const [roles, counts] = await Promise.all([
+						PermissionService.update(body.roles, admin.username),
+						PermissionService.getRoleCounts(),
+					]);
+					return { roles, counts, defaults: DEFAULT_PERMISSIONS };
 				},
 				{
 					body: t.Object({ roles: t.Record(t.String(), t.Record(t.String(), t.Boolean())) }),

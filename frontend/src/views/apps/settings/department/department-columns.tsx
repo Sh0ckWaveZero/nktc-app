@@ -5,6 +5,7 @@ import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 
 import type { DepartmentItem } from '@/hooks/queries/useDepartments';
 
+import DepartmentIcon from '@/components/department-icon';
 import SettingsRowActions from '../components/SettingsRowActions';
 import StatusCell from '../components/StatusCell';
 import { type SettingsEntity, formatThaiDateTime } from '../settings.utils';
@@ -26,15 +27,42 @@ export const getDepartmentColumns = ({ onEdit, onDelete }: DepartmentColumnActio
     flex: 0.3,
     minWidth: 180,
     renderCell: ({ row }) => (
-      <Box sx={{ py: 1.5, width: '100%', minWidth: 0 }}>
-        <Typography variant='body2' sx={{ fontWeight: 500, color: 'text.primary', lineHeight: 1.4 }}>
-          {row.name || '-'}
-        </Typography>
-        <Typography variant='caption' sx={{ fontFamily: 'monospace' }}>
-          {row.departmentId || '—'}
-        </Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, width: '100%' }}>
+        <DepartmentIcon name={row.name} icon={row.icon} />
+        <Box sx={{ py: 1.5, width: '100%', minWidth: 0 }}>
+          <Typography variant='body2' sx={{ fontWeight: 500, color: 'text.primary', lineHeight: 1.4 }}>
+            {row.name || '-'}
+          </Typography>
+          <Typography variant='caption' sx={{ fontFamily: 'monospace' }}>
+            {row.departmentId || '-'}
+          </Typography>
+        </Box>
       </Box>
     ),
+  },
+  {
+    field: 'headTeacher',
+    headerName: 'หัวหน้าแผนก',
+    flex: 0.2,
+    minWidth: 145,
+    sortable: false,
+    renderCell: ({ row }) => {
+      const head = row.headTeacher;
+      const headName = head
+        ? [head.user?.account?.firstName, head.user?.account?.lastName].filter(Boolean).join(' ') ||
+          head.user?.username ||
+          ''
+        : '';
+      return headName ? (
+        <Typography variant='body2' color='text.primary' noWrap>
+          {headName}
+        </Typography>
+      ) : (
+        <Typography variant='body2' color='text.disabled'>
+          ยังไม่ระบุ
+        </Typography>
+      );
+    },
   },
   {
     field: 'description',

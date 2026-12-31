@@ -23,7 +23,13 @@ model User {
   preference   UserPreference?
   consents     DataConsent[]
   dataRequests DataSubjectRequest[]
-  mustChangePassword Boolean @default(false) @map("must_change_password")
+  mustChangePassword Boolean   @default(false) @map("must_change_password")
+  passwordChangedAt  DateTime? @map("password_changed_at")
+  lastLoginAt        DateTime? @map("last_login_at")
+  lockedAt           DateTime? @map("locked_at")
+  lockedReason       String?   @map("locked_reason")
+  unlockedAt         DateTime? @map("unlocked_at")
+  unlockedBy         String?   @map("unlocked_by")
   status       String?    @default("active")
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @updatedAt @map("updated_at")
@@ -38,6 +44,8 @@ model User {
   @@index([role], name: "users_index_role")
   @@index([status], name: "users_index_status")
   @@index([createdAt], name: "users_index_created_at")
+  @@index([lockedAt], name: "users_index_locked_at")
+  @@index([lastLoginAt], name: "users_index_last_login_at")
   @@map("user")
 }
 
@@ -299,6 +307,7 @@ model Teacher {
   updatedAt             DateTime                @updatedAt @map("updated_at")
   updatedBy             String?
   createdBy             String?
+  headedDepartments     Department[]            @relation("DepartmentHead")
   reportCheckIn         ReportCheckIn[]
   activityCheckInReport ActivityCheckInReport[]
 
@@ -385,6 +394,9 @@ model Department {
   departmentId String?
   name         String?
   description  String?
+  icon         String?
+  headTeacherId String?    @map("head_teacher_id")
+  headTeacher   Teacher?   @relation("DepartmentHead", fields: [headTeacherId], references: [id], onDelete: SetNull)
   teacher      Teacher[]
   student      Student[]
   program      Program[]
@@ -395,6 +407,7 @@ model Department {
   createdBy    String?
   classroom    Classroom[]
 
+  @@index([headTeacherId], name: "departments_index_head_teacher_id")
   @@map("department")
 }
 
@@ -713,8 +726,11 @@ model SystemSetting {
   systemUptime         String   @default("99.99%")
   latestAuditCycle     String?
   latestAuditMonth     String?
-  branding             Json?
-  createdAt            DateTime @default(now()) @map("created_at")
+  branding                Json?
+  inactiveLockEnabled     Boolean   @default(true) @map("inactive_lock_enabled")
+  inactiveLockDays        Int       @default(30) @map("inactive_lock_days")
+  inactiveLockActivatedAt DateTime? @map("inactive_lock_activated_at")
+  createdAt               DateTime  @default(now()) @map("created_at")
   updatedAt            DateTime @updatedAt @map("updated_at")
   updatedBy            String?
   createdBy            String?
@@ -724,6 +740,7 @@ model SystemSetting {
 
 enum Role {
   Admin
+  Executive
   User
   Student
   Teacher

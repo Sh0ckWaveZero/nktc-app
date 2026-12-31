@@ -181,10 +181,7 @@ export const auth = new Elysia({ prefix: "/auth" })
           }
 
           const user = await AuthService.getUser(session.user.id);
-          const normalizedStatus = user.status?.trim().toLowerCase();
-          if (normalizedStatus && normalizedStatus !== "active") {
-            throw new UnauthorizedError("Account is inactive");
-          }
+          await AuthService.assertAccountCanLogin(user);
 
           const identity = {
             userId: user.id,
@@ -192,6 +189,7 @@ export const auth = new Elysia({ prefix: "/auth" })
             roles: user.role,
           };
           const tokens = await issueLegacyTokens(identity, jwt, refreshJwt);
+          await AuthService.recordSuccessfulLogin(identity.userId);
           await writeLoginAudit(identity, headers);
 
           return {
@@ -279,6 +277,7 @@ export const auth = new Elysia({ prefix: "/auth" })
             jwt,
             refreshJwt
           );
+          await AuthService.recordSuccessfulLogin(identity.userId);
           await writeLoginAudit(result, headers);
 
           const { password: _, refreshToken: __, ...userWithoutPassword } = result.user;

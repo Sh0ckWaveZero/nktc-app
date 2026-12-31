@@ -22,6 +22,8 @@ const mockAuditLogCreate = mock(() => Promise.resolve({}));
 mock.module("@/modules/auth/service", () => ({
   AuthService: {
     login: mockLogin,
+    assertAccountCanLogin: mock(() => Promise.resolve()),
+    recordSuccessfulLogin: mock(() => Promise.resolve()),
     prepareBetterAuthLogin: mockPrepareBetterAuthLogin,
     isMfaEnabled: mockIsMfaEnabled,
     register: mockRegister,

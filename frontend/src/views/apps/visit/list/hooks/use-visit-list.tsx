@@ -9,6 +9,7 @@ import VisitRowActions from '@/views/apps/visit/list/components/VisitRowActions'
 import VisitStatusChip from '@/views/apps/visit/list/components/visit-status-chip';
 import StudentIdentity from '@/components/student-identity';
 import { useAuth } from '@/hooks/useAuth';
+import { readListParam, readUrlSearchParams, useSyncUrlParams } from '@/hooks/use-url-filter-sync';
 import { type TeacherVisitStudentRow, useTeacherVisitStudents } from '@/hooks/queries/useVisits';
 import { sortStudentsByStudentId } from '@/utils/student-sort';
 
@@ -41,9 +42,18 @@ const formatVisitDate = (value: string | Date | null) => {
 export const useVisitList = () => {
   const { user, loading, isInitialized } = useAuth();
 
-  const [selectedClassroomIds, setSelectedClassroomIds] = useState<string[]>([]);
-  const [searchValue, setSearchValue] = useState('');
-  const [visitStatusFilter, setVisitStatusFilter] = useState<VisitStatusFilter>('all');
+  const [selectedClassroomIds, setSelectedClassroomIds] = useState<string[]>(() => readListParam('classroom'));
+  const [searchValue, setSearchValue] = useState(() => readUrlSearchParams().get('q') ?? '');
+  const [visitStatusFilter, setVisitStatusFilter] = useState<VisitStatusFilter>(() => {
+    const raw = readUrlSearchParams().get('status');
+    return raw === 'pending' || raw === 'recorded' ? raw : 'all';
+  });
+
+  useSyncUrlParams({
+    classroom: selectedClassroomIds.length > 0 ? selectedClassroomIds.join(',') : null,
+    q: searchValue.trim() || null,
+    status: visitStatusFilter !== 'all' ? visitStatusFilter : null,
+  });
   const [detailRow, setDetailRow] = useState<TeacherVisitStudentRow | null>(null);
   const [selectedRow, setSelectedRow] = useState<TeacherVisitStudentRow | null>(null);
   // Bumped on every open so the form starts fresh, but not on close so the exit transition still plays

@@ -89,14 +89,15 @@ describe('UserSecuritySection', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText('ตั้งรหัสผ่านใหม่สำหรับบัญชี student01')).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText('รหัสผ่านใหม่'), { target: { value: 'NewPass123!' } });
-    fireEvent.change(screen.getByLabelText('ยืนยันรหัสผ่านใหม่'), { target: { value: 'Mismatch123!' } });
-    fireEvent.click(screen.getByRole('button', { name: 'บันทึกรหัสผ่านใหม่' }));
+    fireEvent.change(screen.getByLabelText(/^รหัสผ่านใหม่/), { target: { value: 'NewPass123!' } });
+    fireEvent.change(screen.getByLabelText(/^ยืนยันรหัสผ่านใหม่/), { target: { value: 'Mismatch123!' } });
 
     expect(await screen.findByText('รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'บันทึกรหัสผ่านใหม่' })).toBeDisabled();
     expect(mockMutateResetPassword).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByLabelText('ยืนยันรหัสผ่านใหม่'), { target: { value: 'NewPass123!' } });
+    fireEvent.change(screen.getByLabelText(/^ยืนยันรหัสผ่านใหม่/), { target: { value: 'NewPass123!' } });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'บันทึกรหัสผ่านใหม่' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'บันทึกรหัสผ่านใหม่' }));
 
     await waitFor(() => {

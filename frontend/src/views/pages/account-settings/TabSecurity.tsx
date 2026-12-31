@@ -4,7 +4,11 @@
 import { KeyRound } from 'lucide-react';
 import { useState } from 'react';
 import { isAxiosError } from 'axios';
-import { Card, Stack } from '@mui/material';
+import { useSearchParams } from 'next/navigation';
+import { Alert, Card, Stack } from '@mui/material';
+import { useAuth } from '@/hooks/useAuth';
+import { clearClientSession } from '@/configs/session';
+import { authClient } from '@/libs/better-auth/client';
 import SecurityOverview from './components/security-overview';
 import { useAuthenticationMethods } from './hooks/useAuthenticationMethods';
 import Box from '@mui/material/Box';
@@ -48,7 +52,74 @@ const schema = z.object({
 
 const SCORE_WORDS = ['สั้นเกินไป', 'ง่าย', 'พอใช้ได้', 'ดี', 'ยอดเยี่ยม'];
 
+interface PasswordFieldProps {
+  name: keyof IFormInputs;
+  id: string;
+  toggleId: string;
+  label: string;
+  autoComplete: string;
+  toggleAriaLabel: string;
+  control: ReturnType<typeof useForm<IFormInputs>>['control'];
+  errorMessage?: string;
+  visible: boolean;
+  onToggle: () => void;
+}
+
+const PasswordField = ({
+  name,
+  id,
+  toggleId,
+  label,
+  autoComplete,
+  toggleAriaLabel,
+  control,
+  errorMessage,
+  visible,
+  onToggle,
+}: PasswordFieldProps) => (
+  <Grid size={{ xs: 12, lg: 4 }}>
+    <FormControl fullWidth size='small'>
+      <Controller
+        name={name}
+        control={control}
+        rules={{ required: true }}
+        render={({ field: { value, onChange } }) => (
+          <SettingsField id={id} label={label}>
+            <OutlinedInput
+              value={value}
+              id={id}
+              autoComplete={autoComplete}
+              type={visible ? 'text' : 'password'}
+              onChange={onChange}
+              error={Boolean(errorMessage)}
+              endAdornment={
+                <InputAdornment position='end'>
+                  <IconButton
+                    id={toggleId}
+                    edge='end'
+                    aria-label={toggleAriaLabel}
+                    onClick={onToggle}
+                    onMouseDown={(event) => event.preventDefault()}
+                  >
+                    {visible ? <EyeOutline /> : <EyeOffOutline />}
+                  </IconButton>
+                </InputAdornment>
+              }
+            />
+          </SettingsField>
+        )}
+      />
+      {errorMessage && <FormHelperText sx={{ color: 'error.main' }}>{errorMessage}</FormHelperText>}
+    </FormControl>
+  </Grid>
+);
+
 const TabSecurity = () => {
+  const { user } = useAuth();
+  const searchParams = useSearchParams();
+  const isForcePasswordChange =
+    Boolean((user as { mustChangePassword?: boolean } | null)?.mustChangePassword) ||
+    searchParams.get('forcePasswordChange') === '1';
   const methods = useAuthenticationMethods();
   const {
     formState: { errors, isDirty, isValid },
@@ -68,8 +139,6 @@ const TabSecurity = () => {
   });
 
   const { mutate: changePassword, isPending } = useChangePassword();
-
-  // ** States
   const [values, setValues] = useState<State>({
     showNewPassword: false,
     showCurrentPassword: false,
@@ -79,24 +148,13 @@ const TabSecurity = () => {
   const watchNewPassword = watch('newPassword', '');
   const watchConfirmNewPassword = watch('confirmNewPassword', '');
 
-  const handleClickShowCurrentPassword = () => {
-    setValues({ ...values, showCurrentPassword: !values.showCurrentPassword });
-  };
-
-  const handleClickShowNewPassword = () => {
-    setValues({ ...values, showNewPassword: !values.showNewPassword });
-  };
-
-  const handleClickShowConfirmNewPassword = () => {
-    setValues({
-      ...values,
-      showConfirmNewPassword: !values.showConfirmNewPassword,
-    });
-  };
-
   const onSubmit: SubmitHandler<IFormInputs> = async (data: IFormInputs) => {
     if (watchNewPassword !== watchConfirmNewPassword) {
       setError('confirmNewPassword', { type: 'string', message: 'รหัสผ่านไม่ตรงกัน' });
+      return;
+    }
+    if (data.newPassword === data.currentPassword) {
+      setError('newPassword', { type: 'string', message: 'รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม' });
       return;
     }
 
@@ -108,8 +166,15 @@ const TabSecurity = () => {
       },
       {
         onSuccess: () => {
-          toast.success('เปลี่ยนรหัสผ่านสำเร็จ');
+          toast.success('เปลี่ยนรหัสผ่านสำเร็จ กรุณาเข้าสู่ระบบใหม่ด้วยรหัสผ่านใหม่');
           reset();
+          void authClient
+            .signOut()
+            .catch(() => undefined)
+            .finally(() => {
+              clearClientSession();
+              window.location.href = '/login?passwordChanged=1';
+            });
         },
         onError: (error: unknown) => {
           toast.error(
@@ -139,7 +204,6 @@ const TabSecurity = () => {
             p: 1.5,
             width: 34,
             height: 34,
-
             bgcolor: 'var(--settings-accent)',
             color: 'primary.main',
             borderRadius: 1,
@@ -148,6 +212,12 @@ const TabSecurity = () => {
       ]}
     >
       <SecurityOverview methods={methods}>
+        {isForcePasswordChange && (
+          <Alert id='force-password-change-alert' severity='warning'>
+            กรุณาเปลี่ยนรหัสผ่านก่อนเริ่มใช้งานระบบ (บังคับเมื่อเข้าใช้งานครั้งแรกหรือหลังผู้ดูแลระบบรีเซ็ตรหัสผ่าน)
+            เมื่อเปลี่ยนสำเร็จระบบจะให้เข้าสู่ระบบใหม่ด้วยรหัสผ่านใหม่
+          </Alert>
+        )}
         <Card component='form' onSubmit={handleSubmit(onSubmit)}>
           <CardContent sx={{ pb: 0 }}>
             <Typography variant='h6' component='h2'>
@@ -158,118 +228,44 @@ const TabSecurity = () => {
               ใช้รหัสผ่านอย่างน้อย 8 ตัวอักษรที่ไม่ซ้ำกับบัญชีอื่น
             </Typography>
             <Grid container spacing={3}>
-              <Grid size={{ xs: 12, lg: 4 }}>
-                <FormControl fullWidth size='small'>
-                  <Controller
-                    name='currentPassword'
-                    control={control}
-                    rules={{ required: true }}
-                    render={({ field: { value, onChange } }) => (
-                      <SettingsField id='account-settings-current-password' label='รหัสผ่านปัจจุบัน'>
-                        <OutlinedInput
-                          value={value}
-                          autoComplete='current-password'
-                          id='account-settings-current-password'
-                          type={values.showCurrentPassword ? 'text' : 'password'}
-                          onChange={onChange}
-                          error={Boolean(errors.currentPassword)}
-                          endAdornment={
-                            <InputAdornment position='end'>
-                              <IconButton
-                                id='account-settings-toggle-current-password'
-                                edge='end'
-                                aria-label='สลับการแสดงรหัสผ่านปัจจุบัน'
-                                onClick={handleClickShowCurrentPassword}
-                                onMouseDown={(event) => event.preventDefault()}
-                              >
-                                {values.showCurrentPassword ? <EyeOutline /> : <EyeOffOutline />}
-                              </IconButton>
-                            </InputAdornment>
-                          }
-                        />
-                      </SettingsField>
-                    )}
-                  />
-                  {errors.currentPassword && (
-                    <FormHelperText sx={{ color: 'error.main' }}>{errors.currentPassword.message}</FormHelperText>
-                  )}
-                </FormControl>
-              </Grid>
-
-              <Grid size={{ xs: 12, lg: 4 }}>
-                <FormControl fullWidth size='small'>
-                  <Controller
-                    name='newPassword'
-                    control={control}
-                    rules={{ required: true }}
-                    render={({ field: { value, onChange } }) => (
-                      <SettingsField id='account-settings-new-password' label='รหัสผ่านใหม่'>
-                        <OutlinedInput
-                          value={value}
-                          id='account-settings-new-password'
-                          autoComplete='new-password'
-                          type={values.showNewPassword ? 'text' : 'password'}
-                          onChange={onChange}
-                          error={Boolean(errors.newPassword)}
-                          endAdornment={
-                            <InputAdornment position='end'>
-                              <IconButton
-                                id='account-settings-toggle-new-password'
-                                edge='end'
-                                aria-label='สลับการแสดงรหัสผ่านใหม่'
-                                onClick={handleClickShowNewPassword}
-                                onMouseDown={(event) => event.preventDefault()}
-                              >
-                                {values.showNewPassword ? <EyeOutline /> : <EyeOffOutline />}
-                              </IconButton>
-                            </InputAdornment>
-                          }
-                        />
-                      </SettingsField>
-                    )}
-                  />
-                  {errors.newPassword && (
-                    <FormHelperText sx={{ color: 'error.main' }}>{errors.newPassword.message}</FormHelperText>
-                  )}
-                </FormControl>
-              </Grid>
-              <Grid size={{ xs: 12, lg: 4 }}>
-                <FormControl fullWidth size='small'>
-                  <Controller
-                    name='confirmNewPassword'
-                    control={control}
-                    rules={{ required: true }}
-                    render={({ field: { value, onChange } }) => (
-                      <SettingsField id='account-settings-confirm-new-password' label='ยืนยันรหัสผ่านใหม่'>
-                        <OutlinedInput
-                          value={value}
-                          id='account-settings-confirm-new-password'
-                          autoComplete='new-password'
-                          type={values.showConfirmNewPassword ? 'text' : 'password'}
-                          onChange={onChange}
-                          error={Boolean(errors.confirmNewPassword)}
-                          endAdornment={
-                            <InputAdornment position='end'>
-                              <IconButton
-                                id='account-settings-toggle-confirm-new-password'
-                                edge='end'
-                                aria-label='สลับการแสดงยืนยันรหัสผ่านใหม่'
-                                onClick={handleClickShowConfirmNewPassword}
-                                onMouseDown={(event) => event.preventDefault()}
-                              >
-                                {values.showConfirmNewPassword ? <EyeOutline /> : <EyeOffOutline />}
-                              </IconButton>
-                            </InputAdornment>
-                          }
-                        />
-                      </SettingsField>
-                    )}
-                  />
-                  {errors.confirmNewPassword && (
-                    <FormHelperText sx={{ color: 'error.main' }}>{errors.confirmNewPassword.message}</FormHelperText>
-                  )}
-                </FormControl>
-              </Grid>
+              <PasswordField
+                name='currentPassword'
+                id='account-settings-current-password'
+                toggleId='account-settings-toggle-current-password'
+                label='รหัสผ่านปัจจุบัน'
+                autoComplete='current-password'
+                toggleAriaLabel='สลับการแสดงรหัสผ่านปัจจุบัน'
+                control={control}
+                errorMessage={errors.currentPassword?.message}
+                visible={values.showCurrentPassword}
+                onToggle={() => setValues((prev) => ({ ...prev, showCurrentPassword: !prev.showCurrentPassword }))}
+              />
+              <PasswordField
+                name='newPassword'
+                id='account-settings-new-password'
+                toggleId='account-settings-toggle-new-password'
+                label='รหัสผ่านใหม่'
+                autoComplete='new-password'
+                toggleAriaLabel='สลับการแสดงรหัสผ่านใหม่'
+                control={control}
+                errorMessage={errors.newPassword?.message}
+                visible={values.showNewPassword}
+                onToggle={() => setValues((prev) => ({ ...prev, showNewPassword: !prev.showNewPassword }))}
+              />
+              <PasswordField
+                name='confirmNewPassword'
+                id='account-settings-confirm-new-password'
+                toggleId='account-settings-toggle-confirm-new-password'
+                label='ยืนยันรหัสผ่านใหม่'
+                autoComplete='new-password'
+                toggleAriaLabel='สลับการแสดงยืนยันรหัสผ่านใหม่'
+                control={control}
+                errorMessage={errors.confirmNewPassword?.message}
+                visible={values.showConfirmNewPassword}
+                onToggle={() =>
+                  setValues((prev) => ({ ...prev, showConfirmNewPassword: !prev.showConfirmNewPassword }))
+                }
+              />
             </Grid>
             <Box
               sx={{

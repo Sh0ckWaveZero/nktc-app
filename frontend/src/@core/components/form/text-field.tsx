@@ -14,7 +14,9 @@ const StyledTextField = styled(TextField)(({ theme }) => ({
     color: theme.palette.error.main,
     '&:after': { content: "'\\2009'" },
   },
-  '& .Mui-disabled': { backgroundColor: theme.palette.action.hover },
+  '& .MuiInputBase-root.Mui-disabled, & .MuiInputBase-root.Mui-readOnly': {
+    backgroundColor: theme.palette.action.hover,
+  },
 }));
 
 // TextFieldProps ของ MUI v9 เป็น union ของแต่ละ variant จึงต้องรวมด้วย intersection แทนการ extends ด้วย interface

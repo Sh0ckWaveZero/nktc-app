@@ -29,13 +29,21 @@ export const users = new Elysia({ prefix: "/users" })
 						role: t.Optional(
 							t.Union([
 								t.Literal("Admin"),
+								t.Literal("Executive"),
 								t.Literal("Teacher"),
 								t.Literal("Student"),
 								t.Literal("Parent"),
 								t.Literal("User"),
 							]),
 						),
-						status: t.Optional(t.Union([t.Literal("active"), t.Literal("inactive")])),
+						status: t.Optional(
+							t.Union([
+								t.Literal("active"),
+								t.Literal("inactive"),
+								t.Literal("locked"),
+								t.Literal("must_change_password"),
+							]),
+						),
 						security: t.Optional(t.Union([t.Literal("mfa"), t.Literal("no_mfa"), t.Literal("passkey")])),
 						skip: t.Optional(t.Integer({ minimum: 0, maximum: 10000000 })),
 						take: t.Optional(t.Integer({ minimum: 1, maximum: 100 })),
@@ -79,6 +87,30 @@ export const users = new Elysia({ prefix: "/users" })
 					summary: "Get current user profile",
 				},
 			})
+			.get("/security-policy", async () => {
+				return UserService.getSecurityPolicy();
+			}, {
+				detail: {
+					summary: "Get inactive account auto-lock policy",
+				},
+			})
+			.put(
+				"/security-policy",
+				async ({ body, user, headers }) => {
+					const payload = requireUser(user);
+					return UserService.updateSecurityPolicy(
+						body,
+						{ id: payload.sub, username: payload.username },
+						extractAuditClient(headers),
+					);
+				},
+				{
+					body: UserModel.securityPolicy,
+					detail: {
+						summary: "Update inactive account auto-lock policy (Admin only)",
+					},
+				},
+			)
 			.get("/:id", async ({ params: { id }, user, headers }) => {
 				const payload = requireUser(user);
 				const canReadAccounts = await PermissionService.may(payload.roles, "accounts.read");
@@ -169,6 +201,58 @@ export const users = new Elysia({ prefix: "/users" })
 				{
 					detail: {
 						summary: "Admin reset user passkeys and revoke sessions",
+					},
+				},
+			)
+			.post(
+				"/:id/unlock",
+				async ({ params: { id }, body, user, headers }) => {
+					const payload = requireUser(user);
+					return UserService.unlockUser(
+						id,
+						{ id: payload.sub, username: payload.username },
+						{ requirePasswordChange: body?.requirePasswordChange },
+						extractAuditClient(headers),
+					);
+				},
+				{
+					body: t.Optional(UserModel.unlockUser),
+					detail: {
+						summary: "Admin unlock user account",
+					},
+				},
+			)
+			.post(
+				"/:id/lock",
+				async ({ params: { id }, body, user, headers }) => {
+					const payload = requireUser(user);
+					return UserService.lockUser(
+						id,
+						{ id: payload.sub, username: payload.username },
+						body?.reason,
+						extractAuditClient(headers),
+					);
+				},
+				{
+					body: t.Optional(UserModel.lockUser),
+					detail: {
+						summary: "Admin lock user account and revoke sessions",
+					},
+				},
+			)
+			.post(
+				"/:id/require-password-change",
+				async ({ params: { id }, user, headers }) => {
+					const payload = requireUser(user);
+					return UserService.requirePasswordChange(
+						id,
+						{ id: payload.sub, username: payload.username },
+						extractAuditClient(headers),
+					);
+				},
+				{
+					detail: {
+						summary: "Admin force user to change password on next login",
 					},
 				},
 			)

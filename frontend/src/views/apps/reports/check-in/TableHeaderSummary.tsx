@@ -1,3 +1,4 @@
+import { classroomOption } from '@/components/department-options';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import { useRef } from 'react';
@@ -9,7 +10,7 @@ import PrintSummaryReport from './PrintSummaryReport';
 
 interface TableHeaderSummaryProps {
   classrooms: { id: string; name: string }[];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
   students: any;
   classroomName: string | undefined;
   onClassroomChange: (name: string) => void;
@@ -47,7 +48,7 @@ const TableHeaderSummary = ({
         id='check-in-summary-classroom'
         label='ห้องเรียน'
         required
-        options={classrooms.map(({ name }) => ({ value: name, label: name }))}
+        options={classrooms.map((room) => classroomOption(room, room.name))}
         value={classroomName ? [classroomName] : []}
         onChange={([name]) => onClassroomChange(name)}
       />

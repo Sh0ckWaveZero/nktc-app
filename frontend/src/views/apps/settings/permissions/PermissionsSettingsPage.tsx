@@ -1,6 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { Network } from 'lucide-react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -35,6 +38,8 @@ import RoleTabs from './role-tabs';
 
 const ROLE_NOTES: Record<PermissionRole, string> = {
   Admin: 'ผู้ดูแลระบบเข้าหน้านี้ได้เสมอ จึงเปิดสิทธิ์ที่ปิดไปกลับมาได้ทุกเมื่อ',
+  Executive:
+    'ผู้บริหาร (ผอ. และรองผู้อำนวยการ) ใช้ดูภาพรวม สถิติ รายงานทั้งวิทยาลัย และประวัติทั้งระบบแบบอ่านอย่างเดียว โดยไม่รวมสิทธิ์แก้ไข ลบ ตั้งค่าระบบ หรือจัดการผู้ใช้งาน',
   Teacher:
     'ครูแก้ไขและลบได้เฉพาะรายการที่ตัวเองบันทึก และแก้การเช็คชื่อของห้องที่ปรึกษาได้ เปิด "ของทุกคน" เพื่อให้จัดการได้ทุกรายการและดูรายงานทั้งวิทยาลัย',
   Student: 'การเช็คชื่อ ความดี และพฤติกรรม นักเรียนเห็นเฉพาะของตัวเองจนกว่าจะเปิด "ของทุกคน" ส่วนสิทธิ์อื่นเป็นข้อมูลของทั้งวิทยาลัย',
@@ -44,10 +49,14 @@ const ROLE_NOTES: Record<PermissionRole, string> = {
 const isSame = (left: RolePermissions, right: RolePermissions) =>
   ROLES.every((role) => PERMISSIONS.every((permission) => left[role][permission] === right[role][permission]));
 
+const resolveRoleParam = (requested?: string | null): PermissionRole =>
+  requested && (ROLES as readonly string[]).includes(requested) ? (requested as PermissionRole) : 'Teacher';
+
 const PermissionsSettingsPage = () => {
+  const searchParams = useSearchParams();
   const { data, isError, isFetching, refetch } = useRolePermissions();
   const { mutate, isPending } = useUpdateRolePermissions();
-  const [role, setRole] = useState<PermissionRole>('Teacher');
+  const [role, setRole] = useState<PermissionRole>(() => resolveRoleParam(searchParams?.get('role')));
   // Set once something is changed, for every role at once so switching tabs keeps it
   const [draft, setDraft] = useState<RolePermissions>();
 
@@ -97,6 +106,16 @@ const PermissionsSettingsPage = () => {
         facts={['กำหนดสิ่งที่แต่ละบทบาททำได้']}
         actions={
           <Stack direction='row' sx={{ flexWrap: 'wrap', gap: 2 }}>
+            <Button
+              id='permissions-org-chart-link'
+              component={Link}
+              href='/apps/settings/org-chart'
+              variant='outlined'
+              color='secondary'
+              startIcon={<Network size={16} />}
+            >
+              ผังโครงสร้าง
+            </Button>
             <Button
               id='permissions-cancel-button'
               variant='outlined'

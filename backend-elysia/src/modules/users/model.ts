@@ -2,6 +2,7 @@ import { t, type UnwrapSchema } from "elysia";
 
 const USER_ROLE_UNION = t.Union([
 	t.Literal("Admin"),
+	t.Literal("Executive"),
 	t.Literal("Teacher"),
 	t.Literal("Student"),
 	t.Literal("Parent"),
@@ -34,6 +35,16 @@ export const UserModel = {
 	updatePasswordById: t.Object({
 		newPassword: t.String({ maxLength: 128 }),
 		confirmPassword: t.Optional(t.String({ maxLength: 128 })),
+	}),
+	lockUser: t.Object({
+		reason: t.Optional(t.String({ maxLength: 200 })),
+	}),
+	unlockUser: t.Object({
+		requirePasswordChange: t.Optional(t.Boolean()),
+	}),
+	securityPolicy: t.Object({
+		inactiveLockEnabled: t.Boolean(),
+		inactiveLockDays: t.Integer({ minimum: 7, maximum: 365 }),
 	}),
 	auditLogsQuery: t.Object({
 		skip: t.Optional(t.String()),

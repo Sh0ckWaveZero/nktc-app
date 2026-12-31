@@ -48,6 +48,7 @@ const mockTransaction = mock(async (cb: (tx: typeof txMock) => Promise<unknown>)
 mock.module("@/libs/prisma", () => ({
 	prisma: {
 		rolePermisssion: { findUnique: async () => null },
+		systemSetting: { findFirst: async () => null },
 		user: {
 			count: async () => 1,
 			findUnique: mockUserFindUnique,
@@ -158,7 +159,26 @@ describe("users admin security routes", () => {
 			mockUserFindMany.mockResolvedValueOnce([row]);
 			const res = await testApp.handle(new Request("http://localhost/users?q=admin&skip=0&take=25&role=Admin", { headers: { Authorization: `Bearer ${token}` } }));
 			expect(res.status).toBe(200);
-			expect(await res.json()).toEqual({ rows: [row], total: 1 });
+			const json = (await res.json()) as {
+				rows: unknown[];
+				total: number;
+				summary: Record<string, number>;
+				policy: Record<string, unknown>;
+			};
+			expect(json.total).toBe(1);
+			expect(json.rows).toEqual([{ ...row, accountState: "active", inactiveDays: null }]);
+			expect(json.summary).toEqual({
+				total: 1,
+				active: 1,
+				locked: 1,
+				inactive: 1,
+				mustChangePassword: 1,
+			});
+			expect(json.policy).toEqual({
+				inactiveLockEnabled: true,
+				inactiveLockDays: 30,
+				inactiveLockActivatedAt: null,
+			});
 			expect(mockUserFindMany.mock.calls.at(-1)?.[0].where.role).toBe("Admin");
 			expect(mockUserFindMany.mock.calls.at(-1)?.[0].select).toEqual({
 				id: true,
@@ -166,7 +186,15 @@ describe("users admin security routes", () => {
 				email: true,
 				role: true,
 				status: true,
-				account: { select: { title: true, firstName: true, lastName: true } },
+				mustChangePassword: true,
+				passwordChangedAt: true,
+				lastLoginAt: true,
+				lockedAt: true,
+				lockedReason: true,
+				unlockedAt: true,
+				unlockedBy: true,
+				createdAt: true,
+				account: { select: { title: true, firstName: true, lastName: true, avatar: true } },
 				authUser: { select: { twoFactorEnabled: true, _count: { select: { passkeys: true } } } },
 			});
 		});
@@ -183,6 +211,8 @@ describe("users admin security routes", () => {
 			expect(res.status).toBe(200);
 			const activeMfaWhere = mockUserFindMany.mock.calls.at(-1)?.[0].where;
 			expect(activeMfaWhere.AND).toContainEqual({
+				lockedAt: null,
+				mustChangePassword: false,
 				OR: [{ status: null }, { status: { equals: "active", mode: "insensitive" } }],
 			});
 			expect(activeMfaWhere.AND).toContainEqual({ authUser: { is: { twoFactorEnabled: true } } });

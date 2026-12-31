@@ -1,5 +1,6 @@
 'use client';
 
+import { renderClassroomOption } from '@/components/department-options';
 import StudentIdentity from '@/components/student-identity';
 import {
   Alert,
@@ -62,6 +63,7 @@ const ClassroomPromotionDialog = ({
             <Autocomplete
               id='promote-source-classroom'
               options={classrooms.filter((c) => c.id !== promoteTarget?.id)}
+              renderOption={renderClassroomOption}
               getOptionLabel={(option) => option?.name ?? option?.classroomId ?? ''}
               value={promoteSource}
               onChange={(_, value) => onSourceChange(value)}
@@ -114,6 +116,7 @@ const ClassroomPromotionDialog = ({
           <Autocomplete
             id='promote-target-classroom'
             options={classrooms.filter((c) => c.id !== promoteSource?.id)}
+            renderOption={renderClassroomOption}
             getOptionLabel={(option) => option?.name ?? option?.classroomId ?? ''}
             value={promoteTarget}
             onChange={(_, value) => onTargetChange(value)}

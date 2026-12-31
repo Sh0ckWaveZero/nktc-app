@@ -12,6 +12,7 @@ export type RolePermissions = Record<PermissionRole, Permissions>;
 interface RolePermissionsResponse {
   roles: RolePermissions;
   defaults: RolePermissions;
+  counts?: Partial<Record<PermissionRole, number>>;
 }
 
 const rolesEndpoint = `${authConfig.permissionsEndpoint}/roles`;
@@ -42,13 +43,14 @@ export const useIsLoadingPermissions = (): boolean => {
   return isLoading && failureCount === 0;
 };
 
-export const useRolePermissions = () =>
+export const useRolePermissions = (options?: { enabled?: boolean }) =>
   useQuery({
     queryKey: queryKeys.permissions.roles(),
     queryFn: async () => {
       const { data } = await httpClient.get(rolesEndpoint);
       return unwrap<RolePermissionsResponse>(data);
     },
+    enabled: options?.enabled ?? true,
   });
 
 export const useUpdateRolePermissions = () => {

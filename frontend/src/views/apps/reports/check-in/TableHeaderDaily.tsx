@@ -1,3 +1,4 @@
+import { classroomOption } from '@/components/department-options';
 import Button from '@mui/material/Button';
 import { BsXCircle } from '@/@core/components/icon/lucide';
 import FacetFilter, { type FacetOption } from '@/@core/components/list-page/FacetFilter';
@@ -68,7 +69,7 @@ const TableHeaderDaily = ({
         id='daily-check-in-classroom'
         label='ห้องเรียน'
         required
-        options={classrooms.map(({ name }) => ({ value: name, label: name }))}
+        options={classrooms.map((room) => classroomOption(room, room.name))}
         value={classroomName ? [classroomName] : []}
         onChange={([name]) => onClassroomChange(name)}
       />

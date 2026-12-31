@@ -1,5 +1,6 @@
 'use client';
 
+import { departmentOption } from '@/components/department-options';
 import { useMemo, useState } from 'react';
 
 import { matchesFacet } from '@/@core/components/list-page/facet.utils';
@@ -7,6 +8,7 @@ import FacetFilter from '@/@core/components/list-page/FacetFilter';
 import ListSearchField from '@/@core/components/list-page/ListSearchField';
 import ProgramDeleteDialog from '@/components/dialogs/ProgramDeleteDialog';
 import { authConfig } from '@/configs/auth';
+import { readListParam, readUrlSearchParams, useSyncUrlParams } from '@/hooks/use-url-filter-sync';
 import {
   useCreateProgram,
   useDeleteProgram,
@@ -38,9 +40,17 @@ const toExportRow = (program: ProgramItem) => ({
 });
 
 const ProgramSettingsPage = () => {
-  const [searchText, setSearchText] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>([]);
-  const [departmentFilter, setDepartmentFilter] = useState<string[]>([]);
+  const [searchText, setSearchText] = useState(() => readUrlSearchParams().get('q') ?? '');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>(
+    () => readListParam('status').filter((value): value is StatusFilter[number] => value === 'active' || value === 'inactive'),
+  );
+  const [departmentFilter, setDepartmentFilter] = useState<string[]>(() => readListParam('department'));
+
+  useSyncUrlParams({
+    q: searchText.trim() || null,
+    status: statusFilter.length > 0 ? statusFilter.join(',') : null,
+    department: departmentFilter.length > 0 ? departmentFilter.join(',') : null,
+  });
 
   const { data: programs = [], isLoading } = usePrograms();
   const { data: departments = [] } = useDepartments();
@@ -93,7 +103,7 @@ const ProgramSettingsPage = () => {
             <FacetFilter
               id='program-department-filter'
               label='แผนก'
-              options={departments.map(({ id, name }) => ({ value: id, label: name }))}
+              options={departments.map(departmentOption)}
               value={departmentFilter}
               onChange={setDepartmentFilter}
             />

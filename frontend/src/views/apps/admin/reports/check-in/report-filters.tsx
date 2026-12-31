@@ -1,3 +1,4 @@
+import { departmentOption } from '@/components/department-options';
 import { useState } from 'react';
 import { ArrowUpDown, ChevronsDownUp, ChevronsUpDown, Clock3, Hash, Percent } from 'lucide-react';
 import { Badge, Box, IconButton, Menu, MenuItem, Tooltip, Typography } from '@mui/material';
@@ -152,7 +153,9 @@ const ReportFilters = ({ report }: { report: AttendanceReportState }) => {
       <FacetFilter
         id='admin-report-department-filter'
         label='แผนก'
-        options={departments.map(([id, name]) => ({ value: id, label: name }))}
+        options={departments.map(([id, name]) =>
+          departmentOption({ ...report.rooms.find((room) => room.department?.id === id)?.department, id, name }),
+        )}
         value={selectedDepartments}
         onChange={report.setDepartments}
       />

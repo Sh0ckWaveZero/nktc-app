@@ -1,3 +1,4 @@
+import { classroomOption } from '@/components/department-options';
 import { memo } from 'react';
 import FacetFilter from '@/@core/components/list-page/FacetFilter';
 import ListSearchField from '@/@core/components/list-page/ListSearchField';
@@ -70,7 +71,7 @@ const TableHeader = memo(
           <FacetFilter
             id='visit-classroom-filter'
             label='ห้องเรียน'
-            options={classroomOptions.map(({ id, name }) => ({ value: id, label: name }))}
+            options={classroomOptions.map((room) => classroomOption(room, room.id))}
             value={selectedClassroomIds}
             onChange={onClassroomChange}
           />

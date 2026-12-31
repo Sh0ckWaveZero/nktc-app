@@ -13,5 +13,5 @@ export interface StudentListRow {
 export interface ClassroomFilterOption {
   id: string;
   name?: string;
-  department?: { name?: string } | null;
+  department?: { name?: string; icon?: string | null } | null;
 }

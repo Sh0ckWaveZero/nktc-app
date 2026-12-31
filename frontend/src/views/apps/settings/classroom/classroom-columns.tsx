@@ -1,3 +1,4 @@
+import { DepartmentLabel } from '@/components/department-label';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import type { GridColDef } from '@mui/x-data-grid';
@@ -60,7 +61,9 @@ export const getClassroomColumns = ({ onEdit, onDelete }: ClassroomColumnActions
     sortable: false,
     renderCell: ({ row }) => (
       <Box sx={{ py: 1.5, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-        <Typography variant='body2'>{row.department?.name || 'ไม่ระบุแผนก'}</Typography>
+        <Typography variant='body2'>
+          {row.department?.name ? <DepartmentLabel department={row.department} /> : 'ไม่ระบุแผนก'}
+        </Typography>
         <Typography variant='caption'>{row.program?.name || 'ไม่ระบุสาขา'}</Typography>
         <Typography variant='caption'>{row.level?.levelName || 'ไม่ระบุระดับ'}</Typography>
       </Box>

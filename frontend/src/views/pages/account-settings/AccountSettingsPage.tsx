@@ -64,10 +64,17 @@ const SECTION_CONTENT: Record<SectionId, ReactNode> = {
 };
 
 const AccountSettings = () => {
+  const { user } = useAuth();
+  const mustChangePassword = Boolean((user as { mustChangePassword?: boolean } | null)?.mustChangePassword);
   const indicatorRef = useRef<HTMLElement>(null);
-  const handleSectionChange = (id: SectionId) => window.history.replaceState(null, '', getSectionHref(id));
+  const handleSectionChange = (id: SectionId) => {
+    if (mustChangePassword && id !== 'security') return;
+    window.history.replaceState(null, '', getSectionHref(id));
+  };
   const tab = useSearchParams().get('tab');
-  const activeId = SECTIONS.find((section) => section.id === tab)?.id ?? 'account';
+  const activeId: SectionId = mustChangePassword
+    ? 'security'
+    : SECTIONS.find((section) => section.id === tab)?.id ?? 'account';
 
   useLayoutEffect(() => {
     const indicator = indicatorRef.current;
@@ -104,6 +111,7 @@ const AccountSettings = () => {
             select
             label='หัวข้อ'
             value={activeId}
+            disabled={mustChangePassword}
             onChange={(event) => handleSectionChange(event.target.value as SectionId)}
           >
             {SECTIONS.map((section) => (
@@ -182,6 +190,7 @@ const AccountSettings = () => {
                     handleSectionChange(section.id);
                   }}
                   selected={section.id === activeId}
+                  disabled={mustChangePassword && section.id !== 'security'}
                   aria-current={section.id === activeId ? 'page' : undefined}
                   sx={{
                     px: 2,

@@ -26,7 +26,7 @@ export const RESOURCE_ACTIONS = {
   history: ['read'],
 } as const;
 
-export const ROLES = ['Admin', 'Teacher', 'Student', 'Parent'] as const;
+export const ROLES = ['Admin', 'Executive', 'Teacher', 'Student', 'Parent'] as const;
 export type PermissionRole = (typeof ROLES)[number];
 
 type Resources = typeof RESOURCE_ACTIONS;
@@ -51,6 +51,28 @@ export const DEFAULT_PERMISSIONS: Record<PermissionRole, Permissions> = {
     ...PERMISSIONS.filter(
       (key) => isAvailable('Admin', key) && !['goodness.create', 'badness.create', 'results.read'].includes(key),
     ),
+  ),
+  Executive: only(
+    'students.read',
+    'teachers.read',
+    'attendance.read',
+    'attendance.all',
+    'activities.read',
+    'activities.all',
+    'goodness.read',
+    'goodness.all',
+    'badness.read',
+    'badness.all',
+    'visits.read',
+    'visits.all',
+    'rankings.read',
+    'statistics.read',
+    'departments.read',
+    'classrooms.read',
+    'programs.read',
+    'academicYears.read',
+    'calendar.read',
+    'history.read',
   ),
   Teacher: only(
     'students.read',
@@ -93,6 +115,7 @@ export const ACTION_LABELS: Record<PermissionAction, string> = {
 
 export const ROLE_LABELS: Record<PermissionRole, string> = {
   Admin: 'ผู้ดูแลระบบ',
+  Executive: 'ผู้บริหาร',
   Teacher: 'ครู',
   Student: 'นักเรียน',
   Parent: 'ผู้ปกครอง',

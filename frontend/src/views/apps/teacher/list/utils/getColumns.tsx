@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { styled } from '@mui/material/styles';
 import RenderAvatar from '@/@core/components/avatar';
 import { userRoleType } from '@/@core/utils/types';
+import { useUserProfileHref } from '@/hooks/use-user-profile-href';
 import StatusCell from '@/views/apps/settings/components/StatusCell';
 import {
   Teacher,
@@ -41,6 +42,43 @@ interface GetColumnsParams {
   onRowMenuOpen?: () => void;
 }
 
+const TeacherNameCell = ({ row }: { row: Teacher }) => {
+  const { id } = row;
+  const fullName = getFullName(row);
+  const username = row.user?.username || '';
+  const displayData = getTeacherDisplayData(row);
+  const profileHref = useUserProfileHref(id);
+
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, width: '100%', minWidth: 0, overflow: 'hidden' }}>
+      <RenderAvatar row={displayData} />
+      <StyledLink
+        href={profileHref}
+        id={`teacher-name-link-${id}`}
+        prefetch={false}
+        sx={{ flexDirection: 'column', alignItems: 'flex-start' }}
+      >
+        <Typography
+          noWrap
+          component='p'
+          variant='body2'
+          sx={{ width: '100%', fontWeight: 600, color: 'text.primary', textDecoration: 'none' }}
+        >
+          {fullName}
+        </Typography>
+        <Typography
+          noWrap
+          component='p'
+          variant='caption'
+          sx={{ width: '100%', color: 'text.secondary', textDecoration: 'none' }}
+        >
+          @{username}
+        </Typography>
+      </StyledLink>
+    </Box>
+  );
+};
+
 export const getColumns = ({
   handleEdit,
   handleDelete,
@@ -60,41 +98,7 @@ export const getColumns = ({
     editable: false,
     sortable: false,
     hideSortIcons: true,
-    renderCell: (params: GridRenderCellParams<Teacher>) => {
-      const { id } = params.row;
-      const fullName = getFullName(params.row);
-      const username = params.row.user?.username || '';
-      const displayData = getTeacherDisplayData(params.row);
-
-      return (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, width: '100%', minWidth: 0, overflow: 'hidden' }}>
-          <RenderAvatar row={displayData} />
-          <StyledLink
-            href={`/apps/user/view/${id}`}
-            id={`teacher-name-link-${id}`}
-            prefetch={false}
-            sx={{ flexDirection: 'column', alignItems: 'flex-start' }}
-          >
-            <Typography
-              noWrap
-              component='p'
-              variant='body2'
-              sx={{ width: '100%', fontWeight: 600, color: 'text.primary', textDecoration: 'none' }}
-            >
-              {fullName}
-            </Typography>
-            <Typography
-              noWrap
-              component='p'
-              variant='caption'
-              sx={{ width: '100%', color: 'text.secondary', textDecoration: 'none' }}
-            >
-              @{username}
-            </Typography>
-          </StyledLink>
-        </Box>
-      );
-    },
+    renderCell: (params: GridRenderCellParams<Teacher>) => <TeacherNameCell row={params.row} />,
   },
   {
     flex: 0.9,

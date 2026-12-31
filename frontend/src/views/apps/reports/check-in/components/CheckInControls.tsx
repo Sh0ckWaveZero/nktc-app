@@ -1,5 +1,6 @@
 'use client';
 
+import { classroomOption } from '@/components/department-options';
 import FacetFilter from '@/@core/components/list-page/FacetFilter';
 import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
 
@@ -90,7 +91,7 @@ const CheckInControls = ({
           id='checkin-classroom'
           label='ห้องเรียน'
           required
-          options={classrooms.map(({ name }) => ({ value: name, label: name }))}
+          options={classrooms.map((room) => classroomOption(room, room.name))}
           value={defaultClassroom ? [defaultClassroom.name] : []}
           onChange={([name]) => onClassroomChange(name)}
         />

@@ -6,6 +6,7 @@ import Fade, { FadeProps } from '@mui/material/Fade';
 import Alert from '@mui/material/Alert';
 import IconifyIcon from '@/@core/components/icon';
 import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ignoreBackdropClose } from '@/@core/components/dialogs/preventDismissClose';
 
 const Transition = forwardRef(function Transition(
   props: FadeProps & { children?: ReactElement<any, any> },
@@ -45,7 +46,7 @@ const ConfirmResetDialog = ({
       fullWidth
       open={open}
       maxWidth='sm'
-      onClose={onClose}
+      onClose={ignoreBackdropClose(onClose)}
       slots={{ transition: Transition }}
       aria-labelledby={dialogId ? `${idPrefix}dialog-title` : undefined}
     >

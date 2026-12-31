@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button, Dialog, DialogActions, DialogContent, Stack, Typography } from '@mui/material';
 
 import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ignoreBackdropClose } from '@/@core/components/dialogs/preventDismissClose';
 import { AppTextField } from '@/@core/components/form';
 import { Check } from '@/@core/components/icon/lucide';
 
@@ -25,7 +26,7 @@ const ActivateAcademicYearDialog = ({
   const [confirmation, setConfirmation] = useState('');
 
   return (
-    <Dialog id='activate-academic-year-dialog' open fullWidth maxWidth='xs' onClose={isSaving ? undefined : onClose}>
+    <Dialog id='activate-academic-year-dialog' open fullWidth maxWidth='xs' onClose={isSaving ? undefined : ignoreBackdropClose(onClose)}>
       <AppDialogTitle
         title={`เปิดใช้ปีการศึกษา ${academicYear}`}
         description={`ผู้ใช้ทุกคนจะเปลี่ยนจากปี ${activeAcademicYear} เป็นปี ${academicYear} ทันที`}

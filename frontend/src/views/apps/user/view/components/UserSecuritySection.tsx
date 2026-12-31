@@ -11,6 +11,8 @@ import Typography from '@mui/material/Typography';
 import { Fingerprint, KeyRound, RotateCcw, ShieldCheck } from 'lucide-react';
 
 import type { StatusTone } from '@/@core/components/dashboard/StatusBadge';
+import { DESIGN_COLORS } from '@/@core/theme/tokens/colors';
+import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
 import { useMay } from '@/hooks/useMay';
 import { useUserSecurityStatus } from '@/hooks/queries';
 import { useSecurityReset } from '../hooks/useSecurityReset';
@@ -56,14 +58,35 @@ const UserSecuritySection = ({ userId, username }: UserSecuritySectionProps) => 
 
   return (
     <>
-      <Card>
-        <Box sx={{ px: { xs: 4, sm: 5 }, py: 3.5 }}>
-          <Typography component='h2' variant='subtitle1' sx={{ fontWeight: 600 }}>
-            ความปลอดภัยและการเข้าสู่ระบบ
-          </Typography>
-          <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
-            จัดการรหัสผ่านและการยืนยันตัวตนของบัญชีนี้
-          </Typography>
+      <Card component='section' id='user-security-section' aria-labelledby='user-security-section-title'>
+        <Box sx={{ p: { xs: 4, sm: 5 }, pb: { xs: 3, sm: 4 }, display: 'flex', columnGap: 2.5, alignItems: 'flex-start' }}>
+          <Box
+            aria-hidden='true'
+            sx={(theme) => ({
+              width: 40,
+              height: 40,
+              flexShrink: 0,
+              display: 'grid',
+              placeItems: 'center',
+              borderRadius: SHAPE_TOKENS.control,
+              backgroundColor: DESIGN_COLORS.softStatus.info.light[0],
+              color: DESIGN_COLORS.softStatus.info.light[1],
+              ...theme.applyStyles('dark', {
+                backgroundColor: DESIGN_COLORS.softStatus.info.dark[0],
+                color: DESIGN_COLORS.softStatus.info.dark[1],
+              }),
+            })}
+          >
+            <ShieldCheck size={20} />
+          </Box>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography id='user-security-section-title' component='h2' variant='h6'>
+              ความปลอดภัยและการเข้าสู่ระบบ
+            </Typography>
+            <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
+              จัดการรหัสผ่านและการยืนยันตัวตนของบัญชีนี้
+            </Typography>
+          </Box>
         </Box>
         <Stack divider={<Divider flexItem />} sx={{ borderTop: 1, borderColor: 'divider' }}>
           <SecurityMethodCard

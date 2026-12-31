@@ -2,9 +2,17 @@ import { prisma } from "@/libs/prisma";
 import { NotFoundError, BadRequestError, ConflictError } from "@/libs/errors";
 import { invalidateAuthUserCache } from "@/middleware/auth";
 import { writeAuditLogBestEffort, type AuditClientMeta } from "@/libs/audit-log";
+import {
+	computeInactiveDays,
+	DEFAULT_INACTIVE_LOCK_DAYS,
+	getAccountSecurityPolicy,
+	MAX_INACTIVE_LOCK_DAYS,
+	MIN_INACTIVE_LOCK_DAYS,
+	resolveAccountState,
+} from "@/libs/account-security";
 
-type UserRoleName = "Admin" | "Teacher" | "Student" | "Parent" | "User";
-type UserStatusFilter = "active" | "inactive";
+type UserRoleName = "Admin" | "Executive" | "Teacher" | "Student" | "Parent" | "User";
+type UserStatusFilter = "active" | "inactive" | "locked" | "must_change_password";
 type UserSecurityFilter = "mfa" | "no_mfa" | "passkey";
 
 const USER_DIRECTORY_SELECT = {
@@ -13,7 +21,15 @@ const USER_DIRECTORY_SELECT = {
 	email: true,
 	role: true,
 	status: true,
-	account: { select: { title: true, firstName: true, lastName: true } },
+	mustChangePassword: true,
+	passwordChangedAt: true,
+	lastLoginAt: true,
+	lockedAt: true,
+	lockedReason: true,
+	unlockedAt: true,
+	unlockedBy: true,
+	createdAt: true,
+	account: { select: { title: true, firstName: true, lastName: true, avatar: true } },
 	authUser: { select: { twoFactorEnabled: true, _count: { select: { passkeys: true } } } },
 } as const;
 
@@ -132,6 +148,8 @@ export abstract class UserService {
 
 		if (filters?.status === "active") {
 			andClauses.push({
+				lockedAt: null,
+				mustChangePassword: false,
 				OR: [
 					{ status: null },
 					{ status: { equals: "active", mode: "insensitive" as const } },
@@ -140,6 +158,20 @@ export abstract class UserService {
 		} else if (filters?.status === "inactive") {
 			andClauses.push({
 				status: { equals: "inactive", mode: "insensitive" as const },
+			});
+		} else if (filters?.status === "locked") {
+			andClauses.push({
+				lockedAt: { not: null },
+				NOT: { status: { equals: "inactive", mode: "insensitive" as const } },
+			});
+		} else if (filters?.status === "must_change_password") {
+			andClauses.push({
+				mustChangePassword: true,
+				lockedAt: null,
+				OR: [
+					{ status: null },
+					{ status: { equals: "active", mode: "insensitive" as const } },
+				],
 			});
 		}
 
@@ -161,14 +193,65 @@ export abstract class UserService {
 			role: filters?.role,
 			AND: andClauses,
 		};
-		const [rows, total] = await Promise.all([
+		const now = new Date();
+		const [
+			rawRows,
+			total,
+			policy,
+			summaryTotal,
+			summaryActive,
+			summaryLocked,
+			summaryInactive,
+			summaryMustChange,
+		] = await Promise.all([
 			prisma.user.findMany({
 				where, skip, take, orderBy: { username: "asc" },
 				select: USER_DIRECTORY_SELECT,
 			}),
 			prisma.user.count({ where }),
+			getAccountSecurityPolicy(),
+			prisma.user.count(),
+			prisma.user.count({
+				where: {
+					lockedAt: null,
+					mustChangePassword: false,
+					OR: [{ status: null }, { status: { equals: "active", mode: "insensitive" } }],
+				},
+			}),
+			prisma.user.count({
+				where: {
+					lockedAt: { not: null },
+					NOT: { status: { equals: "inactive", mode: "insensitive" } },
+				},
+			}),
+			prisma.user.count({
+				where: { status: { equals: "inactive", mode: "insensitive" } },
+			}),
+			prisma.user.count({
+				where: {
+					mustChangePassword: true,
+					lockedAt: null,
+					OR: [{ status: null }, { status: { equals: "active", mode: "insensitive" } }],
+				},
+			}),
 		]);
-		return { rows, total };
+		const rows = rawRows.map((row) => ({
+			...row,
+			accountState: resolveAccountState(row),
+			inactiveDays: computeInactiveDays(row.lastLoginAt, now),
+		}));
+		return {
+			rows,
+			total,
+			summary: {
+				total: summaryTotal,
+				active: summaryActive,
+				locked: summaryLocked,
+				inactive: summaryInactive,
+				mustChangePassword: summaryMustChange,
+			},
+			policy,
+		};
 	}
 
 	/** สร้างบัญชีผู้ใช้งานใหม่พร้อม AuthUser และ credential สำหรับ Better Auth */
@@ -220,6 +303,7 @@ export abstract class UserService {
 					email,
 					role: data.role,
 					status: "active",
+					mustChangePassword: true,
 					createdBy: adminUsername,
 					updatedBy: adminUsername,
 				},
@@ -488,12 +572,24 @@ export abstract class UserService {
 		if (!isMatch) {
 			throw new BadRequestError("Current password is incorrect", "currentPassword");
 		}
+		if (data.newPassword === data.currentPassword) {
+			throw new BadRequestError("รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม", "newPassword");
+		}
+		if (data.newPassword.toLowerCase() === userData.username.toLowerCase()) {
+			throw new BadRequestError("รหัสผ่านใหม่ต้องไม่ตรงกับชื่อผู้ใช้งาน", "newPassword");
+		}
 
+		const wasForced = Boolean(userData.mustChangePassword);
 		const hashed = await Bun.password.hash(data.newPassword);
 		await prisma.$transaction(async (tx) => {
 			await tx.user.update({
 				where: { id: userData.id },
-				data: { password: hashed, refreshToken: null, mustChangePassword: false },
+				data: {
+					password: hashed,
+					refreshToken: null,
+					mustChangePassword: false,
+					passwordChangedAt: new Date(),
+				},
 			});
 			const credentialAccount = await tx.authAccount.findFirst({
 				where: { userId: userData.id, providerId: "credential" },
@@ -510,6 +606,15 @@ export abstract class UserService {
 			});
 		});
 		invalidateAuthUserCache(userData.id);
+		await writeAuditLogBestEffort({
+			action: wasForced ? "ForcePasswordChanged" : "PasswordChanged",
+			model: "User",
+			recordId: userData.id,
+			detail: wasForced
+				? `User ${userData.username} completed mandatory password change`
+				: `User ${userData.username} changed password`,
+			createdBy: userData.username,
+		});
 	}
 
 	static async updatePasswordByAdmin(
@@ -669,6 +774,204 @@ export abstract class UserService {
 		);
 
 		return result;
+	}
+
+	/** ปลดล็อกบัญชีผู้ใช้งานที่ถูกล็อก และรีเซ็ตเวลาเข้าใช้งานล่าสุดให้เริ่มนับใหม่ */
+	static async unlockUser(
+		identifier: string,
+		actor: { id: string; username: string },
+		options: { requirePasswordChange?: boolean } = {},
+		client: AuditClientMeta = {},
+	) {
+		const { id, username } = await this.resolveUserIdentity(identifier);
+		const now = new Date();
+		const updated = await prisma.user.update({
+			where: { id },
+			data: {
+				lockedAt: null,
+				lockedReason: null,
+				unlockedAt: now,
+				unlockedBy: actor.username,
+				lastLoginAt: now,
+				status: "active",
+				...(options.requirePasswordChange ? { mustChangePassword: true } : {}),
+				updatedBy: actor.username,
+			},
+			select: USER_DIRECTORY_SELECT,
+		});
+		invalidateAuthUserCache(id);
+		await this.writeSecurityAudit(
+			"AccountUnlocked",
+			id,
+			username,
+			actor.username,
+			options.requirePasswordChange
+				? `Admin ${actor.username} unlocked user ${username} and required password change`
+				: `Admin ${actor.username} unlocked user ${username}`,
+			client,
+		);
+		return {
+			...updated,
+			accountState: resolveAccountState(updated),
+			inactiveDays: computeInactiveDays(updated.lastLoginAt, now),
+		};
+	}
+
+	/** ล็อกบัญชีผู้ใช้งานและตัด session ทั้งหมดทันที */
+	static async lockUser(
+		identifier: string,
+		actor: { id: string; username: string },
+		reason?: string,
+		client: AuditClientMeta = {},
+	) {
+		const { id, username } = await this.resolveUserIdentity(identifier);
+		if (id === actor.id) {
+			throw new BadRequestError("ไม่สามารถล็อกบัญชีของตัวเองได้", "id");
+		}
+		const normalizedReason = reason?.trim() || "admin";
+		const now = new Date();
+		const result = await prisma.$transaction(async (tx) => {
+			const updated = await tx.user.update({
+				where: { id },
+				data: {
+					lockedAt: now,
+					lockedReason: normalizedReason,
+					refreshToken: null,
+					updatedBy: actor.username,
+				},
+				select: USER_DIRECTORY_SELECT,
+			});
+			const sessions = await tx.authSession.deleteMany({ where: { userId: id } });
+			return { updated, revokedSessions: sessions.count };
+		});
+		invalidateAuthUserCache(id);
+		await this.writeSecurityAudit(
+			"AccountLocked",
+			id,
+			username,
+			actor.username,
+			`Admin ${actor.username} locked user ${username} (${normalizedReason})`,
+			client,
+		);
+		return {
+			...result.updated,
+			accountState: resolveAccountState(result.updated),
+			inactiveDays: computeInactiveDays(result.updated.lastLoginAt, now),
+			revokedSessions: result.revokedSessions,
+		};
+	}
+
+	/** บังคับให้ผู้ใช้เปลี่ยนรหัสผ่านเมื่อเข้าใช้งานครั้งถัดไป */
+	static async requirePasswordChange(
+		identifier: string,
+		actor: { id: string; username: string },
+		client: AuditClientMeta = {},
+	) {
+		const { id, username } = await this.resolveUserIdentity(identifier);
+		const result = await prisma.$transaction(async (tx) => {
+			const updated = await tx.user.update({
+				where: { id },
+				data: {
+					mustChangePassword: true,
+					refreshToken: null,
+					updatedBy: actor.username,
+				},
+				select: USER_DIRECTORY_SELECT,
+			});
+			const sessions = await tx.authSession.deleteMany({ where: { userId: id } });
+			return { updated, revokedSessions: sessions.count };
+		});
+		invalidateAuthUserCache(id);
+		await this.writeSecurityAudit(
+			"RequirePasswordChange",
+			id,
+			username,
+			actor.username,
+			`Admin ${actor.username} required password change for user ${username}`,
+			client,
+		);
+		return {
+			...result.updated,
+			accountState: resolveAccountState(result.updated),
+			revokedSessions: result.revokedSessions,
+		};
+	}
+
+	/** ดึงกฎการล็อกบัญชีอัตโนมัติเมื่อไม่ได้ใช้งาน */
+	static async getSecurityPolicy() {
+		return getAccountSecurityPolicy();
+	}
+
+	/** อัปเดตกฎการล็อกบัญชีอัตโนมัติ (เฉพาะผู้ดูแลระบบ) */
+	static async updateSecurityPolicy(
+		data: { inactiveLockEnabled: boolean; inactiveLockDays: number },
+		actor: { id: string; username: string },
+		client: AuditClientMeta = {},
+	) {
+		const days = Number(data.inactiveLockDays);
+		if (!Number.isInteger(days) || days < MIN_INACTIVE_LOCK_DAYS || days > MAX_INACTIVE_LOCK_DAYS) {
+			throw new BadRequestError(
+				`จำนวนวันต้องอยู่ระหว่าง ${MIN_INACTIVE_LOCK_DAYS} ถึง ${MAX_INACTIVE_LOCK_DAYS} วัน`,
+				"inactiveLockDays",
+			);
+		}
+		const existing = await prisma.systemSetting.findFirst({
+			where: { key: "system_config" },
+			select: { id: true, inactiveLockEnabled: true, inactiveLockActivatedAt: true },
+		});
+		const now = new Date();
+		const activatedAt = data.inactiveLockEnabled
+			? existing?.inactiveLockEnabled && existing.inactiveLockActivatedAt
+				? existing.inactiveLockActivatedAt
+				: now
+			: existing?.inactiveLockActivatedAt ?? null;
+
+		const updated = existing
+			? await prisma.systemSetting.update({
+					where: { id: existing.id },
+					data: {
+						inactiveLockEnabled: data.inactiveLockEnabled,
+						inactiveLockDays: days,
+						inactiveLockActivatedAt: activatedAt,
+						updatedBy: actor.username,
+					},
+					select: {
+						inactiveLockEnabled: true,
+						inactiveLockDays: true,
+						inactiveLockActivatedAt: true,
+					},
+				})
+			: await prisma.systemSetting.create({
+					data: {
+						key: "system_config",
+						collegeAcronym: "COLLEGE",
+						collegeName: "วิทยาลัย",
+						securityEmail: "security@college.ac.th",
+						primaryDataResidency: "วิทยาลัย",
+						primaryServerDetail: "วิทยาลัย Server",
+						inactiveLockEnabled: data.inactiveLockEnabled,
+						inactiveLockDays: days || DEFAULT_INACTIVE_LOCK_DAYS,
+						inactiveLockActivatedAt: data.inactiveLockEnabled ? now : null,
+						createdBy: actor.username,
+						updatedBy: actor.username,
+					},
+					select: {
+						inactiveLockEnabled: true,
+						inactiveLockDays: true,
+						inactiveLockActivatedAt: true,
+					},
+				});
+
+		await writeAuditLogBestEffort({
+			action: "SecurityPolicyUpdated",
+			model: "SystemSetting",
+			recordId: existing?.id ?? "system_config",
+			detail: `Updated inactive lock policy: enabled=${updated.inactiveLockEnabled}, days=${updated.inactiveLockDays}`,
+			createdBy: actor.username,
+			ipAddr: client.ipAddr,
+			browser: client.browser,
+		});
+		return updated;
 	}
 
 	/**

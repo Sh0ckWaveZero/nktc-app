@@ -31,6 +31,7 @@ export const TeacherModel = {
       title: t.Optional(t.String()),
       idCard: t.Optional(t.String()),
       birthDate: t.Optional(t.Union([t.String(), t.Null()])),
+      avatar: t.Optional(t.Union([t.String(), t.Null()])),
       email: t.Optional(t.String()),
       phone: t.Optional(t.String()),
       jobTitle: t.Optional(t.String()),

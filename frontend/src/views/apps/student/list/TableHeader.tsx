@@ -1,12 +1,16 @@
 import { memo, useMemo, useState, type SyntheticEvent } from 'react';
+import Box from '@mui/material/Box';
+import { CircleCheck, CircleX, Clock } from 'lucide-react';
 import FacetFilter from '@/@core/components/list-page/FacetFilter';
 import ListSearchField from '@/@core/components/list-page/ListSearchField';
 import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
+import DepartmentIcon from '@/components/department-icon';
 import type { ClassroomFilterOption } from '@/views/apps/student/list/types';
 
 interface TableHeaderProps {
   classrooms: ClassroomFilterOption[];
   defaultClassroom: ClassroomFilterOption | null;
+  defaultSearchText?: string;
   loading: boolean;
   onHandleChange: (event: SyntheticEvent | null, value: ClassroomFilterOption | null) => void;
   onHandleStudentId: (value: string) => void;
@@ -15,10 +19,36 @@ interface TableHeaderProps {
   studentStatus: string;
 }
 
+const ICON_PROPS = { size: 15, strokeWidth: 1.75 } as const;
+
 const STATUS_OPTIONS = [
-  { value: 'กำลังศึกษา', label: 'เรียนอยู่' },
-  { value: 'จบการศึกษา', label: 'จบการศึกษา' },
-  { value: 'ออกก่อนกำหนด', label: 'ไม่เรียนแล้ว' },
+  {
+    value: 'กำลังศึกษา',
+    label: 'เรียนอยู่',
+    icon: (
+      <Box component='span' sx={{ display: 'inline-flex', color: 'success.main' }}>
+        <CircleCheck {...ICON_PROPS} />
+      </Box>
+    ),
+  },
+  {
+    value: 'จบการศึกษา',
+    label: 'จบการศึกษา',
+    icon: (
+      <Box component='span' sx={{ display: 'inline-flex', color: 'warning.main' }}>
+        <Clock {...ICON_PROPS} />
+      </Box>
+    ),
+  },
+  {
+    value: 'ออกก่อนกำหนด',
+    label: 'ไม่เรียนแล้ว',
+    icon: (
+      <Box component='span' sx={{ display: 'inline-flex', color: 'error.main' }}>
+        <CircleX {...ICON_PROPS} />
+      </Box>
+    ),
+  },
 ];
 
 const STARTS_WITH_DIGIT = /^\d/;
@@ -27,6 +57,7 @@ const TableHeader = memo(
   ({
     classrooms,
     defaultClassroom,
+    defaultSearchText = '',
     loading,
     onHandleChange,
     onHandleStudentId,
@@ -35,7 +66,7 @@ const TableHeader = memo(
     studentStatus,
   }: TableHeaderProps) => {
     // เก็บข้อความตามที่พิมพ์ เพราะ onSearchChange ตัดคำนำหน้าชื่อออกก่อนค้น
-    const [searchText, setSearchText] = useState('');
+    const [searchText, setSearchText] = useState(defaultSearchText);
     const classroomOptions = useMemo(
       () =>
         classrooms
@@ -44,6 +75,9 @@ const TableHeader = memo(
             value: classroom.id,
             label: classroom.name ?? '',
             group: classroom.department?.name ?? '',
+            groupIcon: classroom.department?.name ? (
+              <DepartmentIcon name={classroom.department.name} icon={classroom.department.icon} size={24} />
+            ) : undefined,
           })),
       [classrooms],
     );

@@ -1,5 +1,6 @@
 'use client';
 
+import { departmentOption } from '@/components/department-options';
 import { matchesFacet } from '@/@core/components/list-page/facet.utils';
 import FacetFilter from '@/@core/components/list-page/FacetFilter';
 import ListSearchField from '@/@core/components/list-page/ListSearchField';
@@ -38,7 +39,7 @@ const ClassroomFilters = ({ filters, departments, programs, levels, onChange }: 
       <FacetFilter
         id='classroom-department-filter'
         label='แผนก'
-        options={departments.map(({ id, name }) => ({ value: id, label: name }))}
+        options={departments.map(departmentOption)}
         value={filters.departmentIds}
         onChange={changeDepartments}
       />

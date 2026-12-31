@@ -15,10 +15,11 @@ import DialogContent from '@mui/material/DialogContent';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import { Eye, EyeOff, KeyRound } from 'lucide-react';
 
 import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ignoreBackdropClose } from '@/@core/components/dialogs/preventDismissClose';
+import { AppTextField } from '@/@core/components/form';
 import { useResetPasswordForAdmin } from '@/hooks/queries';
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -63,7 +64,7 @@ const ResetPasswordDialog = ({ open, userId, username, onClose }: ResetPasswordD
     control,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isValid },
   } = useForm<ResetPasswordFormValues>({
     defaultValues: { newPassword: '', confirmPassword: '' },
     resolver: zodResolver(resetPasswordSchema),
@@ -100,7 +101,7 @@ const ResetPasswordDialog = ({ open, userId, username, onClose }: ResetPasswordD
       fullWidth
       maxWidth='xs'
       open={open}
-      onClose={handleClose}
+      onClose={ignoreBackdropClose(handleClose)}
       aria-labelledby='user-reset-password-dialog-title'
     >
       <form noValidate onSubmit={handleSubmit(handleFormSubmit)}>
@@ -114,20 +115,22 @@ const ResetPasswordDialog = ({ open, userId, username, onClose }: ResetPasswordD
         />
         <DialogContent sx={{ borderTop: 1, borderColor: 'divider', pt: 4, pb: 4 }}>
           <Stack spacing={4}>
-            <Alert severity='warning'>ผู้ใช้จะถูกออกจากระบบทันทีและต้องเข้าสู่ระบบใหม่ด้วยรหัสผ่านนี้</Alert>
+            <Alert severity='warning'>
+              ผู้ใช้จะถูกออกจากระบบทันที ต้องเข้าสู่ระบบใหม่ด้วยรหัสผ่านนี้ และจะถูกบังคับให้เปลี่ยนรหัสผ่านเมื่อเข้าใช้งานครั้งแรก
+            </Alert>
             <Controller
               name='newPassword'
               control={control}
               render={({ field }) => (
-                <TextField
+                <AppTextField
                   {...field}
                   id='user-reset-new-password'
                   label='รหัสผ่านใหม่'
                   placeholder={`อย่างน้อย ${MIN_PASSWORD_LENGTH} ตัวอักษร`}
+                  required
                   type={isNewPasswordVisible ? 'text' : 'password'}
                   autoComplete='new-password'
                   autoFocus
-                  fullWidth
                   size='small'
                   disabled={resetPasswordMutation.isPending}
                   error={Boolean(errors.newPassword)}
@@ -155,14 +158,14 @@ const ResetPasswordDialog = ({ open, userId, username, onClose }: ResetPasswordD
               name='confirmPassword'
               control={control}
               render={({ field }) => (
-                <TextField
+                <AppTextField
                   {...field}
                   id='user-reset-confirm-password'
                   label='ยืนยันรหัสผ่านใหม่'
                   placeholder='กรอกรหัสผ่านใหม่อีกครั้ง'
+                  required
                   type={isConfirmVisible ? 'text' : 'password'}
                   autoComplete='new-password'
-                  fullWidth
                   size='small'
                   disabled={resetPasswordMutation.isPending}
                   error={Boolean(errors.confirmPassword)}
@@ -203,7 +206,7 @@ const ResetPasswordDialog = ({ open, userId, username, onClose }: ResetPasswordD
             type='submit'
             variant='contained'
             color='primary'
-            disabled={resetPasswordMutation.isPending}
+            disabled={resetPasswordMutation.isPending || !isValid}
             startIcon={
               resetPasswordMutation.isPending ? (
                 <CircularProgress size={16} color='inherit' />

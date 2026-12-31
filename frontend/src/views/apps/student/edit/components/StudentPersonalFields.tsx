@@ -25,6 +25,7 @@ const StudentPersonalFields = ({ control, errors }: StudentEditFieldsProps) => (
             id='student-edit-id-field'
             label='รหัสนักเรียน'
             placeholder='กรอกรหัสนักเรียน'
+            required
             error={Boolean(errors.studentId)}
             helperText={errors.studentId?.message}
           />
@@ -42,6 +43,7 @@ const StudentPersonalFields = ({ control, errors }: StudentEditFieldsProps) => (
             select
             id='student-edit-title-select'
             label='คำนำหน้า'
+            required
             error={Boolean(errors.title)}
             helperText={errors.title?.message}
           >
@@ -63,6 +65,7 @@ const StudentPersonalFields = ({ control, errors }: StudentEditFieldsProps) => (
             id='student-edit-first-name-field'
             label='ชื่อ'
             placeholder='กรอกชื่อ'
+            required
             error={Boolean(errors.firstName)}
             helperText={errors.firstName?.message}
           />
@@ -80,6 +83,7 @@ const StudentPersonalFields = ({ control, errors }: StudentEditFieldsProps) => (
             id='student-edit-last-name-field'
             label='นามสกุล'
             placeholder='กรอกนามสกุล'
+            required
             error={Boolean(errors.lastName)}
             helperText={errors.lastName?.message}
           />

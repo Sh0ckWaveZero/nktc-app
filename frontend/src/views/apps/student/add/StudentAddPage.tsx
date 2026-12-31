@@ -1,5 +1,6 @@
 'use client';
 
+import { renderDepartmentGroup } from '@/components/department-options';
 import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import Autocomplete from '@mui/material/Autocomplete';
 import Avatar from '@mui/material/Avatar';
@@ -226,6 +227,7 @@ const StudentPersonalInfoSection = ({
               onChange={(_, newValue) => onChange(newValue)}
               getOptionLabel={(option) => option.name || ''}
               isOptionEqualToValue={(option, val) => option.id === val.id}
+              renderGroup={renderDepartmentGroup(classrooms)}
               groupBy={(option) => option.department?.name || ''}
               renderInput={(params) => (
                 <AppTextField

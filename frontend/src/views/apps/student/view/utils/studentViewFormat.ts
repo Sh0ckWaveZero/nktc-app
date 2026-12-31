@@ -78,16 +78,53 @@ const getAdvisorAccount = (
   return ('account' in advisor ? advisor.account : null) ?? null;
 };
 
-/** รายชื่อครูที่ปรึกษาคั่นด้วยจุดภาคปลาย ข้ามรายการที่ไม่มีชื่อ ไม่มีเลยแสดงยัติภังค์ */
-export const formatAdvisorNames = (
+/** รายชื่อครูที่ปรึกษาเป็น array ของชื่อเต็ม ข้ามรายการที่ไม่มีชื่อ */
+export const getAdvisorNames = (
   advisors: ReadonlyArray<ClassroomTeacher | { account?: ClassroomTeacherAccount | null }>,
-): string => {
-  const names = advisors
+): string[] =>
+  advisors
     .map((advisor) => {
       const account = getAdvisorAccount(advisor);
       if (!account?.firstName && !account?.lastName) return null;
       return `${account.title ?? ''}${account.firstName ?? ''} ${account.lastName ?? ''}`.trim();
     })
     .filter((name): name is string => name !== null);
+
+/** รายชื่อครูที่ปรึกษาคั่นด้วยเครื่องหมายจุลภาค ข้ามรายการที่ไม่มีชื่อ ไม่มีเลยแสดงยัติภังค์ */
+export const formatAdvisorNames = (
+  advisors: ReadonlyArray<ClassroomTeacher | { account?: ClassroomTeacherAccount | null }>,
+): string => {
+  const names = getAdvisorNames(advisors);
   return names.length > 0 ? names.join(', ') : '-';
+};
+
+/** สร้างลิงก์ tel: จากเบอร์โทรที่มีตัวเลขอย่างน้อย 3 หลัก */
+export const getPhoneHref = (phone: string | null | undefined): string | null => {
+  if (!phone) return null;
+  const cleaned = phone.trim().replaceAll(/[^\d+]/g, '');
+  const digitCount = cleaned.replaceAll('+', '').length;
+  return digitCount >= 3 ? `tel:${cleaned}` : null;
+};
+
+/** สร้างลิงก์ mailto: จากอีเมลที่มีรูปแบบพื้นฐานถูกต้อง */
+export const getEmailHref = (email: string | null | undefined): string | null => {
+  if (!email) return null;
+  const trimmed = email.trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) ? `mailto:${trimmed}` : null;
+};
+
+/** รวมคะแนนจากรายการบันทึก ใช้แสดงสรุปบนหัวการ์ด */
+export const sumScores = <T>(records: ReadonlyArray<T>, getScore: (record: T) => number | null | undefined): number =>
+  records.reduce((total, record) => total + (getScore(record) ?? 0), 0);
+
+/** ข้อความสรุปจำนวนรายการและคะแนนรวมสำหรับหัวส่วนบันทึก */
+export const formatBehaviorSummary = (
+  count: number,
+  totalScore: number,
+  sign: '+' | '-',
+): string | undefined => {
+  if (count <= 0) return undefined;
+  const formattedCount = count.toLocaleString('th-TH');
+  const formattedScore = totalScore > 0 ? `${sign}${totalScore.toLocaleString('th-TH')}` : '0';
+  return `${formattedCount} รายการ คะแนนรวม ${formattedScore} คะแนน`;
 };

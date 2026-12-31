@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 
 import ClassroomDeleteDialog from '@/components/dialogs/ClassroomDeleteDialog';
 import { authConfig } from '@/configs/auth';
+import { readListParam, readUrlSearchParams, useSyncUrlParams } from '@/hooks/use-url-filter-sync';
 import {
   useClassrooms,
   useCreateClassroom,
@@ -42,7 +43,22 @@ const toExportRow = (classroom: ClassroomItem) => ({
 });
 
 const ClassroomSettingsPage = () => {
-  const [filters, setFilters] = useState(DEFAULT_CLASSROOM_FILTERS);
+  const [filters, setFilters] = useState(() => ({
+    ...DEFAULT_CLASSROOM_FILTERS,
+    searchText: readUrlSearchParams().get('q') ?? '',
+    status: readListParam('status').filter((value): value is (typeof DEFAULT_CLASSROOM_FILTERS.status)[number] => value === 'active' || value === 'inactive'),
+    departmentIds: readListParam('department'),
+    programIds: readListParam('program'),
+    levelIds: readListParam('level'),
+  }));
+
+  useSyncUrlParams({
+    q: filters.searchText.trim() || null,
+    status: filters.status.length > 0 ? filters.status.join(',') : null,
+    department: filters.departmentIds.length > 0 ? filters.departmentIds.join(',') : null,
+    program: filters.programIds.length > 0 ? filters.programIds.join(',') : null,
+    level: filters.levelIds.length > 0 ? filters.levelIds.join(',') : null,
+  });
 
   const { data: classrooms = [], isLoading } = useClassrooms();
   const { data: departments = [] } = useDepartments();

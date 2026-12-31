@@ -13,6 +13,7 @@ import {
   ResetPasswordDialog,
   SidebarAddClassroom,
 } from '@/views/apps/teacher/list/utils/lazyDialogs';
+import { getFullName } from '@/views/apps/teacher/list/utils/teacherUtils';
 
 const DialogLoadingFallback = () => (
   <Box
@@ -68,6 +69,7 @@ const TeacherListDialogs = ({ list }: { list: ReturnType<typeof useTeacherList> 
           onSubmitted={list.onSubmittedClassroom}
           defaultValues={list.defaultValue}
           isSubmitting={list.isSubmittingClassroom}
+          teacherName={list.currentData ? getFullName(list.currentData) : undefined}
         />
       </Suspense>
     )}

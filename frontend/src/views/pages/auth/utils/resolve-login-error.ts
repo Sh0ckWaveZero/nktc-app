@@ -36,9 +36,19 @@ const extractAuthError = (error: unknown): AuthErrorLike => {
 
 /** แปลง error จากขั้นตอนเข้าสู่ระบบให้เป็นข้อความภาษาไทยที่ระบุสาเหตุได้ชัดเจน */
 export const resolveLoginErrorMessage = (error: unknown): string => {
-  const { status, code } = extractAuthError(error);
+  const { status, code, message } = extractAuthError(error);
   const normalizedCode = code?.toUpperCase() ?? '';
 
+  if (
+    normalizedCode === 'ACCOUNT_LOCKED_INACTIVITY' ||
+    normalizedCode === 'ACCOUNT_LOCKED' ||
+    normalizedCode === 'ACCOUNT_SUSPENDED'
+  ) {
+    return (
+      message ||
+      'บัญชีนี้ไม่สามารถเข้าใช้งานได้ กรุณาติดต่อผู้ดูแลระบบเพื่อปลดล็อก'
+    );
+  }
   if (status === 403 || normalizedCode === 'INVALID_ORIGIN' || normalizedCode === 'MISSING_OR_NULL_ORIGIN') {
     return LOGIN_ERROR_MESSAGES.origin;
   }

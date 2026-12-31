@@ -56,12 +56,12 @@ export const authGuard = new Elysia({ name: "auth-guard" })
 
     const dbUser = await prisma.user.findUnique({
       where: { id: sub },
-      select: { id: true, username: true, role: true, status: true },
+      select: { id: true, username: true, role: true, status: true, lockedAt: true },
     });
 
     const normalizedStatus = dbUser?.status?.trim().toLowerCase();
 
-    if (!dbUser || (normalizedStatus && normalizedStatus !== "active")) {
+    if (!dbUser || dbUser.lockedAt || (normalizedStatus && normalizedStatus !== "active")) {
       userCache.delete(sub);
       return { user: null };
     }

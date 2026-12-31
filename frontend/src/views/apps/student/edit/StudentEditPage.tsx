@@ -43,10 +43,10 @@ const StudentEditPage = ({ id }: StudentEditPageProps) => {
     control,
     handleSubmit,
     reset,
-    formState: { dirtyFields, errors },
+    formState: { dirtyFields, errors, isValid, isDirty },
   } = useForm<StudentEditFormData>({
     resolver: zodResolver(studentEditSchema),
-    mode: 'onBlur',
+    mode: 'onChange',
     defaultValues: {
       studentId: '',
       title: '',
@@ -160,7 +160,7 @@ const StudentEditPage = ({ id }: StudentEditPageProps) => {
       <PageHeader title='แก้ไขข้อมูลนักเรียน' icon={<AccountEdit />} />
       <Card id='student-edit-card'>
         <CardContent>
-          <form id='student-edit-form' onSubmit={handleSubmit(onSubmit)}>
+          <form id='student-edit-form' noValidate onSubmit={handleSubmit(onSubmit)}>
             <Grid container spacing={{ xs: 3, sm: 4 }}>
               <Grid size={12}>
                 <StudentAvatarField
@@ -180,7 +180,7 @@ const StudentEditPage = ({ id }: StudentEditPageProps) => {
                     id='student-edit-submit-btn'
                     variant='contained'
                     type='submit'
-                    disabled={isUpdating || isCompressing}
+                    disabled={isUpdating || isCompressing || !isValid || (!isDirty && !newAvatar)}
                   >
                     {isUpdating ? <CircularProgress size={20} color='inherit' sx={{ mr: 2 }} /> : null}
                     บันทึกข้อมูล

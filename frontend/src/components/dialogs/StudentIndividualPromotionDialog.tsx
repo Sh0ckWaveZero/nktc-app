@@ -1,5 +1,6 @@
 'use client';
 
+import { renderClassroomOption } from '@/components/department-options';
 import { memo } from 'react';
 import { Autocomplete, Button, Dialog, DialogActions, DialogContent, Typography } from '@mui/material';
 import { AppTextField } from '@/@core/components/form';
@@ -85,6 +86,7 @@ const StudentIndividualPromotionDialog = memo(
           <Autocomplete
             id='individual-promote-target-classroom'
             options={classrooms.filter((c) => c.id !== student?.classroom?.id)}
+            renderOption={renderClassroomOption}
             getOptionLabel={(option) => option?.name ?? option?.classroomId ?? ''}
             value={targetClassroom}
             onChange={(_, value) => onTargetChange(value)}

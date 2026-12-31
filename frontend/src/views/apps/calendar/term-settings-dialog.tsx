@@ -20,6 +20,7 @@ import { z } from 'zod';
 
 import SegmentedControl from '@/@core/components/dashboard/SegmentedControl';
 import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ignoreBackdropClose } from '@/@core/components/dialogs/preventDismissClose';
 import { AppTextField } from '@/@core/components/form';
 import { ContentSaveOutline, Restore } from '@/@core/components/icon/lucide';
 import { formatThaiDate } from '@/@core/components/mui/date-picker-thai/utils';
@@ -71,7 +72,11 @@ const useTermSettingsForm = (initialSettings: AcademicCalendarSettings, onSave: 
   const [isLoadingYear, setIsLoadingYear] = useState(false);
   const [isNewYear, setIsNewYear] = useState(!initialSettings.term1Start);
   const savedSettings = useRef(initialSettings);
-  const form = useForm<AcademicCalendarSettings>({ resolver: zodResolver(schema), defaultValues: initialSettings });
+  const form = useForm<AcademicCalendarSettings>({
+    resolver: zodResolver(schema),
+    mode: 'onChange',
+    defaultValues: initialSettings,
+  });
 
   const loadYear = async () => {
     const year = Number(yearInput);
@@ -167,7 +172,7 @@ const TermSettingsDialog = ({ initialSettings, isSaving, onClose, onSave }: Term
   const disabled = isSaving || isLoadingYear;
 
   return (
-    <Dialog id='term-settings-dialog' open fullWidth maxWidth='sm' onClose={disabled ? undefined : onClose}>
+    <Dialog id='term-settings-dialog' open fullWidth maxWidth='sm' onClose={disabled ? undefined : ignoreBackdropClose(onClose)}>
       <AppDialogTitle
         title='กำหนดวันเปิดภาคเรียน'
         description={`ระบบนับสัปดาห์ให้จากวันเปิดเทอม ปวส. ${VOCATIONAL_DIPLOMA_WEEKS} สัปดาห์ และ ปวช. ${VOCATIONAL_CERTIFICATE_WEEKS} สัปดาห์`}

@@ -3,6 +3,7 @@ import { Button, Dialog, DialogActions } from '@mui/material';
 
 import type { Teacher } from '@/views/apps/teacher/list/utils/teacherUtils';
 import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ignoreBackdropClose } from '@/@core/components/dialogs/preventDismissClose';
 import { DeleteOutline } from '@/@core/components/icon/lucide';
 
 type Props = {
@@ -17,7 +18,7 @@ const DialogDeleteTeacher = (props: Props) => {
   const account = data?.user?.account;
   const fullName = `${account?.title ?? ''}${account?.firstName ?? ''} ${account?.lastName ?? ''}`.trim();
   return (
-    <Dialog fullWidth maxWidth='xs' onClose={onClose} aria-labelledby='dialog-delete-teacher-title' open={open}>
+    <Dialog fullWidth maxWidth='xs' onClose={ignoreBackdropClose(onClose)} aria-labelledby='dialog-delete-teacher-title' open={open}>
       <AppDialogTitle
         id='dialog-delete-teacher-title'
         title='ยืนยันการลบข้อมูลครู / บุคลากร'

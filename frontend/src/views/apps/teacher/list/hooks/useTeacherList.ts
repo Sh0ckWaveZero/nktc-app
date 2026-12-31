@@ -16,6 +16,21 @@ import {
 } from '../utils/teacherUtils';
 import { useTeacherCollection } from './useTeacherCollection';
 
+const settleToast = (toastId: ReturnType<typeof toast.loading>, type: 'success' | 'error', message: string) => {
+  toast.update(toastId, {
+    render: message,
+    type,
+    isLoading: false,
+    autoClose: type === 'success' ? 3000 : 5000,
+    hideProgressBar: false,
+  });
+};
+
+const getAxiosErrorMessage = (res: { response?: { data?: { message?: string } } } | undefined): string => {
+  const message = res?.response?.data?.message;
+  return (message && generateErrorMessages[message]) || message || 'เกิดข้อผิดพลาด';
+};
+
 export const useTeacherList = () => {
   // ** Local State
   const [addUserOpen, setAddUserOpen] = useState<boolean>(false);
@@ -106,20 +121,15 @@ export const useTeacherList = () => {
 
       setIsSubmittingClassroom(true);
 
-      const toastId = toast.info('กำลังบันทึก...', {
-        autoClose: false,
-        hideProgressBar: true,
-      });
+      const toastId = toast.loading('กำลังบันทึก...');
 
       try {
         await updateClassroom(info);
-        toast.dismiss(toastId);
-        toast.success('บันทึกสำเร็จ');
+        settleToast(toastId, 'success', 'บันทึกสำเร็จ');
         refreshTeachers();
         toggleAddClassroomDrawer();
       } catch (error) {
-        toast.dismiss(toastId);
-        toast.error('เกิดข้อผิดพลาด');
+        settleToast(toastId, 'error', 'เกิดข้อผิดพลาด');
         console.error('Error updating classroom:', error);
       } finally {
         setIsSubmittingClassroom(false);
@@ -174,37 +184,45 @@ export const useTeacherList = () => {
       }
 
       setOpenDialogEdit(false);
+      const hasAvatarChange = Object.hasOwn(data, 'avatar');
+      const birthDateValue =
+        data.birthDate instanceof Date
+          ? data.birthDate.toISOString()
+          : typeof data.birthDate === 'string'
+            ? data.birthDate
+            : data.birthDate === null
+              ? null
+              : undefined;
       const body: UpdateTeacherBody = {
         user: {
           id: user.id,
         },
         teacher: {
-          ...data,
+          id: data.id,
+          jobTitle: data.jobTitle,
+          status: data.status,
         },
         account: {
           id: accountId,
+          firstName: typeof data.firstName === 'string' ? data.firstName : undefined,
+          lastName: typeof data.lastName === 'string' ? data.lastName : undefined,
+          idCard: typeof data.idCard === 'string' ? data.idCard : undefined,
+          ...(birthDateValue !== undefined ? { birthDate: birthDateValue } : {}),
+          ...(hasAvatarChange ? { avatar: (data.avatar as string | null | undefined) ?? null } : {}),
         },
       };
 
-      const toastId = toast.info('กำลังบันทึกข้อมูล...', {
-        autoClose: false,
-        hideProgressBar: true,
-      });
+      const toastId = toast.loading('กำลังบันทึกข้อมูล...');
       try {
         const res = await update(body);
         if (res?.name !== 'AxiosError') {
-          toast.dismiss(toastId);
-          toast.success('บันทึกข้อมูลสำเร็จ');
+          settleToast(toastId, 'success', 'บันทึกข้อมูลสำเร็จ');
           refreshTeachers();
         } else {
-          const { data: errorData } = res?.response || {};
-          const message = generateErrorMessages[errorData?.message] || errorData?.message;
-          toast.dismiss(toastId);
-          toast.error(message || 'เกิดข้อผิดพลาด');
+          settleToast(toastId, 'error', getAxiosErrorMessage(res));
         }
       } catch {
-        toast.dismiss(toastId);
-        toast.error('เกิดข้อผิดพลาด');
+        settleToast(toastId, 'error', 'เกิดข้อผิดพลาด');
       }
     },
     [user, currentTeacher, update, refreshTeachers],
@@ -225,25 +243,17 @@ export const useTeacherList = () => {
         newPassword: data.password,
       };
 
-      const toastId = toast.info('กำลังเปลี่ยนรหัสผ่าน...', {
-        autoClose: false,
-        hideProgressBar: true,
-      });
+      const toastId = toast.loading('กำลังเปลี่ยนรหัสผ่าน...');
       try {
         const res = await resetPasswordByAdmin(body);
         if (res?.name !== 'AxiosError') {
-          toast.dismiss(toastId);
-          toast.success('เปลี่ยนรหัสผ่านสำเร็จ');
+          settleToast(toastId, 'success', 'เปลี่ยนรหัสผ่านสำเร็จ');
           refreshTeachers();
         } else {
-          const { data: errorData } = res?.response || {};
-          const message = generateErrorMessages[errorData?.message] || errorData?.message;
-          toast.dismiss(toastId);
-          toast.error(message || 'เกิดข้อผิดพลาด');
+          settleToast(toastId, 'error', getAxiosErrorMessage(res));
         }
       } catch {
-        toast.dismiss(toastId);
-        toast.error('เกิดข้อผิดพลาด');
+        settleToast(toastId, 'error', 'เกิดข้อผิดพลาด');
       }
     },
     [user, resetPasswordByAdmin, refreshTeachers],
@@ -278,25 +288,17 @@ export const useTeacherList = () => {
         account: {},
       };
 
-      const toastId = toast.info('กำลังเพิ่มข้อมูลของครู/อาจารย์...', {
-        autoClose: false,
-        hideProgressBar: true,
-      });
+      const toastId = toast.loading('กำลังเพิ่มข้อมูลของครู/อาจารย์...');
       try {
         const res = await addTeacher(body);
         if (res?.name !== 'AxiosError') {
-          toast.dismiss(toastId);
-          toast.success('เพิ่มข้อมูลสำเร็จ');
+          settleToast(toastId, 'success', 'เพิ่มข้อมูลสำเร็จ');
           refreshTeachers();
         } else {
-          const { data: errorData } = res?.response || {};
-          const message = generateErrorMessages[errorData?.message] || errorData?.message;
-          toast.dismiss(toastId);
-          toast.error(message || 'เกิดข้อผิดพลาด');
+          settleToast(toastId, 'error', getAxiosErrorMessage(res));
         }
       } catch {
-        toast.dismiss(toastId);
-        toast.error('เกิดข้อผิดพลาด');
+        settleToast(toastId, 'error', 'เกิดข้อผิดพลาด');
       }
     },
     [user, addTeacher, refreshTeachers],
@@ -310,25 +312,17 @@ export const useTeacherList = () => {
 
     setOpenDialogDelete(false);
 
-    const toastId = toast.info('กำลังลบข้อมูลของครู/อาจารย์...', {
-      autoClose: false,
-      hideProgressBar: true,
-    });
+    const toastId = toast.loading('กำลังลบข้อมูลของครู/อาจารย์...');
     try {
       const res = await removeTeacher(currentTeacher.id);
       if (res?.name !== 'AxiosError') {
-        toast.dismiss(toastId);
-        toast.success('ลบข้อมูลสำเร็จ');
+        settleToast(toastId, 'success', 'ลบข้อมูลสำเร็จ');
         refreshTeachers();
       } else {
-        const { data: errorData } = res?.response || {};
-        const message = generateErrorMessages[errorData?.message] || errorData?.message;
-        toast.dismiss(toastId);
-        toast.error(message || 'เกิดข้อผิดพลาด');
+        settleToast(toastId, 'error', getAxiosErrorMessage(res));
       }
     } catch {
-      toast.dismiss(toastId);
-      toast.error('เกิดข้อผิดพลาด');
+      settleToast(toastId, 'error', 'เกิดข้อผิดพลาด');
     }
   }, [currentTeacher, removeTeacher, refreshTeachers]);
 
@@ -340,28 +334,20 @@ export const useTeacherList = () => {
 
     setIsResettingLoginDays(true);
 
-    const toastId = toast.info('กำลังรีเซ็ตวันเข้าใช้งานของครูทั้งหมด...', {
-      autoClose: false,
-      hideProgressBar: true,
-    });
+    const toastId = toast.loading('กำลังรีเซ็ตวันเข้าใช้งานของครูทั้งหมด...');
 
     try {
       const res = await resetAllLoginDays();
 
       if (res?.name !== 'AxiosError') {
-        toast.dismiss(toastId);
-        toast.success('รีเซ็ตวันเข้าใช้งานของครูทั้งหมดสำเร็จ');
+        settleToast(toastId, 'success', 'รีเซ็ตวันเข้าใช้งานของครูทั้งหมดสำเร็จ');
         setOpenResetLoginDays(false);
         refreshTeachers();
       } else {
-        const { data: errorData } = res?.response || {};
-        const message = generateErrorMessages[errorData?.message] || errorData?.message;
-        toast.dismiss(toastId);
-        toast.error(message || 'เกิดข้อผิดพลาด');
+        settleToast(toastId, 'error', getAxiosErrorMessage(res));
       }
     } catch {
-      toast.dismiss(toastId);
-      toast.error('เกิดข้อผิดพลาด');
+      settleToast(toastId, 'error', 'เกิดข้อผิดพลาด');
     } finally {
       setIsResettingLoginDays(false);
     }

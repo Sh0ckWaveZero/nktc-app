@@ -69,4 +69,12 @@ describe('permissions', () => {
       expect(canManage).toBe(role === 'Admin');
     });
   });
+
+  it('opens the college org chart page to Admin, Executive, and Teacher only', () => {
+    expect(buildAbilityFor('Admin', 'all').can('read', 'org-chart-page')).toBe(true);
+    expect(buildAbilityFor('Executive', 'all').can('read', 'org-chart-page')).toBe(true);
+    expect(buildAbilityFor('Teacher', 'all').can('read', 'org-chart-page')).toBe(true);
+    expect(buildAbilityFor('Student', 'all').can('read', 'org-chart-page')).toBe(false);
+    expect(buildAbilityFor('Parent', 'all').can('read', 'org-chart-page')).toBe(false);
+  });
 });

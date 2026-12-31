@@ -79,7 +79,7 @@ export const useProfileForm = ({ onSaved }: UseProfileFormOptions = {}) => {
     resetField,
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isValid, isSubmitting },
   } = useForm<ProfileFormData>({
     defaultValues: {
       title: initialUser?.account?.title ?? '',
@@ -207,6 +207,8 @@ export const useProfileForm = ({ onSaved }: UseProfileFormOptions = {}) => {
   return {
     control,
     errors,
+    isValid,
+    isSubmitting,
     submitForm: handleSubmit(onSubmit),
     resetForm: () => reset(),
     imgSrc,

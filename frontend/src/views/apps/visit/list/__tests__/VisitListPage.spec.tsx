@@ -61,6 +61,7 @@ const renderPage = () =>
 
 describe('VisitListPage', () => {
   beforeEach(() => {
+    window.history.replaceState(null, '', '/apps/visit/list');
     hoisted.user = { id: 'user-1', role: 'Teacher', teacherOnClassroom: ['room-1'] };
     hoisted.loading = false;
     hoisted.isInitialized = true;

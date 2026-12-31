@@ -1,5 +1,6 @@
 'use client';
 
+import { useUserProfileHref } from '@/hooks/use-user-profile-href';
 import Can from '@/layouts/components/acl/Can';
 import Divider from '@mui/material/Divider';
 import { RowActionMenuItem, RowActionsMenu } from '@/@core/components/data-grid/row-actions';
@@ -34,6 +35,7 @@ const TeacherRowActions = ({
   handleResetPasskey,
   onMenuOpen,
 }: TeacherRowActionsProps) => {
+  const profileHref = useUserProfileHref(row.id);
   const mfaEnabled = row.user?.authUser?.twoFactorEnabled === true;
   const passkeyCount = row.user?.authUser?._count?.passkeys ?? 0;
   const hasPasskey = passkeyCount > 0;
@@ -50,7 +52,7 @@ const TeacherRowActions = ({
         id={`teacher-view-${row.id}`}
         icon={<EyeOutline fontSize='small' sx={{ mr: 2 }} />}
         label='ดูข้อมูล'
-        href={`/apps/user/view/${row.id}`}
+        href={profileHref}
       />
       <RowActionMenuItem
         permission='teachers.update'

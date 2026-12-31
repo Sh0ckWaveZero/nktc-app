@@ -3,6 +3,7 @@
 import { ReactNode } from 'react';
 import { Alert, Button, Dialog, DialogActions, DialogContent } from '@mui/material';
 import AppDialogTitle from './AppDialogTitle';
+import { ignoreBackdropClose } from './preventDismissClose';
 import { Check, DeleteOutline } from '@/@core/components/icon/lucide';
 
 export interface ConfirmDialogOptions {
@@ -41,7 +42,7 @@ const ConfirmDialog = ({ open, options, onClose, onConfirm, isConfirming = false
       open={open}
       fullWidth
       maxWidth='xs'
-      onClose={isConfirming ? undefined : onClose}
+      onClose={isConfirming ? undefined : ignoreBackdropClose(onClose)}
       aria-labelledby={`${severity}-confirm-dialog-title`}
     >
       <AppDialogTitle

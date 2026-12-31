@@ -394,7 +394,7 @@ describe.each([
     await markPresent();
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'บันทึกข้อมูล' }));
 
-    expect(http.patch).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(http.patch).toHaveBeenCalledTimes(1));
     finishSave();
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });

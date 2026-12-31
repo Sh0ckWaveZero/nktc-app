@@ -24,9 +24,136 @@ export abstract class DepartmentService {
     return department;
   }
 
+      static async getOrgChart() {
+    const [executiveUsers, departments] = await Promise.all([
+      prisma.user.findMany({
+        where: {
+          role: { not: "Admin" },
+          OR: [
+            { role: "Executive" },
+            { teacher: { jobTitle: { in: ["ผู้อำนวยการ", "รองผู้อำนวยการ"] } } },
+          ],
+        },
+        select: {
+          id: true,
+          username: true,
+          role: true,
+          account: { select: { title: true, firstName: true, lastName: true, avatar: true } },
+          teacher: {
+            select: {
+              id: true,
+              jobTitle: true,
+              department: { select: { id: true, name: true } },
+            },
+          },
+        },
+      }),
+      prisma.department.findMany({
+        include: {
+          ...departmentInclude,
+          classroom: {
+            select: {
+              id: true,
+              name: true,
+              level: { select: { levelName: true } },
+              _count: { select: { student: true } },
+            },
+          },
+        },
+        orderBy: [{ name: "asc" }, { departmentId: "asc" }],
+      }),
+    ]);
+
+    const executives = executiveUsers
+      .filter((item) => item.role !== "Admin")
+      .map((item) => {
+        const displayName = [item.account?.firstName, item.account?.lastName].filter(Boolean).join(" ") || item.username;
+        const jobTitle = item.teacher?.jobTitle?.trim() || (item.role === "Executive" ? "ผู้บริหาร" : "");
+        const rank = jobTitle === "ผู้อำนวยการ" ? 0 : jobTitle === "รองผู้อำนวยการ" ? 1 : 2;
+        return {
+          userId: item.id,
+          teacherId: item.teacher?.id ?? null,
+          username: item.username,
+          name: displayName,
+          avatar: item.account?.avatar ?? null,
+          jobTitle,
+          role: item.role,
+          departmentName: item.teacher?.department?.name ?? null,
+          rank,
+        };
+      })
+      .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name, "th"))
+      .map(({ rank: _rank, ...rest }) => rest);
+
+    const LEVEL_ORDER = ["ปวช.", "ปวส.", "ป.ตรี", "ปริญญาตรี"];
+    const getLevelRank = (name: string) => {
+      const idx = LEVEL_ORDER.indexOf(name);
+      return idx === -1 ? 99 : idx;
+    };
+
+    const departmentNodes = departments.map((dept) => {
+      const head = dept.headTeacher?.user?.role === "Admin" ? null : dept.headTeacher;
+      const headName = head
+        ? [head.user?.account?.firstName, head.user?.account?.lastName].filter(Boolean).join(" ") ||
+          head.user?.username ||
+          null
+        : null;
+
+      const levelMap = new Map<string, { levelName: string; classroomCount: number; studentCount: number }>();
+      for (const room of dept.classroom) {
+        const levelName = room.level?.levelName?.trim() || "ไม่ระบุระดับ";
+        const current = levelMap.get(levelName) ?? { levelName, classroomCount: 0, studentCount: 0 };
+        current.classroomCount += 1;
+        current.studentCount += room._count.student;
+        levelMap.set(levelName, current);
+      }
+      const levels = [...levelMap.values()].sort(
+        (a, b) => getLevelRank(a.levelName) - getLevelRank(b.levelName) || a.levelName.localeCompare(b.levelName, "th"),
+      );
+
+      return {
+        id: dept.id,
+        departmentId: dept.departmentId,
+        name: dept.name ?? "-",
+        icon: dept.icon,
+        status: dept.status,
+        headTeacher: head
+          ? {
+              teacherId: head.id,
+              userId: head.user?.id ?? null,
+              username: head.user?.username ?? null,
+              name: headName ?? "-",
+              avatar: head.user?.account?.avatar ?? null,
+              jobTitle: head.jobTitle ?? null,
+            }
+          : null,
+        teacherCount: dept._count.teacher,
+        classroomCount: dept._count.classroom,
+        studentCount: dept._count.student,
+        programCount: dept._count.program,
+        levels,
+      };
+    });
+
+    return { executives, departments: departmentNodes };
+  }
+private static async validateHeadTeacherId(headTeacherId?: string | null): Promise<string | null | undefined> {
+    if (headTeacherId === undefined) return undefined;
+    if (headTeacherId === null) return null;
+    const trimmed = headTeacherId.trim();
+    if (!trimmed) return null;
+    const teacher = await prisma.teacher.findUnique({ where: { id: trimmed }, select: { id: true } });
+    if (!teacher) {
+      throw new BadRequestError("ไม่พบครูผู้สอนที่เลือกเป็นหัวหน้าแผนก", "headTeacherId");
+    }
+    return teacher.id;
+  }
+
   static async create(data: {
     name: string;
     departmentId: string;
+    icon?: string | null;
+    headTeacherId?: string | null;
     description?: string;
     status?: string;
     createdBy?: string;
@@ -34,11 +161,13 @@ export abstract class DepartmentService {
     const payload = this.normalizePayload(data, {
       requireDepartmentId: true,
     });
+    const headTeacherId = await this.validateHeadTeacherId(data.headTeacherId);
     await this.ensureUnique(payload);
 
     return prisma.department.create({
       data: {
         ...payload,
+        ...(headTeacherId !== undefined ? { headTeacherId } : {}),
         createdBy: data.createdBy,
         updatedBy: data.createdBy,
       },
@@ -51,6 +180,8 @@ export abstract class DepartmentService {
     data: {
       name?: string;
       departmentId?: string;
+      icon?: string | null;
+      headTeacherId?: string | null;
       description?: string;
       status?: string;
       updatedBy?: string;
@@ -69,19 +200,20 @@ export abstract class DepartmentService {
       ...data,
       departmentId: undefined,
     });
+    const headTeacherId = await this.validateHeadTeacherId(data.headTeacherId);
     await this.ensureUnique(payload, id);
 
     return prisma.department.update({
       where: { id },
       data: {
         ...payload,
+        ...(headTeacherId !== undefined ? { headTeacherId } : {}),
         updatedBy: data.updatedBy,
       },
       include: departmentInclude,
     });
   }
-
-  static async delete(id: string) {
+static async delete(id: string) {
     const department = await this.getById(id);
     const linkedRecords =
       department._count.teacher +
@@ -249,6 +381,7 @@ export abstract class DepartmentService {
     data: {
       name?: string;
       departmentId?: string;
+      icon?: string | null;
       description?: string;
       status?: string;
     },
@@ -269,6 +402,7 @@ export abstract class DepartmentService {
     }
 
     return {
+      ...(data.icon !== undefined ? { icon: data.icon } : {}),
       ...(normalizedName !== undefined ? { name: normalizedName } : {}),
       ...(normalizedDepartmentId !== undefined
         ? { departmentId: normalizedDepartmentId || null }

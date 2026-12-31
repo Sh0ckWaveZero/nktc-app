@@ -1,40 +1,92 @@
-// ** React Imports
-import { useState } from 'react';
-import {
-  Drawer,
-  FormControl,
-  Button,
-  Stack,
-  FormLabel,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  DialogActions,
-  DialogContent,
-} from '@mui/material';
-import { AppTextField } from '@/@core/components/form';
-import { formatThaiFullDate } from '../utils/format-thai-full-date';
-import { ContentSaveOutline } from '@/@core/components/icon/lucide';
-import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { useEffect, type BaseSyntheticEvent, type FormEvent } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm } from 'react-hook-form';
+import { z } from 'zod';
+import Button from '@mui/material/Button';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import Drawer from '@mui/material/Drawer';
+import FormControl from '@mui/material/FormControl';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormHelperText from '@mui/material/FormHelperText';
+import FormLabel from '@mui/material/FormLabel';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
+import Stack from '@mui/material/Stack';
 
-interface SidebarAddClassroomType {
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { AppTextField } from '@/@core/components/form';
+import { ContentSaveOutline } from '@/@core/components/icon/lucide';
+import type { EditableDailyReportRow } from '../daily-report.types';
+import { formatThaiFullDate } from '../utils/format-thai-full-date';
+
+const FLAGPOLE_STATUSES = ['present', 'absent', 'late', 'leave', 'internship'] as const;
+
+const checkInStatusSchema = z.object({
+  checkInStatus: z.enum(FLAGPOLE_STATUSES, {
+    message: 'กรุณาเลือกสถานะการเช็คชื่อ',
+  }),
+});
+
+type CheckInStatusFormValues = z.infer<typeof checkInStatusSchema>;
+
+const toFlagpoleStatus = (value?: string): CheckInStatusFormValues['checkInStatus'] =>
+  FLAGPOLE_STATUSES.includes(value as CheckInStatusFormValues['checkInStatus'])
+    ? (value as CheckInStatusFormValues['checkInStatus'])
+    : 'present';
+
+interface SidebarEditCheckInDrawerProps {
   open: boolean;
   isSaving: boolean;
   toggle: () => void;
-  onSubmitted: (event: any, value: any) => void;
-  data: any;
+  onSubmitted: (event: FormEvent<HTMLFormElement>, value: { isCheckInStatus: string; data: EditableDailyReportRow }) => void;
+  data: EditableDailyReportRow;
   selectedDate: Date;
 }
 
-const SidebarEditCheckInDrawer = (props: SidebarAddClassroomType) => {
-  // ** Props
-  const { open, isSaving, toggle, onSubmitted, data, selectedDate } = props;
+const SidebarEditCheckInDrawer = ({
+  open,
+  isSaving,
+  toggle,
+  onSubmitted,
+  data,
+  selectedDate,
+}: SidebarEditCheckInDrawerProps) => {
+  const {
+    control,
+    handleSubmit,
+    reset,
+    watch,
+    formState: { errors },
+  } = useForm<CheckInStatusFormValues>({
+    resolver: zodResolver(checkInStatusSchema),
+    mode: 'onChange',
+    defaultValues: { checkInStatus: toFlagpoleStatus(data?.checkInStatus) },
+  });
 
-  // ** State
-  const [values, setValues] = useState(data?.checkInStatus);
+  useEffect(() => {
+    if (open && data?.checkInStatus) {
+      reset({ checkInStatus: toFlagpoleStatus(data.checkInStatus) });
+    }
+  }, [open, data?.checkInStatus, reset]);
+
+  const currentStatus = watch('checkInStatus');
+  const isStatusValid = checkInStatusSchema.safeParse({ checkInStatus: currentStatus }).success;
+  const fullName = data?.account
+    ? `${data.account.title ?? ''}${data.account.firstName ?? ''} ${data.account.lastName ?? ''}`.trim()
+    : '';
+
   const handleClose = () => {
-    setValues('');
+    reset({ checkInStatus: toFlagpoleStatus(data?.checkInStatus) });
     toggle();
+  };
+
+  const onFormSubmit = (values: CheckInStatusFormValues, event?: BaseSyntheticEvent) => {
+    if (isSaving) return;
+    onSubmitted((event as FormEvent<HTMLFormElement>) ?? ({} as FormEvent<HTMLFormElement>), {
+      isCheckInStatus: values.checkInStatus,
+      data,
+    });
   };
 
   return (
@@ -55,7 +107,7 @@ const SidebarEditCheckInDrawer = (props: SidebarAddClassroomType) => {
         closeId='edit-check-in-close-button'
       />
 
-      <form onSubmit={(event) => onSubmitted(event, { isCheckInStatus: values, data })}>
+      <form noValidate onSubmit={handleSubmit(onFormSubmit)}>
         <DialogContent>
           <Stack spacing={4}>
             <AppTextField
@@ -63,49 +115,39 @@ const SidebarEditCheckInDrawer = (props: SidebarAddClassroomType) => {
               label='รหัสนักเรียน'
               value={data?.student?.studentId || ''}
               shrinkLabel
-              slotProps={{
-                input: { readOnly: true },
-              }}
+              slotProps={{ input: { readOnly: true } }}
             />
             <AppTextField
               id='ชื่อ-นามสกุล'
               label='ชื่อ-นามสกุล'
-              value={data?.account?.title + data?.account?.firstName + ' ' + data?.account?.lastName || ''}
+              value={fullName}
               shrinkLabel
-              slotProps={{
-                input: { readOnly: true },
-              }}
+              slotProps={{ input: { readOnly: true } }}
             />
             <AppTextField
               id='ชั้น'
               label='ชั้น'
               value={data?.classroomName?.name || ''}
               shrinkLabel
-              slotProps={{
-                input: { readOnly: true },
-              }}
+              slotProps={{ input: { readOnly: true } }}
             />
-            <FormControl>
-              <FormLabel id='demo-radio-buttons-group-label'>การเช็คชื่อ</FormLabel>
-              <RadioGroup
-                aria-labelledby='demo-radio-buttons-group-label'
-                defaultValue={data?.checkInStatus}
-                value={values}
-                onChange={(event) => setValues(event.target.value)}
-                name='radio-buttons-group'
-              >
-                <FormControlLabel key={'present'} value='present' control={<Radio color='success' />} label='มาเรียน' />
-                <FormControlLabel key={'absent'} value='absent' control={<Radio color='error' />} label='ขาด' />
-                <FormControlLabel key={'late'} value='late' control={<Radio color='warning' />} label='มาสาย' />
-                <FormControlLabel key={'leave'} value='leave' control={<Radio color='secondary' />} label='ลา' />
-                <FormControlLabel
-                  key={'internship'}
-                  value='internship'
-                  control={<Radio color='info' />}
-                  label='ฝึกงาน'
-                />
-              </RadioGroup>
-            </FormControl>
+            <Controller
+              name='checkInStatus'
+              control={control}
+              render={({ field }) => (
+                <FormControl required error={Boolean(errors.checkInStatus)}>
+                  <FormLabel id='demo-radio-buttons-group-label'>การเช็คชื่อ</FormLabel>
+                  <RadioGroup {...field} aria-labelledby='demo-radio-buttons-group-label'>
+                    <FormControlLabel value='present' control={<Radio color='success' />} label='มาเรียน' />
+                    <FormControlLabel value='absent' control={<Radio color='error' />} label='ขาด' />
+                    <FormControlLabel value='late' control={<Radio color='warning' />} label='มาสาย' />
+                    <FormControlLabel value='leave' control={<Radio color='secondary' />} label='ลา' />
+                    <FormControlLabel value='internship' control={<Radio color='info' />} label='ฝึกงาน' />
+                  </RadioGroup>
+                  {errors.checkInStatus && <FormHelperText>{errors.checkInStatus.message}</FormHelperText>}
+                </FormControl>
+              )}
+            />
           </Stack>
         </DialogContent>
         <DialogActions>
@@ -117,7 +159,7 @@ const SidebarEditCheckInDrawer = (props: SidebarAddClassroomType) => {
             type='submit'
             variant='contained'
             startIcon={<ContentSaveOutline />}
-            disabled={isSaving || data?.checkInStatus === values}
+            disabled={isSaving || !isStatusValid || data?.checkInStatus === currentStatus}
           >
             บันทึกข้อมูล
           </Button>

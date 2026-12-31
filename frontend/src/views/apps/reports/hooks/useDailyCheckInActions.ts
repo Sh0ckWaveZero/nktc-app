@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { toast } from 'react-toastify';
 
 import { useAuth } from '@/hooks/useAuth';
@@ -39,6 +39,7 @@ export const useDailyCheckInActions = ({
   const auth = useAuth();
   const [editingRow, setEditingRow] = useState<EditableDailyReportRow | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const savingRef = useRef(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const openEdit = (row: DailyReportRow) => {
@@ -50,7 +51,8 @@ export const useDailyCheckInActions = ({
 
   const submitEdit = async (event: FormEvent, { isCheckInStatus, data }: EditedCheckIn) => {
     event.preventDefault();
-    if (isSaving) return;
+    if (savingRef.current || isSaving) return;
+    savingRef.current = true;
     const { reportCheckInData: record, classroomName } = data;
     const buckets = getStatusBuckets(record, isCheckInStatus, data.student?.id || data.id);
     const messages = { pending: 'กำลังบันทึก...', success: 'บันทึกสำเร็จ', error: 'บันทึกไม่สำเร็จ กรุณาลองใหม่' };
@@ -76,6 +78,7 @@ export const useDailyCheckInActions = ({
     } catch (error) {
       console.error('Save failed:', error);
     } finally {
+      savingRef.current = false;
       setIsSaving(false);
     }
   };

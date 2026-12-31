@@ -1,5 +1,6 @@
 'use client';
 
+import { classroomOption } from '@/components/department-options';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import type { FormEvent } from 'react';
@@ -65,7 +66,7 @@ const TableHeader = <Form extends FieldValues>({
               label='ห้องเรียน'
               single
               loading={classroomLoading}
-              options={classrooms.map(({ id, name }) => ({ value: id, label: name }))}
+              options={classrooms.map((room) => classroomOption(room, room.id))}
               value={value?.id ? [value.id] : []}
               onChange={([classroomId]) => onChange(classrooms.find(({ id }) => id === classroomId) ?? null)}
             />

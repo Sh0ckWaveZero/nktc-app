@@ -271,7 +271,15 @@ const snapshotSettings = async (): Promise<Snapshot | null> => {
 	const settings = await prisma.systemSetting.findFirst({
 		omit: { id: true, key: true, createdAt: true, updatedAt: true, createdBy: true, updatedBy: true },
 	});
-	return settings && flatten({ ...settings, branding: JSON.stringify(settings.branding) });
+	return (
+		settings &&
+		flatten({
+			...settings,
+			branding: JSON.stringify(settings.branding),
+			inactiveLockEnabled: String(settings.inactiveLockEnabled),
+			inactiveLockDays: String(settings.inactiveLockDays),
+		})
+	);
 };
 
 const pickChanges = (before: Snapshot, after: Snapshot) => {
@@ -497,6 +505,10 @@ export const UNRECORDED_ROUTES = new Set([
 	"POST /auth/prepare-better-auth",
 	"POST /users/:id/reset-mfa",
 	"POST /users/:id/reset-passkey",
+	"POST /users/:id/unlock",
+	"POST /users/:id/lock",
+	"POST /users/:id/require-password-change",
+	"PUT /users/security-policy",
 	"DELETE /teachers/login-days",
 	"POST /students/promote-classroom",
 	"POST /students/graduate-classroom",

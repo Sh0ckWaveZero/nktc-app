@@ -263,7 +263,8 @@ describe('StudentViewPage', () => {
     );
     renderPage(true);
 
-    expect(screen.getByText('นางสาวสมศรี ใจดี, นายวิชัย รักเรียน')).toBeInTheDocument();
+    expect(screen.getByText('นางสาวสมศรี ใจดี')).toBeInTheDocument();
+    expect(screen.getByText('นายวิชัย รักเรียน')).toBeInTheDocument();
   });
 
   it('shows dashes and record empty states for a student without classroom, program or records', () => {
@@ -411,5 +412,16 @@ describe('StudentViewPage', () => {
     expect(document.getElementById('student-goodness-section')).toBeNull();
     expect(document.getElementById('student-badness-section')).toBeNull();
     expect(document.getElementById('student-personal-section')).not.toBeNull();
+  });
+
+  it('shows clickable contact links, behavior summaries, net score bar and copy button', () => {
+    renderPage(true);
+
+    expect(screen.getByRole('link', { name: '0800000000' })).toHaveAttribute('href', 'tel:0800000000');
+    expect(screen.getByRole('link', { name: 's1@example.com' })).toHaveAttribute('href', 'mailto:s1@example.com');
+    expect(screen.getByRole('button', { name: 'คัดลอกรหัสนักเรียน' })).toBeInTheDocument();
+    expect(screen.getByText('คะแนนสุทธิ +10')).toBeInTheDocument();
+    expect(screen.getByText('4 รายการ คะแนนรวม +20 คะแนน')).toBeInTheDocument();
+    expect(screen.getByText('1 รายการ คะแนนรวม -5 คะแนน')).toBeInTheDocument();
   });
 });

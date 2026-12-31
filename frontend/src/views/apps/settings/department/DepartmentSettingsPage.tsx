@@ -1,10 +1,16 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Button from '@mui/material/Button';
+import Stack from '@mui/material/Stack';
+import { useQuery } from '@tanstack/react-query';
+import { Network } from 'lucide-react';
+import httpClient from '@/@core/utils/http';
 
 import ListSearchField from '@/@core/components/list-page/ListSearchField';
 import DepartmentDeleteDialog from '@/components/dialogs/DepartmentDeleteDialog';
 import { authConfig } from '@/configs/auth';
+import { readListParam, readUrlSearchParams, useSyncUrlParams } from '@/hooks/use-url-filter-sync';
 import {
   useCreateDepartment,
   useDeleteDepartment,
@@ -22,7 +28,16 @@ import { useSettingsEditor } from '../hooks/useSettingsEditor';
 import { useSettingsExcel } from '../hooks/useSettingsExcel';
 import { getStatusLabel, matchesSearchText, matchesStatusFilter, type StatusFilter } from '../settings.utils';
 import { DEPARTMENT_ENTITY, getDepartmentColumns } from './department-columns';
-import DepartmentFormDialog from './DepartmentFormDialog';
+import DepartmentFormDialog, { type DepartmentHeadOption } from './DepartmentFormDialog';
+import CollegeOrgChartDialog from './org-chart-dialog';
+
+interface TeacherOptionRow {
+  id: string;
+  user?: {
+    username?: string;
+    account?: { firstName?: string | null; lastName?: string | null } | null;
+  } | null;
+}
 
 const toExportRow = (department: DepartmentItem) => ({
   รหัสแผนก: department.departmentId ?? '',
@@ -32,10 +47,36 @@ const toExportRow = (department: DepartmentItem) => ({
 });
 
 const DepartmentSettingsPage = () => {
-  const [searchText, setSearchText] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>([]);
+  const [searchText, setSearchText] = useState(() => readUrlSearchParams().get('q') ?? '');
+  const [orgChartOpen, setOrgChartOpen] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>(
+    () => readListParam('status').filter((value): value is StatusFilter[number] => value === 'active' || value === 'inactive'),
+  );
+
+  useSyncUrlParams({
+    q: searchText.trim() || null,
+    status: statusFilter.length > 0 ? statusFilter.join(',') : null,
+  });
 
   const { data: departments = [], isLoading } = useDepartments();
+  const { data: teacherOptions = [] } = useQuery<DepartmentHeadOption[]>({
+    queryKey: ['teachers', 'head-options'] as const,
+    queryFn: async ({ signal }) => {
+      const { data } = await httpClient.get<TeacherOptionRow[] | { data?: TeacherOptionRow[] }>(
+        `${authConfig.teacherEndpoint}`,
+        { params: { skip: 0, take: 200 }, signal },
+      );
+      const rows = Array.isArray(data) ? data : data.data ?? [];
+      return rows.map((teacher) => ({
+        id: teacher.id,
+        label:
+          [teacher.user?.account?.firstName, teacher.user?.account?.lastName].filter(Boolean).join(' ') ||
+          teacher.user?.username ||
+          teacher.id,
+      }));
+    },
+    staleTime: 60 * 1000,
+  });
 
   const editor = useSettingsEditor<DepartmentItem, DepartmentPayload>({
     entity: DEPARTMENT_ENTITY,
@@ -83,12 +124,24 @@ const DepartmentSettingsPage = () => {
           </>
         }
         tools={
-          <SettingsExcelTools
-            entity={DEPARTMENT_ENTITY}
-            excel={excel}
-            hasRows={filteredDepartments.length > 0}
-            onExport={() => excel.exportRows(filteredDepartments.map(toExportRow))}
-          />
+          <Stack direction='row' spacing={1.5} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+            <Button
+              id='department-org-chart-button'
+              size='small'
+              variant='outlined'
+              color='secondary'
+              startIcon={<Network size={16} />}
+              onClick={() => setOrgChartOpen(true)}
+            >
+              ผังโครงสร้าง
+            </Button>
+            <SettingsExcelTools
+              entity={DEPARTMENT_ENTITY}
+              excel={excel}
+              hasRows={filteredDepartments.length > 0}
+              onExport={() => excel.exportRows(filteredDepartments.map(toExportRow))}
+            />
+          </Stack>
         }
         rows={filteredDepartments}
         totalCount={departments.length}
@@ -100,6 +153,7 @@ const DepartmentSettingsPage = () => {
         open={editor.openForm}
         mode={editor.formMode}
         initialData={editor.editingItem}
+        teacherOptions={teacherOptions}
         isSubmitting={editor.isSubmitting}
         onClose={editor.handleCloseForm}
         onSubmit={editor.handleSubmitForm}
@@ -111,6 +165,7 @@ const DepartmentSettingsPage = () => {
         onClose={() => editor.setDeletingItem(null)}
         onConfirm={editor.handleDelete}
       />
+      <CollegeOrgChartDialog open={orgChartOpen} onClose={() => setOrgChartOpen(false)} />
     </>
   );
 };

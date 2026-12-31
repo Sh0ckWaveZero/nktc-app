@@ -1,9 +1,21 @@
 import { t, type UnwrapSchema } from "elysia";
 
+const departmentIcon = t.Optional(
+  t.Nullable(
+    t.String({
+      maxLength: 65536,
+      pattern:
+        "^data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABg[A-Za-z0-9+/]+={0,2}$",
+    }),
+  ),
+);
+
 export const DepartmentModel = {
   departmentBody: t.Object({
     departmentId: t.String(),
     name: t.String(),
+    icon: departmentIcon,
+    headTeacherId: t.Optional(t.Nullable(t.String())),
     description: t.Optional(t.String()),
     status: t.Optional(t.String()),
   }),
@@ -11,6 +23,8 @@ export const DepartmentModel = {
     t.Object({
       name: t.String(),
       departmentId: t.Optional(t.String()),
+      icon: departmentIcon,
+      headTeacherId: t.Optional(t.Nullable(t.String())),
       description: t.Optional(t.String()),
       status: t.Optional(t.String()),
     }),
@@ -27,6 +41,27 @@ export type DepartmentModel = {
 };
 
 export const departmentInclude = {
+  headTeacher: {
+    select: {
+      id: true,
+      jobTitle: true,
+      user: {
+        select: {
+          id: true,
+          username: true,
+          role: true,
+          account: {
+            select: {
+              title: true,
+              firstName: true,
+              lastName: true,
+              avatar: true,
+            },
+          },
+        },
+      },
+    },
+  },
   _count: {
     select: {
       teacher: true,

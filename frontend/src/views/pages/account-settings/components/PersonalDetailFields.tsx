@@ -1,3 +1,4 @@
+import { renderDepartmentGroup } from '@/components/department-options';
 import type { SyntheticEvent } from 'react';
 import Autocomplete from '@mui/material/Autocomplete';
 import SettingsField from './settings-field';
@@ -67,6 +68,7 @@ const PersonalDetailFields = ({
           )}
           renderInput={(params) => <AppTextField {...params} placeholder='เลือกห้องเรียน' />}
           slotProps={{ paper: { sx: { maxHeight: 200 } } }}
+          renderGroup={renderDepartmentGroup(classroomOptions)}
           groupBy={(option) => option.department?.name ?? ''}
           noOptionsText='ไม่พบข้อมูล'
         />

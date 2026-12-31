@@ -1,3 +1,4 @@
+import { DepartmentLabel } from '@/components/department-label';
 import { Box, Card, CardContent, Stack, Typography } from '@mui/material';
 import { ContactRound, UserRound } from 'lucide-react';
 import Grid from '@mui/material/Grid';
@@ -20,6 +21,8 @@ const TabAccount = ({ isTeacher = false, onSaved }: TabAccountProps) => {
   const {
     control,
     errors,
+    isValid,
+    isSubmitting,
     submitForm,
     resetForm,
     imgSrc,
@@ -166,7 +169,7 @@ const TabAccount = ({ isTeacher = false, onSaved }: TabAccountProps) => {
                     </MenuItem>
                     {departments.map((department) => (
                       <MenuItem key={department.id} value={department.id}>
-                        {department.name}
+                        <DepartmentLabel department={department} />
                       </MenuItem>
                     ))}
                   </SettingsTextField>
@@ -213,7 +216,7 @@ const TabAccount = ({ isTeacher = false, onSaved }: TabAccountProps) => {
             bgcolor: 'action.hover',
           }}
         >
-          <ProfileFormActions onReset={resetForm} />
+          <ProfileFormActions onReset={resetForm} isSubmitDisabled={!isValid} isSubmitting={isSubmitting} />
         </Box>
       </Card>
     </Stack>

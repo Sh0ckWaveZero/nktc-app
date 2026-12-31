@@ -117,6 +117,7 @@ const renderPage = () =>
 
 describe('TermStatisticsPage', () => {
   beforeEach(() => {
+    window.history.replaceState(null, '', '/apps/admin/reports/statistics');
     mockState.statistics = makeStatistics();
     mockState.error = null;
   });

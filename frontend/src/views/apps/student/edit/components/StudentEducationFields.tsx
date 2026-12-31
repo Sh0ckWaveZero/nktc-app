@@ -1,3 +1,4 @@
+import { renderDepartmentGroup } from '@/components/department-options';
 import { useMemo } from 'react';
 import Autocomplete from '@mui/material/Autocomplete';
 import Grid from '@mui/material/Grid';
@@ -42,6 +43,7 @@ const StudentEducationFields = ({ control, errors }: StudentEditFieldsProps) => 
               onChange={(_, newValue) => onChange(newValue)}
               getOptionLabel={(option) => option.name || ''}
               isOptionEqualToValue={(option, val) => option.id === val.id}
+              renderGroup={renderDepartmentGroup(classroomOptions)}
               groupBy={(option: ClassroomItem) => option.department?.name || ''}
               renderInput={(params) => (
                 <AppTextField
@@ -71,6 +73,7 @@ const StudentEducationFields = ({ control, errors }: StudentEditFieldsProps) => 
               select
               id='student-edit-status-select'
               label='สถานะ'
+              required
               error={Boolean(errors.status)}
               helperText={errors.status?.message}
             >

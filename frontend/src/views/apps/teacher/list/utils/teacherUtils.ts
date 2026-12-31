@@ -69,7 +69,15 @@ export interface AddTeacherInfo {
 export interface UpdateTeacherBody {
   user: { id?: string };
   teacher: Teacher;
-  account: { id?: string };
+  account: {
+    id?: string;
+    title?: string;
+    firstName?: string;
+    lastName?: string;
+    idCard?: string;
+    birthDate?: string | null;
+    avatar?: string | null;
+  };
 }
 
 export const getFullName = (teacher: Teacher): string => {

@@ -46,12 +46,23 @@ describe('AppTextField', () => {
     expect(asterisk).toHaveStyle({ color: appTheme.palette.error.main });
   });
 
-  it('should grey the surface of a disabled field', () => {
-    const { container } = renderField(<AppTextField id='department-code' label='รหัสแผนก' value='D011' disabled />);
-
+  it.each(['disabled', 'readOnly'])('should tint only the outer surface for %s fields', (mode) => {
+    const { container } = renderField(
+      <AppTextField
+        id='department-code'
+        label='รหัสแผนก'
+        value='D011'
+        disabled={mode === 'disabled'}
+        slotProps={{ input: { readOnly: mode === 'readOnly' } }}
+      />
+    );
+    const input = container.querySelector('input');
+    expect(input?.readOnly).toBe(mode === 'readOnly');
+    expect(input?.disabled).toBe(mode === 'disabled');
     expect(container.querySelector('.MuiInputBase-root')).toHaveStyle({
       backgroundColor: appTheme.palette.action.hover,
     });
+    expect(input).not.toHaveStyle({ backgroundColor: appTheme.palette.action.hover });
   });
 
   it('should force the label to shrink through shrinkLabel without dropping caller inputLabel props', () => {

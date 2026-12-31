@@ -2,7 +2,19 @@ import { describe, expect, it } from 'vitest';
 
 import type { StudentAccount } from '@/types/apps/studentTypes';
 
-import { countLabel, formatAdvisorNames, formatBirthDateThai, formatStudentAddress, formatValue, toRecordList } from '../studentViewFormat';
+import {
+  countLabel,
+  formatAdvisorNames,
+  formatBehaviorSummary,
+  formatBirthDateThai,
+  formatStudentAddress,
+  formatValue,
+  getAdvisorNames,
+  getEmailHref,
+  getPhoneHref,
+  sumScores,
+  toRecordList,
+} from '../studentViewFormat';
 
 const account: StudentAccount = {
   id: 'a1',
@@ -137,5 +149,45 @@ describe('formatValue', () => {
 
   it('returns the trimmed value', () => {
     expect(formatValue(' ช่างยนต์ ')).toBe('ช่างยนต์');
+  });
+});
+
+describe('getAdvisorNames', () => {
+  it('returns non-empty formatted names as an array', () => {
+    expect(
+      getAdvisorNames([
+        { id: 't1', user: { account: { title: 'นาย', firstName: 'สมชาย', lastName: 'ใจดี' } } },
+        { id: 't2' },
+        { id: 't3', user: { account: { title: 'นาง', firstName: 'สมศรี', lastName: 'มีสุข' } } },
+      ]),
+    ).toEqual(['นายสมชาย ใจดี', 'นางสมศรี มีสุข']);
+  });
+});
+
+describe('getPhoneHref', () => {
+  it('builds a tel link from digits and ignores blanks', () => {
+    expect(getPhoneHref('080-000-0000')).toBe('tel:0800000000');
+    expect(getPhoneHref('  ')).toBeNull();
+    expect(getPhoneHref('-')).toBeNull();
+    expect(getPhoneHref(null)).toBeNull();
+  });
+});
+
+describe('getEmailHref', () => {
+  it('builds a mailto link for valid emails and returns null otherwise', () => {
+    expect(getEmailHref('s1@example.com')).toBe('mailto:s1@example.com');
+    expect(getEmailHref('not-an-email')).toBeNull();
+    expect(getEmailHref(undefined)).toBeNull();
+  });
+});
+
+describe('sumScores and formatBehaviorSummary', () => {
+  it('sums scores and formats count and signed total', () => {
+    const records = [{ score: 5 }, { score: 10 }, { score: null }];
+    expect(sumScores(records, (record) => record.score)).toBe(15);
+    expect(formatBehaviorSummary(3, 15, '+')).toBe('3 รายการ คะแนนรวม +15 คะแนน');
+    expect(formatBehaviorSummary(2, 5, '-')).toBe('2 รายการ คะแนนรวม -5 คะแนน');
+    expect(formatBehaviorSummary(1, 0, '+')).toBe('1 รายการ คะแนนรวม 0 คะแนน');
+    expect(formatBehaviorSummary(0, 0, '+')).toBeUndefined();
   });
 });
