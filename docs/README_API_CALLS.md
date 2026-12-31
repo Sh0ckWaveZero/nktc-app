@@ -326,9 +326,7 @@ queryKeys.students. // จะมี autocomplete ขึ้นมา
 
 ## 📖 เอกสารเพิ่มเติม
 
-- **REACT_QUERY_MIGRATION.md** - React Query setup guide
-- **QUERY_KEYS_GUIDE.md** - Query keys complete reference
-- **COMPLETE_API_MIGRATION.md** - Full migration summary
+- [คู่มือการกำหนด Query Keys](./QUERY_KEYS_GUIDE.md)
 
 ---
 
