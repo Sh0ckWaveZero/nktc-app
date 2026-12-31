@@ -58,14 +58,7 @@ const USER_PROFILE_SAFE_SELECT = {
 	},
 } as const;
 
-const maskIdCard = (idCard?: string | null): string | null => {
-	if (!idCard) return idCard ?? null;
-	const digits = idCard.replace(/\D/g, "");
-	if (digits.length === 13) {
-		return `x-xxxx-xxxxx-x-${digits.slice(-2)}`;
-	}
-	return idCard.length > 2 ? `${"*".repeat(idCard.length - 2)}${idCard.slice(-2)}` : "*".repeat(idCard.length);
-};
+import { decryptIdCard, maskIdCard } from "@/libs/id-card";
 
 interface UserLookupScope {
 	requesterId?: string;
@@ -411,7 +404,14 @@ export abstract class UserService {
 		}
 
 		const { password: _, refreshToken: __, accessToken: ___, expiresAt: ____, ...rest } = userData;
-		return rest;
+		if (!rest.account) return rest;
+		return {
+			...rest,
+			account: {
+				...rest.account,
+				idCard: decryptIdCard(rest.account.idCard),
+			},
+		};
 	}
 
 	static async getUserByIdentifier(identifier: string, scope: UserLookupScope = {}) {
@@ -444,8 +444,17 @@ export abstract class UserService {
 		}
 
 		const { password: _, refreshToken: __, accessToken: ___, expiresAt: ____, ...rest } = userData;
-		if (isSelf || !rest.account) {
+		if (!rest.account) {
 			return rest;
+		}
+		if (isSelf) {
+			return {
+				...rest,
+				account: {
+					...rest.account,
+					idCard: decryptIdCard(rest.account.idCard),
+				},
+			};
 		}
 		return {
 			...rest,

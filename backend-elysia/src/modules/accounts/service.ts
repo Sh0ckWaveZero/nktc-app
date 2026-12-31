@@ -1,16 +1,15 @@
 import { prisma } from "@/libs/prisma";
 import { NotFoundError } from "@/libs/errors";
-
-const maskIdCard = (idCard?: string | null): string | null => {
-	if (!idCard) return idCard ?? null;
-	const digits = idCard.replace(/\D/g, "");
-	if (digits.length === 13) return `x-xxxx-xxxxx-x-${digits.slice(-2)}`;
-	return idCard.length > 2 ? `${"*".repeat(Math.min(idCard.length - 2, 10))}${idCard.slice(-2)}` : "**";
-};
+import { decryptIdCard, encryptIdCard, maskIdCard } from "@/libs/id-card";
 
 export abstract class AccountService {
 	static async create(data: any) {
-		return prisma.account.create({ data });
+		const payload =
+			data && typeof data === "object" && "idCard" in data
+				? { ...data, idCard: encryptIdCard(data.idCard) }
+				: data;
+		const created = await prisma.account.create({ data: payload });
+		return { ...created, idCard: decryptIdCard(created.idCard) };
 	}
 
 	static async getAll() {
@@ -32,7 +31,7 @@ export abstract class AccountService {
 			throw new NotFoundError("Account not found");
 		}
 		if (requester?.isAdmin || (requester?.userId && account.userId === requester.userId)) {
-			return account;
+			return { ...account, idCard: decryptIdCard(account.idCard) };
 		}
 		return {
 			...account,
@@ -41,10 +40,15 @@ export abstract class AccountService {
 	}
 
 	static async update(id: string, data: any) {
-		return prisma.account.update({
+		const payload =
+			data && typeof data === "object" && "idCard" in data
+				? { ...data, idCard: encryptIdCard(data.idCard) }
+				: data;
+		const updated = await prisma.account.update({
 			where: { id },
-			data,
+			data: payload,
 		});
+		return { ...updated, idCard: decryptIdCard(updated.idCard) };
 	}
 
 	static async delete(id: string) {

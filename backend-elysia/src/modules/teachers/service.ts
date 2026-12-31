@@ -6,6 +6,7 @@ import { hash } from "bcryptjs";
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "@/libs/errors";
 import { Role } from "../../../generated/client";
 import { createLogger } from "@/infrastructure/logging";
+import { encryptIdCard, maskIdCard } from "@/libs/id-card";
 import * as XLSX from "xlsx";
 
 const log = createLogger();
@@ -61,15 +62,6 @@ const buildLoginCountByUsername = (
     },
     {},
   );
-};
-
-const maskIdCard = (idCard?: string | null): string | null => {
-  if (!idCard) return idCard ?? null;
-  const digits = idCard.replace(/\D/g, "");
-  if (digits.length === 13) {
-    return `x-xxxx-xxxxx-x-${digits.slice(-2)}`;
-  }
-  return idCard.length > 2 ? `${"*".repeat(idCard.length - 2)}${idCard.slice(-2)}` : "*".repeat(idCard.length);
 };
 
 const stripSensitive = (teacher: any) => {
@@ -292,7 +284,7 @@ export abstract class TeacherService {
               title: teacher.title || null,
               firstName: teacher.firstName || "",
               lastName: teacher.lastName || "",
-              idCard: teacher.idCard || null,
+              idCard: encryptIdCard(teacher.idCard || null),
               birthDate: teacher.birthDate ? new Date(teacher.birthDate) : null,
               createdBy: user?.id || "system",
               updatedBy: user?.id || "system",
@@ -356,7 +348,7 @@ export abstract class TeacherService {
             ...(account.firstName !== undefined ? { firstName: account.firstName } : {}),
             ...(account.lastName !== undefined ? { lastName: account.lastName } : {}),
             ...(account.title !== undefined ? { title: account.title } : {}),
-            ...(account.idCard !== undefined ? { idCard: account.idCard || null } : {}),
+            ...(account.idCard !== undefined ? { idCard: encryptIdCard(account.idCard || null) } : {}),
             ...(account.birthDate !== undefined ? { birthDate: account.birthDate || null } : {}),
             updatedBy: user?.id,
           },
@@ -435,7 +427,7 @@ export abstract class TeacherService {
             ...(accountData.title !== undefined ? { title: accountData.title } : {}),
             ...(accountData.firstName !== undefined ? { firstName: accountData.firstName } : {}),
             ...(accountData.lastName !== undefined ? { lastName: accountData.lastName } : {}),
-            ...(accountData.idCard !== undefined ? { idCard: accountData.idCard } : {}),
+            ...(accountData.idCard !== undefined ? { idCard: encryptIdCard(accountData.idCard) } : {}),
             ...(accountData.avatar !== undefined ? { avatar: accountData.avatar } : {}),
             ...(accountData.birthDate !== undefined
               ? { birthDate: accountData.birthDate ? new Date(accountData.birthDate) : null }
@@ -750,7 +742,7 @@ export abstract class TeacherService {
         const birthDate = this.parseBirthDate(record.birthDate, rowNumber);
         const normalizedEmail = record.email?.trim() || null;
         const normalizedPhone = record.phone?.trim() || null;
-        const normalizedIdCard = record.idCard?.trim() || null;
+        const normalizedIdCard = encryptIdCard(record.idCard?.trim() || null);
         const normalizedTitle = record.title?.trim() || null;
         const normalizedJobTitle = record.jobTitle?.trim() || null;
         const normalizedAcademicStanding =

@@ -3,19 +3,9 @@ import { studentInclude, StudentModel } from "./model";
 import { importStudentsFromXLSX, generateStudentTemplate } from "@/libs/xlsx";
 import { ConflictError, NotFoundError } from "@/libs/errors";
 import { deleteStorageObjectsBestEffort } from "@/libs/storage-cleanup";
+import { encryptIdCard, maskIdCard } from "@/libs/id-card";
 import type { AuditClientMeta } from "@/libs/audit-log";
 import { Prisma, Role } from "../../../generated/client";
-
-const maskIdCard = (idCard?: string | null) => {
-  if (!idCard) return idCard ?? null;
-  const digits = idCard.replace(/\D/g, "");
-
-  if (digits.length === 13) {
-    return `x-xxxx-xxxxx-x-${digits.slice(-2)}`;
-  }
-
-  return idCard.length > 2 ? `${"*".repeat(Math.min(idCard.length - 2, 10))}${idCard.slice(-2)}` : "**";
-};
 
 const maskStudentSensitiveFields = <
   T extends {
@@ -251,7 +241,7 @@ export abstract class StudentService {
             title,
             firstName,
             lastName,
-            idCard,
+            idCard: encryptIdCard(idCard),
             phone,
             birthDate: birthDate ? new Date(birthDate as any) : null,
             addressLine1,
@@ -299,11 +289,12 @@ export abstract class StudentService {
       });
 
       if (account && currentStudent?.userId) {
-        const { birthDate, ...accountUpdateData } = account;
+        const { birthDate, idCard, ...accountUpdateData } = account;
         await tx.account.update({
           where: { userId: currentStudent.userId },
           data: {
             ...accountUpdateData,
+            ...(idCard !== undefined ? { idCard: encryptIdCard(idCard) } : {}),
             birthDate: birthDate
               ? new Date(birthDate as any)
               : birthDate === null

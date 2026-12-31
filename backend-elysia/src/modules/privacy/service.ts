@@ -2,6 +2,7 @@ import { BadRequestError, ConflictError, NotFoundError } from "@/libs/errors";
 import { createLogger } from "@/infrastructure/logging";
 import { invalidateAuthUserCache } from "@/middleware/auth";
 import { deleteStorageObjectsBestEffort } from "@/libs/storage-cleanup";
+import { decryptIdCard } from "@/libs/id-card";
 import { prisma } from "@/libs/prisma";
 import {
   CONSENT_PURPOSES,
@@ -279,7 +280,15 @@ export abstract class PrivacyService {
     return {
       exportedAt: new Date().toISOString(),
       policyVersion: PRIVACY_POLICY_VERSION,
-      profile: user,
+      profile: user.account
+        ? {
+            ...user,
+            account: {
+              ...user.account,
+              idCard: decryptIdCard(user.account.idCard),
+            },
+          }
+        : user,
       behaviorRecords: {
         goodness: goodnessRecords,
         badness: badnessRecords,
