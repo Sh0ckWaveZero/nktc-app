@@ -70,7 +70,7 @@ bun run build
 
 # Frontend
 cd ../frontend
-bunx tsc --noEmit
+bunx next typegen && bunx tsc --noEmit
 bunx eslint src/
 bun run test -- --run
 bun run build

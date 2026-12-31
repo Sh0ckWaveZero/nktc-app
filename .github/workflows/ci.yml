@@ -97,7 +97,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cd frontend && bunx tsc --noEmit
+          cd frontend && bunx next typegen && bunx tsc --noEmit
 
       - name: Lint (read-only)
         shell: bash
