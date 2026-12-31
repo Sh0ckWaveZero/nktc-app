@@ -6,3 +6,13 @@ set -e
 
 # Run TypeScript check in backend (includes test files, prevents TS7022/type errors in CI)
 (cd backend-elysia && bunx tsc --noEmit)
+
+# Run Gitleaks secret scan locally when installed
+if command -v gitleaks >/dev/null 2>&1; then
+  branch="$(git rev-parse --abbrev-ref HEAD)"
+  if git rev-parse --verify "origin/${branch}" >/dev/null 2>&1; then
+    gitleaks git --redact --no-banner --exit-code 1 --log-opts="origin/${branch}..HEAD"
+  else
+    gitleaks git --redact --no-banner --exit-code 1
+  fi
+fi

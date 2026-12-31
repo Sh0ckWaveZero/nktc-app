@@ -17,7 +17,7 @@ RUN bunx --bun prisma generate
 FROM prisma AS builder
 COPY src ./src
 COPY tsconfig.json ./
-RUN bun build src/index.ts --outdir ./dist --target bun --minify
+RUN bun run build
 
 # Production image
 FROM oven/bun:1.4.5-alpine AS runner

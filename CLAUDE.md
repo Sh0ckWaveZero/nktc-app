@@ -79,6 +79,9 @@ nktc-app/
 - Follow `AGENTS.md` UI rules (flat design with no shadows on cards/dialogs/buttons/alerts/toasts, semantic tokens from `frontend/src/@core/theme/tokens/colors.ts`, no em dashes U+2014, no middle dots U+00B7 as UI separators).
 - Secret scanning runs via `.github/workflows/secret-scan.yml` (Gitleaks CLI `v8.30.1` with SHA256 verification and `--redact`); see `THREAT-MODEL.md` for security invariants and trust boundaries.
 - Never commit `.env` files or plaintext credentials.
+- Never hardcode secret-like literals (long hex or base64 strings assigned to `*_KEY`, `*_SECRET`, `*_TOKEN`, etc.) in code or tests. Generate dummy test keys dynamically at runtime (e.g. `crypto.randomBytes(32).toString("base64")`).
+- If a secret-like literal is pushed to a feature branch, rewrite the offending commit before merging rather than appending a follow-up commit, because Gitleaks PR scans inspect the entire branch diff range.
+- Any backend script invoked by `deploy/deploy.sh` must be bundled into `dist/scripts/` by `backend-elysia`'s `build` script (`deploy/backend-elysia.Dockerfile` does not copy `src/` into the runner image) and verified via `bun dist/scripts/<name>.js`.
 
 ## Pre-Push Verification Rules (Mandatory)
 

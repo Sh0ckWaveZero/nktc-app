@@ -8,7 +8,7 @@
     "test:watch": "NODE_ENV=test bun test --watch src/__tests__",
     "test:coverage": "NODE_ENV=test bun test --coverage --coverage-reporter=lcov src/__tests__ && node scripts/coverage-summary.mjs",
     "dev": "bun --hot src/index.ts",
-    "build": "bun build src/index.ts --outdir ./dist --target bun --minify",
+    "build": "bun build src/index.ts --outdir ./dist --target bun --minify && bun build src/scripts/encrypt-id-cards.ts --outdir ./dist/scripts --target bun --minify",
     "start": "bun dist/index.js",
     "prisma:generate": "bunx --bun prisma generate",
     "prisma:migrate": "bunx --bun prisma migrate dev",

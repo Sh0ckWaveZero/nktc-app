@@ -239,6 +239,11 @@ describe('useStudents', () => {
   - Run `cd backend-elysia && bunx tsc --noEmit` (must exit 0 with zero errors, including test files). Avoid self-referential `typeof mockObj` types inside mock initializers (`TS7022`).
   - Run affected tests (and full suite before pushing) **isolated per file** to mirror `.github/workflows/ci.yml` and catch `mock.module` leakage.
   - Export every named symbol imported from a mocked module (e.g., always export `unscopedPrisma` alongside `prisma` when mocking `@/libs/prisma`, required by Bun 1.4.5 on CI).
+- **Secret scanning rules (Gitleaks)**:
+  - Never hardcode secret-like literals (long hex or base64 strings assigned to `*_KEY`, `*_SECRET`, `*_TOKEN`, etc.) in code or tests. Always generate dummy keys dynamically at runtime (e.g. `crypto.randomBytes(32).toString("base64")`).
+  - When `gitleaks` is installed locally, run `gitleaks git --redact --no-banner --log-opts="origin/<branch>..HEAD"` before pushing. If a false-positive literal is pushed to a feature branch, rewrite the offending commit before merging rather than appending a follow-up commit (PR scans inspect the entire branch range).
+- **Production deploy scripts**:
+  - `deploy/backend-elysia.Dockerfile` does not copy `src/` into the runner image. Any script invoked by `deploy/deploy.sh` must be bundled into `dist/scripts/` by `backend-elysia`'s `build` script and tested via `bun dist/scripts/<name>.js`.
 - **Frontend checks** (whenever `frontend/` is touched):
   - Run `cd frontend && bunx tsc --noEmit`, ESLint on changed files, and `cd frontend && bun run test -- --run` before pushing.
 - **Automatic enforcement**: `.husky/pre-push` runs both frontend lint and backend `tsc --noEmit` before allowing a push.
