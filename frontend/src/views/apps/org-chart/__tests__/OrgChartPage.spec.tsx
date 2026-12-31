@@ -1,25 +1,18 @@
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { Settings } from '@/@core/context/settingsContext';
 import ThemeComponent from '@/@core/theme/ThemeComponent';
 import { DEFAULT_FONT_SCALE } from '@/@core/utils/font-scale';
 import { buildAbilityFor } from '@/configs/acl';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
-import { useRolePermissions } from '@/hooks/queries/usePermissions';
 import { useDepartmentOrgChart } from '@/hooks/queries/useDepartments';
 import OrgChartPage from '../OrgChartPage';
 
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn() }),
-}));
-
-vi.mock('@/hooks/queries/usePermissions', () => ({
-  useRolePermissions: vi.fn(),
-}));
-
 vi.mock('@/hooks/queries/useDepartments', () => ({
   useDepartmentOrgChart: vi.fn(),
+  useUpdateExecutivePosition: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 const settings: Settings = {
@@ -41,13 +34,11 @@ const settings: Settings = {
 const mockOrgChart = {
   executives: [
     {
-      userId: 'u-dep',
       teacherId: 't-dep',
-      username: 'deputy',
       name: 'นางสุภาพร ศรีสุระ',
       avatar: null,
-      jobTitle: 'รองผู้อำนวยการ',
-      role: 'Teacher',
+      adminPosition: 'deputy_director' as const,
+      adminDivision: 'ฝ่ายวิชาการ',
       departmentName: null,
     },
   ],
@@ -55,12 +46,15 @@ const mockOrgChart = {
 };
 
 const renderForRole = (role: 'Admin' | 'Executive' | 'Teacher') => {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const ability = buildAbilityFor(role, 'all');
   return render(<OrgChartPage />, {
     wrapper: ({ children }: { children: ReactNode }) => (
-      <AbilityContext.Provider value={ability}>
-        <ThemeComponent settings={settings}>{children}</ThemeComponent>
-      </AbilityContext.Provider>
+      <QueryClientProvider client={queryClient}>
+        <AbilityContext.Provider value={ability}>
+          <ThemeComponent settings={settings}>{children}</ThemeComponent>
+        </AbilityContext.Provider>
+      </QueryClientProvider>
     ),
   });
 };
@@ -75,33 +69,23 @@ describe('OrgChartPage role visibility', () => {
       isFetching: false,
       refetch: vi.fn(),
     } as unknown as ReturnType<typeof useDepartmentOrgChart>);
-    vi.mocked(useRolePermissions).mockReturnValue({
-      data: undefined,
-      isError: false,
-      isFetching: false,
-      refetch: vi.fn(),
-    } as unknown as ReturnType<typeof useRolePermissions>);
   });
 
-  it('shows only the college hierarchy and disables role permissions query for Teacher', () => {
-    renderForRole('Teacher');
-    expect(useRolePermissions).toHaveBeenCalledWith({ enabled: false });
+  it('shows read-only college hierarchy without admin actions for Teacher and Executive', () => {
+    const { unmount } = renderForRole('Teacher');
     expect(screen.getByText('ผังสายบริหารและแผนกวิชา')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'ผังสิทธิ์ตามบทบาท' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'จัดการสิทธิ์' })).not.toBeInTheDocument();
-  });
+    expect(screen.queryByRole('button', { name: 'กำหนดฝ่ายบริหาร' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'จัดการแผนกวิชา' })).not.toBeInTheDocument();
+    unmount();
 
-  it('shows only the college hierarchy and disables role permissions query for Executive', () => {
     renderForRole('Executive');
-    expect(useRolePermissions).toHaveBeenCalledWith({ enabled: false });
-    expect(screen.queryByRole('button', { name: 'ผังสิทธิ์ตามบทบาท' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'จัดการสิทธิ์' })).not.toBeInTheDocument();
+    expect(screen.getByText('ผังสายบริหารและแผนกวิชา')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'กำหนดฝ่ายบริหาร' })).not.toBeInTheDocument();
   });
 
-  it('enables role permissions query and shows switcher and permissions link for Admin', () => {
+  it('shows executive management and department link for Admin', () => {
     renderForRole('Admin');
-    expect(useRolePermissions).toHaveBeenCalledWith({ enabled: true });
-    expect(screen.getByText('ผังสิทธิ์ตามบทบาท')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'จัดการสิทธิ์' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'กำหนดฝ่ายบริหาร' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'จัดการแผนกวิชา' })).toBeInTheDocument();
   });
 });

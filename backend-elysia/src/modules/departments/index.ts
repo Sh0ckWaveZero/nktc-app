@@ -36,6 +36,22 @@ export const departments = new Elysia({ prefix: "/departments" })
             },
           },
         )
+        .put(
+          "/org-chart/executives/:teacherId",
+          async ({ params: { teacherId }, body, user }) => {
+            return DepartmentService.updateExecutivePosition(
+              teacherId,
+              body as DepartmentModel["executivePositionBody"],
+              (user as { sub?: string }).sub,
+            );
+          },
+          {
+            body: DepartmentModel.executivePositionBody,
+            detail: {
+              summary: "Assign or clear a teacher's executive position and division (Admin only)",
+            },
+          },
+        )
         .get(
           "/download-template",
           ({ set }) => {

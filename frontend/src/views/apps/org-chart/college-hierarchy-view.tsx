@@ -25,12 +25,12 @@ interface CollegeHierarchyViewProps {
 const CONNECTOR_GAP_PX = 24;
 const CONNECTOR_HALF_GAP_PX = CONNECTOR_GAP_PX / 2;
 const BRANCH_HEIGHT_PX = 24;
-const BRANCH_RADIUS_PX = 10;
 const FORK_DOT_SIZE_PX = 7;
+const RAIL_LEFT_OFFSET_PX = 20;
 const LEVEL_RAIL_INDENT_PX = 16;
 const LEVEL_TICK_WIDTH_PX = 10;
 
-const ForkDot = () => (
+const ForkDot = ({ align = 'center' }: { align?: 'center' | 'rail' }) => (
   <Box
     aria-hidden='true'
     sx={(theme) => ({
@@ -41,12 +41,33 @@ const ForkDot = () => (
       bgcolor: 'background.paper',
       position: 'absolute',
       bottom: -(FORK_DOT_SIZE_PX / 2),
-      left: '50%',
+      left: align === 'center' ? '50%' : RAIL_LEFT_OFFSET_PX,
       transform: 'translateX(-50%)',
       zIndex: 2,
       display: { xs: 'none', md: 'block' },
     })}
   />
+);
+
+const CounterPill = ({ label }: { label: string }) => (
+  <Box
+    component='span'
+    sx={(theme) => ({
+      px: 2,
+      py: 0.5,
+      borderRadius: SHAPE_TOKENS.control,
+      bgcolor: 'action.hover',
+      border: `1px solid ${theme.palette.divider}`,
+      color: 'text.secondary',
+      fontSize: '0.75rem',
+      fontWeight: FONT_WEIGHTS.medium,
+      fontVariantNumeric: 'tabular-nums',
+      lineHeight: 1.4,
+      whiteSpace: 'nowrap',
+    })}
+  >
+    {label}
+  </Box>
 );
 
 const CollegeHierarchySkeleton = () => (
@@ -73,14 +94,18 @@ const CollegeHierarchySkeleton = () => (
   </Box>
 );
 
+const getExecutiveSubtitle = (person: OrgChartExecutive): string => {
+  if (person.adminPosition === 'director') return 'ผู้อำนวยการ';
+  if (person.adminDivision) return `รองผู้อำนวยการ ${person.adminDivision}`;
+  return 'รองผู้อำนวยการ';
+};
+
 const ExecutiveCard = ({
   person,
   emphasized = false,
-  fallbackTitle,
 }: {
   person: OrgChartExecutive;
   emphasized?: boolean;
-  fallbackTitle?: string;
 }) => (
   <Box
     sx={(theme) => ({
@@ -97,7 +122,7 @@ const ExecutiveCard = ({
     })}
   >
     <RenderAvatar
-      row={{ id: person.userId, firstName: person.name, lastName: '', avatar: person.avatar || '' }}
+      row={{ id: person.teacherId, firstName: person.name, lastName: '', avatar: person.avatar || '' }}
       customStyle={{ width: 40, height: 40, mr: 3, flexShrink: 0 }}
     />
     <Box sx={{ minWidth: 0 }}>
@@ -109,7 +134,7 @@ const ExecutiveCard = ({
         {person.name}
       </Typography>
       <Typography variant='caption' color='text.secondary' noWrap>
-        {person.jobTitle || fallbackTitle || ''}
+        {getExecutiveSubtitle(person)}
       </Typography>
     </Box>
   </Box>
@@ -123,11 +148,11 @@ const DirectorSection = ({
   hasDeputies: boolean;
 }) => (
   <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-    <Box sx={{ width: '100%', maxWidth: 300, position: 'relative' }}>
+    <Box sx={{ width: '100%', maxWidth: 320, position: 'relative' }}>
       {directors.length > 0 ? (
         <Stack spacing={2}>
           {directors.map((person) => (
-            <ExecutiveCard key={person.userId} person={person} emphasized />
+            <ExecutiveCard key={person.teacherId} person={person} emphasized />
           ))}
         </Stack>
       ) : (
@@ -154,7 +179,7 @@ const DirectorSection = ({
           </Typography>
         </Box>
       )}
-      {hasDeputies && <ForkDot />}
+      {hasDeputies && <ForkDot align='center' />}
     </Box>
 
     {hasDeputies && (
@@ -170,70 +195,6 @@ const DirectorSection = ({
     )}
   </Box>
 );
-
-const DeputyBranchGrid = ({ deputies }: { deputies: OrgChartExecutive[] }) => {
-  const deputyColumns = Math.max(1, Math.min(deputies.length, 3));
-  const showTopBar = deputies.length > 1;
-
-  return (
-    <Box
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: { xs: '1fr', md: `repeat(${deputyColumns}, minmax(0, 1fr))` },
-        gap: { xs: 3, md: `${CONNECTOR_GAP_PX}px` },
-        maxWidth: deputyColumns === 1 ? 300 : deputyColumns === 2 ? 640 : '100%',
-        mx: 'auto',
-        mt: { xs: 3, md: 0 },
-      }}
-    >
-      {deputies.map((person, index) => {
-        const isFirst = index === 0;
-        const isLast = index === deputies.length - 1;
-        const isMiddle = !isFirst && !isLast;
-        return (
-          <Box
-            key={person.userId}
-            sx={(theme) => ({
-              position: 'relative',
-              pt: { md: `${BRANCH_HEIGHT_PX}px` },
-              '&::before': showTopBar
-                ? {
-                    content: '""',
-                    display: { xs: 'none', md: 'block' },
-                    position: 'absolute',
-                    top: 0,
-                    left: isFirst ? '50%' : `-${CONNECTOR_HALF_GAP_PX}px`,
-                    right: isLast ? '50%' : `-${CONNECTOR_HALF_GAP_PX}px`,
-                    height: isMiddle ? '1px' : `${BRANCH_HEIGHT_PX}px`,
-                    borderTop: `1px solid ${theme.palette.divider}`,
-                    borderLeft: isFirst ? `1px solid ${theme.palette.divider}` : 'none',
-                    borderRight: isLast ? `1px solid ${theme.palette.divider}` : 'none',
-                    borderTopLeftRadius: isFirst ? BRANCH_RADIUS_PX : 0,
-                    borderTopRightRadius: isLast ? BRANCH_RADIUS_PX : 0,
-                  }
-                : undefined,
-              '&::after':
-                isMiddle || !showTopBar
-                  ? {
-                      content: '""',
-                      display: { xs: 'none', md: 'block' },
-                      position: 'absolute',
-                      top: 0,
-                      left: '50%',
-                      width: '1px',
-                      height: `${BRANCH_HEIGHT_PX}px`,
-                      bgcolor: theme.palette.divider,
-                    }
-                  : undefined,
-            })}
-          >
-            <ExecutiveCard person={person} fallbackTitle='รองผู้อำนวยการ' />
-          </Box>
-        );
-      })}
-    </Box>
-  );
-};
 
 const DepartmentOrgCard = ({ dept, maxStudents }: { dept: OrgChartDepartment; maxStudents: number }) => {
   const share = Math.round((dept.studentCount / maxStudents) * 100);
@@ -269,10 +230,10 @@ const DepartmentOrgCard = ({ dept, maxStudents }: { dept: OrgChartDepartment; ma
         aria-hidden='true'
         sx={(theme) => ({
           height: 4,
-          borderRadius: SHAPE_TOKENS.full,
+          borderRadius: SHAPE_TOKENS.control,
           bgcolor: theme.palette.action.hover,
           '& .MuiLinearProgress-bar': {
-            borderRadius: SHAPE_TOKENS.full,
+            borderRadius: SHAPE_TOKENS.control,
             bgcolor: theme.palette.info.main,
           },
         })}
@@ -342,16 +303,154 @@ const DepartmentOrgCard = ({ dept, maxStudents }: { dept: OrgChartDepartment; ma
   );
 };
 
-/** ผังโครงสร้างวิทยาลัยจริง: ผู้อำนวยการ -> รองผู้อำนวยการ -> แผนกวิชาและระดับชั้น */
+const DeputyBranchGrid = ({
+  deputies,
+  supervisedByDeputy,
+  maxStudents,
+}: {
+  deputies: OrgChartExecutive[];
+  supervisedByDeputy: Map<string, OrgChartDepartment[]>;
+  maxStudents: number;
+}) => {
+  const deputyColumns = Math.max(1, Math.min(deputies.length, 3));
+  const showTopBar = deputies.length > 1;
+
+  return (
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', md: `repeat(${deputyColumns}, minmax(0, 1fr))` },
+        gap: { xs: 3, md: `${CONNECTOR_GAP_PX}px` },
+        maxWidth: deputyColumns === 1 ? 340 : deputyColumns === 2 ? 720 : '100%',
+        mx: 'auto',
+        mt: { xs: 3, md: 0 },
+        alignItems: 'start',
+      }}
+    >
+      {deputies.map((person, index) => {
+        const isFirst = index === 0;
+        const isLast = index === deputies.length - 1;
+        const isMiddle = !isFirst && !isLast;
+        const assignedDepartments = supervisedByDeputy.get(person.teacherId) ?? [];
+
+        return (
+          <Box
+            key={person.teacherId}
+            sx={(theme) => ({
+              position: 'relative',
+              pt: { md: `${BRANCH_HEIGHT_PX}px` },
+              '&::before': showTopBar
+                ? {
+                    content: '""',
+                    display: { xs: 'none', md: 'block' },
+                    position: 'absolute',
+                    top: 0,
+                    left: isFirst ? '50%' : `-${CONNECTOR_HALF_GAP_PX}px`,
+                    right: isLast ? '50%' : `-${CONNECTOR_HALF_GAP_PX}px`,
+                    height: isMiddle ? '1px' : `${BRANCH_HEIGHT_PX}px`,
+                    borderTop: `1px solid ${theme.palette.divider}`,
+                    borderLeft: isFirst ? `1px solid ${theme.palette.divider}` : 'none',
+                    borderRight: isLast ? `1px solid ${theme.palette.divider}` : 'none',
+                    borderTopLeftRadius: isFirst ? SHAPE_TOKENS.surface : 0,
+                    borderTopRightRadius: isLast ? SHAPE_TOKENS.surface : 0,
+                  }
+                : undefined,
+              '&::after':
+                isMiddle || !showTopBar
+                  ? {
+                      content: '""',
+                      display: { xs: 'none', md: 'block' },
+                      position: 'absolute',
+                      top: 0,
+                      left: '50%',
+                      width: '1px',
+                      height: `${BRANCH_HEIGHT_PX}px`,
+                      bgcolor: theme.palette.divider,
+                    }
+                  : undefined,
+            })}
+          >
+            <Box sx={{ position: 'relative' }}>
+              <ExecutiveCard person={person} />
+              {assignedDepartments.length > 0 && <ForkDot align='rail' />}
+            </Box>
+            {assignedDepartments.length > 0 && (
+              <Box
+                sx={(theme) => ({
+                  position: 'relative',
+                  ml: { xs: 3, md: `${RAIL_LEFT_OFFSET_PX}px` },
+                  pl: { xs: 3, md: '16px' },
+                  pt: 3,
+                  borderLeft: `1px solid ${theme.palette.divider}`,
+                })}
+              >
+                <Stack spacing={2.5}>
+                  {assignedDepartments.map((dept) => (
+                    <Box key={dept.id} sx={{ position: 'relative' }}>
+                      <Box
+                        aria-hidden='true'
+                        sx={(theme) => ({
+                          position: 'absolute',
+                          left: -16,
+                          top: 24,
+                          width: 16,
+                          height: '1px',
+                          bgcolor: theme.palette.divider,
+                          display: { xs: 'none', md: 'block' },
+                        })}
+                      />
+                      <DepartmentOrgCard dept={dept} maxStudents={maxStudents} />
+                    </Box>
+                  ))}
+                </Stack>
+              </Box>
+            )}
+          </Box>
+        );
+      })}
+    </Box>
+  );
+};
+
+const SectionDivider = ({ label, count }: { label: string; count: number }) => (
+  <Stack direction='row' spacing={3} sx={{ alignItems: 'center', my: 6 }}>
+    <Box sx={(theme) => ({ flex: 1, height: '1px', bgcolor: theme.palette.divider })} />
+    <Stack direction='row' spacing={1.5} sx={{ alignItems: 'center' }}>
+      <Typography variant='caption' color='text.secondary' sx={{ fontWeight: FONT_WEIGHTS.medium }}>
+        {label}
+      </Typography>
+      <CounterPill label={`${count} แผนก`} />
+    </Stack>
+    <Box sx={(theme) => ({ flex: 1, height: '1px', bgcolor: theme.palette.divider })} />
+  </Stack>
+);
+
+/** ผังโครงสร้างวิทยาลัยจริง: ผู้อำนวยการ -> รองผู้อำนวยการ (พร้อมฝ่ายและแผนกที่กำกับ) -> แผนกวิชาและระดับชั้น */
 const CollegeHierarchyView = ({ orgChart, isLoading }: CollegeHierarchyViewProps) => {
   if (isLoading || !orgChart) {
     return <CollegeHierarchySkeleton />;
   }
 
-  const directors = orgChart.executives.filter((person) => person.jobTitle === 'ผู้อำนวยการ');
-  const deputies = orgChart.executives.filter((person) => person.jobTitle !== 'ผู้อำนวยการ');
+  const directors = orgChart.executives.filter((person) => person.adminPosition === 'director');
+  const deputies = orgChart.executives.filter((person) => person.adminPosition === 'deputy_director');
+  const deputyIds = new Set(deputies.map((person) => person.teacherId));
   const departments = orgChart.departments;
   const maxStudents = Math.max(1, ...departments.map((dept) => dept.studentCount));
+
+  const supervisedByDeputy = new Map<string, OrgChartDepartment[]>();
+  const unassignedDepartments: OrgChartDepartment[] = [];
+
+  for (const dept of departments) {
+    if (dept.supervisorTeacherId && deputyIds.has(dept.supervisorTeacherId)) {
+      const list = supervisedByDeputy.get(dept.supervisorTeacherId) ?? [];
+      list.push(dept);
+      supervisedByDeputy.set(dept.supervisorTeacherId, list);
+    } else {
+      unassignedDepartments.push(dept);
+    }
+  }
+
+  const hasAssignedSupervision = supervisedByDeputy.size > 0;
 
   return (
     <Box
@@ -379,46 +478,33 @@ const CollegeHierarchyView = ({ orgChart, isLoading }: CollegeHierarchyViewProps
       </Stack>
 
       <DirectorSection directors={directors} hasDeputies={deputies.length > 0} />
-      {deputies.length > 0 && <DeputyBranchGrid deputies={deputies} />}
+      {deputies.length > 0 && (
+        <DeputyBranchGrid
+          deputies={deputies}
+          supervisedByDeputy={supervisedByDeputy}
+          maxStudents={maxStudents}
+        />
+      )}
 
-      <Stack direction='row' spacing={3} sx={{ alignItems: 'center', my: 6 }}>
-        <Box sx={(theme) => ({ flex: 1, height: '1px', bgcolor: theme.palette.divider })} />
-        <Stack direction='row' spacing={1.5} sx={{ alignItems: 'center' }}>
-          <Typography variant='caption' color='text.secondary' sx={{ fontWeight: FONT_WEIGHTS.medium }}>
-            แผนกวิชาและระดับชั้น
-          </Typography>
+      {unassignedDepartments.length > 0 && (
+        <>
+          <SectionDivider
+            label={hasAssignedSupervision ? 'แผนกวิชาที่ยังไม่ระบุผู้กำกับ' : 'แผนกวิชาและระดับชั้น'}
+            count={unassignedDepartments.length}
+          />
           <Box
-            component='span'
-            sx={(theme) => ({
-              px: 2,
-              py: 0.5,
-              borderRadius: SHAPE_TOKENS.full,
-              bgcolor: 'action.hover',
-              border: `1px solid ${theme.palette.divider}`,
-              color: 'text.secondary',
-              fontSize: '0.75rem',
-              fontWeight: FONT_WEIGHTS.medium,
-              fontVariantNumeric: 'tabular-nums',
-              lineHeight: 1.4,
-            })}
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' },
+              gap: 4,
+            }}
           >
-            {departments.length} แผนก
+            {unassignedDepartments.map((dept) => (
+              <DepartmentOrgCard key={dept.id} dept={dept} maxStudents={maxStudents} />
+            ))}
           </Box>
-        </Stack>
-        <Box sx={(theme) => ({ flex: 1, height: '1px', bgcolor: theme.palette.divider })} />
-      </Stack>
-
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' },
-          gap: 4,
-        }}
-      >
-        {departments.map((dept) => (
-          <DepartmentOrgCard key={dept.id} dept={dept} maxStudents={maxStudents} />
-        ))}
-      </Box>
+        </>
+      )}
     </Box>
   );
 };

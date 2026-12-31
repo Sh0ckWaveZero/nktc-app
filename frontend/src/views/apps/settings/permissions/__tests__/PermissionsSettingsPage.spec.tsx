@@ -95,4 +95,17 @@ describe('PermissionsSettingsPage', () => {
     fireEvent.click(button('ลองใหม่'));
     expect(query.refetch).toHaveBeenCalled();
   });
+
+  it('switches to role hierarchy tree view and selects a role back to the matrix', () => {
+    query.data = {
+      roles: DEFAULT_PERMISSIONS,
+      defaults: DEFAULT_PERMISSIONS,
+      counts: { Admin: 4, Executive: 0, Teacher: 135, Student: 1694, Parent: 0 },
+    };
+    render(<Page />);
+    fireEvent.click(screen.getByRole('button', { name: 'ผังสิทธิ์ตามบทบาท' }));
+    expect(screen.getByText('ผังสิทธิ์ตามบทบาทในระบบ')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /ผู้บริหาร/ }));
+    expect(screen.getByRole('heading', { name: 'ผู้บริหาร' })).toBeInTheDocument();
+  });
 });

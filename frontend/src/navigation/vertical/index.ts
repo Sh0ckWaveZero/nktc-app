@@ -105,7 +105,7 @@ const navigation = (): VerticalNavItemsType => {
     {
       title: 'ผังโครงสร้างวิทยาลัย',
       icon: Network,
-      path: '/apps/settings/org-chart',
+      path: '/apps/org-chart',
       action: 'read',
       subject: 'org-chart-page',
     },

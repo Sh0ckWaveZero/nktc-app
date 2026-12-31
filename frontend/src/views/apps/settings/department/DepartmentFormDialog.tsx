@@ -24,6 +24,7 @@ interface DepartmentFormDialogProps {
   mode: 'create' | 'edit';
   initialData: DepartmentItem | null;
   teacherOptions?: DepartmentHeadOption[];
+  supervisorOptions?: DepartmentHeadOption[];
   isSubmitting: boolean;
   onClose: () => void;
   onSubmit: (payload: DepartmentPayload) => void;
@@ -39,6 +40,7 @@ const schema = z.object({
   name: z.string().trim().min(1, 'กรุณากรอกชื่อแผนก'),
   icon: z.string().nullable().optional(),
   headTeacherId: z.string().optional(),
+  supervisorTeacherId: z.string().optional(),
   description: z.string().optional(),
   status: z.string().min(1, 'กรุณาเลือกสถานะ'),
 });
@@ -50,6 +52,7 @@ const DepartmentFormDialog = ({
   mode,
   initialData,
   teacherOptions = [],
+  supervisorOptions = [],
   isSubmitting,
   onClose,
   onSubmit,
@@ -68,6 +71,7 @@ const DepartmentFormDialog = ({
       departmentId: '',
       name: '',
       headTeacherId: '',
+      supervisorTeacherId: '',
       description: '',
       status: 'active',
     },
@@ -81,6 +85,7 @@ const DepartmentFormDialog = ({
       name: initialData?.name ?? '',
       icon: initialData?.icon ?? null,
       headTeacherId: initialData?.headTeacherId ?? '',
+      supervisorTeacherId: initialData?.supervisorTeacherId ?? '',
       description: initialData?.description ?? '',
       status: initialData?.status ?? 'active',
     });
@@ -89,11 +94,15 @@ const DepartmentFormDialog = ({
   const handleFormSubmit = (values: DepartmentFormValues) => {
     if (isBusy) return;
     const normalizedHeadId = values.headTeacherId?.trim() || null;
+    const normalizedSupervisorId = values.supervisorTeacherId?.trim() || null;
     onSubmit({
       departmentId: mode === 'create' ? values.departmentId?.trim() || undefined : undefined,
       name: values.name.trim(),
       ...(values.icon !== (initialData?.icon ?? null) ? { icon: values.icon } : {}),
       ...(normalizedHeadId !== (initialData?.headTeacherId ?? null) ? { headTeacherId: normalizedHeadId } : {}),
+      ...(normalizedSupervisorId !== (initialData?.supervisorTeacherId ?? null)
+        ? { supervisorTeacherId: normalizedSupervisorId }
+        : {}),
       description: values.description?.trim() || undefined,
       status: values.status,
     });
@@ -212,11 +221,41 @@ const DepartmentFormDialog = ({
                     label='หัวหน้าแผนก'
                     value={field.value ?? ''}
                     disabled={isBusy}
+                    slotProps={{ select: { displayEmpty: true } }}
                   >
                     <MenuItem value=''>ยังไม่ระบุ</MenuItem>
                     {teacherOptions.map((teacher) => (
                       <MenuItem key={teacher.id} value={teacher.id}>
                         {teacher.label}
+                      </MenuItem>
+                    ))}
+                  </AppTextField>
+                </Grid>
+              )}
+            />
+            <Controller
+              name='supervisorTeacherId'
+              control={control}
+              render={({ field }) => (
+                <Grid size={12}>
+                  <AppTextField
+                    {...field}
+                    id='department-form-supervisor'
+                    select
+                    label='รองผู้อำนวยการผู้กำกับ'
+                    value={field.value ?? ''}
+                    disabled={isBusy}
+                    slotProps={{ select: { displayEmpty: true } }}
+                    helperText={
+                      supervisorOptions.length === 0
+                        ? 'สามารถกำหนดรายชื่อรองผู้อำนวยการได้ที่หน้าผังโครงสร้างวิทยาลัย'
+                        : 'ใช้แสดงสายกำกับดูแลในผังโครงสร้างวิทยาลัย'
+                    }
+                  >
+                    <MenuItem value=''>ยังไม่ระบุ</MenuItem>
+                    {supervisorOptions.map((supervisor) => (
+                      <MenuItem key={supervisor.id} value={supervisor.id}>
+                        {supervisor.label}
                       </MenuItem>
                     ))}
                   </AppTextField>

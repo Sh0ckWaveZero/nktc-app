@@ -35,30 +35,26 @@ describe('CollegeHierarchyView', () => {
     expect(screen.getByRole('status', { name: 'กำลังโหลดผังโครงสร้างวิทยาลัย' })).toBeInTheDocument();
   });
 
-  it('renders director slot, deputies, department head, and education level breakdown', () => {
+  it('renders director slot, deputies with division, supervised department, and unassigned section', () => {
     renderWithTheme(
       <CollegeHierarchyView
         isLoading={false}
         orgChart={{
           executives: [
             {
-              userId: 'u1',
               teacherId: 't1',
-              username: 'dep1',
               name: 'นางสุภาพร ศรีสุระ',
               avatar: null,
-              jobTitle: 'รองผู้อำนวยการ',
-              role: 'Teacher',
+              adminPosition: 'deputy_director',
+              adminDivision: 'ฝ่ายวิชาการ',
               departmentName: null,
             },
             {
-              userId: 'u2',
               teacherId: 't2',
-              username: 'dep2',
               name: 'นางสุรีรัตน์ จันรันมา',
               avatar: null,
-              jobTitle: 'รองผู้อำนวยการ',
-              role: 'Teacher',
+              adminPosition: 'deputy_director',
+              adminDivision: null,
               departmentName: null,
             },
           ],
@@ -69,10 +65,9 @@ describe('CollegeHierarchyView', () => {
               name: 'เทคโนโลยีสารสนเทศ',
               icon: null,
               status: 'active',
+              supervisorTeacherId: 't1',
               headTeacher: {
-                teacherId: 't1',
-                userId: 'u3',
-                username: 'head',
+                teacherId: 't-head',
                 name: 'ครูหัวหน้า แผนก',
                 avatar: null,
                 jobTitle: 'ข้าราชการ',
@@ -86,6 +81,20 @@ describe('CollegeHierarchyView', () => {
                 { levelName: 'ปวส.', classroomCount: 2, studentCount: 27 },
               ],
             },
+            {
+              id: 'd2',
+              departmentId: 'D02',
+              name: 'การบัญชี',
+              icon: null,
+              status: 'active',
+              supervisorTeacherId: null,
+              headTeacher: null,
+              teacherCount: 4,
+              classroomCount: 4,
+              studentCount: 50,
+              programCount: 1,
+              levels: [],
+            },
           ],
         }}
       />,
@@ -94,13 +103,14 @@ describe('CollegeHierarchyView', () => {
     expect(screen.getByText('ผู้อำนวยการวิทยาลัย')).toBeInTheDocument();
     expect(screen.getByText('ยังไม่ระบุบัญชีในระบบ')).toBeInTheDocument();
     expect(screen.getByText('นางสุภาพร ศรีสุระ')).toBeInTheDocument();
+    expect(screen.getByText('รองผู้อำนวยการ ฝ่ายวิชาการ')).toBeInTheDocument();
     expect(screen.getByText('นางสุรีรัตน์ จันรันมา')).toBeInTheDocument();
     expect(screen.getByText('เทคโนโลยีสารสนเทศ')).toBeInTheDocument();
     expect(screen.getByText('หัวหน้าแผนก: ครูหัวหน้า แผนก')).toBeInTheDocument();
+    expect(screen.getByText('แผนกวิชาที่ยังไม่ระบุผู้กำกับ')).toBeInTheDocument();
+    expect(screen.getByText('การบัญชี')).toBeInTheDocument();
     expect(screen.getByText('ปวช.')).toBeInTheDocument();
     expect(screen.getByText('4 ห้อง นักเรียน 60 คน')).toBeInTheDocument();
-    expect(screen.getByText('ปวส.')).toBeInTheDocument();
-    expect(screen.getByText('2 ห้อง นักเรียน 27 คน')).toBeInTheDocument();
   });
 
   it('renders assigned director card when present', () => {
@@ -110,13 +120,11 @@ describe('CollegeHierarchyView', () => {
         orgChart={{
           executives: [
             {
-              userId: 'u0',
               teacherId: 't0',
-              username: 'dir',
               name: 'นายอำนวย การดี',
               avatar: null,
-              jobTitle: 'ผู้อำนวยการ',
-              role: 'Executive',
+              adminPosition: 'director',
+              adminDivision: null,
               departmentName: null,
             },
           ],

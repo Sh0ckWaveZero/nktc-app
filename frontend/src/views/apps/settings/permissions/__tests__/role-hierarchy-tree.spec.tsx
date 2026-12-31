@@ -35,13 +35,11 @@ describe('RoleHierarchyTree', () => {
         orgChart={{
           executives: [
             {
-              userId: 'u1',
               teacherId: 't0',
-              username: 'dep1',
               name: 'รองผู้อำนวยการ ทดสอบ',
               avatar: null,
-              jobTitle: 'รองผู้อำนวยการ',
-              role: 'Teacher',
+              adminPosition: 'deputy_director',
+              adminDivision: 'ฝ่ายวิชาการ',
               departmentName: null,
             },
           ],
@@ -52,6 +50,7 @@ describe('RoleHierarchyTree', () => {
               name: 'เทคโนโลยีสารสนเทศ',
               icon: null,
               status: 'active',
+              supervisorTeacherId: 't0',
               headTeacher: null,
               teacherCount: 6,
               classroomCount: 12,

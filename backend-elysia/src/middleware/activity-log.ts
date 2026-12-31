@@ -186,7 +186,14 @@ const snapshotClassroom = async (id: string): Promise<Snapshot | null> => {
 const snapshotDepartment = async (id: string): Promise<Snapshot | null> => {
 	const department = await prisma.department.findUnique({
 		where: { id },
-		select: { departmentId: true, name: true, description: true, status: true },
+		select: {
+			departmentId: true,
+			name: true,
+			description: true,
+			status: true,
+			headTeacherId: true,
+			supervisorTeacherId: true,
+		},
 	});
 	return department && flatten(department);
 };
@@ -451,6 +458,19 @@ for (const [path, { suffix, model, snapshot, find }] of Object.entries(NAMED)) {
 	ACTIVITIES[`DELETE /${path}/:id`] = { action: `DELETE_${suffix}`, model, describe };
 	ACTIVITIES[`POST /${path}/upload`] = { action: `IMPORT_${suffix}S`, model };
 }
+
+ACTIVITIES["PUT /departments/org-chart/executives/:teacherId"] = {
+	action: "UPDATE_ORG_EXECUTIVE",
+	model: "Teacher",
+	describe: ({ id }) => teacherName(id),
+	snapshot: async (id: string) => {
+		const teacher = await prisma.teacher.findUnique({
+			where: { id },
+			select: { adminPosition: true, adminDivision: true },
+		});
+		return teacher && flatten(teacher);
+	},
+};
 
 ACTIVITIES["PUT /permissions/roles"] = {
 	action: "UPDATE_PERMISSIONS",

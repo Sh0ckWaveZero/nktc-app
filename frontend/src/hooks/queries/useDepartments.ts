@@ -33,6 +33,8 @@ export interface DepartmentItem {
   icon?: string | null;
   headTeacherId?: string | null;
   headTeacher?: DepartmentHeadTeacher | null;
+  supervisorTeacherId?: string | null;
+  supervisorTeacher?: DepartmentHeadTeacher | null;
   description?: string | null;
   status?: string | null;
   createdAt?: string;
@@ -47,18 +49,19 @@ export interface DepartmentPayload {
   name: string;
   icon?: string | null;
   headTeacherId?: string | null;
+  supervisorTeacherId?: string | null;
   description?: string;
   status?: string;
 }
 
+export type ExecutivePosition = 'director' | 'deputy_director';
+
 export interface OrgChartExecutive {
-  userId: string;
-  teacherId: string | null;
-  username: string;
+  teacherId: string;
   name: string;
   avatar: string | null;
-  jobTitle: string;
-  role: string;
+  adminPosition: ExecutivePosition;
+  adminDivision: string | null;
   departmentName: string | null;
 }
 
@@ -74,10 +77,9 @@ export interface OrgChartDepartment {
   name: string;
   icon: string | null;
   status: string | null;
+  supervisorTeacherId: string | null;
   headTeacher: {
     teacherId: string;
-    userId: string | null;
-    username: string | null;
     name: string;
     avatar: string | null;
     jobTitle: string | null;
@@ -195,6 +197,8 @@ const normalizeDepartment = (department: any): DepartmentItem => ({
   icon: department.icon ?? null,
   headTeacherId: department.headTeacherId ?? null,
   headTeacher: department.headTeacher ?? null,
+  supervisorTeacherId: department.supervisorTeacherId ?? null,
+  supervisorTeacher: department.supervisorTeacher ?? null,
   description: department.description ?? null,
   status: department.status ?? null,
   createdAt: department.createdAt,
@@ -250,6 +254,31 @@ export const useDepartmentOrgChart = (enabled = true) => {
     },
     enabled,
     staleTime: 60 * 1000,
+  });
+};
+
+export const useUpdateExecutivePosition = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      teacherId,
+      adminPosition,
+      adminDivision,
+    }: {
+      teacherId: string;
+      adminPosition: ExecutivePosition | null;
+      adminDivision?: string | null;
+    }) => {
+      const { data } = await httpClient.put(`${departmentEndpoint}/org-chart/executives/${teacherId}`, {
+        adminPosition,
+        adminDivision: adminDivision ?? null,
+      });
+      return unwrapResponse(data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.departments.all });
+    },
   });
 };
 

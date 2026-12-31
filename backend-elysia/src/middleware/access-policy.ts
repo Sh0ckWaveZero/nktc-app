@@ -247,7 +247,9 @@ export const ACCESS_POLICY: Record<string, Rule> = {
 	"POST /classrooms/upload": "classrooms.create",
 	"GET /classrooms/download-template": "classrooms.create",
 	"GET /departments": "signed-in",
-	"GET /departments/org-chart": "signed-in",
+	"GET /departments/org-chart": async ({ user }) =>
+		user.roles === "Admin" || user.roles === "Executive" || user.roles === "Teacher",
+	"PUT /departments/org-chart/executives/:teacherId": "admin",
 	"GET /departments/download-template": "departments.create",
 	"POST /departments/upload": "departments.create",
 	"GET /departments/:id": "signed-in",

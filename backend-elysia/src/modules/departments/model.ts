@@ -10,12 +10,35 @@ const departmentIcon = t.Optional(
   ),
 );
 
+const teacherMemberSelect = {
+  select: {
+    id: true,
+    jobTitle: true,
+    adminPosition: true,
+    adminDivision: true,
+    user: {
+      select: {
+        role: true,
+        account: {
+          select: {
+            title: true,
+            firstName: true,
+            lastName: true,
+            avatar: true,
+          },
+        },
+      },
+    },
+  },
+} as const;
+
 export const DepartmentModel = {
   departmentBody: t.Object({
     departmentId: t.String(),
     name: t.String(),
     icon: departmentIcon,
     headTeacherId: t.Optional(t.Nullable(t.String())),
+    supervisorTeacherId: t.Optional(t.Nullable(t.String())),
     description: t.Optional(t.String()),
     status: t.Optional(t.String()),
   }),
@@ -25,10 +48,19 @@ export const DepartmentModel = {
       departmentId: t.Optional(t.String()),
       icon: departmentIcon,
       headTeacherId: t.Optional(t.Nullable(t.String())),
+      supervisorTeacherId: t.Optional(t.Nullable(t.String())),
       description: t.Optional(t.String()),
       status: t.Optional(t.String()),
     }),
   ),
+  executivePositionBody: t.Object({
+    adminPosition: t.Union([
+      t.Literal("director"),
+      t.Literal("deputy_director"),
+      t.Null(),
+    ]),
+    adminDivision: t.Optional(t.Nullable(t.String({ maxLength: 100 }))),
+  }),
   uploadBody: t.Object({
     file: t.String(),
   }),
@@ -41,27 +73,8 @@ export type DepartmentModel = {
 };
 
 export const departmentInclude = {
-  headTeacher: {
-    select: {
-      id: true,
-      jobTitle: true,
-      user: {
-        select: {
-          id: true,
-          username: true,
-          role: true,
-          account: {
-            select: {
-              title: true,
-              firstName: true,
-              lastName: true,
-              avatar: true,
-            },
-          },
-        },
-      },
-    },
-  },
+  headTeacher: teacherMemberSelect,
+  supervisorTeacher: teacherMemberSelect,
   _count: {
     select: {
       teacher: true,

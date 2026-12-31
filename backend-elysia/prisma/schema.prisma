@@ -290,6 +290,8 @@ model Teacher {
   id                    String                  @id @default(cuid())
   teacherId             String?                 @unique
   jobTitle              String? // ตำแหน่ง
+  adminPosition         String?                 @map("admin_position") // director | deputy_director
+  adminDivision         String?                 @map("admin_division") // เช่น ฝ่ายวิชาการ
   academicStanding      String? // วิทยฐานะ
   classroomIds          String[]                @default([]) // รหัสห้องเรียนที่สอน
   classrooms            TeacherOnClassroom[] // ครูประจำชั้น
@@ -308,10 +310,12 @@ model Teacher {
   updatedBy             String?
   createdBy             String?
   headedDepartments     Department[]            @relation("DepartmentHead")
+  supervisedDepartments Department[]            @relation("DepartmentSupervisor")
   reportCheckIn         ReportCheckIn[]
   activityCheckInReport ActivityCheckInReport[]
 
   @@unique([userId, teacherId], name: "teacher_users")
+  @@index([adminPosition], name: "teachers_index_admin_position")
   @@map("teacher")
 }
 
@@ -397,6 +401,8 @@ model Department {
   icon         String?
   headTeacherId String?    @map("head_teacher_id")
   headTeacher   Teacher?   @relation("DepartmentHead", fields: [headTeacherId], references: [id], onDelete: SetNull)
+  supervisorTeacherId String? @map("supervisor_teacher_id")
+  supervisorTeacher   Teacher? @relation("DepartmentSupervisor", fields: [supervisorTeacherId], references: [id], onDelete: SetNull)
   teacher      Teacher[]
   student      Student[]
   program      Program[]
@@ -408,6 +414,7 @@ model Department {
   classroom    Classroom[]
 
   @@index([headTeacherId], name: "departments_index_head_teacher_id")
+  @@index([supervisorTeacherId], name: "departments_index_supervisor_teacher_id")
   @@map("department")
 }
 

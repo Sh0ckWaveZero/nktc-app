@@ -25,7 +25,6 @@ interface RoleHierarchyTreeProps {
 const CONNECTOR_GAP_PX = 24;
 const CONNECTOR_HALF_GAP_PX = CONNECTOR_GAP_PX / 2;
 const BRANCH_HEIGHT_PX = 24;
-const BRANCH_RADIUS_PX = 10;
 const RAIL_LEFT_OFFSET_PX = 20;
 const RAIL_PAD_LEFT_PX = 20;
 const RAIL_TOP_PAD_PX = 16;
@@ -134,7 +133,7 @@ const TreeNodeCard = ({
             sx={(theme) => ({
               px: 2,
               py: 0.5,
-              borderRadius: SHAPE_TOKENS.full,
+              borderRadius: SHAPE_TOKENS.control,
               bgcolor: active ? 'background.paper' : 'action.hover',
               border: `1px solid ${active ? theme.palette.primary.main : theme.palette.divider}`,
               color: active ? 'primary.main' : 'text.secondary',
@@ -161,10 +160,10 @@ const TreeNodeCard = ({
           aria-hidden='true'
           sx={(theme) => ({
             height: 4,
-            borderRadius: SHAPE_TOKENS.full,
+            borderRadius: SHAPE_TOKENS.control,
             bgcolor: theme.palette.action.hover,
             '& .MuiLinearProgress-bar': {
-              borderRadius: SHAPE_TOKENS.full,
+              borderRadius: SHAPE_TOKENS.control,
               bgcolor: active ? theme.palette.primary.main : theme.palette.text.disabled,
             },
           })}
@@ -200,7 +199,7 @@ const RailChild = ({ children }: { children: ReactNode }) => (
         width: RAIL_PAD_LEFT_PX,
         borderLeft: `1px solid ${theme.palette.divider}`,
         borderBottom: `1px solid ${theme.palette.divider}`,
-        borderBottomLeftRadius: BRANCH_RADIUS_PX,
+        borderBottomLeftRadius: SHAPE_TOKENS.surface,
       },
     })}
   >
@@ -284,7 +283,7 @@ const RoleHierarchyTree = ({ activeRole, roles, counts, orgChart, isLoading, onS
               height: `${BRANCH_HEIGHT_PX}px`,
               borderTop: `1px solid ${theme.palette.divider}`,
               borderLeft: `1px solid ${theme.palette.divider}`,
-              borderTopLeftRadius: BRANCH_RADIUS_PX,
+              borderTopLeftRadius: SHAPE_TOKENS.surface,
             },
           })}
         >
@@ -365,7 +364,7 @@ const RoleHierarchyTree = ({ activeRole, roles, counts, orgChart, isLoading, onS
               height: `${BRANCH_HEIGHT_PX}px`,
               borderTop: `1px solid ${theme.palette.divider}`,
               borderRight: `1px solid ${theme.palette.divider}`,
-              borderTopRightRadius: BRANCH_RADIUS_PX,
+              borderTopRightRadius: SHAPE_TOKENS.surface,
             },
           })}
         >

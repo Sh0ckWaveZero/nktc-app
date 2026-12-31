@@ -6,27 +6,36 @@ const mockUserGroupBy = mock(async () => [
 	{ role: "Student", _count: { _all: 1694 } },
 ]);
 
-const mockUserFindMany = mock(async (_args?: { where?: Record<string, unknown> }) => [
+const mockTeacherFindMany = mock(async (_args?: { where?: Record<string, unknown> }) => [
 	{
-		id: "u-dir",
-		username: "director",
-		role: "Executive",
-		account: { title: "นาย", firstName: "ผู้อำนวยการ", lastName: "วิทยาลัย", avatar: null },
-		teacher: { id: "t-dir", jobTitle: "ผู้อำนวยการ", department: null },
+		id: "t-dir",
+		adminPosition: "director",
+		adminDivision: null,
+		department: null,
+		user: {
+			role: "Executive",
+			account: { title: "นาย", firstName: "ผู้อำนวยการ", lastName: "วิทยาลัย", avatar: null },
+		},
 	},
 	{
-		id: "u-dep",
-		username: "deputy",
-		role: "Teacher",
-		account: { title: "นาง", firstName: "รอง", lastName: "วิชาการ", avatar: null },
-		teacher: { id: "t-dep", jobTitle: "รองผู้อำนวยการ", department: null },
+		id: "t-dep",
+		adminPosition: "deputy_director",
+		adminDivision: "ฝ่ายวิชาการ",
+		department: null,
+		user: {
+			role: "Teacher",
+			account: { title: "นาง", firstName: "รอง", lastName: "วิชาการ", avatar: null },
+		},
 	},
 	{
-		id: "u-admin",
-		username: "admin-secret",
-		role: "Admin",
-		account: { title: "นาย", firstName: "แอดมิน", lastName: "ระบบ", avatar: null },
-		teacher: { id: "t-admin", jobTitle: "ผู้อำนวยการ", department: null },
+		id: "t-admin",
+		adminPosition: "director",
+		adminDivision: null,
+		department: null,
+		user: {
+			role: "Admin",
+			account: { title: "นาย", firstName: "แอดมิน", lastName: "ระบบ", avatar: null },
+		},
 	},
 ]);
 
@@ -37,12 +46,14 @@ const mockDepartmentFindMany = mock(async () => [
 		name: "เทคโนโลยีสารสนเทศ",
 		icon: null,
 		status: "active",
+		supervisorTeacher: {
+			id: "t-dep",
+			user: { role: "Teacher" },
+		},
 		headTeacher: {
 			id: "t-head",
 			jobTitle: "ข้าราชการ",
 			user: {
-				id: "u-head",
-				username: "head-it",
 				role: "Teacher",
 				account: { title: "นาย", firstName: "หัวหน้า", lastName: "แผนก", avatar: null },
 			},
@@ -53,11 +64,42 @@ const mockDepartmentFindMany = mock(async () => [
 			{ id: "c2", name: "ปวส.1/1-IT", level: { levelName: "ปวส." }, _count: { student: 80 } },
 		],
 	},
+	{
+		id: "d2",
+		departmentId: "D02",
+		name: "แผนกทดสอบกรองแอดมิน",
+		icon: null,
+		status: "active",
+		supervisorTeacher: {
+			id: "t-admin",
+			user: { role: "Admin" },
+		},
+		headTeacher: {
+			id: "t-admin",
+			jobTitle: "ข้าราชการ",
+			user: {
+				role: "Admin",
+				account: { title: "นาย", firstName: "แอดมิน", lastName: "ลับ", avatar: null },
+			},
+		},
+		_count: { teacher: 1, classroom: 0, student: 0, program: 0 },
+		classroom: [],
+	},
 ]);
 
-const mockTeacherFindUnique = mock(async ({ where }: { where: { id: string } }) =>
-	where.id === "t-head" ? { id: "t-head" } : null,
-);
+const mockTeacherFindUnique = mock(async ({ where }: { where: { id: string } }) => {
+	if (where.id === "t-head") return { id: "t-head", user: { role: "Teacher" } };
+	if (where.id === "t-dep") return { id: "t-dep", user: { role: "Teacher" } };
+	if (where.id === "t-admin") return { id: "t-admin", user: { role: "Admin" } };
+	return null;
+});
+
+const mockTeacherUpdate = mock(async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => ({
+	id: where.id,
+	adminPosition: data.adminPosition,
+	adminDivision: data.adminDivision,
+	user: { account: { firstName: "รอง", lastName: "วิชาการ", avatar: null } },
+}));
 
 const mockDepartmentCreate = mock(async ({ data }: { data: Record<string, unknown> }) => ({
 	id: "d-new",
@@ -66,13 +108,17 @@ const mockDepartmentCreate = mock(async ({ data }: { data: Record<string, unknow
 }));
 
 const mockPrisma = {
-	user: { groupBy: mockUserGroupBy, findMany: mockUserFindMany },
+	user: { groupBy: mockUserGroupBy },
 	department: {
 		findMany: mockDepartmentFindMany,
 		findFirst: mock(async () => null),
 		create: mockDepartmentCreate,
 	},
-	teacher: { findUnique: mockTeacherFindUnique },
+	teacher: {
+		findMany: mockTeacherFindMany,
+		findUnique: mockTeacherFindUnique,
+		update: mockTeacherUpdate,
+	},
 	rolePermisssion: { findMany: mock(async () => []), findUnique: mock(async () => null) },
 };
 
@@ -96,28 +142,74 @@ describe("PermissionService.getRoleCounts and DepartmentService.getOrgChart", ()
 		});
 	});
 
-	it("returns ranked executives and departments with headTeacher without sensitive fields or admins", async () => {
+	it("returns clean org chart from adminPosition without Admin accounts or sensitive identifiers", async () => {
 		const chart = await DepartmentService.getOrgChart();
-		expect(mockUserFindMany).toHaveBeenCalledWith(
+		expect(mockTeacherFindMany).toHaveBeenCalledWith(
 			expect.objectContaining({
-				where: expect.objectContaining({ role: { not: "Admin" } }),
+				where: expect.objectContaining({
+					adminPosition: { in: ["director", "deputy_director"] },
+					user: { is: { role: { not: "Admin" } } },
+				}),
 			}),
 		);
-		expect(chart.executives.map((item) => item.jobTitle)).toEqual(["ผู้อำนวยการ", "รองผู้อำนวยการ"]);
-		expect(chart.executives.some((item) => item.role === "Admin" || item.username === "admin-secret")).toBe(false);
-		expect(chart.executives[0]).not.toHaveProperty("idCard");
-		expect(chart.executives[0]).not.toHaveProperty("phone");
+		expect(chart.executives).toEqual([
+			{
+				teacherId: "t-dir",
+				name: "ผู้อำนวยการ วิทยาลัย",
+				avatar: null,
+				adminPosition: "director",
+				adminDivision: null,
+				departmentName: null,
+			},
+			{
+				teacherId: "t-dep",
+				name: "รอง วิชาการ",
+				avatar: null,
+				adminPosition: "deputy_director",
+				adminDivision: "ฝ่ายวิชาการ",
+				departmentName: null,
+			},
+		]);
+		expect(chart.executives[0]).not.toHaveProperty("userId");
+		expect(chart.executives[0]).not.toHaveProperty("username");
+		expect(chart.executives[0]).not.toHaveProperty("role");
+		expect(chart.departments[0].supervisorTeacherId).toBe("t-dep");
 		expect(chart.departments[0].headTeacher?.name).toBe("หัวหน้า แผนก");
-		expect(chart.departments[0].studentCount).toBe(180);
+		expect(chart.departments[0].headTeacher).not.toHaveProperty("username");
 		expect(chart.departments[0].levels).toEqual([
 			{ levelName: "ปวช.", classroomCount: 1, studentCount: 100 },
 			{ levelName: "ปวส.", classroomCount: 1, studentCount: 80 },
 		]);
+		expect(chart.departments[1].headTeacher).toBeNull();
+		expect(chart.departments[1].supervisorTeacherId).toBeNull();
 	});
 
-	it("rejects assigning a non-existent teacher as department head", async () => {
+	it("rejects assigning an Admin account or missing teacher as executive, head, or supervisor", async () => {
+		await expect(
+			DepartmentService.updateExecutivePosition("t-admin", { adminPosition: "director" }),
+		).rejects.toThrow("ไม่สามารถกำหนดบัญชีผู้ดูแลระบบในผังบริหารได้");
+
 		await expect(
 			DepartmentService.create({ departmentId: "D99", name: "แผนกทดสอบ", headTeacherId: "missing-id" }),
 		).rejects.toThrow("ไม่พบครูผู้สอนที่เลือกเป็นหัวหน้าแผนก");
+
+		await expect(
+			DepartmentService.create({ departmentId: "D99", name: "แผนกทดสอบ", supervisorTeacherId: "t-admin" }),
+		).rejects.toThrow("ไม่สามารถเลือกบัญชีผู้ดูแลระบบเป็นผู้กำกับดูแลแผนกได้");
+	});
+
+	it("updates deputy director position and clears division when promoting to director", async () => {
+		const deputy = await DepartmentService.updateExecutivePosition("t-dep", {
+			adminPosition: "deputy_director",
+			adminDivision: " ฝ่ายแผนงาน ",
+		});
+		expect(deputy.adminPosition).toBe("deputy_director");
+		expect(deputy.adminDivision).toBe("ฝ่ายแผนงาน");
+
+		const director = await DepartmentService.updateExecutivePosition("t-dep", {
+			adminPosition: "director",
+			adminDivision: "ฝ่ายแผนงาน",
+		});
+		expect(director.adminDivision).toBeNull();
 	});
 });

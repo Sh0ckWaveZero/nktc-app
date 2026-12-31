@@ -24,26 +24,22 @@ export abstract class DepartmentService {
     return department;
   }
 
-      static async getOrgChart() {
-    const [executiveUsers, departments] = await Promise.all([
-      prisma.user.findMany({
+  static async getOrgChart() {
+    const [executiveTeachers, departments] = await Promise.all([
+      prisma.teacher.findMany({
         where: {
-          role: { not: "Admin" },
-          OR: [
-            { role: "Executive" },
-            { teacher: { jobTitle: { in: ["ผู้อำนวยการ", "รองผู้อำนวยการ"] } } },
-          ],
+          adminPosition: { in: ["director", "deputy_director"] },
+          user: { is: { role: { not: "Admin" } } },
         },
         select: {
           id: true,
-          username: true,
-          role: true,
-          account: { select: { title: true, firstName: true, lastName: true, avatar: true } },
-          teacher: {
+          adminPosition: true,
+          adminDivision: true,
+          department: { select: { name: true } },
+          user: {
             select: {
-              id: true,
-              jobTitle: true,
-              department: { select: { id: true, name: true } },
+              role: true,
+              account: { select: { title: true, firstName: true, lastName: true, avatar: true } },
             },
           },
         },
@@ -64,25 +60,24 @@ export abstract class DepartmentService {
       }),
     ]);
 
-    const executives = executiveUsers
-      .filter((item) => item.role !== "Admin")
+    const executives = executiveTeachers
+      .filter((item) => item.user?.role !== "Admin")
       .map((item) => {
-        const displayName = [item.account?.firstName, item.account?.lastName].filter(Boolean).join(" ") || item.username;
-        const jobTitle = item.teacher?.jobTitle?.trim() || (item.role === "Executive" ? "ผู้บริหาร" : "");
-        const rank = jobTitle === "ผู้อำนวยการ" ? 0 : jobTitle === "รองผู้อำนวยการ" ? 1 : 2;
+        const displayName =
+          [item.user?.account?.firstName, item.user?.account?.lastName].filter(Boolean).join(" ") || "-";
+        const adminPosition = item.adminPosition === "director" ? "director" : "deputy_director";
+        const rank = adminPosition === "director" ? 0 : 1;
         return {
-          userId: item.id,
-          teacherId: item.teacher?.id ?? null,
-          username: item.username,
+          teacherId: item.id,
           name: displayName,
-          avatar: item.account?.avatar ?? null,
-          jobTitle,
-          role: item.role,
-          departmentName: item.teacher?.department?.name ?? null,
+          avatar: item.user?.account?.avatar ?? null,
+          adminPosition: adminPosition as "director" | "deputy_director",
+          adminDivision: adminPosition === "deputy_director" ? item.adminDivision?.trim() || null : null,
+          departmentName: item.department?.name ?? null,
           rank,
         };
       })
-      .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name, "th"))
+      .sort((a, b) => a.rank - b.rank || (a.adminDivision ?? "").localeCompare(b.adminDivision ?? "", "th") || a.name.localeCompare(b.name, "th"))
       .map(({ rank: _rank, ...rest }) => rest);
 
     const LEVEL_ORDER = ["ปวช.", "ปวส.", "ป.ตรี", "ปริญญาตรี"];
@@ -94,10 +89,9 @@ export abstract class DepartmentService {
     const departmentNodes = departments.map((dept) => {
       const head = dept.headTeacher?.user?.role === "Admin" ? null : dept.headTeacher;
       const headName = head
-        ? [head.user?.account?.firstName, head.user?.account?.lastName].filter(Boolean).join(" ") ||
-          head.user?.username ||
-          null
+        ? [head.user?.account?.firstName, head.user?.account?.lastName].filter(Boolean).join(" ") || "-"
         : null;
+      const supervisor = dept.supervisorTeacher?.user?.role === "Admin" ? null : dept.supervisorTeacher;
 
       const levelMap = new Map<string, { levelName: string; classroomCount: number; studentCount: number }>();
       for (const room of dept.classroom) {
@@ -117,11 +111,10 @@ export abstract class DepartmentService {
         name: dept.name ?? "-",
         icon: dept.icon,
         status: dept.status,
+        supervisorTeacherId: supervisor?.id ?? null,
         headTeacher: head
           ? {
               teacherId: head.id,
-              userId: head.user?.id ?? null,
-              username: head.user?.username ?? null,
               name: headName ?? "-",
               avatar: head.user?.account?.avatar ?? null,
               jobTitle: head.jobTitle ?? null,
@@ -137,14 +130,61 @@ export abstract class DepartmentService {
 
     return { executives, departments: departmentNodes };
   }
-private static async validateHeadTeacherId(headTeacherId?: string | null): Promise<string | null | undefined> {
-    if (headTeacherId === undefined) return undefined;
-    if (headTeacherId === null) return null;
-    const trimmed = headTeacherId.trim();
-    if (!trimmed) return null;
-    const teacher = await prisma.teacher.findUnique({ where: { id: trimmed }, select: { id: true } });
+
+  static async updateExecutivePosition(
+    teacherId: string,
+    body: { adminPosition: "director" | "deputy_director" | null; adminDivision?: string | null },
+    updatedBy?: string,
+  ) {
+    const teacher = await prisma.teacher.findUnique({
+      where: { id: teacherId },
+      select: { id: true, user: { select: { role: true } } },
+    });
     if (!teacher) {
-      throw new BadRequestError("ไม่พบครูผู้สอนที่เลือกเป็นหัวหน้าแผนก", "headTeacherId");
+      throw new NotFoundError("ไม่พบบุคลากรที่เลือก");
+    }
+    if (teacher.user?.role === "Admin") {
+      throw new BadRequestError("ไม่สามารถกำหนดบัญชีผู้ดูแลระบบในผังบริหารได้", "teacherId");
+    }
+
+    const adminPosition = body.adminPosition;
+    const adminDivision =
+      adminPosition === "deputy_director" ? body.adminDivision?.trim() || null : null;
+
+    return prisma.teacher.update({
+      where: { id: teacher.id },
+      data: { adminPosition, adminDivision, updatedBy },
+      select: {
+        id: true,
+        adminPosition: true,
+        adminDivision: true,
+        user: {
+          select: {
+            account: { select: { firstName: true, lastName: true, avatar: true } },
+          },
+        },
+      },
+    });
+  }
+
+  private static async validateTeacherReference(
+    teacherId: string | null | undefined,
+    field: "headTeacherId" | "supervisorTeacherId",
+    roleLabel: string,
+  ): Promise<string | null | undefined> {
+    if (teacherId === undefined) return undefined;
+    if (teacherId === null) return null;
+    const trimmed = teacherId.trim();
+    if (!trimmed) return null;
+    const teacher = await prisma.teacher.findUnique({
+      where: { id: trimmed },
+      select: { id: true, user: { select: { role: true } } },
+    });
+    if (!teacher) {
+      throw new BadRequestError(`ไม่พบครูผู้สอนที่เลือกเป็น${roleLabel}`, field);
+    }
+    if (teacher.user?.role === "Admin") {
+      throw new BadRequestError(`ไม่สามารถเลือกบัญชีผู้ดูแลระบบเป็น${roleLabel}ได้`, field);
     }
     return teacher.id;
   }
@@ -154,6 +194,7 @@ private static async validateHeadTeacherId(headTeacherId?: string | null): Promi
     departmentId: string;
     icon?: string | null;
     headTeacherId?: string | null;
+    supervisorTeacherId?: string | null;
     description?: string;
     status?: string;
     createdBy?: string;
@@ -161,13 +202,17 @@ private static async validateHeadTeacherId(headTeacherId?: string | null): Promi
     const payload = this.normalizePayload(data, {
       requireDepartmentId: true,
     });
-    const headTeacherId = await this.validateHeadTeacherId(data.headTeacherId);
+    const [headTeacherId, supervisorTeacherId] = await Promise.all([
+      this.validateTeacherReference(data.headTeacherId, "headTeacherId", "หัวหน้าแผนก"),
+      this.validateTeacherReference(data.supervisorTeacherId, "supervisorTeacherId", "ผู้กำกับดูแลแผนก"),
+    ]);
     await this.ensureUnique(payload);
 
     return prisma.department.create({
       data: {
         ...payload,
         ...(headTeacherId !== undefined ? { headTeacherId } : {}),
+        ...(supervisorTeacherId !== undefined ? { supervisorTeacherId } : {}),
         createdBy: data.createdBy,
         updatedBy: data.createdBy,
       },
@@ -182,6 +227,7 @@ private static async validateHeadTeacherId(headTeacherId?: string | null): Promi
       departmentId?: string;
       icon?: string | null;
       headTeacherId?: string | null;
+      supervisorTeacherId?: string | null;
       description?: string;
       status?: string;
       updatedBy?: string;
@@ -200,7 +246,10 @@ private static async validateHeadTeacherId(headTeacherId?: string | null): Promi
       ...data,
       departmentId: undefined,
     });
-    const headTeacherId = await this.validateHeadTeacherId(data.headTeacherId);
+    const [headTeacherId, supervisorTeacherId] = await Promise.all([
+      this.validateTeacherReference(data.headTeacherId, "headTeacherId", "หัวหน้าแผนก"),
+      this.validateTeacherReference(data.supervisorTeacherId, "supervisorTeacherId", "ผู้กำกับดูแลแผนก"),
+    ]);
     await this.ensureUnique(payload, id);
 
     return prisma.department.update({
@@ -208,6 +257,7 @@ private static async validateHeadTeacherId(headTeacherId?: string | null): Promi
       data: {
         ...payload,
         ...(headTeacherId !== undefined ? { headTeacherId } : {}),
+        ...(supervisorTeacherId !== undefined ? { supervisorTeacherId } : {}),
         updatedBy: data.updatedBy,
       },
       include: departmentInclude,
