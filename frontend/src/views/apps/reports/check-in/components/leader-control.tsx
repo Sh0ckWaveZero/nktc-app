@@ -19,12 +19,40 @@ interface Props {
   day: string;
   name: string;
   status?: string;
+  today: string;
 }
 const path = apiConfig.endpoint('/attendance/leader');
 const studentName = (s: Student) =>
   [s.user?.account?.firstName, s.user?.account?.lastName, s.studentId && '@' + s.studentId].filter(Boolean).join(' ') ||
   s.id;
-const LeaderControl = ({ classroomId, day, name, status }: Props) => {
+interface SelectionProps {
+  isLoading: boolean;
+  isError: boolean;
+  task: RoomData['task'] | undefined;
+  students: Student[];
+  selected: Student | null;
+  setSelected: (student: Student | null) => void;
+}
+const LeaderSelection = ({ isLoading, isError, task, students, selected, setSelected }: SelectionProps) => {
+  if (isLoading) return <Skeleton role='status' aria-label='โหลดรายชื่อนักเรียน' height={80} />;
+  if (isError) return <Alert severity='error'>เปิดรายชื่อไม่ได้</Alert>;
+  if (task) {
+    const leader = students.find((s) => s.id === task.studentId);
+    return <Typography>ผู้รับงาน {leader ? studentName(leader) : 'ย้ายออกจากห้องแล้ว'}</Typography>;
+  }
+  return (
+    <Autocomplete
+      id='leader-student-select'
+      options={students}
+      value={selected}
+      getOptionLabel={studentName}
+      onChange={(_, s) => setSelected(s)}
+      noOptionsText='ไม่พบนักเรียนที่มีบัญชีพร้อมใช้'
+      renderInput={(params) => <TextField {...params} label='ค้นหาชื่อหรือรหัสนักเรียน' />}
+    />
+  );
+};
+const LeaderControl = ({ classroomId, day, today, name, status }: Props) => {
   const { user } = useAuth();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -38,7 +66,6 @@ const LeaderControl = ({ classroomId, day, name, status }: Props) => {
   });
   const task = query.data?.task;
   const students = query.data?.students ?? [];
-  const leader = students.find((s) => s.id === task?.studentId);
   const close = () => {
     setOpen(false);
     setSelected(null);
@@ -69,6 +96,7 @@ const LeaderControl = ({ classroomId, day, name, status }: Props) => {
           <LeaderSheet
             key={task.id}
             job={task}
+            canReturn={task.day === today}
             students={students}
             room={name}
             classroomId={classroomId}
@@ -85,23 +113,14 @@ const LeaderControl = ({ classroomId, day, name, status }: Props) => {
             onConfirm={() => save.mutate()}
             confirmLabel={task ? 'ถอนงาน' : 'มอบหมาย'}
           >
-            {query.isLoading ? (
-              <Skeleton role='status' aria-label='โหลดรายชื่อนักเรียน' height={80} />
-            ) : query.isError ? (
-              <Alert severity='error'>เปิดรายชื่อไม่ได้</Alert>
-            ) : task ? (
-              <Typography>ผู้รับงาน {leader ? studentName(leader) : 'ย้ายออกจากห้องแล้ว'}</Typography>
-            ) : (
-              <Autocomplete
-                id='leader-student-select'
-                options={students}
-                value={selected}
-                getOptionLabel={studentName}
-                onChange={(_, s) => setSelected(s)}
-                noOptionsText='ไม่พบนักเรียนที่มีบัญชีพร้อมใช้'
-                renderInput={(params) => <TextField {...params} label='ค้นหาชื่อหรือรหัสนักเรียน' />}
-              />
-            )}
+            <LeaderSelection
+              isLoading={query.isLoading}
+              isError={query.isError}
+              task={task}
+              students={students}
+              selected={selected}
+              setSelected={setSelected}
+            />
             <Typography variant='body2'>นักเรียนเปิดงานจากหน้าแรกในวันที่ได้รับมอบหมาย ผลจะเข้าสถิติเมื่อครูรับรองเท่านั้น</Typography>
           </AttendanceTaskDialog>
         ))}

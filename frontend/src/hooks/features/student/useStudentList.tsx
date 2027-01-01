@@ -619,7 +619,7 @@ export const useStudentList = (): UseStudentListReturn => {
     } finally {
       setIsExportingStudents(false);
     }
-  }, [initClassroom?.name, students]);
+  }, [initClassroom, students]);
 
   const handleImportStudents = useCallback(
     async (file: File | null) => {

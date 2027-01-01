@@ -69,9 +69,10 @@ it('saves the reviewed submission as the official report', async () => {
       task: { id: 'task', day, status: 'submitted', studentId: 'a', marks: { a: 'present', b: 'late' } },
     },
   });
-  show(<LeaderControl classroomId='room' day={day} name='Room A' status='submitted' />);
+  show(<LeaderControl classroomId='room' day={day} today={day} name='Room A' status='submitted' />);
   fireEvent.click(screen.getByRole('button', { name: 'ตรวจและรับรอง' }));
   const confirm = await screen.findByRole('button', { name: 'รับรองและบันทึก' });
+  expect(screen.getByRole('button', { name: 'ส่งกลับให้แก้ไข' })).toBeInTheDocument();
   const groups = screen.getAllByRole('group').map((group) => group.getAttribute('aria-label'));
   expect(groups).toEqual(['สถานะของ Student b', 'สถานะของ Student a']);
   fireEvent.click(within(screen.getByRole('group', { name: 'สถานะของ Student b' })).getByText('ขาด'));

@@ -35,7 +35,7 @@ class ApiService {
               },
             }));
           }
-        } catch (checkInError) {
+        } catch {
           // If no existing check-in data, just return students
           console.log('No existing check-in data found');
         }

@@ -41,8 +41,9 @@ it('imports cached preferences when the account has no saved appearance', async 
 
 it('syncs an existing local fireworks preference without replacing other account settings', async () => {
   localStorage.setItem('test-user', JSON.stringify({ isNewYearEnabled: true }));
-  const appearance = { ...pickAppearance(initialSettings), isNewYearEnabled: undefined, fontFamily: 'Prompt' };
-  vi.mocked(httpClient.get).mockResolvedValue({ data: { userId: 'u1', appearance: JSON.parse(JSON.stringify(appearance)) } });
+  const appearance = { ...pickAppearance(initialSettings), fontFamily: 'Prompt' };
+  delete appearance.isNewYearEnabled;
+  vi.mocked(httpClient.get).mockResolvedValue({ data: { userId: 'u1', appearance } });
   mount();
   await waitFor(() =>
     expect(httpClient.put).toHaveBeenCalledWith('/auth/me/appearance', {

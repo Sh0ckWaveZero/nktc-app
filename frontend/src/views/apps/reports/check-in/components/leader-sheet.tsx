@@ -16,9 +16,14 @@ interface Props {
   room: string;
   students: ComponentProps<typeof AttendanceRoster>['students'];
   classroomId?: string;
+  canReturn?: boolean;
   onClose: () => void;
 }
-const LeaderSheet = ({ job, room, students, classroomId, onClose }: Props) => {
+const sheetLabels = (teacher: boolean, returning: boolean) => ({
+  title: returning ? 'ส่งกลับให้แก้ไข' : teacher ? 'ตรวจผลจากหัวหน้าห้อง' : 'เช็กชื่อในฐานะหัวหน้าห้อง',
+  saveLabel: teacher ? 'รับรองและบันทึก' : 'ส่งให้ครูตรวจสอบ',
+});
+const LeaderSheet = ({ job, room, students, classroomId, canReturn = false, onClose }: Props) => {
   const { user } = useAuth();
   const client = useQueryClient();
   const [marks, setMarks] = useState(job.marks);
@@ -70,16 +75,17 @@ const LeaderSheet = ({ job, room, students, classroomId, onClose }: Props) => {
       ]);
     },
   });
-  const saveLabel = teacher ? 'รับรองและบันทึก' : 'ส่งให้ครูตรวจสอบ';
+  const hasMissingMarks = !students.length || remaining.length > 0;
+  const { saveLabel, title } = sheetLabels(teacher, returning);
   const pendingLabel = remaining.length ? 'เหลืออีก ' + remaining.length + ' คน' : saveLabel;
   const confirmLabel = returning ? 'ส่งกลับ' : pendingLabel;
   return (
     <AttendanceTaskDialog
-      title={returning ? 'ส่งกลับให้แก้ไข' : teacher ? 'ตรวจผลจากหัวหน้าห้อง' : 'เช็กชื่อในฐานะหัวหน้าห้อง'}
+      title={title}
       room={room}
       day={job.day}
       busy={submit.isPending}
-      disabled={submit.isPending || (returning ? !feedback.trim() : !students.length || remaining.length > 0)}
+      disabled={submit.isPending || (returning ? !feedback.trim() : hasMissingMarks)}
       roster={!returning}
       confirmLabel={confirmLabel}
       onClose={returning ? () => setReturning(false) : onClose}
@@ -103,12 +109,11 @@ const LeaderSheet = ({ job, room, students, classroomId, onClose }: Props) => {
             <Typography variant='body2' sx={{ flex: 1 }}>
               {teacher ? 'คนที่ไม่ได้มาอยู่ด้านบน แก้สถานะได้ก่อนรับรอง' : 'กดมาครบทุกคน แล้วแตะเปลี่ยนเฉพาะคนที่ไม่มา'}
             </Typography>
-            {teacher &&
-              job.day === new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Bangkok' }).format(new Date()) && (
-                <Button id='leader-return-button' onClick={() => setReturning(true)}>
-                  ส่งกลับให้แก้ไข
-                </Button>
-              )}
+            {canReturn && (
+              <Button id='leader-return-button' onClick={() => setReturning(true)}>
+                ส่งกลับให้แก้ไข
+              </Button>
+            )}
           </Stack>
           <AttendanceRoster students={ordered} marks={marks} onChange={setMarks} review={!teacher} />
         </>

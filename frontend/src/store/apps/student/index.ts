@@ -56,7 +56,7 @@ export const useStudentStore = createWithEqualityFn<StudentState>()((set) => ({
         search: params?.search || null,
       });
       return await data;
-    } catch (err) {
+    } catch {
       return null;
     }
   },

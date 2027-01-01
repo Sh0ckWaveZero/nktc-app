@@ -173,7 +173,6 @@ const RecordBadnessGroupPage = () => {
           defaultClassroom={defaultClassroom}
           handleCloseSelectStudents={handleCloseSelectStudents}
           onAddClassroom={onAddClassroom}
-          onCloseClassroom={handleCloseClassroom}
           onHandleClassroomChange={onHandleClassroomChange}
           onSelectionModelChange={onSelectionModelChange}
           openSelectClassroom={openSelectClassroom}

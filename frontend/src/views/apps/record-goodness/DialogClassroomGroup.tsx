@@ -45,7 +45,6 @@ type Props = {
   defaultClassroom: Classroom | null;
   handleCloseSelectStudents: () => void;
   onAddClassroom: () => void;
-  onCloseClassroom: () => void;
   onHandleClassroomChange: (event: ChangeEvent<any>, value: Classroom | null) => void;
   onSelectionModelChange: (newSelection: any) => void;
   openSelectClassroom: boolean;
@@ -66,7 +65,6 @@ export default function DialogClassroomGoodnessGroup({
   defaultClassroom,
   handleCloseSelectStudents,
   onAddClassroom,
-  onCloseClassroom,
   onHandleClassroomChange,
   onSelectionModelChange,
   openSelectClassroom,

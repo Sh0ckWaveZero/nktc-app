@@ -37,7 +37,7 @@ export const useClassroomStore = createWithEqualityFn<classroomState>()((set) =>
           : [];
       set({ classroom: classroomArray, classroomLoading: false, classroomHasErrors: false });
       return classroomArray;
-    } catch (err) {
+    } catch {
       set({ classroom: [], classroomLoading: false, classroomHasErrors: true });
       return [];
     }
@@ -57,7 +57,7 @@ export const useClassroomStore = createWithEqualityFn<classroomState>()((set) =>
       const { data } = await httpClient.get(`${authConfig.classroomEndpoint}/teacher/${teacherId}`);
       set({ teacherClassroom: await data, classroomLoading: false, classroomHasErrors: false });
       return await data;
-    } catch (err) {
+    } catch {
       set({ teacherClassroom: [], classroomLoading: false, classroomHasErrors: true });
     }
   },

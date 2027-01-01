@@ -285,38 +285,17 @@ interface RoomStatusProps {
   today: string;
   day: string;
 }
-const RoomStatus = ({ r, day, today }: RoomStatusProps) =>
-  r.leader ? (
-    <StatusBadge
-      compact
-      tone={r.leader === 'submitted' ? 'info' : 'warning'}
-      label={
-        r.leader === 'submitted'
-          ? 'รอครูตรวจ'
-          : day < today
-            ? 'หมดอายุ'
-            : r.leader === 'returned'
-              ? 'รอแก้ไข'
-              : 'รอหัวหน้าห้อง'
-      }
-    />
-  ) : (
-    <StatusBadge
-      compact
-      tone={r.conflict ? 'error' : r.report ? 'success' : 'warning'}
-      label={
-        r.conflict
-          ? 'ตรวจสอบผลซ้ำ'
-          : r.report
-            ? 'เช็กชื่อแล้ว'
-            : r.assignment && day < today
-              ? 'หมดอายุ'
-              : r.assignment
-                ? 'มอบหมายแล้ว'
-                : 'ยังไม่เช็กชื่อ'
-      }
-    />
-  );
+const RoomStatus = ({ r, day, today }: RoomStatusProps) => {
+  if (r.leader === 'submitted') return <StatusBadge compact tone='info' label='รอครูตรวจ' />;
+  if (r.leader) {
+    const label = r.leader === 'returned' ? 'รอแก้ไข' : 'รอหัวหน้าห้อง';
+    return <StatusBadge compact tone='warning' label={day < today ? 'หมดอายุ' : label} />;
+  }
+  if (r.conflict) return <StatusBadge compact tone='error' label='ตรวจสอบผลซ้ำ' />;
+  if (r.report) return <StatusBadge compact tone='success' label='เช็กชื่อแล้ว' />;
+  if (!r.assignment) return <StatusBadge compact tone='warning' label='ยังไม่เช็กชื่อ' />;
+  return <StatusBadge compact tone='warning' label={day < today ? 'หมดอายุ' : 'มอบหมายแล้ว'} />;
+};
 const RoomSummary = ({ board, r }: BoardProps & { r: Room }) => {
   const { name, day, data } = board;
   return (
@@ -434,7 +413,7 @@ const RoomRow = ({ board, r }: BoardProps & { r: Room }) => {
     <Stack key={r.id} direction='row' sx={{ gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
       <RoomSummary board={board} r={r} />
       {r.advisor && !r.assignment && (r.leader || canManage) && (
-        <LeaderControl key={day} classroomId={r.id} name={r.name} day={day} status={r.leader} />
+        <LeaderControl key={day} classroomId={r.id} name={r.name} day={day} today={data.today} status={r.leader} />
       )}
       {canManage && (
         <Button
@@ -564,9 +543,43 @@ const TaskDialog = ({ board }: BoardProps) => {
     </AttendanceTaskDialog>
   );
 };
+const TaskToolbar = ({ board, home, admin }: BoardProps & Pick<Props, 'home' | 'admin'>) => {
+  const { day, setDay, setEnd, setMode } = board;
+  return (
+    <Stack direction='row' sx={{ alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+      <Typography variant='h6' sx={{ flex: 1 }}>
+        {home ? 'งานเช็กชื่อวันนี้' : 'การเช็กชื่อแทน'}
+      </Typography>
+      {!home && (
+        <TextField
+          id='attendance-day-input'
+          size='small'
+          type='date'
+          label='วันที่เช็กชื่อ'
+          value={day}
+          onChange={(e) => {
+            setDay(e.target.value);
+            setEnd(e.target.value);
+          }}
+          slotProps={{ inputLabel: { shrink: true } }}
+        />
+      )}
+      {admin && (
+        <Button id='attendance-grant-button' onClick={() => setMode('grant')}>
+          จัดการสิทธิ์ฉุกเฉิน
+        </Button>
+      )}
+      {!home && (
+        <Button id='attendance-history-button' onClick={() => setMode('history')}>
+          ประวัติ
+        </Button>
+      )}
+    </Stack>
+  );
+};
 const AttendanceTasks = ({ home = false, admin = false, empty }: Props) => {
   const board = useTaskBoard(admin);
-  const { data, actor, day, setDay, setEnd, setMode, tasks } = board;
+  const { data, actor, tasks } = board;
   const rooms = data?.rooms ?? [];
   const myJobs = rooms.filter((r) => (r.mine || (r.advisor && r.leader === 'submitted')) && !r.report);
   if (home && !myJobs.length && !empty) return null;
@@ -575,35 +588,7 @@ const AttendanceTasks = ({ home = false, admin = false, empty }: Props) => {
   return (
     <Card sx={{ p: 3 }}>
       <Stack spacing={2}>
-        <Stack direction='row' sx={{ alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-          <Typography variant='h6' sx={{ flex: 1 }}>
-            {home ? 'งานเช็กชื่อวันนี้' : 'การเช็กชื่อแทน'}
-          </Typography>
-          {!home && (
-            <TextField
-              id='attendance-day-input'
-              size='small'
-              type='date'
-              label='วันที่เช็กชื่อ'
-              value={day}
-              onChange={(e) => {
-                setDay(e.target.value);
-                setEnd(e.target.value);
-              }}
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
-          )}
-          {admin && (
-            <Button id='attendance-grant-button' onClick={() => setMode('grant')}>
-              จัดการสิทธิ์ฉุกเฉิน
-            </Button>
-          )}
-          {!home && (
-            <Button id='attendance-history-button' onClick={() => setMode('history')}>
-              ประวัติ
-            </Button>
-          )}
-        </Stack>
+        <TaskToolbar board={board} home={home} admin={admin} />
         {tasks.isLoading && <Skeleton variant='rounded' height={64} role='status' aria-label='โหลดงานเช็กชื่อ' />}
         {tasks.isError && <Alert severity='warning'>เปิดงานเช็กชื่อแทนไม่ได้ กรุณาตรวจสอบปีการศึกษาและสิทธิ์</Alert>}
         {data && !visible.length && (empty ?? <Typography variant='body2'>ไม่มีงานเช็กชื่อแทนสำหรับวันที่เลือก</Typography>)}
