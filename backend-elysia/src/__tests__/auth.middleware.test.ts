@@ -6,6 +6,7 @@ const mockFindUnique = mock();
 
 mock.module("@/libs/prisma", () => ({
   prisma: { user: { findUnique: mockFindUnique } },
+  unscopedPrisma: { user: { findUnique: mockFindUnique } },
 }));
 
 mock.module("@/infrastructure/logging", () => ({
@@ -37,6 +38,20 @@ const testApp = new Elysia()
 describe("authGuard", () => {
   beforeEach(() => {
     mockFindUnique.mockReset();
+  });
+
+  it("blocks protected resources for a forced admin and checks again after a password change", async () => {
+    const user = { id: "forced-admin", username: "forced", role: "Admin", status: "active" };
+    const token = await signToken({ sub: user.id, username: user.username, roles: user.role });
+    const request = () => testApp.handle(new Request("http://localhost/me", {
+      headers: { Authorization: `Bearer ${token}` },
+    }));
+    mockFindUnique.mockResolvedValueOnce({ ...user, mustChangePassword: true });
+    const blocked = await request();
+    expect(blocked.status).toBe(403);
+    expect(await blocked.json()).toMatchObject({ errorCode: "PASSWORD_CHANGE_REQUIRED" });
+    mockFindUnique.mockResolvedValueOnce({ ...user, mustChangePassword: false });
+    expect((await request()).status).toBe(200);
   });
 
   it("returns 401 when Authorization header is missing", async () => {

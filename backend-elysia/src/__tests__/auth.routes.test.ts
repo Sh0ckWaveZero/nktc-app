@@ -9,7 +9,7 @@ const mockIsMfaEnabled = mock(() => Promise.resolve(false));
 const mockRegister = mock();
 const mockHashToken = mock(() => Promise.resolve("hashed-token"));
 const mockValidateRefresh = mock();
-const mockGetUser = mock(() =>
+const mockGetUser = mock((): Promise<{ id: string; username: string; mustChangePassword?: boolean }> =>
   Promise.resolve({ id: "u1", username: "admin" })
 );
 const mockLogout = mock(() => Promise.resolve());
@@ -40,7 +40,7 @@ const mockPrisma = {
   userPreference: { findUnique: findPreference, upsert: savePreference },
   user: {
     update: mockUserUpdate,
-    findUnique: mock(() => Promise.resolve(null)),
+    findUnique: mock(() => Promise.resolve({ mustChangePassword: false })),
     findFirst: mockUserFindFirst,
   },
   auditLog: { create: mockAuditLogCreate },
@@ -558,6 +558,17 @@ describe("auth routes: /me, /logout, /update/password", () => {
     mockGetUser.mockResolvedValue({ id: "u1", username: "admin" });
     mockLogout.mockResolvedValue(undefined);
     mockUpdatePassword.mockResolvedValue(undefined);
+  });
+
+  it("allows forced accounts to read their profile but blocks appearance settings", async () => {
+    const token = await signAuthToken({ sub: "u1", username: "admin", roles: "Admin" });
+    const headers = { Authorization: `Bearer ${token}` };
+    mockGetUser.mockResolvedValueOnce({ id: "u1", username: "admin", mustChangePassword: true });
+    const profile = await app.handle(new Request("http://localhost/auth/me", { headers }));
+    expect(await profile.json()).toMatchObject({ mustChangePassword: true });
+    mockPrisma.user.findUnique.mockResolvedValueOnce({ mustChangePassword: true });
+    const response = await app.handle(new Request("http://localhost/auth/me/appearance", { headers }));
+    expect(response.status).toBe(403);
   });
 
   it("reads and updates only the signed-in user's appearance", async () => {

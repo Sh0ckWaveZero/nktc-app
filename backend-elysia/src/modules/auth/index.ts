@@ -122,6 +122,14 @@ const recordFailedLogin = async <T>(
   }
 };
 
+const requireAppearanceAccess = async (userId: string): Promise<void> => {
+  const account = await prisma.user.findUnique({ where: { id: userId }, select: { mustChangePassword: true } });
+  if (!account) throw new UnauthorizedError();
+  if (account.mustChangePassword) {
+    throw new ForbiddenError("กรุณาเปลี่ยนรหัสผ่านก่อนใช้งานระบบ", "PASSWORD_CHANGE_REQUIRED");
+  }
+};
+
 export const auth = new Elysia({ prefix: "/auth" })
   .use(
     jwt({
@@ -367,6 +375,7 @@ export const auth = new Elysia({ prefix: "/auth" })
           .get("/me/appearance", async ({ user }) => {
             if (!user?.sub) throw new UnauthorizedError();
             const userId = String(user.sub);
+            await requireAppearanceAccess(userId);
             const preference = await prisma.userPreference.findUnique({ where: { userId } });
             return { userId, appearance: preference?.appearance ?? null };
           })
@@ -374,6 +383,7 @@ export const auth = new Elysia({ prefix: "/auth" })
             if (!user?.sub) throw new UnauthorizedError();
             const userId = String(user.sub);
             if (body.userId !== userId) throw new ForbiddenError();
+            await requireAppearanceAccess(userId);
             const { appearance } = body;
             return prisma.userPreference.upsert({
               where: { userId },

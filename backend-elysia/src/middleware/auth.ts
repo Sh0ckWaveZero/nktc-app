@@ -56,7 +56,7 @@ export const authGuard = new Elysia({ name: "auth-guard" })
 
     const dbUser = await prisma.user.findUnique({
       where: { id: sub },
-      select: { id: true, username: true, role: true, status: true, lockedAt: true },
+      select: { id: true, username: true, role: true, status: true, lockedAt: true, mustChangePassword: true },
     });
 
     const normalizedStatus = dbUser?.status?.trim().toLowerCase();
@@ -66,6 +66,9 @@ export const authGuard = new Elysia({ name: "auth-guard" })
       return { user: null };
     }
 
+    if (dbUser.mustChangePassword) {
+      throw new ForbiddenError("กรุณาเปลี่ยนรหัสผ่านก่อนใช้งานระบบ", "PASSWORD_CHANGE_REQUIRED");
+    }
     const user: JwtPayload = { id: dbUser.id, sub: dbUser.id, username: dbUser.username, roles: dbUser.role as string };
     userCache.set(sub, { user, expiresAt: Date.now() + CACHE_TTL_MS });
     return { user };

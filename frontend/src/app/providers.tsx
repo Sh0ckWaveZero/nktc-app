@@ -12,6 +12,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 // ** Component Imports
 import ThemeComponent from '@/@core/theme/ThemeComponent';
 import WindowWrapper from '@/@core/components/window-wrapper';
+import PasswordChangeGate from '@/@core/components/auth/password-change-gate';
 
 // ** Contexts
 import { AuthProvider, AuthContext } from '@/context/AuthContext';
@@ -71,7 +72,9 @@ const SettingsInnerProvider = ({ children }: { children: ReactNode }) => {
   return (
     <ThemeComponent settings={settings} systemFontFamily={systemSettings.branding.fontFamily}>
       <ToastContainerWrapper>
-        <WindowWrapper>{children}</WindowWrapper>
+        <WindowWrapper>
+          <PasswordChangeGate>{children}</PasswordChangeGate>
+        </WindowWrapper>
       </ToastContainerWrapper>
     </ThemeComponent>
   );
@@ -81,7 +84,7 @@ const UserScopedSettingsProvider = ({ children }: { children: ReactNode }) => {
   const auth = use(AuthContext);
   const userIdentity = auth.user?.id ?? auth.user?.username ?? 'guest';
   const storageKey = `nktc-settings:${encodeURIComponent(userIdentity)}`;
-  if (auth.user?.id) {
+  if (auth.user?.id && !auth.user.mustChangePassword) {
     return (
       <AccountSettingsProvider key={storageKey} storageKey={storageKey} userId={auth.user.id}>
         {children}

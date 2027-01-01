@@ -62,6 +62,7 @@ export const useChangePassword = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    retry: false,
     mutationFn: async (data: ChangePasswordRequest) => {
       const response = await httpClient.put(`${authConfig.changePasswordEndpoint}`, data);
       return response.data as ChangePasswordResponse;

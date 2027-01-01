@@ -87,6 +87,17 @@ describe('proxyBackendRequest session cookies', () => {
     expect(setCookies(limited)).toEqual([]);
   });
 
+  it('clears the session only after a successful password change', async () => {
+    const change = () => send('auth/update/password', { method: 'PUT', headers: { cookie: SESSION } });
+    backend.mockResolvedValueOnce(Response.json({}, { status: 400 }));
+    expect(setCookies(await change())).toEqual([]);
+    backend.mockResolvedValueOnce(Response.json({ message: 'password_update_success' }));
+    const response = await change();
+    for (const name of ['nktc_access', 'nktc_refresh', 'nktc_session']) {
+      expect(cookie(response, name)).toMatch(/Max-Age=0/i);
+    }
+  });
+
   it('should clear the session on logout even when the backend is down', async () => {
     backend.mockRejectedValue(new Error('down'));
 
