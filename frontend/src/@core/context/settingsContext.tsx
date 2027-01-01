@@ -24,6 +24,7 @@ export type Settings = {
   /** The mode on screen. `modePreference` is what the user picked. */
   mode: PaletteMode;
   modePreference: ModePreference;
+  isNewYearEnabled?: boolean;
   colorPreset: ColorPresetId;
   cornerRadius: CornerRadius;
   navHidden?: boolean; // navigation menu
@@ -49,6 +50,7 @@ export const initialSettings: Settings = {
   themeColor: 'primary',
   mode: themeConfig.mode,
   modePreference: themeConfig.mode,
+  isNewYearEnabled: false,
   colorPreset: 'blue',
   cornerRadius: 'medium',
   footer: themeConfig.footer,

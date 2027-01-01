@@ -21,7 +21,8 @@ import type { Theme } from '@mui/material/styles';
 import type { ReactNode } from 'react';
 import type { StudentData, StudentTrophyOverview } from '@/types/apps/studentTypes';
 import { useStudentReturnPath } from '../useStudentReturnPath';
-import { getClassroomLabel, getStudentFullName, getStudentStatusInfo } from '../utils/studentViewFormat';
+import { getEducationStatus } from '@/views/apps/student/utils/student-education-status';
+import { getClassroomLabel, getStudentFullName } from '../utils/studentViewFormat';
 
 interface StudentViewHeaderProps {
   student: StudentData;
@@ -243,7 +244,7 @@ const StudentViewHeader = ({
   const backPath = useStudentReturnPath();
   const account = student.user.account;
   const fullName = getStudentFullName(student);
-  const statusInfo = getStudentStatusInfo(student.status);
+  const statusInfo = getEducationStatus(student);
   const room = getClassroomLabel(student);
   const program = student.program?.name;
   const stats = buildHeaderStats(trophyOverview, isTrophyLoading);
@@ -321,7 +322,7 @@ const StudentViewHeader = ({
                 <Typography component='h1' variant='h5' sx={{ fontWeight: 600, lineHeight: 1.3 }}>
                   {fullName}
                 </Typography>
-                <StatusBadge id='student-status-chip' label={statusInfo.label} tone={statusInfo.chipColor} />
+                <StatusBadge id='student-status-chip' {...statusInfo} />
               </Stack>
 
               <Stack

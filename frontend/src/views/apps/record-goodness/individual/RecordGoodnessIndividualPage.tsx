@@ -2,6 +2,7 @@
 
 import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { useState } from 'react';
+import NoAdvisorClassroom from '@/components/no-advisor-classroom';
 import Grid from '@mui/material/Grid';
 import DialogAddCard from '@/views/apps/record-goodness/DialogAddCard';
 import TableHeader from '@/views/apps/record-goodness/TableHeader';
@@ -12,6 +13,15 @@ import type { IndividualRecordStudent } from '@/views/apps/record-goodness/types
 const RecordGoodnessIndividualPage = () => {
   const search = useIndividualRecordSearch();
   const [selectedStudent, setSelectedStudent] = useState<IndividualRecordStudent | null>(null);
+
+  if (search.hasNoClassroom) {
+    return (
+      <>
+        <PageSummaryBar screenReaderTitle='บันทึกความดี' />
+        <NoAdvisorClassroom />
+      </>
+    );
+  }
 
   return (
     <>

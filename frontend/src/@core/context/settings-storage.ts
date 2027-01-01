@@ -49,6 +49,7 @@ export const restoreSettings = (storageKey: string): Settings | null => {
               : initialSettings.navCollapsed,
           modePreference,
           mode: resolveMode(modePreference),
+          isNewYearEnabled: storedSettings.isNewYearEnabled === true,
           colorPreset: isColorPresetId(storedSettings.colorPreset)
             ? storedSettings.colorPreset
             : initialSettings.colorPreset,

@@ -33,7 +33,7 @@ const NO_CLASSROOMS: ActivityClassroom[] = [];
 export const useActivityCheckInEntry = () => {
   const auth = useAuth();
   const teacherId = auth?.user?.teacher?.id as string;
-  const { data: teacherData, isLoading: isLoadingTeacherData } = useTeacherStudents(teacherId);
+  const { data: teacherData, isLoading: isLoadingTeacherData, isError, refetch } = useTeacherStudents(teacherId);
 
   const [selectedClassroomId, setSelectedClassroomId] = useState<string | null>(null);
   const [activityType, setActivityType] = useState('CLUB');
@@ -138,6 +138,8 @@ export const useActivityCheckInEntry = () => {
   };
 
   return {
+    hasLoadError: isError,
+    retry: () => void refetch(),
     classrooms,
     classroom,
     students,

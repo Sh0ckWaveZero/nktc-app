@@ -69,6 +69,7 @@ import {
   Medal as LucideMedal,
   Menu as LucideMenu,
   Moon as LucideMoon,
+  Network as LucideNetwork,
   OctagonAlert as LucideOctagonAlert,
   Palette as LucidePalette,
   PanelLeft as LucidePanelLeft,
@@ -269,6 +270,7 @@ export const Magnify = withSx(LucideSearch);
 export const MapPin = withSx(LucideMapPin);
 export const MedalOutline = withSx(LucideMedal);
 export const Menu = withSx(LucideMenu);
+export const Network = withSx(LucideNetwork);
 export const OfficeBuilding = withSx(LucideBuilding2);
 export const OpenInNew = withSx(LucideExternalLink);
 export const PaletteOutline = withSx(LucidePalette);

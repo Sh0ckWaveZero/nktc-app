@@ -1,5 +1,5 @@
 import AppListCard from '@/@core/components/list-page/AppListCard';
-import VisitListClassroomNotice from '@/views/apps/visit/list/components/visit-list-classroom-notice';
+import NoAdvisorClassroom from '@/components/no-advisor-classroom';
 import VisitListRoleNotice from '@/views/apps/visit/list/components/visit-list-role-notice';
 import VisitListTable, { type VisitListTableProps } from '@/views/apps/visit/list/components/visit-list-table';
 
@@ -10,11 +10,11 @@ export interface VisitListCardBodyProps extends VisitListTableProps {
 
 /** เนื้อหาของหน้ารายการเยี่ยมบ้าน เลือกตามบทบาทและห้องที่ปรึกษา (card body switch) */
 const VisitListCardBody = ({ isTeacher, hasAdvisorClassrooms, ...tableProps }: VisitListCardBodyProps) => {
-  if (isTeacher && hasAdvisorClassrooms) return <VisitListTable {...tableProps} />;
+  if (isTeacher) return hasAdvisorClassrooms ? <VisitListTable {...tableProps} /> : <NoAdvisorClassroom />;
 
   return (
     <AppListCard id='visit-list-notice-card'>
-      {isTeacher ? <VisitListClassroomNotice /> : <VisitListRoleNotice />}
+      <VisitListRoleNotice />
     </AppListCard>
   );
 };

@@ -2,6 +2,7 @@
 
 import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { useState } from 'react';
+import NoAdvisorClassroom from '@/components/no-advisor-classroom';
 import Grid from '@mui/material/Grid';
 import DialogAddCard from '@/views/apps/record-badness/DialogAddCard';
 import TableHeader from '@/views/apps/record-goodness/TableHeader';
@@ -23,6 +24,15 @@ const toDialogStudent = (row: IndividualRecordStudent) => ({
 const RecordBadnessIndividualPage = () => {
   const search = useIndividualRecordSearch();
   const [selectedStudent, setSelectedStudent] = useState<IndividualRecordStudent | null>(null);
+
+  if (search.hasNoClassroom) {
+    return (
+      <>
+        <PageSummaryBar screenReaderTitle='บันทึกพฤติกรรมที่ไม่เหมาะสม' />
+        <NoAdvisorClassroom />
+      </>
+    );
+  }
 
   return (
     <>

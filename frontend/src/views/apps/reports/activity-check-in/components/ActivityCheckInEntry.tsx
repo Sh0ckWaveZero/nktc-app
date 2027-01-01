@@ -1,7 +1,9 @@
 'use client';
 
 import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
-import { Box, Grid, Typography, useMediaQuery, useTheme } from '@mui/material';
+import { Card, Grid, useMediaQuery, useTheme } from '@mui/material';
+import NoAdvisorClassroom from '@/components/no-advisor-classroom';
+import ReportLoadError from '../../components/ReportLoadError';
 import { ACTIVITY_TYPES } from '../../activity-types';
 import CheckInControls from '../../check-in/components/CheckInControls';
 import { formatThaiFullDate } from '../../utils/format-thai-full-date';
@@ -30,9 +32,15 @@ const ActivityCheckInEntry = () => {
           {isLoading && classrooms.length === 0 && <CheckInControlsSkeleton />}
 
           {!isLoading && classrooms.length === 0 && (
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4 }}>
-              <Typography sx={{ color: 'text.secondary' }}>ไม่พบข้อมูลห้องเรียน</Typography>
-            </Box>
+            <>
+              {entry.hasLoadError ? (
+                <Card>
+                  <ReportLoadError onRetry={entry.retry} />
+                </Card>
+              ) : (
+                <NoAdvisorClassroom />
+              )}
+            </>
           )}
 
           {/* Stays visible while loading to prevent layout shift */}

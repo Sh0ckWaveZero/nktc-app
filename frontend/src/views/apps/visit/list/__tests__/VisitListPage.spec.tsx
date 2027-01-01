@@ -81,7 +81,7 @@ describe('VisitListPage', () => {
     hoisted.user = { id: 'user-1', role: 'Teacher', teacherOnClassroom: [] };
     renderPage();
 
-    expect(screen.getByText(/ยังไม่พบห้องที่คุณเป็นครูที่ปรึกษาในหน้าตั้งค่าบัญชี/)).toBeInTheDocument();
+    expect(screen.getByText('ยังไม่มีห้องที่ปรึกษา')).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'สถานะบันทึก' })).not.toBeInTheDocument();
     expect(screen.queryByTestId('visit-list-grid')).not.toBeInTheDocument();
   });

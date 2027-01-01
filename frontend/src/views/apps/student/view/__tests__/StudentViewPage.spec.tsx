@@ -216,6 +216,17 @@ describe('StudentViewPage', () => {
     vi.mocked(useAuth).mockReturnValue({ user: { role: 'Admin' } } as unknown as ReturnType<typeof useAuth>);
   });
 
+  it.each([
+    [true, 'กำลังศึกษา', 'จบการศึกษา'],
+    [false, 'graduated', 'จบการศึกษา'],
+    [null, 'จบการศึกษา', 'จบการศึกษา'],
+    [false, 'ออกก่อนกำหนด', 'ออกก่อนกำหนด'],
+  ] as const)('shows the education status for isGraduation=%s and studentStatus=%s', (isGraduation, studentStatus, label) => {
+    vi.mocked(useStudent).mockReturnValue(queryResult({ ...student, status: 'normal', isGraduation, studentStatus }));
+    renderPage();
+    expect(document.getElementById('student-status-chip')).toHaveTextContent(label);
+  });
+
   it('renders one h1 with the student name, back link, status chip, edit link, ordered regions, nav links and stats', () => {
     renderPage(true);
 

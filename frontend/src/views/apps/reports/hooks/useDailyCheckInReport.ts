@@ -45,7 +45,7 @@ export const useDailyCheckInReport = ({ getQueryKey, findDailyReport }: UseDaily
 
   const classrooms: DailyReportClassroom[] = teacherData?.classrooms ?? NO_CLASSROOMS;
   const classroom = classrooms.find(({ id }) => id === selectedClassroomId) ?? classrooms[0] ?? null;
-  const hasNoClassroom = teacherData !== undefined && classrooms.length === 0;
+  const hasNoClassroom = !teacherId || (teacherData !== undefined && classrooms.length === 0);
 
   const params: DailyReportParams = {
     teacherId,

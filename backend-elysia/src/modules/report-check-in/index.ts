@@ -5,6 +5,8 @@ import { authGuard, requireUser } from "@/middleware/auth";
 import { AttendanceResetModel } from "@/modules/attendance-reset/model";
 import { AttendanceResetService } from "@/modules/attendance-reset/service";
 
+import { AttendanceTasks } from "../attendance-tasks/service";
+import { notifySaved } from "../notifications/service";
 import { ReportCheckInModel } from "./model";
 import { ReportCheckInService } from "./service";
 
@@ -43,8 +45,9 @@ export const reportCheckIn = new Elysia({ prefix: "/reportCheckIn" })
 			)
 			.post(
 				"/",
-				async ({ body, set }) => {
-					const record = await ReportCheckInService.create(body);
+				async ({ body, set, user }) => {
+					const record = await AttendanceTasks.record(requireUser(user), body);
+					void notifySaved(record).catch(() => console.error("Check-in notification failed"));
 					set.status = 201;
 					return record;
 				},
@@ -98,8 +101,8 @@ export const reportCheckIn = new Elysia({ prefix: "/reportCheckIn" })
 			)
 			.patch(
 				"/:id/daily-report",
-				async ({ params: { id }, body }) => {
-					return ReportCheckInService.update(id, body);
+				async ({ params: { id }, body, user }) => {
+					return ReportCheckInService.update(id, body, requireUser(user).id);
 				},
 				{
 					body: ReportCheckInModel.updateBody,

@@ -33,6 +33,7 @@ import {
   type DsarStatus,
   type DsarType,
 } from '@/hooks/queries/usePrivacy';
+import { formatRequestDate } from './format-request-date';
 
 const DSAR_TYPE_LABELS: Record<DsarType, string> = {
   ACCESS: 'ขอเข้าถึงข้อมูล',
@@ -53,13 +54,6 @@ const formatRequester = (row: DataSubjectRequestRow): string => {
   const account = row.user?.account;
   const fullName = `${account?.title ?? ''}${account?.firstName ?? ''} ${account?.lastName ?? ''}`.trim();
   return fullName || row.user?.username || '-';
-};
-
-const formatThaiDate = (value?: string | null): string => {
-  if (!value) return '-';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '-';
-  return date.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
 };
 
 interface AdminDsarSectionProps {
@@ -113,11 +107,7 @@ const AdminDsarSection = ({ isAdmin }: AdminDsarSectionProps) => {
 
   return (
     <DashboardWidget id='admin-dsar-card' sx={{ height: 'auto' }}>
-      <WidgetHeader
-        id='admin-dsar-title'
-        icon={<ClipboardCheck />}
-        title='จัดการคำขอใช้สิทธิเจ้าของข้อมูล (ผู้ดูแลระบบ)'
-      />
+      <WidgetHeader id='admin-dsar-title' icon={<ClipboardCheck />} title='จัดการคำขอใช้สิทธิเจ้าของข้อมูล (ผู้ดูแลระบบ)' />
       {isLoading ? (
         <Stack role='status' aria-label='กำลังโหลดคำขอทั้งหมด' sx={{ gap: 1 }}>
           <Skeleton variant='rounded' height={44} />
@@ -144,7 +134,7 @@ const AdminDsarSection = ({ isAdmin }: AdminDsarSectionProps) => {
                 const meta = DSAR_STATUS_META[row.status] ?? DSAR_STATUS_META.PENDING;
                 return (
                   <TableRow key={row.id}>
-                    <TableCell>{formatThaiDate(row.createdAt)}</TableCell>
+                    <TableCell>{formatRequestDate(row.createdAt)}</TableCell>
                     <TableCell>{formatRequester(row)}</TableCell>
                     <TableCell>{DSAR_TYPE_LABELS[row.type] ?? row.type}</TableCell>
                     <TableCell>
@@ -167,9 +157,7 @@ const AdminDsarSection = ({ isAdmin }: AdminDsarSectionProps) => {
         <DialogTitle>อัปเดตสถานะคำขอใช้สิทธิ</DialogTitle>
         <DialogContent>
           <Stack sx={{ gap: 2, pt: 1 }}>
-            <Typography variant='body2'>
-              ผู้ยื่น: {selected ? formatRequester(selected) : '-'}
-            </Typography>
+            <Typography variant='body2'>ผู้ยื่น: {selected ? formatRequester(selected) : '-'}</Typography>
             <Typography variant='body2' color='text.secondary'>
               รายละเอียด: {selected?.reason || '-'}
             </Typography>

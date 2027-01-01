@@ -106,6 +106,15 @@ const ownTeacherProfile = async ({ user, params }: Target): Promise<boolean> =>
 	(await findTeacherId(user)) === params.id;
 
 /** ครูเช็คชื่อในนามของครูคนอื่นไม่ได้ */
+const readAttendanceRoom: Check = async ({ user, params, may }) => {
+	if (!may("attendance.read")) return false;
+	if (may("attendance.all")) return true;
+	const teacherId = await findTeacherId(user);
+	return Boolean(teacherId && await prisma.teacherOnClassroom.findFirst({
+		where: { teacherId, classroomId: params.classroomId }, select: { id: true },
+	}));
+};
+
 const ownCheckIn = async ({ user, body }: Target): Promise<boolean> => {
 	const teacherId = await findTeacherId(user);
 	return teacherId !== undefined && teacherId === body.teacherId;
@@ -119,7 +128,11 @@ interface CheckInOwner {
 type FindCheckIn = (id: string) => Promise<CheckInOwner | null>;
 
 const checkInOwner = { teacherId: true, createdBy: true, classroomId: true } as const;
-const findReport: FindCheckIn = (id) => prisma.reportCheckIn.findUnique({ where: { id }, select: checkInOwner });
+const findReport: FindCheckIn = async (id) => {
+	const row = await prisma.reportCheckIn.findUnique({ where: { id }, select: { ...checkInOwner, recordedAs: true } });
+	if (row?.recordedAs === "delegate" || row?.recordedAs === "emergency") return { ...row, teacherId: "", createdBy: null };
+	return row;
+};
 const findActivity: FindCheckIn = (id) =>
 	prisma.activityCheckInReport.findUnique({ where: { id }, select: checkInOwner });
 
@@ -173,6 +186,11 @@ export const ACCESS_POLICY: Record<string, Rule> = {
 	"POST /auth/refresh": "public",
 	"GET /auth/me/appearance": "signed-in",
 	"PUT /auth/me/appearance": "signed-in",
+	"GET /notifications": "signed-in",
+	"POST /notifications/read": "signed-in",
+	"POST /notifications/subscribe": "signed-in",
+	"POST /notifications/unsubscribe": "signed-in",
+	"POST /notifications/test": "signed-in",
 	"GET /auth/me": "signed-in",
 	"POST /auth/logout": "signed-in",
 	"PUT /auth/update/password": "signed-in",
@@ -266,11 +284,22 @@ export const ACCESS_POLICY: Record<string, Rule> = {
 	"GET /levels": "signed-in",
 
 	"GET /reportCheckIn/room-entries": readAll("attendance"),
+	"GET /attendance/leader": "signed-in",
+	"POST /attendance/leader/submit": "signed-in",
+	"GET /attendance/leader/room": "attendance.create",
+	"POST /attendance/leader/assign": "attendance.create",
+	"POST /attendance/leader/close": "attendance.create",
+	"GET /attendance/tasks": "signed-in",
+	"GET /attendance/preview": "attendance.create",
+	"GET /attendance/roster": "attendance.create",
+	"POST /attendance/assign": "attendance.create",
+	"POST /attendance/close": "attendance.create",
+	"POST /attendance/grant": "admin",
 	"POST /reportCheckIn": both("attendance.create", ownCheckIn),
-	"GET /reportCheckIn/teacher/:teacherId/classroom/:classroomId": staffRead("attendance"),
-	"GET /reportCheckIn/teacher/:teacherId/classroom/:classroomId/start-date/:date/daily-report": staffRead("attendance"),
+	"GET /reportCheckIn/teacher/:teacherId/classroom/:classroomId": readAttendanceRoom,
+	"GET /reportCheckIn/teacher/:teacherId/classroom/:classroomId/start-date/:date/daily-report": readAttendanceRoom,
 	"GET /reportCheckIn/start-date/:startDate/end-date/:endDate/admin-daily-report": readAll("attendance"),
-	"GET /reportCheckIn/teacher/:teacherId/classroom/:classroomId/summary-report": staffRead("attendance"),
+	"GET /reportCheckIn/teacher/:teacherId/classroom/:classroomId/summary-report": readAttendanceRoom,
 	"PATCH /reportCheckIn/:id/daily-report": ownOrAll("attendance.update", "attendance", recordedOrAdvised(findReport)),
 	"GET /reportCheckIn/student/:studentId/classroom/:classroomId/start-date/:start/end-date/:end/weekly-report": recordsOrOwn("attendance", "studentId"),
 	"DELETE /reportCheckIn/:id": ownOrAll("attendance.delete", "attendance", recordedCheckIn(findReport)),

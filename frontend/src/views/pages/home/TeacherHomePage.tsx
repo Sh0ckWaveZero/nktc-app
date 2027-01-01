@@ -3,15 +3,18 @@
 import { useContext } from 'react';
 
 import Grid from '@mui/material/Grid';
+import { NoAttendanceTask } from '@/components/no-advisor-classroom';
 import { apiConfig } from '@/configs/api';
 import { useAuth } from '@/hooks/useAuth';
 import { useRole } from '@/hooks/useRole';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 
+import AttendanceTasks from '@/views/apps/reports/check-in/components/attendance-tasks';
 import AdvisorClassroomSection from './components/AdvisorClassroomSection';
+import RecordActions from './components/record-actions';
 import ShortcutsCard from './components/ShortcutsCard';
 import { useTeacherHomeOverview } from './hooks/useTeacherHomeOverview';
-import { getReadableShortcutGroups } from './teacher-home-shortcuts';
+import { getReadableShortcutGroups, getRecordActions } from './teacher-home-shortcuts';
 import PageHeader from '@/@core/components/page-header';
 import { ViewDashboardOutline } from '@/@core/components/icon/lucide';
 
@@ -21,9 +24,17 @@ const TeacherHomePage = () => {
   const ability = useContext(AbilityContext);
 
   const overview = useTeacherHomeOverview();
-  const { classroomNames } = overview;
+  const { classroomNames, hasAdvisorClassroom, isLoading, isStudentsError } = overview;
+  const hasNoClassroom = !hasAdvisorClassroom && !isLoading && !isStudentsError;
 
-  const shortcutGroups = getReadableShortcutGroups(ability);
+  const mayUseClassroomPages = !isTeacher || hasAdvisorClassroom;
+  const shortcutGroups = getReadableShortcutGroups(ability, mayUseClassroomPages);
+  const recordActions = getRecordActions(ability, mayUseClassroomPages);
+  const records = recordActions.length > 0 && (
+    <Grid size={12}>
+      <RecordActions actions={recordActions} />
+    </Grid>
+  );
 
   const account = auth?.user?.account;
   const fullName = `${account?.firstName ?? ''} ${account?.lastName ?? ''}`.trim();
@@ -41,7 +52,12 @@ const TeacherHomePage = () => {
         />
       </Grid>
 
-      {isTeacher && <AdvisorClassroomSection overview={overview} />}
+      {isTeacher && (
+        <Grid size={12} sx={{ '&:empty': { display: 'none' } }}>
+          <AttendanceTasks home empty={hasNoClassroom ? <NoAttendanceTask title='วันนี้ไม่มีงานเช็กชื่อ' /> : undefined} />
+        </Grid>
+      )}
+      {isTeacher ? <AdvisorClassroomSection overview={overview}>{records}</AdvisorClassroomSection> : records}
 
       {shortcutGroups.length > 0 && (
         <Grid size={12}>

@@ -32,6 +32,7 @@ import {
   type DsarStatus,
   type DsarType,
 } from '@/hooks/queries/usePrivacy';
+import { formatRequestDate } from './format-request-date';
 
 const DSAR_TYPE_LABELS: Record<DsarType, string> = {
   ACCESS: 'ขอเข้าถึงข้อมูลส่วนบุคคล',
@@ -46,13 +47,6 @@ const DSAR_STATUS_META: Record<DsarStatus, { label: string; tone: StatusTone }> 
   IN_PROGRESS: { label: 'กำลังดำเนินการ', tone: 'info' },
   COMPLETED: { label: 'เสร็จสิ้น', tone: 'success' },
   REJECTED: { label: 'ปฏิเสธคำขอ', tone: 'error' },
-};
-
-const formatThaiDate = (value?: string | null): string => {
-  if (!value) return '-';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '-';
-  return date.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
 };
 
 const getApiErrorMessage = (error: unknown, fallback: string): string => {
@@ -107,11 +101,7 @@ const PrivacyRightsSection = () => {
   return (
     <Stack sx={{ gap: { xs: 4, md: 6 } }}>
       <DashboardWidget id='privacy-consents-card' sx={{ height: 'auto' }}>
-        <WidgetHeader
-          id='privacy-consents-title'
-          icon={<ShieldCheck />}
-          title='การตั้งค่าความยินยอม (PDPA)'
-        />
+        <WidgetHeader id='privacy-consents-title' icon={<ShieldCheck />} title='การตั้งค่าความยินยอม (PDPA)' />
         {isConsentsLoading ? (
           <Stack role='status' aria-label='กำลังโหลดการตั้งค่าความยินยอม' sx={{ gap: 2 }}>
             <Skeleton variant='rounded' height={56} />
@@ -164,13 +154,12 @@ const PrivacyRightsSection = () => {
       </DashboardWidget>
 
       <DashboardWidget id='privacy-dsar-card' sx={{ height: 'auto' }}>
-        <WidgetHeader
-          id='privacy-dsar-title'
-          icon={<FileText />}
-          title='สิทธิของเจ้าของข้อมูลส่วนบุคคล (DSAR)'
-        />
+        <WidgetHeader id='privacy-dsar-title' icon={<FileText />} title='สิทธิของเจ้าของข้อมูลส่วนบุคคล (DSAR)' />
         <Stack sx={{ gap: 3 }}>
-          <Stack direction='row' sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
+          <Stack
+            direction='row'
+            sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}
+          >
             <Typography variant='body2' color='text.secondary'>
               ดาวน์โหลดสำเนาข้อมูลส่วนบุคคลของคุณในรูปแบบ JSON ได้ทันที หรือยื่นคำขอให้ผู้ดูแลระบบดำเนินการ
             </Typography>
@@ -249,7 +238,7 @@ const PrivacyRightsSection = () => {
                     const meta = DSAR_STATUS_META[row.status] ?? DSAR_STATUS_META.PENDING;
                     return (
                       <TableRow key={row.id}>
-                        <TableCell>{formatThaiDate(row.createdAt)}</TableCell>
+                        <TableCell>{formatRequestDate(row.createdAt)}</TableCell>
                         <TableCell>{DSAR_TYPE_LABELS[row.type] ?? row.type}</TableCell>
                         <TableCell>
                           <StatusBadge compact tone={meta.tone} label={meta.label} />

@@ -2,6 +2,7 @@
 
 import { useContext, useEffect, useState } from 'react';
 
+import LeaderJob from '@/views/apps/reports/check-in/components/leader-job';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import CardAward from '@/views/apps/student/view/CardAward';
 import CardMenu from '@/@core/components/card-statistics/card-menu';
@@ -140,6 +141,9 @@ const StudentOverviewPage = () => {
 
   return (
     <Grid container spacing={{ xs: 4, md: 6 }}>
+      <Grid size={12} sx={{ '&:empty': { display: 'none' } }}>
+        <LeaderJob />
+      </Grid>
       <Grid
         size={{
           xs: 12,

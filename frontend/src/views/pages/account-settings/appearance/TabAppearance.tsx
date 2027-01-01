@@ -9,6 +9,8 @@ import SettingsField from '../components/settings-field';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import Stack from '@mui/material/Stack';
+import Switch from '@mui/material/Switch';
+import { PartyPopper } from 'lucide-react';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
@@ -29,6 +31,7 @@ import OptionRow from './OptionRow';
 
 const APPEARANCE_KEYS = [
   'modePreference',
+  'isNewYearEnabled',
   'colorPreset',
   'cornerRadius',
   'fontScale',
@@ -69,6 +72,24 @@ const TabAppearance = () => {
           </Button>
         </Stack>
         <AppearancePreview />
+        <Stack
+          component='label'
+          direction='row'
+          sx={{ alignItems: 'center', gap: 3, cursor: 'pointer', p: 3, borderRadius: 1, bgcolor: 'action.hover' }}
+        >
+          <PartyPopper size={22} aria-hidden='true' />
+          <Box sx={{ flex: 1 }}>
+            <Typography sx={{ fontWeight: 500 }}>ธีมปีใหม่</Typography>
+            <Typography variant='body2' color='text.secondary'>
+              แสดงพลุเต็มหน้าจอบนทุกอุปกรณ์ที่ใช้บัญชีนี้
+            </Typography>
+          </Box>
+          <Switch
+            checked={settings.isNewYearEnabled ?? false}
+            onChange={(event) => change({ isNewYearEnabled: event.target.checked })}
+            slotProps={{ input: { 'aria-label': 'ธีมปีใหม่' } }}
+          />
+        </Stack>
       </Stack>
 
       <Stack sx={{ gap: 5 }}>

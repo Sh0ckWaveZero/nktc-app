@@ -3,8 +3,8 @@
 import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import Link from 'next/link';
-import { Button, Card, CardContent, Grid, Typography } from '@mui/material';
+import { Card, Grid, Typography } from '@mui/material';
+import NoAdvisorClassroom from '@/components/no-advisor-classroom';
 import { isEmpty } from '@/@core/utils/utils';
 import TableHeaderDaily from '@/views/apps/reports/check-in/TableHeaderDaily';
 import type { DailyReportRow } from '../daily-report.types';
@@ -44,19 +44,7 @@ const DailyCheckInReportCard = ({
     return (
       <Stack sx={{ gap: { xs: 4, md: 6 } }}>
         <PageSummaryBar screenReaderTitle={title} />
-        <Card>
-          <CardContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
-            <Typography>ไม่พบข้อมูลห้องเรียนที่รับผิดชอบ เลือกห้องเรียนก่อนจึงจะดูรายงานได้</Typography>
-            <Button
-              id='daily-report-choose-classroom-button'
-              component={Link}
-              href='/pages/account-settings'
-              variant='contained'
-            >
-              เลือกห้องเรียน
-            </Button>
-          </CardContent>
-        </Card>
+        <NoAdvisorClassroom />
       </Stack>
     );
   }

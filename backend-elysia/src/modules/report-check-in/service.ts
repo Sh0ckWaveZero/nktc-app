@@ -1,6 +1,7 @@
 import { prisma } from "@/libs/prisma";
-import { ConflictError } from "@/libs/errors";
-import { getBangkokDatePart, getBangkokDayRange, toStoredCheckInDate } from "@/libs/date";
+import { BadRequestError } from "@/libs/errors";
+import type { ReportCheckInModel } from "./model";
+import { getBangkokDatePart, getBangkokDayRange } from "@/libs/date";
 
 const ATTENDANCE_STATUSES = ["present", "absent", "late", "leave", "internship"] as const;
 type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
@@ -37,7 +38,7 @@ export abstract class ReportCheckInService {
 			const records = await prisma.activityCheckInReport.findMany({
 				where: { ...where, activityType },
 				select: { checkInDate: true, present: true, absent: true },
-				orderBy: { checkInDate: "desc" },
+				orderBy: [{ checkInDate: "desc" }, { updatedAt: "desc" }],
 			});
 			for (const record of records) {
 				if (!record.checkInDate) continue;
@@ -64,41 +65,21 @@ export abstract class ReportCheckInService {
 		});
 	}
 
-	static async create(data: any) {
-		const { teacherId, classroomId, checkInDate, ...rest } = data;
-		const { start, end } = getBangkokDayRange(checkInDate);
-		const existing = await prisma.reportCheckIn.findFirst({
-			where: { teacherId, classroomId, checkInDate: { gte: start, lte: end } },
-		});
-		if (existing) {
-			throw new ConflictError("Check-in already exists for this date");
-		}
-		return prisma.reportCheckIn.create({
-			data: {
-				teacherId,
-				classroomId,
-				checkInDate: toStoredCheckInDate(checkInDate),
-				...rest,
-			},
-		});
-	}
-
-	static async getByTeacherAndClassroom(teacherId: string, classroomId: string, date?: string) {
+	static async getByTeacherAndClassroom(_teacherId: string, classroomId: string, date?: string) {
 		// ถ้ามี date ให้กรองเฉพาะวันนั้น ไม่เช่นนั้นจะส่งข้อมูลวันเก่ากลับมาผิดๆ
 		const where = date
 			? (() => {
 					const { start, end } = getBangkokDayRange(date);
 					return {
-						teacherId,
 						classroomId,
 						checkInDate: { gte: start, lte: end },
 					};
 				})()
-			: { teacherId, classroomId };
+			: { classroomId };
 
 		const record = await prisma.reportCheckIn.findFirst({
 			where,
-			orderBy: { checkInDate: "desc" },
+			orderBy: [{ checkInDate: "desc" }, { updatedAt: "desc" }],
 		});
 		return record ?? {};
 	}
@@ -106,8 +87,21 @@ export abstract class ReportCheckInService {
 	static async getByDate(teacherId: string, classroomId: string, date: string) {
 		const { start: startDate, end: endDate } = getBangkokDayRange(date);
 
+		const classroom = await prisma.classroom.findUnique({
+			where: { id: classroomId },
+		});
+		if (!classroom) return [];
+
+		const reportCheckIn = await prisma.reportCheckIn.findFirst({
+			where: {
+				classroomId,
+				checkInDate: { gte: startDate, lte: endDate },
+			},
+			orderBy: { updatedAt: "desc" },
+		});
+
 		const teacherUser = await prisma.user.findFirstOrThrow({
-			where: { teacher: { id: teacherId } },
+			where: { teacher: { id: reportCheckIn?.teacherId ?? teacherId } },
 			select: {
 				id: true,
 				username: true,
@@ -129,19 +123,6 @@ export abstract class ReportCheckInService {
 						status: true,
 					},
 				},
-			},
-		});
-
-		const classroom = await prisma.classroom.findUnique({
-			where: { id: classroomId },
-		});
-		if (!classroom) return [];
-
-		const reportCheckIn = await prisma.reportCheckIn.findFirst({
-			where: {
-				teacherId,
-				classroomId,
-				checkInDate: { gte: startDate, lte: endDate },
 			},
 		});
 
@@ -306,7 +287,7 @@ export abstract class ReportCheckInService {
 		return { students: totalStudents, checkIn, previous: { date, ...counts } };
 	}
 
-	static async getSummary(teacherId: string, classroomId: string) {
+	static async getSummary(_teacherId: string, classroomId: string) {
 		const studentsInfo = await prisma.user.findMany({
 			where: { student: { classroomId } },
 			select: {
@@ -327,7 +308,7 @@ export abstract class ReportCheckInService {
 		});
 
 		const checkIns = await prisma.reportCheckIn.findMany({
-			where: { teacherId, classroomId },
+			where: { classroomId },
 			orderBy: { checkInDate: "asc" },
 		});
 
@@ -358,11 +339,18 @@ export abstract class ReportCheckInService {
 		});
 	}
 
-	static async update(id: string, data: any) {
-		const { updateBy, id: _id, teacherId, classroomId, checkInDate, checkInTime, createdAt, updatedAt, createdBy, ...rest } = data;
-		return prisma.reportCheckIn.update({
-			where: { id },
-			data: rest,
+	static async update(id: string, data: ReportCheckInModel["updateBody"], actor: string) {
+		return prisma.$transaction(async tx => {
+			const current = await tx.reportCheckIn.findUnique({ where: { id } });
+			if (!current) throw new BadRequestError("Unknown report");
+			const ids = ATTENDANCE_STATUSES.flatMap(status => data[status] ?? current[status] ?? []);
+			const count = await tx.student.count({ where: { classroomId: current.classroomId, id: { in: ids } } });
+			if (count !== ids.length) throw new BadRequestError("Invalid roster");
+			const { present, absent, late, leave, internship, status } = data;
+			return tx.reportCheckIn.update({
+				where: { id, version: current.version },
+				data: { present, absent, late, leave, internship, status, updatedBy: actor, version: { increment: 1 } },
+			});
 		});
 	}
 

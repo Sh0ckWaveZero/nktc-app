@@ -182,3 +182,4 @@ backend-elysia/prisma/*.local.*
 backend-elysia/prisma/seed-local.*
 prisma/*.local.*
 
+.zcode/

@@ -61,31 +61,16 @@ const getPasskeySupport = (): boolean => window.isSecureContext && 'PublicKeyCre
 
 // ** Styled Components
 const Card = styled(MuiCard)<CardProps>(({ theme }) => ({
-  width: '100%',
-  maxWidth: '100%',
+  width: 'calc(100% - 32px)',
+  maxWidth: '28rem',
   boxSizing: 'border-box',
-  [theme.breakpoints.up('xs')]: {
-    width: '100%',
-    maxWidth: '100%',
-    height: '100dvh',
-    minHeight: '100dvh',
-    boxShadow: 'none',
-    borderRadius: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    margin: 0,
-  },
+  marginBlock: 'auto',
+  flexShrink: 0,
+  boxShadow: 'none',
+  border: `1px solid ${theme.palette.divider}`,
+  borderRadius: theme.shape.borderRadius,
   [theme.breakpoints.up('sm')]: {
     width: '90%',
-    maxWidth: '28rem',
-    minHeight: 'auto',
-    height: 'auto',
-    boxShadow: theme.shadows[1],
-    borderRadius: theme.shape.borderRadius,
-  },
-  [theme.breakpoints.up('md')]: {
-    width: '28rem',
-    maxWidth: '28rem',
   },
   [theme.breakpoints.up('lg')]: {
     width: '32rem',
@@ -431,7 +416,7 @@ const LoginPage = () => {
         >
           <ModeToggler settings={settings} saveSettings={saveSettings} />
         </Box>
-        <Card id='login-card' sx={{ zIndex: 1, bgcolor: { xs: 'transparent', sm: 'background.paper' } }}>
+        <Card id='login-card' sx={{ zIndex: 1, bgcolor: 'background.paper' }}>
           <CardContent
             id='login-card-content'
             sx={{
@@ -446,11 +431,7 @@ const LoginPage = () => {
               justifyContent: 'safe center',
               alignItems: 'center',
               flex: 1,
-              height: { xs: '100dvh', sm: 'auto' },
-              minHeight: { xs: '100dvh', sm: 'auto' },
-              overflow: { xs: 'auto', sm: 'visible' },
               boxSizing: 'border-box',
-              WebkitOverflowScrolling: 'touch',
             }}
           >
             <Box
@@ -510,19 +491,19 @@ const LoginPage = () => {
                         </Alert>
                       )}
                       <CredentialsForm
-                      control={control}
-                      errors={errors}
-                      loginError={loginError}
-                      shouldAutoFocus={isDesktop}
-                      showPassword={showPassword}
-                      isLoading={isAuthenticating}
-                      isPasskeySupported={isPasskeySupported}
-                      passkeyMismatchRpId={isRpMismatch ? rpId : undefined}
-                      onSubmit={handleSubmit(onSubmit)}
-                      onTogglePassword={handleTogglePassword}
-                      onMouseDownPassword={handleMouseDownPassword}
-                      onPasskeyLogin={handlePasskeyLogin}
-                    />
+                        control={control}
+                        errors={errors}
+                        loginError={loginError}
+                        shouldAutoFocus={isDesktop}
+                        showPassword={showPassword}
+                        isLoading={isAuthenticating}
+                        isPasskeySupported={isPasskeySupported}
+                        passkeyMismatchRpId={isRpMismatch ? rpId : undefined}
+                        onSubmit={handleSubmit(onSubmit)}
+                        onTogglePassword={handleTogglePassword}
+                        onMouseDownPassword={handleMouseDownPassword}
+                        onPasskeyLogin={handlePasskeyLogin}
+                      />
                     </>
                   )}
                 </>

@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useMay } from '@/hooks/useMay';
 import Can from '@/layouts/components/acl/Can';
 import Alert from '@mui/material/Alert';
@@ -33,28 +34,34 @@ const AdvisorClassroomSkeleton = () => (
 
 interface AdvisorClassroomSectionProps {
   overview: TeacherHomeOverview;
+  /** Placed between today's figures and the student lists. */
+  children?: ReactNode;
 }
 
-const AdvisorClassroomSection = ({ overview }: AdvisorClassroomSectionProps) => {
+const AdvisorClassroomSection = ({ overview, children }: AdvisorClassroomSectionProps) => {
   const mayScreen = useMay('visits.create');
   if (overview.isLoading) {
-    return <AdvisorClassroomSkeleton />;
+    return (
+      <>
+        <AdvisorClassroomSkeleton />
+        {children}
+      </>
+    );
   }
 
   if (overview.isStudentsError) {
     return (
-      <Grid size={12}>
-        <Alert severity='error'>โหลดข้อมูลนักเรียนไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง</Alert>
-      </Grid>
+      <>
+        <Grid size={12}>
+          <Alert severity='error'>โหลดข้อมูลนักเรียนไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง</Alert>
+        </Grid>
+        {children}
+      </>
     );
   }
 
   if (!overview.hasAdvisorClassroom) {
-    return (
-      <Grid size={12}>
-        <Alert severity='info'>ยังไม่มีห้องที่ปรึกษา ติดต่อผู้ดูแลระบบเพื่อกำหนดห้องเรียน</Alert>
-      </Grid>
-    );
+    return children;
   }
 
   const { today, checkIn, studentCount, visitProgress, studentsToFollowUp, topGoodnessStudents } = overview;
@@ -95,6 +102,8 @@ const AdvisorClassroomSection = ({ overview }: AdvisorClassroomSectionProps) => 
           />
         </Grid>
       </Can>
+
+      {children}
 
       <Grid size={{ xs: 12, md: 6 }}>
         <StudentListCard

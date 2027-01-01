@@ -13,6 +13,7 @@ import {
   RiGraduationCapLine,
   TwoFactorAuthentication,
 } from '@/@core/components/icon/lucide';
+import { isGraduated as hasGraduated } from '@/views/apps/student/utils/student-education-status';
 import type { StudentListRow } from '@/views/apps/student/list/types';
 
 export interface StudentRowActionHandlers {
@@ -38,7 +39,7 @@ const StudentRowActions = ({
   onDelete,
 }: StudentRowActionsProps) => {
   const profileHref = useStudentProfileHref(row?.id);
-  const isGraduated = row.studentStatus === 'graduated' || row.isGraduation === true;
+  const isGraduated = hasGraduated(row);
   const fullName =
     `${row?.user?.account?.title ?? ''}${row?.user?.account?.firstName ?? ''} ${row?.user?.account?.lastName ?? ''}`.trim();
 

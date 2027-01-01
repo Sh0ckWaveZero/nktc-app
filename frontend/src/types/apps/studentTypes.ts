@@ -87,6 +87,8 @@ export interface StudentUser {
 }
 
 export interface StudentData {
+  isGraduation?: boolean | null;
+  studentStatus?: string | null;
   id: string;
   studentId: string;
   status: string;

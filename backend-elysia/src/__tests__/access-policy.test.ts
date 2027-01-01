@@ -1,3 +1,4 @@
+import { withAcademicYearContext } from "@/libs/academic-year-context";
 import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
 
 process.env.JWT_SECRET = "test-jwt-secret-minimum-32-chars!!";
@@ -28,6 +29,7 @@ const writes = mock(async (_name: string, _args: unknown) => ({}));
 /** คืนค่าเท่าที่ policy ใช้ ส่วน query อื่นตอบว่าไม่พบ และนับทุกคำสั่งที่เขียนข้อมูล */
 type Args = { where: Record<string, string> };
 const answers: Record<string, (args: Args) => unknown> = {
+	"leaderAttendance.findFirst": () => null,
 	"rolePermisssion.findUnique": ({ where }) => stored[where.name] && { permissions: stored[where.name] },
 	"rolePermisssion.findMany": () => Object.entries(stored).map(([name, permissions]) => ({ name, permissions })),
 	"rolePermisssion.upsert": (args) => {
@@ -65,6 +67,7 @@ const model = (name: string) =>
 	});
 const prisma = new Proxy({} as Record<string, unknown>, {
 	get: (cache, name: string) => {
+		if (name === "$queryRaw") return async () => [];
 		cache[name] ??= name === "$transaction" ? async (run: (tx: unknown) => unknown) => (typeof run === "function" ? run(prisma) : Promise.all(run as Promise<unknown>[])) : model(name);
 		return cache[name];
 	},
@@ -101,9 +104,9 @@ const call = async (role: string | null, method: string, path: string, body?: un
 		const token = await signer.handle(new Request(`http://localhost/${role}`)).then((res) => res.text());
 		headers.authorization = `Bearer ${token}`;
 	}
-	return app.handle(
+	return withAcademicYearContext({ academicYear: 2569, activeAcademicYear: 2569, version: 1, expectedVersion: 1 }, () => app.handle(
 		new Request(`http://localhost/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }),
-	);
+	));
 };
 const status = async (...args: Parameters<typeof call>) => (await call(...args)).status;
 

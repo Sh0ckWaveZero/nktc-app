@@ -8,7 +8,7 @@ const LoginGlobalStyles = () => (
         overflowY: 'auto',
       },
       '.layout-wrapper .content-center': {
-        padding: '0 !important',
+        padding: 'calc(64px + env(safe-area-inset-top, 0px)) 0 max(24px, env(safe-area-inset-bottom, 0px)) !important',
         margin: '0 !important',
         width: '100%',
         height: '100dvh',

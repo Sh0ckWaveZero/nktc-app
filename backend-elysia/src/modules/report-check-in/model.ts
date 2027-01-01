@@ -5,9 +5,11 @@ export const ReportCheckInModel = {
 		date: t.Optional(t.String({ description: "Filter by date YYYY-MM-DD" })),
 	}),
 	checkInBody: t.Object({
+		leaderSubmissionId: t.Optional(t.String({ minLength: 1 })),
+		emergencyReason: t.Optional(t.String({ maxLength: 300 })),
 		teacherId: t.String(),
 		classroomId: t.String(),
-		checkInDate: t.String(),
+		checkInDate: t.String({ format: "date" }),
 		checkInTime: t.Optional(t.String()),
 		present: t.Optional(t.Array(t.String())),
 		absent: t.Optional(t.Array(t.String())),

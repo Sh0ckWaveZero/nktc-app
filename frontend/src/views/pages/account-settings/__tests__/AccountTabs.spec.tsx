@@ -2,6 +2,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createAppAbility } from '@/configs/acl';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
+
 import TabAccount from '../TabAccount';
 import TabTeacherAccount from '../TabTeacherAccount';
 
@@ -93,5 +96,27 @@ describe.each([
       account: { firstName: 'สมหมาย', avatar: null, birthDate: null },
       classrooms: ['room-1'],
     });
+  });
+
+  it.each([
+    ['locks the classrooms for a teacher, whose change the server would ignore', false],
+    ['lets someone who may edit teachers choose the classrooms', true],
+  ])('%s', async (_title, mayEdit) => {
+    const ability = createAppAbility(mayEdit ? [{ action: 'manage', subject: 'teachers.update' }] : []);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AbilityContext.Provider value={ability}>
+          <Tab />
+        </AbilityContext.Provider>
+      </QueryClientProvider>,
+    );
+    await screen.findByText('ปวช.1/1');
+    const field = screen.getByRole('combobox', { name: /ครูที่ปรึกษา/ });
+    fireEvent.mouseDown(field);
+    fireEvent.keyDown(field, { key: 'ArrowDown' });
+
+    expect(field.hasAttribute('readonly')).toBe(!mayEdit);
+    expect(Boolean(screen.queryByRole('option', { name: 'ปวช.1/2' }))).toBe(mayEdit);
+    expect(Boolean(screen.queryByText('ติดต่อผู้ดูแลระบบเพื่อเปลี่ยนห้อง'))).toBe(!mayEdit);
   });
 });

@@ -4,6 +4,7 @@ import StatusBadge from '@/@core/components/dashboard/StatusBadge';
 import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 
 import StudentNameCell from '@/views/apps/student/list/components/StudentNameCell';
+import { getEducationStatus } from '@/views/apps/student/utils/student-education-status';
 import StudentRowActions, {
   type StudentRowActionHandlers,
 } from '@/views/apps/student/list/components/StudentRowActions';
@@ -12,17 +13,6 @@ import type { StudentListRow } from '@/views/apps/student/list/types';
 interface GetColumnsParams extends StudentRowActionHandlers {
   currentClassroomId: string | null;
 }
-
-const getStudentStatusBadge = (row: StudentListRow) => {
-  const isGrad = row.isGraduation === true || row.studentStatus === 'graduated' || row.studentStatus === 'จบการศึกษา';
-  if (isGrad) {
-    return <StatusBadge label='จบการศึกษา' tone='warning' />;
-  }
-  if (row.studentStatus === 'ออกก่อนกำหนด') {
-    return <StatusBadge label='ออกก่อนกำหนด' tone='error' />;
-  }
-  return <StatusBadge label='กำลังศึกษา' tone='success' />;
-};
 
 export const getColumns = (params: GetColumnsParams): GridColDef[] => [
   {
@@ -64,7 +54,7 @@ export const getColumns = (params: GetColumnsParams): GridColDef[] => [
     sortable: false,
     hideSortIcons: true,
     filterable: false,
-    renderCell: ({ row }) => getStudentStatusBadge(row as StudentListRow),
+    renderCell: ({ row }) => <StatusBadge {...getEducationStatus(row as StudentListRow)} />,
   },
   {
     ...ROW_ACTIONS_COLUMN,

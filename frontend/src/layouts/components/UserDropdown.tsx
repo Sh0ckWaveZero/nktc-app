@@ -2,6 +2,8 @@
 
 import React, { SyntheticEvent, useState } from 'react';
 import { IconButton, Skeleton, useMediaQuery } from '@mui/material';
+import AttendanceTasks from '@/views/apps/reports/check-in/components/attendance-tasks';
+import { Dialog, DialogContent, DialogActions, Button } from '@mui/material';
 import Box from '@mui/material/Box';
 import CustomAvatar from '@/@core/components/mui/avatar';
 import Divider from '@mui/material/Divider';
@@ -179,7 +181,8 @@ const UserDropdown = ({ settings, sidebar = false, collapsed = false, mobile = f
 
   // ** Hooks
   const router = useRouter();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
+  const [showTasks, setShowTasks] = useState(false);
   const summary = useUserSummary();
   const theme = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'));
@@ -252,11 +255,31 @@ const UserDropdown = ({ settings, sidebar = false, collapsed = false, mobile = f
           </MenuItem>
         ))}
         <Divider />
+        {user?.role === 'Admin' && (
+          <MenuItem
+            onClick={() => {
+              setAnchorEl(null);
+              setShowTasks(true);
+            }}
+          >
+            จัดการเช็กชื่อแทน
+          </MenuItem>
+        )}
         <MenuItem id='user-menu-logout' sx={{ py: 2 }} onClick={handleLogout}>
           <LogoutVariant sx={{ mr: 2, fontSize: '1.375rem', color: 'text.secondary' }} />
           ออกจากระบบ
         </MenuItem>
       </Menu>
+      {showTasks && user?.role === 'Admin' && (
+        <Dialog open onClose={() => setShowTasks(false)} fullWidth maxWidth='md' aria-label='จัดการเช็กชื่อแทน'>
+          <DialogContent>
+            <AttendanceTasks admin />
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setShowTasks(false)}>ปิด</Button>
+          </DialogActions>
+        </Dialog>
+      )}
     </React.Fragment>
   );
 };

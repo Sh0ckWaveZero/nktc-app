@@ -8,13 +8,13 @@ import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
 import { useActivityCheckInStore, useClassroomStore } from '@/store/index';
 import { useEffectOnce } from '@/hooks/userCommon';
+import NoAdvisorClassroom from '@/components/no-advisor-classroom';
 import { isEmpty } from '@/@core/utils/utils';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { useRouter } from 'next/navigation';
 import TableHeaderSummary from '@/views/apps/reports/activity-check-in/TableHeaderSummary';
 import { useAuth } from '@/hooks/useAuth';
 import { shallow } from 'zustand/shallow';
-import { toast } from 'react-toastify';
 import ReportLoadError from '@/views/apps/reports/components/ReportLoadError';
 import { sortStudentRecordsByStudentId } from '@/utils/student-sort';
 import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
@@ -176,6 +176,7 @@ const ActivityCheckInSummaryReportPage = () => {
   const auth = useAuth();
   const ability = useContext(AbilityContext);
   const router = useRouter();
+  const hasNoClassroom = isEmpty(auth?.user?.teacherOnClassroom);
 
   const { fetchTeachClassroom }: any = useClassroomStore(
     (state) => ({
@@ -242,12 +243,7 @@ const ActivityCheckInSummaryReportPage = () => {
 
   useEffectOnce(() => {
     if (ability?.can('read', 'summary-check-in-report-activity-page')) {
-      if (isEmpty(auth?.user?.teacherOnClassroom)) {
-        toast.error('ไม่พบข้อมูลที่ปรีกษาประจำชั้น');
-        router.push('/pages/account-settings');
-        return;
-      }
-      loadClassrooms();
+      if (!hasNoClassroom) loadClassrooms();
     } else {
       router.push('/401');
     }
@@ -267,16 +263,22 @@ const ActivityCheckInSummaryReportPage = () => {
     await fetchDailyReport(classroomName.id, activityType);
   };
 
+  if (hasNoClassroom && ability?.can('read', 'summary-check-in-report-activity-page')) {
+    return (
+      <>
+        <PageSummaryBar screenReaderTitle='รายงานสรุปการเช็คชื่อกิจกรรม' />
+        <NoAdvisorClassroom />
+      </>
+    );
+  }
+
   return (
     ability?.can('read', 'summary-check-in-report-activity-page') && (
       <React.Fragment>
         <Grid container spacing={{ xs: 4, md: 6 }}>
           {classroomName?.name ? (
             <Grid size={12}>
-              <PageSummaryBar
-                screenReaderTitle='รายงานสรุปการเช็คชื่อกิจกรรม'
-                facts={[`ชั้น ${classroomName.name}`]}
-              />
+              <PageSummaryBar screenReaderTitle='รายงานสรุปการเช็คชื่อกิจกรรม' facts={[`ชั้น ${classroomName.name}`]} />
             </Grid>
           ) : (
             <PageSummaryBar screenReaderTitle='รายงานสรุปการเช็คชื่อกิจกรรม' />

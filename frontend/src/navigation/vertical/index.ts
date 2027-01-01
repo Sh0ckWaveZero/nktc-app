@@ -1,7 +1,6 @@
 // ** Icon imports
-import { Network } from 'lucide-react';
 import type { VerticalNavItemsType } from '@/@core/layouts/types';
-import { HumanMaleBoard, RiSurveyLine, RiTeamLine, HiOutlineStar, HiOutlineThumbDown, HiStar, HiThumbDown, BsClipboardData, TbChartBar, FiSettings } from '@/@core/components/icon/lucide';
+import { HumanMaleBoard, Network, RiSurveyLine, RiTeamLine, HiOutlineStar, HiOutlineThumbDown, HiStar, HiThumbDown, BsClipboardData, TbChartBar, FiSettings } from '@/@core/components/icon/lucide';
 
 const navigation = (): VerticalNavItemsType => {
   return [

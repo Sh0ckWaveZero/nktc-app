@@ -22,7 +22,7 @@ const ShortcutsCard = ({ groups }: ShortcutsCardProps) => {
       <CardContent>
         <Grid container spacing={6}>
           {groups.map((group) => (
-            <Grid key={group.id} size={{ xs: 12, sm: 6, md: 4 }}>
+            <Grid key={group.id} size={{ xs: 12, sm: 6 }}>
               <Typography component='h2' variant='subtitle1' sx={{ fontWeight: 500, mb: 1 }}>
                 {group.title}
               </Typography>

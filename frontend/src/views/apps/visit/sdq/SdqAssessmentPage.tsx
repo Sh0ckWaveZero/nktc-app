@@ -2,8 +2,8 @@
 
 import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { useMemo, useState } from 'react';
-import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
+import NoAdvisorClassroom from '@/components/no-advisor-classroom';
 import { getAdvisorClassroomIds } from '@/utils/advisor-classrooms';
 import { useAuth } from '@/hooks/useAuth';
 import { type TeacherVisitStudentRow, useTeacherVisitStudents } from '@/hooks/queries/useVisits';
@@ -42,22 +42,13 @@ const SdqAssessmentPage = () => {
   const { selectedStudent, result } = assessment;
 
   if (showNoAdvisorScopeAlert) {
-    return (
-      <Box sx={{ p: 4 }}>
-        <Alert severity='warning' id='sdq-no-classroom-alert'>
-          ยังไม่พบห้องที่คุณเป็นครูที่ปรึกษา หรือยังไม่มีรายชื่อนักเรียนในห้องที่ดูแล กรุณาตรวจสอบการตั้งค่าครูที่ปรึกษาและข้อมูลนักเรียนอีกครั้ง
-        </Alert>
-      </Box>
-    );
+    return <NoAdvisorClassroom />;
   }
 
   return (
     <>
       <Box sx={{ mb: { xs: 3, md: 4 } }}>
-        <PageSummaryBar
-          screenReaderTitle='แบบประเมินคัดกรอง SDQ'
-          facts={['ฉบับครูประเมินนักเรียน กรมสุขภาพจิต']}
-        />
+        <PageSummaryBar screenReaderTitle='แบบประเมินคัดกรอง SDQ' facts={['ฉบับครูประเมินนักเรียน กรมสุขภาพจิต']} />
       </Box>
 
       {selectedStudent ? (

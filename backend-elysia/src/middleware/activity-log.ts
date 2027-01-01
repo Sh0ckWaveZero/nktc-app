@@ -519,7 +519,18 @@ export const activityKeys = Object.keys(ACTIVITIES);
 
 /** route ที่ไม่ใช่ GET แต่ไม่ต้องบันทึกที่นี่ */
 export const UNRECORDED_ROUTES = new Set([
+	// การอ่านและรับแจ้งเตือนเป็นค่าส่วนตัวของผู้ใช้
+	"POST /notifications/read",
+	"POST /notifications/subscribe",
+	"POST /notifications/unsubscribe",
+	"POST /notifications/test",
 	// service หรือ route เขียน audit log เอง
+	"POST /attendance/leader/assign",
+	"POST /attendance/leader/submit",
+	"POST /attendance/leader/close",
+	"POST /attendance/assign",
+	"POST /attendance/close",
+	"POST /attendance/grant",
 	"POST /auth/login",
 	"POST /auth/token-exchange",
 	"POST /auth/prepare-better-auth",

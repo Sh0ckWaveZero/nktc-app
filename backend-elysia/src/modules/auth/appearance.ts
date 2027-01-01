@@ -11,5 +11,6 @@ export const appearanceBody = t.Object({
     fontFamily: t.UnionEnum(["system", "Kanit", "Sarabun", "Prompt", "Noto Sans Thai", "IBM Plex Sans Thai", "Anuphan", "OpenEkkamai"]),
     contentWidth: t.UnionEnum(["full", "boxed"]),
     navCollapsed: t.Boolean(),
+    isNewYearEnabled: t.Optional(t.Boolean()),
   }, { additionalProperties: false }),
 }, { additionalProperties: false });

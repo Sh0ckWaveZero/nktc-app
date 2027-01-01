@@ -1,9 +1,9 @@
 import type { SummaryStat } from '@/@core/components/page-header/page-summary-bar';
 import type { StudentListRow } from '@/views/apps/student/list/types';
 
-const isGraduated = (student: StudentListRow) =>
-  student.isGraduation === true || student.studentStatus === 'graduated' || student.studentStatus === 'จบการศึกษา';
-const isDropped = (student: StudentListRow) => student.studentStatus === 'ออกก่อนกำหนด';
+import { isGraduated } from '@/views/apps/student/utils/student-education-status';
+
+const isDropped = (student: StudentListRow) => !isGraduated(student) && student.studentStatus === 'ออกก่อนกำหนด';
 
 export const getStudentSummaryItems = (students: StudentListRow[]): SummaryStat[] => {
   const droppedCount = students.filter(isDropped).length;

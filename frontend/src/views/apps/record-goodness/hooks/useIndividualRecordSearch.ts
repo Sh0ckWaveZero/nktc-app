@@ -28,6 +28,7 @@ export const useIndividualRecordSearch = () => {
 
   const isTeacher = user?.role?.toLowerCase() === 'teacher';
   const teacherOnClassroom = user?.teacherOnClassroom;
+  const hasNoClassroom = isTeacher && !teacherOnClassroom?.length;
 
   // Teachers only see students from their own classrooms
   const students = useMemo<IndividualRecordStudent[]>(() => {
@@ -53,11 +54,6 @@ export const useIndividualRecordSearch = () => {
       return;
     }
 
-    if (isTeacher && (!teacherOnClassroom || teacherOnClassroom.length === 0)) {
-      toast.error('คุณยังไม่มีห้องเรียนที่รับผิดชอบ กรุณาติดต่อผู้ดูแลระบบ');
-      return;
-    }
-
     setSearchParams({ fullName: fullName || undefined, studentId: studentId || undefined });
     setCurrentPage(0);
     // Searching the same values again must refetch, e.g. after a record was saved
@@ -80,6 +76,7 @@ export const useIndividualRecordSearch = () => {
 
   return {
     user,
+    hasNoClassroom,
     students,
     isLoading,
     fullName,

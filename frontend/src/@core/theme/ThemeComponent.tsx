@@ -4,6 +4,7 @@
 import { ReactNode, useEffect } from 'react';
 
 // ** MUI Imports
+import Box from '@mui/material/Box';
 import CssBaseline from '@mui/material/CssBaseline';
 import GlobalStyles from '@mui/material/GlobalStyles';
 import { ThemeProvider } from '@mui/material/styles';
@@ -62,7 +63,37 @@ const ThemeComponent = (props: Props) => {
         styles={{ ':root': { '--shape-surface': `${radius.surface}px`, '--shape-control': `${radius.control}px`, '--font-app': FONT_STACKS.for(fontFamily) } }}
       />
       <GlobalStyles styles={() => GlobalStyling(theme, settings) as any} />
+      {settings.isNewYearEnabled && (
+        <GlobalStyles
+          styles={{
+            '@media screen': {
+              '.layout-navbar .navbar-content-container': {
+                backgroundImage:
+                  'url("/new-year.svg"), linear-gradient(105deg, #ffb52d38, #aa75ff24 50%, #20bca532)',
+                backgroundPosition: 'center',
+                backgroundRepeat: 'repeat-x',
+                boxShadow: 'inset 0 -2px #e9ad4266',
+              },
+            },
+          }}
+        />
+      )}
       {children}
+      {settings.isNewYearEnabled && (
+        <Box
+          id='new-year-fireworks'
+          aria-hidden='true'
+          sx={{
+            position: 'fixed',
+            inset: 0,
+            pointerEvents: 'none',
+            zIndex: theme.zIndex.modal - 1,
+            background: 'url("/new-year-fireworks-fullscreen.svg") center / 100% 100% no-repeat',
+            opacity: 0.72,
+            '@media print, (prefers-reduced-motion: reduce)': { display: 'none' },
+          }}
+        />
+      )}
     </ThemeProvider>
   );
 };

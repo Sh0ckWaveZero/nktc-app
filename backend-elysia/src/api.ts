@@ -1,3 +1,5 @@
+import { attendanceTasks } from "./modules/attendance-tasks";
+import { notifications } from "./modules/notifications";
 import { Elysia } from "elysia";
 import { accessPolicy } from "./middleware/access-policy";
 import { activityLog } from "./middleware/activity-log";
@@ -56,4 +58,6 @@ export const api = new Elysia()
     .use(goodnessIndividual)
     .use(badnessIndividual)
     .use(statics)
+    .use(notifications)
+    .use(attendanceTasks)
   );

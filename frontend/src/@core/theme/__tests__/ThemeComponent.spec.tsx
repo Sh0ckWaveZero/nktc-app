@@ -29,6 +29,18 @@ describe('ThemeComponent color scheme', () => {
     document.documentElement.className = '';
   });
 
+  it('mounts the full-screen fireworks only while the New Year theme is enabled', () => {
+    const settings = themeSettings('light');
+    const { container, rerender } = render(
+      <ThemeComponent settings={{ ...settings, isNewYearEnabled: true }}>{null}</ThemeComponent>,
+    );
+    const overlay = container.querySelector('#new-year-fireworks');
+    expect(overlay).toHaveStyle({ position: 'fixed', pointerEvents: 'none' });
+    expect(window.getComputedStyle(overlay as HTMLElement).backgroundImage).toContain('new-year-fireworks-fullscreen.svg');
+    rerender(<ThemeComponent settings={{ ...settings, isNewYearEnabled: false }}>{null}</ThemeComponent>);
+    expect(container.querySelector('#new-year-fireworks')).toBeNull();
+  });
+
   it('switches the shared runtime font variable when published branding changes', async () => {
     setSystemPrefersDark(false);
     const { rerender } = render(

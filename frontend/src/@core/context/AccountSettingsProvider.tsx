@@ -68,7 +68,10 @@ const AccountSettingsProvider = ({ userId, storageKey, children }: AccountSettin
 
   useEffect(() => {
     // Nothing is saved for this account yet, so what this browser has becomes its first saved appearance.
-    if (remote === null) save(pickAppearance(restoreSettings(storageKey) ?? initialSettings));
+    if (remote === undefined || remote?.isNewYearEnabled !== undefined) return;
+    const cached = restoreSettings(storageKey) ?? initialSettings;
+    if (remote === null) save(pickAppearance(cached));
+    else if (cached.isNewYearEnabled) save({ ...remote, isNewYearEnabled: true });
   }, [remote, save, storageKey]);
 
   return (

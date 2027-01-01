@@ -39,11 +39,25 @@ it('imports cached preferences when the account has no saved appearance', async 
   );
 });
 
+it('syncs an existing local fireworks preference without replacing other account settings', async () => {
+  localStorage.setItem('test-user', JSON.stringify({ isNewYearEnabled: true }));
+  const appearance = { ...pickAppearance(initialSettings), isNewYearEnabled: undefined, fontFamily: 'Prompt' };
+  vi.mocked(httpClient.get).mockResolvedValue({ data: { userId: 'u1', appearance: JSON.parse(JSON.stringify(appearance)) } });
+  mount();
+  await waitFor(() =>
+    expect(httpClient.put).toHaveBeenCalledWith('/auth/me/appearance', {
+      userId: 'u1',
+      appearance: { ...appearance, isNewYearEnabled: true },
+    }),
+  );
+});
+
 it('uses the account preference before syncing subsequent changes', async () => {
-  const appearance = { ...pickAppearance(initialSettings), fontFamily: 'Sarabun' };
+  const appearance = { ...pickAppearance(initialSettings), fontFamily: 'Sarabun', isNewYearEnabled: true };
   vi.mocked(httpClient.get).mockResolvedValue({ data: { userId: 'u1', appearance } });
   mount();
   const button = await screen.findByText('Sarabun');
+  expect(JSON.parse(localStorage.getItem('test-user') ?? '{}').isNewYearEnabled).toBe(true);
   expect(httpClient.put).not.toHaveBeenCalled();
   expect(JSON.parse(localStorage.getItem('test-user') ?? '{}').fontFamily).toBe('Sarabun');
   fireEvent.click(button);

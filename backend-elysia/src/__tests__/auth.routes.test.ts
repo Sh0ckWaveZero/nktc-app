@@ -570,6 +570,7 @@ describe("auth routes: /me, /logout, /update/password", () => {
     expect(findPreference).toHaveBeenCalledWith({ where: { userId: "u1" } });
     const appearance = {
       modePreference: "system", colorPreset: "blue", cornerRadius: "medium",
+      isNewYearEnabled: true,
       fontFamily: "Prompt", fontScale: 1.125, contentWidth: "full", navCollapsed: false,
     };
     const put = (userId: string, fontScale: number) => app.handle(new Request(url, {

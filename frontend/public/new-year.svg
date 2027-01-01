@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="64" viewBox="0 0 360 64" fill="none">
+  <defs>
+    <g id="burst" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path id="rays" d="M0-10V-23 M4-7l5-9 M9-5l11-6"/>
+      <use href="#rays" transform="rotate(90)"/>
+      <use href="#rays" transform="rotate(180)"/>
+      <use href="#rays" transform="rotate(270)"/>
+      <circle r="29" stroke-dasharray="1 14.18"/>
+    </g>
+    <path id="star" d="M0-7Q1-1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7" fill="#e7a11c"/>
+  </defs>
+  <g opacity=".42">
+    <use href="#burst" transform="translate(68 14) rotate(12) scale(1.35)" color="#e9a221"/>
+    <use href="#burst" transform="translate(249 53) rotate(-8)" color="#a477ed"/>
+    <use href="#star" x="15" y="45"/>
+    <use href="#star" x="194" y="25"/>
+    <use href="#star" x="310" y="12"/>
+    <path stroke="#17ad9b" stroke-width="3" d="M122 43l5 5 M278 9l-3 6 M334 39l-5 5"/>
+    <path stroke="#e56b89" stroke-width="3" d="M150 12l-3 6 M206 54l5-2 M32 8l3 4"/>
+  </g>
+</svg>

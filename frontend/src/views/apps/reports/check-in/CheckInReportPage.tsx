@@ -1,17 +1,20 @@
 'use client';
 
-import { Box, Card, Grid } from '@mui/material';
+import { Alert, Box, Grid } from '@mui/material';
 
+import NoAdvisorClassroom, { NoAttendanceTask } from '@/components/no-advisor-classroom';
 import { useCheckInReport } from '@/hooks/features/check-in/useCheckInReport';
+import { useAuth } from '@/hooks/useAuth';
 
+import AttendanceTasks from './components/attendance-tasks';
 import CheckInForm from './components/CheckInForm';
 import CheckInPageHeader from './components/CheckInPageHeader';
-import ClassroomNotice from './components/ClassroomNotice';
 
 const CheckInReportPage = () => {
+  const { user } = useAuth();
   const report = useCheckInReport();
   const { classrooms, classroomLoading, classroomError } = report;
-  const showForm = classroomLoading || (!classroomError && classrooms.length > 0);
+  const hasNoClassroom = !classroomLoading && !classroomError && classrooms.length === 0;
 
   return (
     <Box id='checkin-page-fragment'>
@@ -24,14 +27,23 @@ const CheckInReportPage = () => {
           />
         </Grid>
         <Grid size={12}>
-          {showForm ? (
-            <CheckInForm report={report} />
+          {hasNoClassroom && !user?.teacher?.id ? (
+            <NoAdvisorClassroom />
           ) : (
-            <Card id='checkin-main-container-box'>
-              <ClassroomNotice hasError={Boolean(classroomError)} />
-            </Card>
+            <AttendanceTasks
+              empty={hasNoClassroom ? <NoAttendanceTask title='ไม่มีงานเช็กชื่อแทนในวันที่เลือก' /> : undefined}
+            />
           )}
         </Grid>
+        {!hasNoClassroom && (
+          <Grid size={12}>
+            {classroomError && !classroomLoading ? (
+              <Alert severity='error'>ไม่สามารถโหลดข้อมูลห้องเรียนได้ กรุณาลองใหม่อีกครั้ง</Alert>
+            ) : (
+              <CheckInForm report={report} />
+            )}
+          </Grid>
+        )}
       </Grid>
     </Box>
   );

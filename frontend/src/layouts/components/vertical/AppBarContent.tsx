@@ -4,6 +4,7 @@ import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import { Settings } from '@/@core/context/settingsContext';
 import ModeToggler from '@/@core/layouts/components/shared-components/ModeToggler';
+import NotificationBell from '@/layouts/components/notification-bell';
 import Autocomplete from '@/layouts/components/Autocomplete';
 import { getAppBarTitle } from '@/layouts/components/vertical/app-bar-title';
 import { Menu as MenuIcon, PanelLeft } from '@/@core/components/icon/lucide';
@@ -89,6 +90,7 @@ const AppBarContent = (props: Props) => {
       >
         <AcademicYearSwitcher />
         <Autocomplete hidden={hidden} />
+        <NotificationBell />
         <ModeToggler settings={settings} saveSettings={saveSettings} />
       </Box>
     </Box>

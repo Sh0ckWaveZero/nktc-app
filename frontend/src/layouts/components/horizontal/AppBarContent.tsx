@@ -6,6 +6,7 @@ import { Settings } from '@/@core/context/settingsContext';
 
 // ** Components
 import ModeToggler from '@/@core/layouts/components/shared-components/ModeToggler';
+import NotificationBell from '@/layouts/components/notification-bell';
 import UserDropdown from '@/layouts/components/UserDropdown';
 
 interface Props {
@@ -18,6 +19,7 @@ const AppBarContent = (props: Props) => {
 
   return (
     <Box sx={{ display: 'flex', alignItems: 'center' }}>
+      <NotificationBell />
       <ModeToggler settings={settings} saveSettings={saveSettings} />
       <UserDropdown settings={settings} />
     </Box>

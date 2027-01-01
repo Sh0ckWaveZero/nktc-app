@@ -47,6 +47,20 @@ const nextConfig = {
     minimumCacheTTL: 60,
   },
 
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [
+          { type: 'host', value: 'app1\\.midseelee\\.com' },
+          { type: 'header', key: 'cf-visitor', value: '\\{"scheme":"http"\\}' },
+        ],
+        destination: 'https://app1.midseelee.com/:path*',
+        permanent: false,
+      },
+    ];
+  },
+
   // Headers for Security & Performance
   async headers() {
     return [

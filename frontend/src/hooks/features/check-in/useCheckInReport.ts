@@ -163,10 +163,6 @@ export const useCheckInReport = (): UseCheckInReportReturn => {
       setCurrentStudents([]);
       setDefaultClassroom(null);
 
-      // Only show toast if we have data but no classrooms (not on initial load)
-      if (actualData && classrooms && classrooms.length === 0) {
-        toast.error('คุณยังไม่มีห้องเรียนที่ได้รับมอบหมาย กรุณาติดต่อผู้ดูแลระบบ');
-      }
       return;
     }
 

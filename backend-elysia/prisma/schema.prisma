@@ -8,7 +8,30 @@ datasource db {
 }
 
 // ผู้ใช้งาน
+model Reminder {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event String
+  message String
+  createdAt DateTime @default(now())
+  readAt DateTime?
+  @@unique([userId, event])
+  @@index([userId, createdAt])
+}
+
+model PushDevice {
+  endpoint String @id
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  p256dh String
+  auth String
+  @@index([userId])
+}
+
 model User {
+  reminders Reminder[]
+  pushDevices PushDevice[]
   id           String     @id @default(cuid())
   username     String     @unique
   password     String
@@ -484,7 +507,69 @@ model Level {
 }
 
 // รายงานการเช็คชื่อหน้่าเสาธง
+model LeaderAttendance {
+  id String @id @default(cuid())
+  academicYearId Int
+  classroomId String
+  day String
+  studentId String
+  assignedBy String
+  status String @default("assigned")
+  marks Json @default("{}")
+  feedback String?
+  submittedAt DateTime?
+  reviewedBy String?
+  reportId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([academicYearId, studentId, day])
+  @@index([academicYearId, classroomId, day])
+}
+
+model AttendanceDelegation {
+  id String @id @default(cuid())
+  batchId String
+  academicYearId Int
+  classroomId String
+  day String
+  assignedBy String
+  teacherId String
+  reason String
+  status String @default("active")
+  closedBy String?
+  closedReason String?
+  createdAt DateTime @default(now())
+  closedAt DateTime?
+  @@index([academicYearId, classroomId, day])
+  @@index([teacherId, day])
+}
+
+model AttendanceGrant {
+  teacherId String @id
+  grantedBy String
+  createdAt DateTime @default(now())
+}
+
+model AttendanceAudit {
+  id String @id @default(cuid())
+  actor String
+  action String
+  classroomId String
+  day String
+  academicYearId Int
+  reference String
+  reason String
+  createdAt DateTime @default(now())
+  @@index([academicYearId, classroomId, day])
+}
+
 model ReportCheckIn {
+  attendanceDate DateTime? @db.Date
+  recordedByUserId String?
+  recordedAs String?
+  delegationId String?
+  version Int @default(1)
+  @@unique([academicYearId, classroomId, attendanceDate])
   id           String     @id @default(cuid())
   academicYearId Int @default(dbgenerated("current_academic_year()"))
   academicYear AcademicYear @relation(fields: [academicYearId], references: [academicYear], onDelete: Restrict)

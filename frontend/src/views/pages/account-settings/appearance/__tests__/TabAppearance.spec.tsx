@@ -8,6 +8,28 @@ import TabAppearance from '../TabAppearance';
 describe('TabAppearance font preference', () => {
   beforeEach(() => window.localStorage.clear());
 
+  it('restores the New Year switch and clears it on reset', () => {
+    const panel = (
+      <ThemeComponent settings={initialSettings}>
+        <SettingsProvider storageKey='appearance-user'>
+          <TabAppearance />
+        </SettingsProvider>
+      </ThemeComponent>
+    );
+    const { unmount } = render(panel);
+    const toggle = () => screen.getByLabelText('ธีมปีใหม่');
+    expect(toggle()).not.toBeChecked();
+    fireEvent.click(toggle());
+    unmount();
+    render(panel);
+    expect(toggle()).toBeChecked();
+    fireEvent.click(toggle());
+    expect(toggle()).not.toBeChecked();
+    fireEvent.click(toggle());
+    fireEvent.click(screen.getByRole('button', { name: 'คืนค่าเริ่มต้น' }));
+    expect(toggle()).not.toBeChecked();
+  });
+
   it('offers the system default and all six Thai fonts, then persists a personal selection', async () => {
     render(
       <ThemeComponent settings={initialSettings}>

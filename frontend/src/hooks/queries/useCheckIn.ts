@@ -171,6 +171,7 @@ export const useSaveCheckIn = () => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.checkIn.all,
       });
+      void queryClient.invalidateQueries({ queryKey: ['attendance-tasks'] });
       // Invalidate teacher classrooms cache
       queryClient.invalidateQueries({
         queryKey: [variables.teacherId, 'teacher-classrooms-students'],
@@ -190,9 +191,11 @@ export const useDeleteCheckIn = () => {
       const response = await httpClient.delete(`${authConfig.reportCheckInEndpoint}/${reportId}`);
       return response.data;
     },
-    onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.checkIn.all,
-      }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.checkIn.all }),
+        queryClient.invalidateQueries({ queryKey: ['attendance-tasks'] }),
+      ]);
+    },
   });
 };

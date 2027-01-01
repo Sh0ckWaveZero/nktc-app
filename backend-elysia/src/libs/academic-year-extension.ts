@@ -3,6 +3,7 @@ import { AppError } from "./errors";
 import { getAcademicYearContext } from "./academic-year-context";
 
 const YEAR_MODELS = new Set([
+  "AttendanceDelegation", "AttendanceAudit", "LeaderAttendance",
   "ReportCheckIn", "ActivityCheckInReport", "GoodnessIndividual",
   "BadnessIndividual", "VisitStudent", "AcademicCalendarEvent",
 ]);

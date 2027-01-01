@@ -6,13 +6,13 @@ import { Card, Grid } from '@mui/material';
 import Box from '@mui/material/Box';
 import { useReportCheckInStore, useClassroomStore } from '@/store/index';
 import { useEffectOnce } from '@/hooks/userCommon';
+import NoAdvisorClassroom from '@/components/no-advisor-classroom';
 import { isEmpty } from '@/@core/utils/utils';
 import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { useRouter } from 'next/navigation';
 import TableHeaderSummary from '@/views/apps/reports/check-in/TableHeaderSummary';
 import { useAuth } from '@/hooks/useAuth';
 import { shallow } from 'zustand/shallow';
-import { toast } from 'react-toastify';
 import ReportLoadError from '@/views/apps/reports/components/ReportLoadError';
 import { sortStudentRecordsByStudentId } from '@/utils/student-sort';
 import { CHECK_IN_SUMMARY_COLUMNS } from './CheckInSummaryColumns';
@@ -23,6 +23,7 @@ const CheckInSummaryReportPage = () => {
   const auth = useAuth();
   const ability = useContext(AbilityContext);
   const router = useRouter();
+  const hasNoClassroom = isEmpty(auth?.user?.teacherOnClassroom);
 
   // ** Store Vars
   const { fetchTeachClassroom }: any = useClassroomStore(
@@ -93,13 +94,7 @@ const CheckInSummaryReportPage = () => {
   useEffectOnce(() => {
     // check permission
     if (ability?.can('read', 'report-check-in-summary-page')) {
-      // check teacher on classroom
-      if (isEmpty(auth?.user?.teacherOnClassroom)) {
-        toast.error('ไม่พบข้อมูลที่ปรีกษาประจำชั้น');
-        router.push('/pages/account-settings');
-        return;
-      }
-      loadClassrooms();
+      if (!hasNoClassroom) loadClassrooms();
     } else {
       router.push('/401');
     }
@@ -112,6 +107,15 @@ const CheckInSummaryReportPage = () => {
     setCurrentPage(0); // Reset to first page when changing classroom
     await fetchDailyReport(classroomName.id);
   };
+
+  if (hasNoClassroom && ability?.can('read', 'report-check-in-summary-page')) {
+    return (
+      <>
+        <PageSummaryBar screenReaderTitle='รายงานสรุปการเช็คชื่อกิจกรรมหน้าเสาธง' />
+        <NoAdvisorClassroom />
+      </>
+    );
+  }
 
   return (
     ability?.can('read', 'report-check-in-summary-page') && (
