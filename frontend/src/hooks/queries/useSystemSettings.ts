@@ -74,7 +74,7 @@ export function useSystemSettings() {
     enabled: !auth.loading,
     queryFn: async () => {
       const [settingsResult, brandingResult] = await Promise.allSettled([
-        auth.user ? httpClient.get(systemSettingsEndpoint) : Promise.resolve(null),
+        auth.user && !auth.user.mustChangePassword ? httpClient.get(systemSettingsEndpoint) : Promise.resolve(null),
         httpClient.get(`${systemSettingsEndpoint}/branding`),
       ]);
       const settingsData = settingsResult.status === 'fulfilled' ? settingsResult.value?.data : undefined;

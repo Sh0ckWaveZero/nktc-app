@@ -60,7 +60,7 @@ const clearAuthAndRedirect = () => {
  * Catch the Unauthorized Request
  */
 const AxiosInterceptor = ({ children }: { children: React.ReactNode }) => {
-  const { logout } = useAuth();
+  const { logout, user, setUser } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -147,6 +147,10 @@ const AxiosInterceptor = ({ children }: { children: React.ReactNode }) => {
           });
           if (yearError.errorCode === 'ACADEMIC_YEAR_CHANGED') window.dispatchEvent(new Event('academic-year-changed'));
         }
+        if (error.response?.status === 403 && yearError?.errorCode === 'PASSWORD_CHANGE_REQUIRED') {
+          if (user && !user.mustChangePassword) setUser({ ...user, mustChangePassword: true });
+          return Promise.reject(error);
+        }
         if (error?.response?.status === 403) {
           await Swal.fire({
             title: 'ไม่มีสิทธิ์เข้าถึง',
@@ -173,7 +177,7 @@ const AxiosInterceptor = ({ children }: { children: React.ReactNode }) => {
     return () => {
       httpClient.interceptors.response.eject(interceptor);
     };
-  }, [logout, router]);
+  }, [logout, router, user, setUser]);
 
   return children;
 };

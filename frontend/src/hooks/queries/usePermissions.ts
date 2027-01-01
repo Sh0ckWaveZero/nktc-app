@@ -21,7 +21,8 @@ const rolesEndpoint = `${authConfig.permissionsEndpoint}/roles`;
 const unwrap = <T extends object>(body: T | { data: T }): T => ('data' in body ? body.data : body);
 
 const useCurrentPermissionsQuery = () => {
-  const role = use(AuthContext).user?.role;
+  const { user } = use(AuthContext);
+  const role = user?.role;
 
   return useQuery({
     queryKey: queryKeys.permissions.mine(role),
@@ -29,7 +30,7 @@ const useCurrentPermissionsQuery = () => {
       const { data } = await httpClient.get(authConfig.permissionsEndpoint);
       return unwrap<{ permissions: Permissions }>(data).permissions;
     },
-    enabled: Boolean(role),
+    enabled: Boolean(role) && !user?.mustChangePassword,
     staleTime: 60 * 1000,
   });
 };

@@ -25,14 +25,6 @@ const AuthGuard = ({ children, fallback }: AuthGuardProps) => {
     return null;
   }
 
-  const mustChangePassword = Boolean((user as { mustChangePassword?: boolean } | null)?.mustChangePassword);
-  const isPasswordChangeAllowedPath =
-    pathname.startsWith('/pages/account-settings') || pathname.startsWith('/privacy');
-  if (mustChangePassword && !isPasswordChangeAllowedPath) {
-    redirect('/pages/account-settings?tab=security&forcePasswordChange=1');
-    return null;
-  }
-
   return <>{children}</>;
 };
 

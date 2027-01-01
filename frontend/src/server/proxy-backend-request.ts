@@ -24,6 +24,7 @@ const HOP_BY_HOP_HEADERS = new Set([
 
 const REFRESH_PATH = 'auth/refresh';
 const LOGOUT_PATH = 'auth/logout';
+const CHANGE_PASSWORD_PATH = 'auth/update/password';
 const TOKEN_ISSUING_PATHS = new Set(['auth/login', 'auth/token-exchange', REFRESH_PATH]);
 const BETTER_AUTH_PATH = 'auth/better-auth';
 
@@ -154,7 +155,8 @@ export const proxyBackendRequest = async (request: NextRequest, path: string[]):
       statusText: response.statusText,
     });
 
-    if (backendPath === LOGOUT_PATH || (isRefresh && response.status === 401)) {
+    const passwordChanged = backendPath === CHANGE_PASSWORD_PATH && request.method === 'PUT' && response.ok;
+    if (backendPath === LOGOUT_PATH || passwordChanged || (isRefresh && response.status === 401)) {
       clearAuthCookies(result);
     }
 

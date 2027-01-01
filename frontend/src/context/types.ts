@@ -13,6 +13,7 @@ export type RegisterParams = {
 };
 
 export interface UserDataType {
+  mustChangePassword?: boolean;
   id?: string;
   username?: string;
   email?: string | null;
