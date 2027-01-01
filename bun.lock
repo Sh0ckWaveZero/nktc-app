@@ -19,7 +19,7 @@
     },
     "backend-elysia": {
       "name": "backend-elysia",
-      "version": "1.0.5",
+      "version": "2.0.0",
       "dependencies": {
         "@better-auth/passkey": "^1.7.32",
         "@better-auth/prisma-adapter": "^1.7.32",
@@ -52,7 +52,7 @@
     },
     "frontend": {
       "name": "nktc-app",
-      "version": "1.0.5",
+      "version": "2.0.0",
       "dependencies": {
         "@better-auth/passkey": "^1.7.32",
         "@date-io/date-fns": "3.2.1",
