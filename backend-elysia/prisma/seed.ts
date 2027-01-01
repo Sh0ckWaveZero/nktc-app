@@ -9,13 +9,19 @@ const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const adapter = new PrismaPg(pool as any);
 const prisma = new PrismaClient({ adapter });
 
-const ADMIN_USERNAME = process.env.ADMIN_USERNAME || process.env.USER_ADMIN;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || process.env.USER_PASSWORD;
+function requireSeedCredentials(): { username: string; password: string } {
+  const username = process.env.ADMIN_USERNAME || process.env.USER_ADMIN;
+  const password = process.env.ADMIN_PASSWORD || process.env.USER_PASSWORD;
 
-if (!ADMIN_USERNAME || !ADMIN_PASSWORD) {
-  console.error("❌ ADMIN_USERNAME/USER_ADMIN and ADMIN_PASSWORD/USER_PASSWORD environment variables are required for seeding");
-  process.exit(1);
+  if (!username || !password) {
+    console.error("❌ ADMIN_USERNAME/USER_ADMIN and ADMIN_PASSWORD/USER_PASSWORD environment variables are required for seeding");
+    process.exit(1);
+  }
+
+  return { username, password };
 }
+
+const { username: ADMIN_USERNAME, password: ADMIN_PASSWORD } = requireSeedCredentials();
 
 const levelData = [
   { levelId: "L001", levelName: "ปวช.", levelFullName: "ประกาศนียบัตรวิชาชีพ" },

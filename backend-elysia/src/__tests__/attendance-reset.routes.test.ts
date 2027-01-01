@@ -42,7 +42,7 @@ const database = {
     ) => callback(transaction),
   ),
 };
-mock.module("@/libs/prisma", () => ({ prisma: database }));
+mock.module("@/libs/prisma", () => ({ prisma: database, unscopedPrisma: database }));
 
 const { Elysia } = await import("elysia");
 const { jwt } = await import("@elysiajs/jwt");
