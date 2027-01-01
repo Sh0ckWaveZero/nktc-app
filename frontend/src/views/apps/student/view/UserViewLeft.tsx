@@ -2,42 +2,79 @@
 import React from 'react';
 
 // ** MUI Imports
-import { Box, Card, CardContent, Divider, Typography } from '@mui/material';
+import { Box, Card, CardContent, Skeleton, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid';
 
-// ** Icon Imports
-import Icon from '@/@core/components/icon';
-
 // ** Custom Components
-import CustomChip from '@/@core/components/mui/chip';
 import CustomAvatar from '@/@core/components/mui/avatar';
-
-// ** Types
 
 // ** Utils Import
 import { getInitials } from '@/@core/utils/get-initials';
-import { CircularProgress } from '@mui/material';
-import { isEmpty } from '@/@core/utils/utils';
+import { formatAdvisorNames } from './utils/studentViewFormat';
 
 type PropsTypes = {
   user: any;
   trophyOverview: any;
   teacherClassroom: any;
   isLoading: boolean;
+  isTrophyLoading?: boolean;
+  isAdvisorLoading?: boolean;
   image: any;
   fullName: string;
   classroomName: string;
 };
+
+interface ProfileImageProps {
+  account?: { avatar?: string | null; firstName?: string; lastName?: string };
+  image: string;
+  alt: string;
+  isLoading: boolean;
+}
+
+const ProfileImage = ({ account, image, alt, isLoading }: ProfileImageProps) => {
+  if (!account?.avatar) {
+    return (
+      <CustomAvatar
+        skin='light'
+        variant='rounded'
+        color='info'
+        sx={{ width: 120, height: 120, fontWeight: 600, mb: 4, fontSize: '3rem' }}
+      >
+        {getInitials(account?.firstName + ' ' + account?.lastName)}
+      </CustomAvatar>
+    );
+  }
+  if (isLoading) return <Skeleton variant='rounded' width={120} height={120} sx={{ mb: 4 }} />;
+
+  return (
+    <CustomAvatar src={image} variant='rounded' alt={alt} sx={{ width: 120, height: 120, fontWeight: 600, mb: 4 }} />
+  );
+};
+
+const signed = (sign: '+' | '-', score?: number) => (score && score > 0 ? `${sign}${score}` : 0);
+
+const Score = ({ label, value, isLoading }: { label: string; value: string | number; isLoading: boolean }) => (
+  <Box>
+    <Typography variant='h5' component='p'>
+      {isLoading ? <Skeleton width={32} sx={{ mx: 'auto' }} /> : value}
+    </Typography>
+    <Typography variant='body2'>{label}</Typography>
+  </Box>
+);
 
 const UserViewLeft = ({
   classroomName,
   fullName,
   image,
   isLoading,
+  isTrophyLoading = false,
+  isAdvisorLoading = false,
   teacherClassroom,
   trophyOverview,
   user,
 }: PropsTypes) => {
+  const advisorNames = formatAdvisorNames(teacherClassroom);
+
   if (user) {
     return (
       <React.Fragment>
@@ -45,85 +82,20 @@ const UserViewLeft = ({
           <Grid size={12}>
             <Card>
               <CardContent sx={{ pt: 15, display: 'flex', alignItems: 'center', flexDirection: 'column' }}>
-                {user?.account?.avatar ? (
-                  isLoading ? (
-                    <CircularProgress size={120} />
-                  ) : (
-                    <CustomAvatar
-                      src={image as string}
-                      variant='rounded'
-                      alt={fullName}
-                      sx={{ width: 120, height: 120, fontWeight: 600, mb: 4 }}
-                    />
-                  )
-                ) : (
-                  <CustomAvatar
-                    skin='light'
-                    variant='rounded'
-                    color={'info'}
-                    sx={{ width: 120, height: 120, fontWeight: 600, mb: 4, fontSize: '3rem' }}
-                  >
-                    {getInitials(user?.account?.firstName + ' ' + user?.account?.lastName)}
-                  </CustomAvatar>
-                )}
-                <Typography variant='h6' sx={{ mb: 4 }}>
+                <ProfileImage account={user.account} image={image} alt={fullName} isLoading={isLoading} />
+                <Typography component='h1' variant='h6'>
                   {fullName}
                 </Typography>
-                <CustomChip
-                  skin='light'
-                  size='small'
-                  label={user.role}
-                  color={'info'}
-                  sx={{ textTransform: 'capitalize' }}
-                />
               </CardContent>
               <CardContent>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', flexDirection: 'column', mb: 4 }}>
-                    <CustomAvatar
-                      skin='light'
-                      variant='rounded'
-                      sx={{
-                        width: 80,
-                        height: 80,
-                        mb: 2,
-                      }}
-                    >
-                      <Icon icon='fluent-emoji:trophy' style={{ width: '60px', height: '60px' }} />
-                    </CustomAvatar>
-                    <Typography variant='h3'>{trophyOverview?.totalTrophy || 0}</Typography>
-                    <Typography variant='body2'>โล่</Typography>
-                  </Box>
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Box sx={{ mr: 8, display: 'flex', alignItems: 'center' }}>
-                    <CustomAvatar skin='light' variant='rounded' sx={{ mr: 4, width: 44, height: 44 }}>
-                      <Icon icon='mdi:star-outline' />
-                    </CustomAvatar>
-                    <div>
-                      <Typography variant='h5'>
-                        {trophyOverview?.goodScore > 0 ? `+${trophyOverview?.goodScore}` : 0}
-                      </Typography>
-                      <Typography variant='body2'>ความดี</Typography>
-                    </div>
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <CustomAvatar skin='light' variant='rounded' sx={{ mr: 4, width: 44, height: 44 }}>
-                      <Icon icon='mingcute:thumb-down-line' />
-                    </CustomAvatar>
-                    <div>
-                      <Typography variant='h5'>
-                        {trophyOverview?.badScore > 0 ? `-${trophyOverview?.badScore}` : 0}
-                      </Typography>
-                      <Typography variant='body2'>พฤติกรรม</Typography>
-                    </div>
-                  </Box>
+                <Box sx={{ display: 'flex', justifyContent: 'center', gap: 8, textAlign: 'center' }}>
+                  <Score label='โล่' value={trophyOverview?.totalTrophy || 0} isLoading={isTrophyLoading} />
+                  <Score label='ความดี' value={signed('+', trophyOverview?.goodScore)} isLoading={isTrophyLoading} />
+                  <Score label='ความประพฤติ' value={signed('-', trophyOverview?.badScore)} isLoading={isTrophyLoading} />
                 </Box>
               </CardContent>
 
               <CardContent>
-                <Typography variant='h6'>รายละเอียด</Typography>
-                <Divider sx={{ my: (theme) => `${theme.spacing(4)} !important` }} />
                 <Box sx={{ pb: 1 }}>
                   <Box sx={{ display: 'flex', mb: 2 }}>
                     <Typography sx={{ mr: 2, fontWeight: 500, fontSize: '0.875rem' }}>ชื่อผู้ใช้งาน:</Typography>
@@ -136,13 +108,11 @@ const UserViewLeft = ({
                   <Box sx={{ display: 'flex', mb: 2 }}>
                     <Typography sx={{ mr: 2, fontWeight: 500, fontSize: '0.875rem' }}>อาจารย์ที่ปรึกษา:</Typography>
                     <Typography variant='body2'>
-                      {isEmpty(teacherClassroom)
-                        ? '-'
-                        : teacherClassroom.map((item: any, index: number) =>
-                            index === teacherClassroom.length - 1
-                              ? item.account.title + item.account.firstName + ' ' + item.account.lastName
-                              : item.account.title + item.account.firstName + ' ' + item.account.lastName + ', ',
-                          )}
+                      {isAdvisorLoading ? (
+                        <Skeleton component='span' width={120} sx={{ display: 'inline-block' }} />
+                      ) : (
+                        advisorNames
+                      )}
                     </Typography>
                   </Box>
                 </Box>

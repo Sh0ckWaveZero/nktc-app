@@ -1,8 +1,6 @@
 import React from 'react';
 import { Settings } from '@/@core/context/settingsContext';
 
-export type Layout = 'vertical' | 'horizontal' | 'blank' | 'blankWithAppBar';
-
 export type Skin = 'default' | 'bordered' | 'semi-dark';
 
 export type ContentWidth = 'full' | 'boxed';
@@ -26,6 +24,8 @@ export type NavLink = {
   disabled?: boolean;
   badgeContent?: string;
   externalLink?: boolean;
+  /** ปักไว้ท้ายเมนู เหนือชื่อผู้ใช้ และไม่อยู่ใต้หัวข้อใด */
+  pinnedToBottom?: boolean;
   openInNewTab?: boolean;
   badgeColor?: 'default' | 'primary' | 'secondary' | 'success' | 'error' | 'warning' | 'info';
 };
@@ -72,16 +72,4 @@ export type LayoutProps = {
 
 export type BlankLayoutProps = {
   children: React.ReactNode;
-};
-
-export type BlankLayoutWithAppBarProps = {
-  children: React.ReactNode;
-};
-
-export type AppBarSearchType = {
-  id: number;
-  url: string;
-  icon: string;
-  title: string;
-  category: string;
 };

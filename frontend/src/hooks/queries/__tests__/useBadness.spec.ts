@@ -1,13 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import {
-  useBadnessRecords,
-  useStudentBadnessRecords,
-  useBadnessSummary,
-  useCreateBadnessRecord,
-  useDeleteBadnessRecord,
-} from '../useBadness';
+import { useStudentBadnessRecords, useDeleteBadnessRecord } from '../useBadness';
 import httpClient from '@/@core/utils/http';
 
 vi.mock('@/@core/utils/http');
@@ -30,21 +24,6 @@ describe('useBadness', () => {
     queryClient.clear();
   });
 
-  describe('useBadnessRecords', () => {
-    it('should fetch badness records', async () => {
-      const mockData = [{ id: '1', studentId: 'S1', badDate: new Date() }];
-      vi.mocked(httpClient.post).mockResolvedValue({ data: mockData });
-
-      const { result } = renderHook(() => useBadnessRecords(), { wrapper });
-
-      await waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      expect(result.current.data).toEqual(mockData);
-    });
-  });
-
   describe('useStudentBadnessRecords', () => {
     it('should fetch badness records for student', async () => {
       const mockData = [{ id: '1', studentId: 'S1', badDate: new Date() }];
@@ -63,38 +42,6 @@ describe('useBadness', () => {
       const { result } = renderHook(() => useStudentBadnessRecords(''), { wrapper });
 
       expect(result.current.isLoading).toBe(false);
-    });
-  });
-
-  describe('useBadnessSummary', () => {
-    it('should fetch badness summary', async () => {
-      const mockData = { totalRecords: 5, average: 3.2 };
-      vi.mocked(httpClient.post).mockResolvedValue({ data: mockData });
-
-      const { result } = renderHook(() => useBadnessSummary({ classroomId: 'C1' }), { wrapper });
-
-      await waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      expect(result.current.data).toEqual(mockData);
-    });
-  });
-
-  describe('useCreateBadnessRecord', () => {
-    it('should create badness record', async () => {
-      const mockData = { id: '1', studentId: 'S1' };
-      vi.mocked(httpClient.post).mockResolvedValue({ data: mockData });
-
-      const { result } = renderHook(() => useCreateBadnessRecord(), { wrapper });
-
-      result.current.mutate({ studentId: 'S1', badDate: new Date() });
-
-      await waitFor(() => {
-        expect(result.current.isSuccess).toBe(true);
-      });
-
-      expect(result.current.data).toEqual(mockData);
     });
   });
 

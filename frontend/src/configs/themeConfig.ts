@@ -7,12 +7,8 @@
 
 // ** MUI Imports
 import { PaletteMode, Direction } from '@mui/material';
-
-// ** Icon Import
-import CircleOutline from 'mdi-material-ui/CircleOutline';
-
-// ** Types
 import { Skin, AppBar, Footer, ContentWidth, VerticalNavToggle, HorizontalMenuToggle } from '@/@core/layouts/types';
+import { CircleOutline } from '@/@core/components/icon/lucide';
 
 type ThemeConfig = {
   skin: Skin;
@@ -46,7 +42,7 @@ const themeConfig: ThemeConfig = {
   // ** Layout Configs
   templateName: 'STUDENT-MANAGEMENT' /* App Name */,
   layout: 'vertical' /* vertical | horizontal */,
-  mode: 'dark' /* light | dark */,
+  mode: 'light' /* light | dark */,
   direction: 'ltr' /* ltr | rtl */,
   skin: 'default' /* default | bordered | semi-dark /*! Note: semi-dark value will only work for Vertical Layout */,
   contentWidth: 'boxed' /* full | boxed */,
@@ -61,7 +57,7 @@ const themeConfig: ThemeConfig = {
   navSubItemIcon: CircleOutline /* Icon Element */,
   verticalNavToggleType: 'accordion' /* accordion | collapse /*! Note: This is for Vertical navigation menu only */,
   navCollapsed: false /* true | false /*! Note: This is for Vertical navigation menu only */,
-  navigationSize: 260 /* Number in PX(Pixels) /*! Note: This is for Vertical navigation menu only */,
+  navigationSize: 252 /* Number in PX(Pixels) /*! Note: This is for Vertical navigation menu only */,
   collapsedNavigationSize: 68 /* Number in PX(Pixels) /*! Note: This is for Vertical navigation menu only */,
   afterVerticalNavMenuContentPosition: 'fixed' /* fixed | static */,
   beforeVerticalNavMenuContentPosition: 'fixed' /* fixed | static */,

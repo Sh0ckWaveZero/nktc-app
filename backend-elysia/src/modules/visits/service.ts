@@ -1,5 +1,8 @@
 import { BadRequestError, ForbiddenError, NotFoundError } from "@/libs/errors";
+import { writeAuditLogBestEffort, type AuditClientMeta } from "@/libs/audit-log";
 import { prisma } from "@/libs/prisma";
+import type { Prisma } from "../../../generated/client";
+import { getAcademicYearContext } from "@/libs/academic-year-context";
 
 const VISIT_ACCOUNT_SELECT = {
 	firstName: true,
@@ -47,6 +50,51 @@ type VisitWriteParams = {
 	visitMap?: string | null;
 };
 
+type VisitDetail = Record<string, unknown> & {
+	sdqAssessments?: Record<string, unknown>[] | null;
+};
+
+/** Oldest first. Older saves copied assessments between visits, so cross-visit repeats are dropped without merging distinct entries inside the same visit. */
+const collectSdqAssessments = (newestFirst: { visitDetail: unknown }[]) => {
+	const collected: Record<string, unknown>[] = [];
+	const seenIds = new Set<string>();
+	const previousVisitSignatures = new Set<string>();
+
+	for (const visit of [...newestFirst].reverse()) {
+		const currentVisitSignatures = new Set<string>();
+		for (const assessment of (visit.visitDetail as VisitDetail | null)?.sdqAssessments ?? []) {
+			const id = typeof assessment.id === "string" && assessment.id.trim() ? assessment.id : undefined;
+			if (id) {
+				if (seenIds.has(id)) continue;
+				seenIds.add(id);
+				collected.push(assessment);
+				continue;
+			}
+			const signature = JSON.stringify(assessment);
+			if (previousVisitSignatures.has(signature)) continue;
+			currentVisitSignatures.add(signature);
+			collected.push(assessment);
+		}
+		for (const signature of currentVisitSignatures) {
+			previousVisitSignatures.add(signature);
+		}
+	}
+
+	return collected.sort((a, b) =>
+		String(a.assessmentDate ?? "").localeCompare(String(b.assessmentDate ?? "")),
+	);
+};
+
+/** The visit form does not send assessments; leaving them out must not erase them. */
+const keepSdqAssessments = (stored: unknown, incoming: unknown): any => {
+	const sdqAssessments = (stored as VisitDetail | null)?.sdqAssessments;
+	const detail = incoming as VisitDetail | null | undefined;
+	if (!sdqAssessments || detail?.sdqAssessments) {
+		return detail ?? null;
+	}
+	return { ...detail, sdqAssessments };
+};
+
 type AdminVisitReportRow = {
 	id: string;
 	teacherName: string;
@@ -58,12 +106,29 @@ type AdminVisitReportRow = {
 	studentCount: number;
 };
 
+type VisitListScope = {
+	userId: string;
+	canReadAll: boolean;
+};
+
 export abstract class VisitService {
-	static async getAll(params: VisitListParams) {
+	static async getAll(params: VisitListParams, scope: VisitListScope) {
 		const { classroomId, academicYear, visitNo } = params;
+		let scopedClassroomIds: string[] | undefined;
+		if (!scope.canReadAll) {
+			const teacherScope = await this.getTeacherScope(scope.userId, classroomId);
+			if (teacherScope.scopedClassroomIds.length === 0) {
+				return [];
+			}
+			scopedClassroomIds = teacherScope.scopedClassroomIds;
+		}
 		const visits = await prisma.visitStudent.findMany({
 			where: {
-				...(classroomId ? { classroomId } : {}),
+				...(scopedClassroomIds
+					? { classroomId: { in: scopedClassroomIds } }
+					: classroomId
+						? { classroomId }
+						: {}),
 				...(academicYear ? { academicYear } : {}),
 				...(visitNo ? { visitNo: Number(visitNo) } : {}),
 			},
@@ -394,21 +459,7 @@ export abstract class VisitService {
 					(v) => v.images && v.images.length > 0 && v.images.some((img) => img && img.trim() !== "")
 				);
 
-				// Collect all SDQ assessments from all visits of this student
-				const allSdqAssessments: any[] = [];
-				for (const v of studentVisits) {
-					const detail = v.visitDetail as any;
-					if (detail && Array.isArray(detail.sdqAssessments)) {
-						allSdqAssessments.push(...detail.sdqAssessments);
-					}
-				}
-
-				// Sort allSdqAssessments by submittedAt descending to ensure chronological order
-				allSdqAssessments.sort((a, b) => {
-					const dateA = a.submittedAt ? new Date(a.submittedAt).getTime() : 0;
-					const dateB = b.submittedAt ? new Date(b.submittedAt).getTime() : 0;
-					return dateB - dateA;
-				});
+				const allSdqAssessments = collectSdqAssessments(studentVisits);
 
 				const account = student.user?.account;
 				const fullName = `${account?.title ?? ""}${account?.firstName ?? ""} ${account?.lastName ?? ""}`.trim();
@@ -489,7 +540,7 @@ export abstract class VisitService {
 			});
 	}
 
-	static async getById(userId: string, id: string) {
+	static async getById(userId: string, id: string, viewer: AuditClientMeta & { username?: string } = {}) {
 		const visit = await prisma.visitStudent.findUnique({
 			where: { id },
 			include: VISIT_INCLUDE,
@@ -500,6 +551,17 @@ export abstract class VisitService {
 		}
 
 		await this.assertTeacherCanAccessVisit(userId, visit.classroomId);
+
+		// บันทึกประวัติการเปิดดูข้อมูลเยี่ยมบ้านและ SDQ (ข้อมูลอ่อนไหวตาม PDPA)
+		await writeAuditLogBestEffort({
+			action: "VIEW_VISIT",
+			model: "VisitStudent",
+			recordId: id,
+			detail: `เปิดดูข้อมูลเยี่ยมบ้านนักเรียน (${visit.studentId})`,
+			createdBy: viewer.username ?? userId,
+			ipAddr: viewer.ipAddr,
+			browser: viewer.browser,
+		});
 
 		return visit;
 	}
@@ -545,7 +607,7 @@ export abstract class VisitService {
 				visitDate: new Date(data.visitDate),
 				images: data.images,
 				academicYear,
-				visitDetail: data.visitDetail ?? null,
+				visitDetail: (data.visitDetail ?? undefined) as Prisma.InputJsonValue | undefined,
 				visitMap: data.visitMap ?? null,
 				visitNo: (latestVisit?.visitNo ?? 0) + 1,
 				createdBy: userId,
@@ -566,6 +628,7 @@ export abstract class VisitService {
 				classroomId: true,
 				studentId: true,
 				academicYear: true,
+				visitDetail: true,
 			},
 		});
 
@@ -593,12 +656,72 @@ export abstract class VisitService {
 				visitDate: new Date(data.visitDate),
 				images: data.images,
 				academicYear: data.academicYear ?? existingVisit.academicYear ?? this.getCurrentAcademicYear(),
-				visitDetail: data.visitDetail ?? null,
+				visitDetail: keepSdqAssessments(existingVisit.visitDetail, data.visitDetail),
 				visitMap: data.visitMap ?? null,
 				updatedBy: userId,
 			},
 			include: VISIT_INCLUDE,
 		});
+	}
+
+	static async addSdqAssessment(userId: string, data: { studentKey: string; assessment: Record<string, unknown> }) {
+		const student = await prisma.student.findUnique({
+			where: { id: data.studentKey },
+			select: { id: true, studentId: true, classroomId: true },
+		});
+
+		if (!student) {
+			throw new NotFoundError("Student not found");
+		}
+
+		await this.assertTeacherCanAccessVisit(userId, student.classroomId);
+
+		const incomingId =
+			typeof data.assessment.id === "string" && data.assessment.id.trim()
+				? data.assessment.id
+				: crypto.randomUUID();
+		const assessment = { ...data.assessment, id: incomingId };
+
+		// Serializable: the append is a read-modify-write on a JSON column.
+		return prisma.$transaction(
+			async (tx) => {
+				const visit = await tx.visitStudent.findFirst({
+					where: { studentKey: student.id },
+					orderBy: { updatedAt: "desc" },
+					select: { id: true, visitDetail: true },
+				});
+
+				if (visit) {
+					const detail = (visit.visitDetail ?? {}) as VisitDetail;
+					return tx.visitStudent.update({
+						where: { id: visit.id },
+						data: {
+							visitDetail: {
+								...detail,
+								sdqAssessments: [...(detail.sdqAssessments ?? []), assessment],
+							} as Prisma.InputJsonObject,
+							updatedBy: userId,
+						},
+					});
+				}
+
+				return tx.visitStudent.create({
+					data: {
+						studentKey: student.id,
+						studentId: student.studentId ?? "",
+						classroomId: student.classroomId,
+						visitDate: null,
+						images: [],
+						academicYear: this.getCurrentAcademicYear(),
+						visitDetail: { sdqAssessments: [assessment] } as Prisma.InputJsonObject,
+						visitNo: 1,
+						createdBy: userId,
+						updatedBy: userId,
+					},
+				});
+			},
+			{ isolationLevel: "Serializable" },
+		);
 	}
 
 	private static async getTeacherScope(userId: string, classroomId?: string) {
@@ -657,6 +780,6 @@ export abstract class VisitService {
 	}
 
 	private static getCurrentAcademicYear() {
-		return String(new Date().getFullYear() + 543);
+		return String(getAcademicYearContext()?.academicYear ?? new Date().getFullYear() + 543);
 	}
 }

@@ -15,11 +15,15 @@ const mockGetUser = mock(() =>
 const mockLogout = mock(() => Promise.resolve());
 const mockUpdatePassword = mock(() => Promise.resolve());
 const mockUserUpdate = mock(() => Promise.resolve({}));
+const findPreference = mock(async () => null);
+const savePreference = mock(async () => ({ userId: "u1" }));
 const mockAuditLogCreate = mock(() => Promise.resolve({}));
 
 mock.module("@/modules/auth/service", () => ({
   AuthService: {
     login: mockLogin,
+    assertAccountCanLogin: mock(() => Promise.resolve()),
+    recordSuccessfulLogin: mock(() => Promise.resolve()),
     prepareBetterAuthLogin: mockPrepareBetterAuthLogin,
     isMfaEnabled: mockIsMfaEnabled,
     register: mockRegister,
@@ -31,14 +35,20 @@ mock.module("@/modules/auth/service", () => ({
   },
 }));
 
-mock.module("@/libs/prisma", () => ({
-  prisma: {
-    user: {
-      update: mockUserUpdate,
-      findUnique: mock(() => Promise.resolve(null)),
-    },
-    auditLog: { create: mockAuditLogCreate },
+const mockUserFindFirst = mock();
+const mockPrisma = {
+  userPreference: { findUnique: findPreference, upsert: savePreference },
+  user: {
+    update: mockUserUpdate,
+    findUnique: mock(() => Promise.resolve(null)),
+    findFirst: mockUserFindFirst,
   },
+  auditLog: { create: mockAuditLogCreate },
+};
+
+mock.module("@/libs/prisma", () => ({
+  prisma: mockPrisma,
+  unscopedPrisma: mockPrisma,
 }));
 
 mock.module("@/infrastructure/logging", () => ({
@@ -132,6 +142,45 @@ describe("auth routes: registration guards", () => {
     expect(res.status).toBe(403);
   });
 
+  it("blocks registration in development when ALLOW_REGISTRATION=false", async () => {
+    process.env.NODE_ENV = "development";
+    process.env.ALLOW_REGISTRATION = "false";
+
+    const res = await app.handle(
+      new Request("http://localhost/auth/register", {
+        method: "POST",
+        headers: JSON_HEADERS,
+        body: JSON.stringify({
+          username: "new",
+          password: "Pass@123",
+          role: "Student",
+        }),
+      })
+    );
+    expect(res.status).toBe(403);
+    expect(mockRegister).not.toHaveBeenCalled();
+  });
+
+  it("blocks registration when ALLOW_REGISTRATION=false even with correct REGISTRATION_SECRET", async () => {
+    process.env.NODE_ENV = "development";
+    process.env.ALLOW_REGISTRATION = "false";
+    process.env.REGISTRATION_SECRET = "correct-secret";
+
+    const res = await app.handle(
+      new Request("http://localhost/auth/register", {
+        method: "POST",
+        headers: { ...JSON_HEADERS, "x-registration-secret": "correct-secret" },
+        body: JSON.stringify({
+          username: "new",
+          password: "Pass@123",
+          role: "Student",
+        }),
+      })
+    );
+    expect(res.status).toBe(403);
+    expect(mockRegister).not.toHaveBeenCalled();
+  });
+
   it("blocks registration with wrong REGISTRATION_SECRET", async () => {
     process.env.REGISTRATION_SECRET = "correct-secret";
 
@@ -201,7 +250,7 @@ describe("auth routes: login", () => {
     expect(body.success).toBe(true);
   });
 
-  it("does not include password in response data", async () => {
+  it("does not include password or refreshToken hash in response data", async () => {
     mockLogin.mockResolvedValueOnce({
       userId: "u1",
       username: "admin",
@@ -210,6 +259,7 @@ describe("auth routes: login", () => {
         id: "u1",
         username: "admin",
         password: "hashed-password",
+        refreshToken: "hashed-refresh-token",
         role: "Admin",
       },
     });
@@ -223,6 +273,7 @@ describe("auth routes: login", () => {
     );
     const body = (await res.json()) as { data: Record<string, unknown> };
     expect(body.data.password).toBeUndefined();
+    expect(body.data.refreshToken).toBeUndefined();
   });
 
   it("creates a login audit log on successful login", async () => {
@@ -283,6 +334,36 @@ describe("auth routes: login", () => {
 
 describe("auth routes: Better Auth compatibility", () => {
   beforeEach(() => {
+    mockPrepareBetterAuthLogin.mockReset();
+  });
+
+  it.each(["login", "prepare-better-auth"])("records a wrong password on /%s, but not an unknown username", async (path) => {
+    const { UnauthorizedError } = await import("@/libs/errors");
+    const attempt = () =>
+      app.handle(
+        new Request(`http://localhost/auth/${path}`, {
+          method: "POST",
+          headers: { ...JSON_HEADERS, "x-forwarded-for": `failed-${path}` },
+          body: VALID_LOGIN_BODY,
+        })
+      );
+    mockLogin.mockRejectedValueOnce(new UnauthorizedError("Invalid credentials"));
+    mockPrepareBetterAuthLogin.mockRejectedValueOnce(new UnauthorizedError("Invalid credentials"));
+    mockAuditLogCreate.mockReset();
+    mockUserFindFirst.mockResolvedValueOnce({ id: "u1", username: "admin" });
+    expect((await attempt()).status).toBe(401);
+    expect((mockAuditLogCreate.mock.calls as unknown[][])[0]?.[0]).toMatchObject({
+      data: { action: "LoginFailed", createdBy: "admin" },
+    });
+
+    mockLogin.mockReset();
+    mockPrepareBetterAuthLogin.mockReset();
+    mockLogin.mockRejectedValueOnce(new UnauthorizedError("Invalid credentials"));
+    mockPrepareBetterAuthLogin.mockRejectedValueOnce(new UnauthorizedError("Invalid credentials"));
+    mockUserFindFirst.mockResolvedValueOnce(null);
+    expect((await attempt()).status).toBe(401);
+    expect(mockAuditLogCreate).toHaveBeenCalledTimes(1);
+    mockLogin.mockReset();
     mockPrepareBetterAuthLogin.mockReset();
   });
 
@@ -479,6 +560,31 @@ describe("auth routes: /me, /logout, /update/password", () => {
     mockUpdatePassword.mockResolvedValue(undefined);
   });
 
+  it("reads and updates only the signed-in user's appearance", async () => {
+    const url = "http://localhost/auth/me/appearance";
+    expect((await app.handle(new Request(url))).status).toBe(401);
+    const token = await signAuthToken({ sub: "u1", username: "admin", roles: "Admin" });
+    const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+    const result = await app.handle(new Request(url, { headers }));
+    expect(await result.json()).toMatchObject({ userId: "u1", appearance: null });
+    expect(findPreference).toHaveBeenCalledWith({ where: { userId: "u1" } });
+    const appearance = {
+      modePreference: "system", colorPreset: "blue", cornerRadius: "medium",
+      isNewYearEnabled: true,
+      fontFamily: "Prompt", fontScale: 1.125, contentWidth: "full", navCollapsed: false,
+    };
+    const put = (userId: string, fontScale: number) => app.handle(new Request(url, {
+      method: "PUT", headers, body: JSON.stringify({ userId, appearance: { ...appearance, fontScale } }),
+    }));
+    expect((await put("u2", 1)).status).toBe(403);
+    expect((await put("u1", 100)).status).toBe(422);
+    expect(savePreference).not.toHaveBeenCalled();
+    expect((await put("u1", 1.125)).status).toBe(200);
+    expect(savePreference).toHaveBeenCalledWith(expect.objectContaining({
+      where: { userId: "u1" }, update: { appearance },
+    }));
+  });
+
   it("GET /auth/me returns 401 without token", async () => {
     const res = await app.handle(new Request("http://localhost/auth/me"));
     expect(res.status).toBe(401);
@@ -558,5 +664,39 @@ describe("auth routes: /me, /logout, /update/password", () => {
       })
     );
     expect(res.status).toBe(200);
+  });
+
+  it("GET /auth/passkey-config returns rpId publicly", async () => {
+    const res = await app.handle(new Request("http://localhost/auth/passkey-config"));
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { rpId?: string };
+    expect(typeof body.rpId).toBe("string");
+    expect(body.rpId!.length).toBeGreaterThan(0);
+  });
+
+  it("extractIp ignores cf-connecting-ip unless TRUST_CF_HEADERS=true", async () => {
+    const { extractIp } = await import("@/middleware/rate-limiter");
+    const original = process.env.TRUST_CF_HEADERS;
+    try {
+      delete process.env.TRUST_CF_HEADERS;
+      expect(
+        extractIp({
+          "cf-connecting-ip": "203.0.113.20",
+          "x-forwarded-for": "198.51.100.5, 10.0.0.1",
+        })
+      ).toBe("198.51.100.5");
+
+      process.env.TRUST_CF_HEADERS = "true";
+      expect(
+        extractIp({
+          "cf-connecting-ip": "203.0.113.20",
+          "x-forwarded-for": "198.51.100.5, 10.0.0.1",
+        })
+      ).toBe("203.0.113.20");
+      expect(extractIp({})).toBe("unknown");
+    } finally {
+      if (original === undefined) delete process.env.TRUST_CF_HEADERS;
+      else process.env.TRUST_CF_HEADERS = original;
+    }
   });
 });

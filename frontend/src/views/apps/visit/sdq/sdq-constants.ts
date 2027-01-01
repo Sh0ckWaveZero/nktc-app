@@ -30,10 +30,6 @@ export interface SdqSubscaleInfo {
   readonly key: SdqSubscaleKey;
   readonly nameTh: string;
   readonly nameEn: string;
-  readonly icon: string;
-  readonly color: string;
-  readonly gradientFrom: string;
-  readonly gradientTo: string;
   /** เกณฑ์ตัดคะแนน [ปกติMax, เสี่ยงMax] – เสี่ยงMax+1 ขึ้นไปเป็นมีปัญหา */
   readonly cutoff: readonly [number, number];
   /** สำหรับ Prosocial: scoring direction กลับกัน (สูง=ดี) */
@@ -125,10 +121,6 @@ export const SDQ_SUBSCALES: Record<SdqSubscaleKey, SdqSubscaleInfo> = {
     key: 'emotional',
     nameTh: 'พฤติกรรมด้านอารมณ์',
     nameEn: 'Emotional Symptoms',
-    icon: '💙',
-    color: '#5b8def',
-    gradientFrom: '#667eea',
-    gradientTo: '#764ba2',
     cutoff: [3, 4],
     isStrength: false,
   },
@@ -136,10 +128,6 @@ export const SDQ_SUBSCALES: Record<SdqSubscaleKey, SdqSubscaleInfo> = {
     key: 'conduct',
     nameTh: 'พฤติกรรมเกเร',
     nameEn: 'Conduct Problems',
-    icon: '🔥',
-    color: '#f97066',
-    gradientFrom: '#f093fb',
-    gradientTo: '#f5576c',
     cutoff: [3, 4],
     isStrength: false,
   },
@@ -147,10 +135,6 @@ export const SDQ_SUBSCALES: Record<SdqSubscaleKey, SdqSubscaleInfo> = {
     key: 'hyperactivity',
     nameTh: 'อยู่ไม่นิ่ง/สมาธิสั้น',
     nameEn: 'Hyperactivity',
-    icon: '⚡',
-    color: '#fbbf24',
-    gradientFrom: '#f6d365',
-    gradientTo: '#fda085',
     cutoff: [5, 6],
     isStrength: false,
   },
@@ -158,10 +142,6 @@ export const SDQ_SUBSCALES: Record<SdqSubscaleKey, SdqSubscaleInfo> = {
     key: 'peer',
     nameTh: 'ความสัมพันธ์กับเพื่อน',
     nameEn: 'Peer Problems',
-    icon: '👥',
-    color: '#34d399',
-    gradientFrom: '#a8edea',
-    gradientTo: '#fed6e3',
     cutoff: [5, 6],
     isStrength: false,
   },
@@ -169,10 +149,6 @@ export const SDQ_SUBSCALES: Record<SdqSubscaleKey, SdqSubscaleInfo> = {
     key: 'prosocial',
     nameTh: 'จุดแข็ง/สัมพันธภาพสังคม',
     nameEn: 'Prosocial Behaviour',
-    icon: '🌟',
-    color: '#a78bfa',
-    gradientFrom: '#a18cd1',
-    gradientTo: '#fbc2eb',
     cutoff: [3, 3],
     isStrength: true,
   },
@@ -202,35 +178,19 @@ export const SDQ_CLASSIFICATION_INFO: Record<
   {
     readonly label: string;
     readonly description: string;
-    readonly color: string;
-    readonly bgColor: string;
-    readonly borderColor: string;
-    readonly icon: string;
   }
 > = {
   normal: {
     label: 'ปกติ',
     description: 'ยังไม่พบสัญญาณเสี่ยงเด่นชัด',
-    color: '#16a34a',
-    bgColor: 'rgba(22, 163, 74, 0.08)',
-    borderColor: 'rgba(22, 163, 74, 0.25)',
-    icon: '✅',
   },
   borderline: {
     label: 'เสี่ยง / Borderline',
     description: 'เริ่มมีสัญญาณที่ควรเฝ้าระวัง',
-    color: '#d97706',
-    bgColor: 'rgba(217, 119, 6, 0.08)',
-    borderColor: 'rgba(217, 119, 6, 0.25)',
-    icon: '⚠️',
   },
   abnormal: {
     label: 'มีปัญหา / Abnormal',
     description: 'ควรติดตาม ช่วยเหลือ หรือส่งต่อผู้เชี่ยวชาญตามความเหมาะสม',
-    color: '#dc2626',
-    bgColor: 'rgba(220, 38, 38, 0.08)',
-    borderColor: 'rgba(220, 38, 38, 0.25)',
-    icon: '🔴',
   },
 } as const;
 

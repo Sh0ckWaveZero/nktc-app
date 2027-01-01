@@ -1,13 +1,13 @@
 import { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
+import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
 import { Fragment } from 'react';
-import { BriefcasePlusOutline, SchoolOutline } from 'mdi-material-ui';
-import { Badge, Box, Divider, IconButton, Stack, Tooltip, Typography, Theme } from '@mui/material';
+import { Box, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import Link from 'next/link';
-import { alpha, styled } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
 import RenderAvatar from '@/@core/components/avatar';
-import CustomChip from '@/@core/components/mui/chip';
-import { userRoleType, userStatusType } from '@/@core/utils/types';
-import { USER_ROLE_ICONS, USER_STATUS_COLORS } from '../constants';
+import { userRoleType } from '@/@core/utils/types';
+import { useUserProfileHref } from '@/hooks/use-user-profile-href';
+import StatusCell from '@/views/apps/settings/components/StatusCell';
 import {
   Teacher,
   getClassroomListText,
@@ -15,114 +15,108 @@ import {
   getFullName,
   getTeacherDisplayData,
 } from './teacherUtils';
-import RowOptions from '../components/RowOptions';
+import TeacherLoginLink from '@/components/teacher-logins/teacher-login-link';
+import TeacherRowActions from '../components/TeacherRowActions';
+import { BriefcasePlusOutline } from '@/@core/components/icon/lucide';
 
-const StyledLink = styled(Link)(({ theme }) => ({
+const StyledLink = styled(Link)({
   display: 'flex',
   alignItems: 'center',
   textDecoration: 'none',
-  marginRight: theme.spacing(3),
-  maxWidth: '100%',
-}));
+  flex: 1,
+  minWidth: 0,
+  overflow: 'hidden',
+});
 
 interface GetColumnsParams {
-  isMobile: boolean;
   handleEdit: (data: Teacher) => void;
   handleDelete: (data: Teacher) => void;
   handleChangePassword: (data: Teacher) => void;
   handleResetMfa?: (data: Teacher) => void;
   handleResetPasskey?: (data: Teacher) => void;
-  isAdmin?: boolean;
-  onAddClassroom: (teacher: Teacher) => void;
+  /** Left out when the user may not change advisers */
+  onAddClassroom?: (teacher: Teacher) => void;
   onAddClassroomIntent?: () => void;
+  /** Left out when the user may not see the history of others */
+  onShowLogins?: (teacher: Teacher) => void;
   onRowMenuOpen?: () => void;
-  theme: Theme;
 }
 
+const TeacherNameCell = ({ row }: { row: Teacher }) => {
+  const { id } = row;
+  const fullName = getFullName(row);
+  const username = row.user?.username || '';
+  const displayData = getTeacherDisplayData(row);
+  const profileHref = useUserProfileHref(id);
+
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, width: '100%', minWidth: 0, overflow: 'hidden' }}>
+      <RenderAvatar row={displayData} />
+      <StyledLink
+        href={profileHref}
+        id={`teacher-name-link-${id}`}
+        prefetch={false}
+        sx={{ flexDirection: 'column', alignItems: 'flex-start' }}
+      >
+        <Typography
+          noWrap
+          component='p'
+          variant='body2'
+          sx={{ width: '100%', fontWeight: 600, color: 'text.primary', textDecoration: 'none' }}
+        >
+          {fullName}
+        </Typography>
+        <Typography
+          noWrap
+          component='p'
+          variant='caption'
+          sx={{ width: '100%', color: 'text.secondary', textDecoration: 'none' }}
+        >
+          @{username}
+        </Typography>
+      </StyledLink>
+    </Box>
+  );
+};
+
 export const getColumns = ({
-  isMobile,
   handleEdit,
   handleDelete,
   handleChangePassword,
   handleResetMfa,
   handleResetPasskey,
-  isAdmin,
   onAddClassroom,
   onAddClassroomIntent,
+  onShowLogins,
   onRowMenuOpen,
-  theme,
 }: GetColumnsParams): GridColDef<Teacher>[] => [
   {
-    flex: 0.25,
-    minWidth: isMobile ? 150 : 240,
+    flex: 1.5,
+    minWidth: 190,
     field: 'fullName',
     headerName: 'ชื่อผู้ใช้ระบบ',
     editable: false,
     sortable: false,
     hideSortIcons: true,
-    renderCell: (params: GridRenderCellParams<Teacher>) => {
-      const { id } = params.row;
-      const fullName = getFullName(params.row);
-      const username = params.row.user?.username || '';
-      const displayData = getTeacherDisplayData(params.row);
-
-      return (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75 }}>
-          <RenderAvatar row={displayData} />
-          <StyledLink
-            href={`/apps/user/view/${id}`}
-            id={`teacher-name-link-${id}`}
-            prefetch={false}
-            sx={{ flexDirection: 'column', alignItems: 'flex-start', minWidth: 0 }}
-          >
-            <Typography
-              noWrap
-              component='p'
-              variant='body2'
-              sx={{ fontWeight: 800, color: 'text.primary', letterSpacing: '-0.01em', textDecoration: 'none' }}
-            >
-              {fullName}
-            </Typography>
-            <Typography
-              noWrap
-              component='p'
-              variant='caption'
-              sx={{ color: 'text.secondary', fontWeight: 700, textDecoration: 'none' }}
-            >
-              @{username}
-            </Typography>
-          </StyledLink>
-        </Box>
-      );
-    },
+    renderCell: (params: GridRenderCellParams<Teacher>) => <TeacherNameCell row={params.row} />,
   },
   {
-    flex: 0.18,
-    minWidth: isMobile ? 100 : 150,
+    flex: 0.9,
+    minWidth: 120,
     field: 'teacherOnClassroom',
     headerName: 'ครูประจำชั้น',
     editable: false,
     sortable: false,
     hideSortIcons: true,
     align: 'center',
+    headerAlign: 'center',
     renderCell: (params: GridRenderCellParams<Teacher>) => {
       const teacherOnClassroom = params.row.teacherOnClassroom || [];
       const classrooms = params.row.classroomNames || params.row.classrooms || [];
       const hasClassrooms = teacherOnClassroom.length > 0;
 
       return (
-        <Stack
-          direction='row'
-          spacing={1.5}
-          divider={
-            <Divider
-              orientation='vertical'
-              flexItem
-              sx={{ borderColor: alpha(theme.palette.success.main, theme.palette.mode === 'dark' ? 0.22 : 0.16) }}
-            />
-          }
-          sx={{ alignItems: 'center', justifyContent: 'center' }}
-        >
+        <Stack direction='row' spacing={1} sx={{ alignItems: 'center', justifyContent: 'center', minWidth: 0 }}>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <Tooltip
               title={
@@ -141,197 +135,113 @@ export const getColumns = ({
                 )
               }
             >
-              {/* ตัวนับชั้นเรียนเป็นภาพเท่านั้น role="img" ให้ screen reader ได้รายชื่อแทนที่จะเข้าถึง tooltip ไม่ได้ */}
-              <Box
+              {/* role="img" ให้ screen reader ได้รายชื่อห้องแทนจำนวน เพราะเข้าถึง tooltip ไม่ได้ */}
+              <Typography
                 component='span'
+                variant='body2'
                 id={`teacher-classroom-badge-${params.row.id}`}
                 role='img'
                 aria-label={getClassroomListText(classrooms)}
-                sx={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: 40,
-                  height: 40,
-                  borderRadius: 2,
-                  border: `1px solid ${alpha(hasClassrooms ? theme.palette.success.main : theme.palette.text.primary, hasClassrooms ? 0.22 : 0.1)}`,
-                  backgroundColor: hasClassrooms
-                    ? alpha(theme.palette.success.main, theme.palette.mode === 'dark' ? 0.12 : 0.08)
-                    : alpha(theme.palette.text.primary, theme.palette.mode === 'dark' ? 0.08 : 0.04),
-                }}
+                sx={{ color: hasClassrooms ? 'text.primary' : 'text.secondary', whiteSpace: 'nowrap' }}
               >
-                <Badge
-                  badgeContent={teacherOnClassroom.length}
-                  showZero
-                  sx={{
-                    // สีขาวบนสีหลักของธีมคอนทราสต์ 2.4:1 ต่ำกว่าเกณฑ์ 4.5:1 จึงใช้คู่สีของตัวอักษรหลักแทน
-                    '& .MuiBadge-badge': {
-                      fontSize: 9,
-                      height: 15,
-                      minWidth: 15,
-                      color: 'background.paper',
-                      bgcolor: 'text.primary',
-                    },
-                  }}
-                >
-                  <SchoolOutline
-                    sx={{
-                      fontSize: 22,
-                      color:
-                        teacherOnClassroom.length > 0
-                          ? theme.palette.success.main
-                          : theme.palette.mode === 'dark'
-                            ? 'rgba(255, 255, 255, 0.68)'
-                            : 'rgba(58, 53, 65, 0.68)',
-                    }}
-                  />
-                </Badge>
-              </Box>
+                {teacherOnClassroom.length} ห้อง
+              </Typography>
             </Tooltip>
           </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
-            <IconButton
-              id={`teacher-add-classroom-${params.row.id}`}
-              onClick={() => onAddClassroom(params.row)}
-              onMouseEnter={onAddClassroomIntent}
-              onFocus={onAddClassroomIntent}
-              aria-label='เพิ่มห้องที่ปรึกษา'
-              sx={{
-                width: 36,
-                height: 36,
-                borderRadius: 2,
-                border: `1px solid ${alpha(theme.palette.success.main, 0.22)}`,
-                backgroundColor: alpha(theme.palette.success.main, theme.palette.mode === 'dark' ? 0.12 : 0.08),
-                '&:hover': {
-                  backgroundColor: alpha(theme.palette.success.main, theme.palette.mode === 'dark' ? 0.18 : 0.13),
-                },
-              }}
-            >
-              <Tooltip
-                title={
-                  <Typography variant='body2' sx={{ color: 'common.white' }}>
-                    เพิ่มห้องที่ปรึกษา
-                  </Typography>
-                }
+          <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer', flexShrink: 0 }}>
+            {onAddClassroom && (
+              <IconButton
+                id={`teacher-add-classroom-${params.row.id}`}
+                onClick={() => onAddClassroom(params.row)}
+                onMouseEnter={onAddClassroomIntent}
+                onFocus={onAddClassroomIntent}
+                aria-label='เพิ่มห้องที่ปรึกษา'
               >
-                <BriefcasePlusOutline fontSize='small' sx={{ color: 'success.main' }} />
-              </Tooltip>
-            </IconButton>
+                <Tooltip
+                  title={
+                    <Typography variant='body2' sx={{ color: 'common.white' }}>
+                      เพิ่มห้องที่ปรึกษา
+                    </Typography>
+                  }
+                >
+                  <BriefcasePlusOutline fontSize='small' />
+                </Tooltip>
+              </IconButton>
+            )}
           </Box>
         </Stack>
       );
     },
   },
   {
-    flex: 0.14,
+    flex: 0.7,
     field: 'role',
-    minWidth: isMobile ? 100 : 120,
+    minWidth: 96,
     headerName: 'บทบาท',
     editable: false,
     sortable: false,
     hideSortIcons: true,
     renderCell: (params: GridRenderCellParams<Teacher>) => {
       const role = params.row.user?.role || '';
-      const roleKey = role.toLowerCase();
       return (
-        <Box
-          sx={{
-            px: 1.5,
-            py: 1,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderRadius: 2,
-            border: (muiTheme) =>
-              `1px solid ${alpha(muiTheme.palette.info.main, muiTheme.palette.mode === 'dark' ? 0.2 : 0.14)}`,
-            bgcolor: (muiTheme) => alpha(muiTheme.palette.info.main, muiTheme.palette.mode === 'dark' ? 0.1 : 0.065),
-          }}
-        >
-          {USER_ROLE_ICONS[roleKey]}
-          <Typography
-            variant='body2'
-            noWrap
-            sx={{ fontWeight: 600, color: 'text.primary', textTransform: 'capitalize' }}
-          >
-            {userRoleType[role] ?? 'ไม่ระบุ'}
-          </Typography>
-        </Box>
+        <Typography variant='body2' noWrap>
+          {userRoleType[role] ?? 'ไม่ระบุ'}
+        </Typography>
       );
     },
   },
   {
-    flex: 0.13,
-    minWidth: isMobile ? 100 : 120,
+    flex: 0.75,
+    minWidth: 108,
     headerName: 'เข้าใช้งาน (วัน)',
     field: 'totalLogin',
     editable: false,
     sortable: false,
     hideSortIcons: true,
     align: 'center',
+    headerAlign: 'center',
     renderCell: (params: GridRenderCellParams<Teacher>) => {
       const loginCount = params.row.loginCountByUser?.length || 0;
       return (
-        <Box
-          sx={{
-            px: 1.5,
-            py: 0.75,
-            borderRadius: 999,
-            color: loginCount > 0 ? 'text.primary' : 'text.secondary',
-            bgcolor: (muiTheme) =>
-              alpha(
-                loginCount > 0 ? muiTheme.palette.primary.main : muiTheme.palette.text.primary,
-                loginCount > 0 ? 0.08 : 0.045,
-              ),
-          }}
+        <Typography
+          component='div'
+          variant='body2'
+          noWrap
+          sx={{ color: loginCount > 0 ? 'text.primary' : 'text.secondary' }}
         >
-          <Typography variant='body2' noWrap sx={{ fontWeight: 800, textTransform: 'capitalize' }}>
-            {loginCount} วัน
-          </Typography>
-        </Box>
+          <TeacherLoginLink
+            id={`teacher-logins-${params.row.id}`}
+            label={`${loginCount} วัน ดูประวัติการใช้งานของ${getFullName(params.row)}`}
+            onClick={onShowLogins && (() => onShowLogins(params.row))}
+          >
+            {loginCount}
+          </TeacherLoginLink>
+        </Typography>
       );
     },
   },
   {
-    flex: 0.12,
-    minWidth: isMobile ? 70 : 96,
+    flex: 0.75,
+    minWidth: 118,
     field: 'status',
     headerName: 'สถานะ',
     editable: false,
     sortable: false,
     hideSortIcons: true,
     align: 'center',
-    renderCell: (params: GridRenderCellParams<Teacher>) => {
-      const status = typeof params.row.status === 'string' ? params.row.status.toLowerCase() : '';
-      const statusKey = status || '';
-      return (
-        <CustomChip
-          skin='light'
-          size='small'
-          label={userStatusType[params.row.status as string]}
-          color={USER_STATUS_COLORS[statusKey]}
-          sx={{ textTransform: 'capitalize', color: 'text.primary' }}
-        />
-      );
-    },
+    headerAlign: 'center',
+    renderCell: ({ row }: GridRenderCellParams<Teacher>) => <StatusCell status={row.status} />,
   },
   {
-    flex: 0.12,
-    minWidth: 120,
-    sortable: false,
-    field: 'actions',
-    headerName: 'การดำเนินการอื่น ๆ',
-    editable: false,
-    hideSortIcons: true,
-    align: 'right',
+    ...ROW_ACTIONS_COLUMN,
     renderCell: (params: GridRenderCellParams<Teacher>) => (
-      <RowOptions
+      <TeacherRowActions
         row={params.row}
         handleEdit={handleEdit}
         handleDelete={handleDelete}
         handleChangePassword={handleChangePassword}
         handleResetMfa={handleResetMfa}
         handleResetPasskey={handleResetPasskey}
-        isAdmin={isAdmin}
         onMenuOpen={onRowMenuOpen}
       />
     ),

@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useMemo, useState, useTransition, use } from 'react';
+import { format } from 'date-fns';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 
-import { useClassrooms, useStudentsSearch } from '@/hooks/queries';
+import { useClassrooms } from '@/hooks/queries';
 import { queryKeys } from '@/libs/react-query/queryKeys';
 import { authConfig } from '@/configs/auth';
 import httpClient from '@/@core/utils/http';
 
 // Form schema
 const searchFormSchema = z.object({
-  student: z.any().nullable().optional(),
   classroom: z.any().nullable().optional(),
   badDate: z.date().nullable().optional(),
 });
@@ -33,7 +33,6 @@ export const useBadnessReport = () => {
       if (saved) {
         const parsed = JSON.parse(saved);
         return {
-          student: parsed.student || null,
           classroom: parsed.classroom || null,
           badDate: parsed.badDate ? new Date(parsed.badDate) : new Date(), // Default to today
         };
@@ -42,7 +41,6 @@ export const useBadnessReport = () => {
       console.error('Error loading saved filters:', error);
     }
     return {
-      student: null,
       classroom: null,
       badDate: new Date(), // Default to today
     };
@@ -54,15 +52,11 @@ export const useBadnessReport = () => {
     handleSubmit,
     reset,
     watch,
-    setValue,
     formState: { errors },
   } = useForm<SearchFormData>({
     resolver: zodResolver(searchFormSchema),
     defaultValues: getSavedFilters(),
   });
-
-  // Watch form values for student search
-  const watchedStudent = watch('student');
 
   // Local State
   const [searchParams, setSearchParams] = useState<any>(null);
@@ -71,44 +65,9 @@ export const useBadnessReport = () => {
   const [inputValue, setInputValue] = useState<string>('');
   const [open, setOpen] = useState(false);
   const [info, setInfo] = useState<any>(null);
-  const [mobilePage, setMobilePage] = useState<number>(0);
-  const [mobilePageSize, setMobilePageSize] = useState<number>(5);
 
   // React Query hooks - Get all classrooms
   const { data: classrooms = [], isLoading: classroomLoading, error: classroomError } = useClassrooms();
-
-  // Transform inputValue to proper format for useStudentsSearch
-  const getWatchedInputValue = useCallback(() => {
-    if (!watchedStudent) return '';
-    if (watchedStudent.account) {
-      const { title = '', firstName = '', lastName = '' } = watchedStudent.account;
-      return `${title}${firstName} ${lastName}`.trim();
-    }
-    if (watchedStudent.fullName) {
-      return `${watchedStudent.title || ''}${watchedStudent.fullName}`;
-    }
-    return '';
-  }, [watchedStudent]);
-
-  const watchedInputValue = getWatchedInputValue();
-
-  const studentSearchParams = useMemo(() => {
-    const inputValue = getWatchedInputValue();
-    if (!inputValue || !inputValue.trim()) {
-      return undefined;
-    }
-    return {
-      fullName: inputValue,
-    };
-  }, [getWatchedInputValue]);
-
-  const {
-    data: studentsListData = [],
-    isLoading: loadingStudents,
-    error: studentsError,
-  } = useStudentsSearch(studentSearchParams, {
-    enabled: !!studentSearchParams?.fullName && watchedInputValue.trim().length > 0,
-  });
 
   // Badness search hook
   const badnessSearchPromise = useMemo(() => {
@@ -173,12 +132,6 @@ export const useBadnessReport = () => {
     }
   }, [classroomError]);
 
-  useEffect(() => {
-    if (studentsError) {
-      toast.error((studentsError as any)?.message || 'เกิดข้อผิดพลาดในการค้นหานักเรียน');
-    }
-  }, [studentsError]);
-
   // Update currentStudents when search data changes
   useEffect(() => {
     if (badnessSearchData) {
@@ -203,7 +156,6 @@ export const useBadnessReport = () => {
     const subscription = watch((value) => {
       try {
         const toSave = {
-          student: value.student,
           classroom: value.classroom,
           badDate: value.badDate ? value.badDate.toISOString() : null,
         };
@@ -221,22 +173,11 @@ export const useBadnessReport = () => {
     (data: SearchFormData) => {
       const requestBody: any = {};
 
-      // Build fullName from student object structure or inputValue
-      if (data.student) {
-        if (data.student.fullName && typeof data.student.fullName === 'string') {
-          requestBody.fullName = data.student.fullName.trim();
-        } else if (data.student.account) {
-          const { firstName = '', lastName = '' } = data.student.account;
-          const fullName = `${firstName} ${lastName}`.trim();
-          if (fullName) {
-            requestBody.fullName = fullName;
-          }
-        }
-      } else {
-        const typedName = inputValue?.trim() || watchedInputValue?.trim() || '';
-        if (typedName) {
-          requestBody.fullName = typedName;
-        }
+      const typedText = inputValue.trim();
+      if (typedText) {
+        // ตัวเลขล้วนคือรหัสนักเรียน
+        if (/^\d+$/.test(typedText)) requestBody.studentId = typedText;
+        else requestBody.fullName = typedText;
       }
 
       // Add classroomId if selected
@@ -247,8 +188,8 @@ export const useBadnessReport = () => {
       // Convert Date to ISO string if Date object
       if (data.badDate) {
         if (data.badDate instanceof Date) {
-          const dateStr = data.badDate.toISOString().split('T')[0];
-          requestBody.badDate = dateStr;
+          // toISOString แปลงเป็นเวลา UTC เที่ยงคืนเวลาไทยจึงกลายเป็นวันก่อนหน้า
+          requestBody.badDate = format(data.badDate, 'yyyy-MM-dd');
         }
       }
 
@@ -260,7 +201,6 @@ export const useBadnessReport = () => {
 
       startTransition(() => {
         setSearchParams(requestBody);
-        setMobilePage((prev) => 0);
 
         if (searchParams) {
           queryClient.invalidateQueries({
@@ -269,7 +209,7 @@ export const useBadnessReport = () => {
         }
       });
     },
-    [inputValue, watchedInputValue, searchParams, queryClient, startTransition],
+    [inputValue, searchParams, queryClient, startTransition],
   );
 
   const onClear = useCallback(() => {
@@ -277,7 +217,6 @@ export const useBadnessReport = () => {
     setInfo(null);
     setSearchParams(null);
     setInputValue('');
-    setMobilePage(0);
     reset();
   }, [reset]);
 
@@ -289,41 +228,6 @@ export const useBadnessReport = () => {
   const handleClose = () => {
     setOpen(false);
   };
-
-  // Mobile pagination helpers
-  const getPaginatedStudents = () => {
-    const startIndex = mobilePage * mobilePageSize;
-    const endIndex = startIndex + mobilePageSize;
-    return currentStudents.slice(startIndex, endIndex);
-  };
-
-  const getTotalMobilePages = () => {
-    return Math.ceil((currentStudents?.length ?? 0) / mobilePageSize);
-  };
-
-  const handleMobilePageChange = (newPage: number) => {
-    setMobilePage(newPage);
-  };
-
-  const handleMobilePageSizeChange = (newPageSize: number) => {
-    setMobilePageSize(newPageSize);
-    setMobilePage((prev) => 0);
-  };
-
-  const handleSearchChange = (event: any, value: any, reason: any) => {
-    if (reason !== 'blur' && reason !== 'reset') {
-      setInputValue(value || '');
-    }
-  };
-
-  const handleFormSubmit = useCallback(
-    (e: React.FormEvent<HTMLFormElement>) => {
-      e.preventDefault();
-      e.stopPropagation();
-      handleSubmit(onSubmit)();
-    },
-    [handleSubmit, onSubmit],
-  );
 
   const handleSearchClick = useCallback(() => {
     handleSubmit(onSubmit)();
@@ -342,8 +246,6 @@ export const useBadnessReport = () => {
     // Data
     classrooms,
     classroomLoading,
-    studentsListData,
-    loadingStudents,
     currentStudents,
     loadingBadnessSearch: false,
 
@@ -351,23 +253,15 @@ export const useBadnessReport = () => {
     isPending,
     pageSize,
     setPageSize,
-    mobilePage,
-    mobilePageSize,
+    inputValue,
     open,
     info,
 
     // Handlers
     handleClickOpen,
     handleClose,
-    handleSearchChange,
-    handleFormSubmit,
+    setInputValue,
     handleSearchClick,
     handleClearClick,
-
-    // Mobile pagination
-    getPaginatedStudents,
-    getTotalMobilePages,
-    handleMobilePageChange,
-    handleMobilePageSizeChange,
   };
 };

@@ -48,7 +48,7 @@
     "version:set": "bun ./scripts/bump.ts set"
   },
   "devDependencies": {
-    "turbo": "^2.11.14"
+    "turbo": "^2.11.18"
   },
   "packageManager": "bun@1.4.5",
   "engines": {
@@ -64,7 +64,7 @@
     "esbuild": "^0.28.2",
     "happy-dom": "^21.0.4",
     "validator": "^13.15.35",
-    "vitest": "^4.1.12",
+    "vitest": "^5.1.2",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^4.6.7"
   },
@@ -88,8 +88,11 @@
     "lodash": "^4.18.1",
     "decode-uri-component": "^0.5.1",
     "toml": "^5.0.1",
-    "minimatch@10": "^11.0.1",
+    "minimatch@10": "^11.0.25",
     "effect@3": "^3.22.5",
-    "@scalar/themes": "^0.14.3"
+    "@scalar/themes": "^0.14.3",
+    "mysql2": "^3.25.0",
+    "ws@7": "^7.5.16",
+    "ws@8": "^8.23.4"
   }
 }

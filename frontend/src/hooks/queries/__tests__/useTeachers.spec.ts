@@ -1,16 +1,9 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement, type ReactNode } from 'react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import httpClient from '@/@core/utils/http';
-import {
-  TEACHER_BULK_PAGE_SIZE,
-  fetchAllTeachers,
-  useTeacherFeed,
-  useTeacherPage,
-  useTeacherStats,
-  useTeachers,
-} from '../useTeachers';
+import { TEACHER_BULK_PAGE_SIZE, fetchAllTeachers, useTeacherPage, useTeacherStats, useTeachers } from '../useTeachers';
 
 vi.mock('@/@core/utils/http');
 
@@ -108,33 +101,6 @@ describe('useTeachers', () => {
       const result = await renderQueryHook(() => useTeacherPage<TestRow>({ skip: 0, take: 10 }));
 
       expect(result.current.data?.total).toBe(2);
-    });
-  });
-
-  describe('useTeacherFeed', () => {
-    it('should load the next page after the rows it already has and stop at the total', async () => {
-      vi.mocked(httpClient.get)
-        .mockResolvedValueOnce(pageResponse(buildRows(0, 10), 12))
-        .mockResolvedValueOnce(pageResponse(buildRows(10, 2), 12));
-
-      const result = await renderQueryHook(() => useTeacherFeed<TestRow>({ take: 10 }));
-      expect(result.current.hasNextPage).toBe(true);
-
-      await act(async () => {
-        await result.current.fetchNextPage();
-      });
-
-      await waitFor(() => expect(result.current.data?.pages.flatMap((page) => page.rows)).toHaveLength(12));
-      expect(httpClient.get).toHaveBeenNthCalledWith(2, expect.any(String), { params: { skip: 10, take: 10 } });
-      expect(result.current.hasNextPage).toBe(false);
-    });
-
-    it('should not ask for the same page again when it comes back empty', async () => {
-      vi.mocked(httpClient.get).mockResolvedValueOnce(pageResponse([], 12));
-
-      const result = await renderQueryHook(() => useTeacherFeed<TestRow>({ take: 10 }));
-
-      expect(result.current.hasNextPage).toBe(false);
     });
   });
 

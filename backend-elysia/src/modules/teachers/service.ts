@@ -1,10 +1,12 @@
+import type { Prisma } from "../../../generated/client";
 import { prisma } from "@/libs/prisma";
 import { teacherInclude, type TeacherModel } from "./model";
 import { userMinimalSelect } from "@/libs/prisma/userSelectExclude";
 import { hash } from "bcryptjs";
-import { BadRequestError, ConflictError } from "@/libs/errors";
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "@/libs/errors";
 import { Role } from "../../../generated/client";
 import { createLogger } from "@/infrastructure/logging";
+import { encryptIdCard, maskIdCard } from "@/libs/id-card";
 import * as XLSX from "xlsx";
 
 const log = createLogger();
@@ -19,6 +21,27 @@ type LoginCountByUserSummary = {
   date: string;
   count: number;
 };
+
+const LOGIN_RESET_ACTION = "RESET_ALL_TEACHER_LOGIN_DAYS";
+
+/** การรีเซ็ตเริ่มนับใหม่จากเวลานี้ ประวัติการเข้าสู่ระบบก่อนหน้ายังอยู่ครบ */
+const findLastLoginReset = async (): Promise<Date | undefined> =>
+  (
+    await prisma.auditLog.findFirst({
+      where: { action: LOGIN_RESET_ACTION },
+      orderBy: { createdAt: "desc" },
+      select: { createdAt: true },
+    })
+  )?.createdAt;
+
+const loginsSinceReset = (usernames: string[], lastReset?: Date) => ({
+  createdBy: { in: usernames },
+  action: { equals: "Login", mode: "insensitive" as const },
+  ...(lastReset && { createdAt: { gt: lastReset } }),
+});
+
+const LOGIN_HISTORY_DAYS = 365;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const buildLoginCountByUsername = (
   auditLogs: Array<{ createdAt: Date; createdBy: string | null }>,
@@ -47,8 +70,20 @@ const stripSensitive = (teacher: any) => {
     ...rest,
     user: user
       ? (() => {
-          const { password, accessToken, refreshToken, expiresAt, ...u } = user;
-          return u;
+          const { password, accessToken, refreshToken, expiresAt, account, ...u } = user;
+          return {
+            ...u,
+            ...(account !== undefined
+              ? {
+                  account: account
+                    ? {
+                        ...account,
+                        ...("idCard" in account ? { idCard: maskIdCard(account.idCard) } : {}),
+                      }
+                    : account,
+                }
+              : {}),
+          };
         })()
       : user,
     teacherOnClassroom: classrooms?.map((c: any) => c.classroomId) || [],
@@ -86,6 +121,11 @@ const buildSearchWhere = (q?: string) =>
       }
     : undefined;
 
+/** ข้อมูลเดิมเก็บสถานะไว้หลายแบบ เช่น Active, true หรือเว้นว่าง จึงนับทุกคนที่ไม่ได้ปิดใช้งาน */
+const ACTIVE_TEACHER: Prisma.TeacherWhereInput = {
+  OR: [{ status: null }, { NOT: { status: { in: ["inactive", "false"], mode: "insensitive" } } }],
+};
+
 export abstract class TeacherService {
   static async search(params: TeacherModel["searchQuery"]) {
     const { q, skip = 0, take = 20 } = params;
@@ -116,15 +156,7 @@ export abstract class TeacherService {
       usernames.length > 0
         ? buildLoginCountByUsername(
             await prisma.auditLog.findMany({
-              where: {
-                createdBy: {
-                  in: usernames,
-                },
-                action: {
-                  equals: "Login",
-                  mode: "insensitive",
-                },
-              },
+              where: loginsSinceReset(usernames, await findLastLoginReset()),
               select: {
                 createdAt: true,
                 createdBy: true,
@@ -157,10 +189,7 @@ export abstract class TeacherService {
     const [total, active, withClassrooms] = await Promise.all([
       prisma.teacher.count({ where: whereCondition }),
       prisma.teacher.count({
-        where: {
-          ...whereCondition,
-          status: { equals: "active", mode: "insensitive" },
-        },
+        where: { AND: [whereCondition ?? {}, ACTIVE_TEACHER] },
       }),
       prisma.teacher.count({
         where: { ...whereCondition, classrooms: { some: {} } },
@@ -186,24 +215,16 @@ export abstract class TeacherService {
       .map((teacher) => teacher.user?.username)
       .filter((username): username is string => Boolean(username));
 
-    const { count } =
+    const count =
       usernames.length > 0
-        ? await prisma.auditLog.deleteMany({
-            where: {
-              createdBy: {
-                in: usernames,
-              },
-              action: {
-                equals: "Login",
-                mode: "insensitive",
-              },
-            },
+        ? await prisma.auditLog.count({
+            where: loginsSinceReset(usernames, await findLastLoginReset()),
           })
-        : { count: 0 };
+        : 0;
 
     await prisma.auditLog.create({
       data: {
-        action: "RESET_ALL_TEACHER_LOGIN_DAYS",
+        action: LOGIN_RESET_ACTION,
         model: "Teacher",
         detail: `Reset login day history for ${usernames.length} teachers`,
         oldValue: String(count),
@@ -214,7 +235,7 @@ export abstract class TeacherService {
 
     log.info("[TeacherService] reset all login days", {
       teacherCount: usernames.length,
-      deleted: count,
+      loginCount: count,
       resetBy: resetBy.username,
     });
 
@@ -226,6 +247,7 @@ export abstract class TeacherService {
 
   static async create(data: TeacherModel["createBody"]) {
     const { user, teacher } = data;
+    const isDefaultPassword = !teacher.password;
     const hashedPassword = await hash(teacher.password || "password123", 12);
 
     const status = this.normalizeStatus(
@@ -254,6 +276,7 @@ export abstract class TeacherService {
           email: teacher.email || null,
           role: (teacher.role || "Teacher") as Role,
           status: status,
+          mustChangePassword: isDefaultPassword,
           createdBy: user?.id || "system",
           updatedBy: user?.id || "system",
           account: {
@@ -261,8 +284,9 @@ export abstract class TeacherService {
               title: teacher.title || null,
               firstName: teacher.firstName || "",
               lastName: teacher.lastName || "",
-              idCard: teacher.idCard || null,
+              idCard: encryptIdCard(teacher.idCard || null),
               birthDate: teacher.birthDate ? new Date(teacher.birthDate) : null,
+              avatar: teacher.avatar || null,
               createdBy: user?.id || "system",
               updatedBy: user?.id || "system",
             },
@@ -298,38 +322,62 @@ export abstract class TeacherService {
       : undefined;
 
     await prisma.$transaction(async (tx) => {
-      if (teacher && account?.id) {
+      const existingTeacher = await tx.teacher.findUnique({
+        where: { id },
+        select: { userId: true },
+      });
+      if (!existingTeacher) {
+        throw new NotFoundError("Teacher not found");
+      }
+
+      if (
+        account?.id ||
+        account?.firstName !== undefined ||
+        account?.lastName !== undefined ||
+        account?.title !== undefined ||
+        account?.idCard !== undefined ||
+        account?.birthDate !== undefined ||
+        account?.avatar !== undefined
+      ) {
+        if (!existingTeacher.userId) {
+          throw new ForbiddenError("Teacher is not linked to an account");
+        }
+        if (account?.id) {
+          const targetAccount = await tx.account.findUnique({
+            where: { id: account.id },
+            select: { userId: true },
+          });
+          if (!targetAccount || targetAccount.userId !== existingTeacher.userId) {
+            throw new ForbiddenError("Account does not belong to this teacher");
+          }
+        }
         await tx.account.update({
-          where: { id: account.id },
+          where: { userId: existingTeacher.userId },
           data: {
-            firstName: teacher.firstName,
-            lastName: teacher.lastName,
-            title: teacher.title,
-            idCard: teacher.idCard || null,
-            birthDate: teacher.birthDate || null,
+            ...(account.firstName !== undefined ? { firstName: account.firstName } : {}),
+            ...(account.lastName !== undefined ? { lastName: account.lastName } : {}),
+            ...(account.title !== undefined ? { title: account.title } : {}),
+            ...(account.idCard !== undefined ? { idCard: encryptIdCard(account.idCard || null) } : {}),
+            ...(account.birthDate !== undefined
+              ? { birthDate: account.birthDate ? new Date(account.birthDate) : null }
+              : {}),
+            ...(account.avatar !== undefined ? { avatar: account.avatar } : {}),
             updatedBy: user?.id,
           },
         });
         log.debug("[TeacherService] update - account updated", {
-          accountId: account.id,
+          userId: existingTeacher.userId,
         });
       }
 
-      if (normalizedStatus) {
-        const existingTeacher = await tx.teacher.findUnique({
-          where: { id },
-          select: { userId: true },
+      if (normalizedStatus && existingTeacher.userId) {
+        await tx.user.update({
+          where: { id: existingTeacher.userId },
+          data: {
+            status: normalizedStatus,
+            updatedBy: user?.id,
+          },
         });
-
-        if (existingTeacher?.userId) {
-          await tx.user.update({
-            where: { id: existingTeacher.userId },
-            data: {
-              status: normalizedStatus,
-              updatedBy: user?.id,
-            },
-          });
-        }
       }
 
       await tx.teacher.update({
@@ -385,20 +433,34 @@ export abstract class TeacherService {
       });
 
       if (existing?.userId && accountData) {
-        const { id: _accountId, ...accountFields } = accountData as any;
         await tx.account.update({
           where: { userId: existing.userId },
           data: {
-            ...accountFields,
-            birthDate: accountFields.birthDate ? new Date(accountFields.birthDate) : null,
+            ...(accountData.title !== undefined ? { title: accountData.title } : {}),
+            ...(accountData.firstName !== undefined ? { firstName: accountData.firstName } : {}),
+            ...(accountData.lastName !== undefined ? { lastName: accountData.lastName } : {}),
+            ...(accountData.idCard !== undefined ? { idCard: encryptIdCard(accountData.idCard) } : {}),
+            ...(accountData.avatar !== undefined ? { avatar: accountData.avatar } : {}),
+            ...(accountData.birthDate !== undefined
+              ? { birthDate: accountData.birthDate ? new Date(accountData.birthDate) : null }
+              : {}),
           },
         });
         log.debug("[TeacherService] updateProfile - account updated", { userId: existing.userId });
       }
 
       if (teacherData) {
-        const { id: _teacherId, ...teacherFields } = teacherData as any;
-        await tx.teacher.update({ where: { id }, data: teacherFields });
+        await tx.teacher.update({
+          where: { id },
+          data: {
+            ...(teacherData.jobTitle !== undefined ? { jobTitle: teacherData.jobTitle } : {}),
+            ...(teacherData.academicStanding !== undefined
+              ? { academicStanding: teacherData.academicStanding }
+              : {}),
+            ...(teacherData.departmentId !== undefined ? { departmentId: teacherData.departmentId } : {}),
+            ...(teacherData.status !== undefined ? { status: teacherData.status } : {}),
+          },
+        });
         log.debug("[TeacherService] updateProfile - teacher updated", { id });
       }
     });
@@ -447,6 +509,64 @@ export abstract class TeacherService {
       added: classrooms?.length || 0,
     });
     return updated ? stripSensitive(updated) : null;
+  }
+
+  /** การใช้งานรายวันตามเวลาไทย ทั้งลงชื่อเข้าใช้และรายการที่ทำ ไม่ขึ้นกับการรีเซ็ตจำนวนวัน */
+  static async getLoginHistory(id: string, year?: number, now = new Date()) {
+    const teacher = await prisma.teacher.findUnique({
+      where: { id },
+      select: { user: { select: { id: true, username: true } } },
+    });
+    if (!teacher) throw new NotFoundError("Teacher not found");
+
+    const today = bangkokDateFormatter.format(now);
+    const currentYear = Number(today.slice(0, 4));
+    if (year !== undefined && year > currentYear) throw new BadRequestError("Year is in the future");
+    const from = year
+      ? `${year}-01-01`
+      : bangkokDateFormatter.format(new Date(now.getTime() - (LOGIN_HISTORY_DAYS - 1) * DAY_MS));
+    const to = year && year < currentYear ? `${year}-12-31` : today;
+
+    const user = teacher.user;
+    // รายการเก่าบางส่วนเก็บ id แทนชื่อผู้ใช้
+    const createdBy = { in: user ? [user.username, user.id] : [] };
+    const firstLog = user
+      ? await prisma.auditLog.findFirst({
+          where: { createdBy },
+          orderBy: { createdAt: "asc" },
+          select: { createdAt: true },
+        })
+      : null;
+    const firstYear = firstLog ? Number(bangkokDateFormatter.format(firstLog.createdAt).slice(0, 4)) : currentYear;
+    const years = Array.from({ length: currentYear - firstYear + 1 }, (_, index) => currentYear - index);
+
+    const logs = user
+      ? await prisma.auditLog.findMany({
+          where: {
+            createdBy,
+            createdAt: {
+              gte: new Date(`${from}T00:00:00+07:00`),
+              lt: new Date(Date.parse(`${to}T00:00:00+07:00`) + DAY_MS),
+            },
+          },
+          orderBy: { createdAt: "asc" },
+          select: { action: true, createdAt: true },
+        })
+      : [];
+
+    const days = new Map<string, { date: string; logins: string[]; actionCount: number; failedCount: number }>();
+    for (const { action, createdAt } of logs) {
+      const type = action?.toLowerCase();
+      if (type === "logout") continue;
+      const date = bangkokDateFormatter.format(createdAt);
+      const day = days.get(date) ?? { date, logins: [], actionCount: 0, failedCount: 0 };
+      if (type === "login") day.logins.push(createdAt.toISOString());
+      else if (type === "loginfailed") day.failedCount += 1;
+      else day.actionCount += 1;
+      days.set(date, day);
+    }
+
+    return { from, to, years, days: [...days.values()] };
   }
 
   static async getStudents(teacherId: string) {
@@ -634,7 +754,7 @@ export abstract class TeacherService {
         const birthDate = this.parseBirthDate(record.birthDate, rowNumber);
         const normalizedEmail = record.email?.trim() || null;
         const normalizedPhone = record.phone?.trim() || null;
-        const normalizedIdCard = record.idCard?.trim() || null;
+        const normalizedIdCard = encryptIdCard(record.idCard?.trim() || null);
         const normalizedTitle = record.title?.trim() || null;
         const normalizedJobTitle = record.jobTitle?.trim() || null;
         const normalizedAcademicStanding =
@@ -824,6 +944,7 @@ export abstract class TeacherService {
               email: normalizedEmail,
               role: Role.Teacher,
               status: normalizedStatus,
+              mustChangePassword: true,
               createdBy,
               updatedBy: createdBy,
             },

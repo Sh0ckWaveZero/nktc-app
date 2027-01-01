@@ -64,7 +64,7 @@ export const compareStudentsByStudentId = (left: StudentSortItem, right: Student
  * ไม่ mutate array เดิม เพื่อไม่กระทบ React Query cache และ state เดิม
  */
 export const sortStudentsByStudentId = <TStudent extends StudentSortItem>(students?: readonly TStudent[] | null) => {
-  return [...(students ?? [])].sort(compareStudentsByStudentId);
+  return (students ?? []).toSorted(compareStudentsByStudentId);
 };
 
 /**
@@ -99,7 +99,7 @@ export const compareStudentRecordsByStudentId = <TRecord extends StudentRecordSo
 export const sortStudentRecordsByStudentId = <TRecord extends StudentRecordSortItem>(
   records?: readonly TRecord[] | null,
 ) => {
-  return [...(records ?? [])].sort(compareStudentRecordsByStudentId);
+  return (records ?? []).toSorted(compareStudentRecordsByStudentId);
 };
 
 /**

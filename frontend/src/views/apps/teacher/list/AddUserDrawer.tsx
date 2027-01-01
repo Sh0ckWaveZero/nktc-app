@@ -1,325 +1,345 @@
-import { z } from 'zod';
-
-import {
-  Box,
-  Button,
-  Drawer,
-  FormControl,
-  IconButton,
-  InputLabel,
-  MenuItem,
-  Select,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { Controller, useForm } from 'react-hook-form';
-import React, { useState } from 'react';
-
-import { BoxProps } from '@mui/material/Box';
-import Close from 'mdi-material-ui/Close';
-import { FcCalendar } from 'react-icons/fc';
-import PasswordStrengthBar from 'react-password-strength-bar';
-import { PatternFormat } from 'react-number-format';
-import { styled } from '@mui/material/styles';
+import { useMemo, useState, type ReactNode } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
-import PasswordVisibilityAdornment from '@/@core/components/form/PasswordVisibilityAdornment';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { PatternFormat } from 'react-number-format';
+import PasswordStrengthBar from 'react-password-strength-bar';
+import { z } from 'zod';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import Grid from '@mui/material/Grid';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { KeyRound, UserRound } from 'lucide-react';
 
-interface SidebarAddTeacherType {
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ignoreBackdropClose } from '@/@core/components/dialogs/preventDismissClose';
+import { AppTextField } from '@/@core/components/form';
+import PasswordVisibilityAdornment from '@/@core/components/form/PasswordVisibilityAdornment';
+import { AccountPlus, FcCalendar } from '@/@core/components/icon/lucide';
+import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
+import useImageCompression from '@/hooks/useImageCompression';
+import JobTitleSelect from './components/JobTitleSelect';
+import TeacherAvatarField from './components/TeacherAvatarField';
+import type { AddTeacherInfo } from './utils/teacherUtils';
+
+interface ExistingTeacherEntry {
+  username?: string | null;
+  user?: { username?: string | null } | null;
+}
+
+interface SidebarAddTeacherProps {
   open: boolean;
   toggle: () => void;
-  data: any;
-  onSubmitForm: (data: any) => void;
+  data: ReadonlyArray<ExistingTeacherEntry>;
+  onSubmitForm: (data: AddTeacherInfo) => void;
 }
 
 const MAX_BIRTH_DATE = new Date();
+const MIN_NAME_LENGTH = 3;
+const MIN_USERNAME_LENGTH = 3;
+const MIN_PASSWORD_LENGTH = 8;
+const SCORE_WORDS = ['สั้นเกินไป', 'ง่าย', 'พอใช้ได้', 'ดี', 'ยอดเยี่ยม'];
+const THAI_NAME_REGEX = /^[\u0E00-\u0E7F\s]+$/;
+const USERNAME_REGEX = /^[A-Za-z0-9]+$/;
+const PASSWORD_REGEX = /^[A-Za-z0-9!@#$%^&*()\-_+=[\]{}\\|;:'",<.>/?`~]+$/;
 
-interface UserData {
-  fullName: string;
-  username: string;
-  password: string;
-  idCard: string;
-  birthDate: Date | null;
-  jobTitle: string;
-}
+const buildAddTeacherSchema = (existingUsernames: Set<string>) =>
+  z.object({
+    firstName: z
+      .string()
+      .trim()
+      .min(MIN_NAME_LENGTH, 'ชื่อต้องมีอย่างน้อย 3 ตัวอักษร')
+      .regex(THAI_NAME_REGEX, 'กรุณากรอกเฉพาะภาษาไทยเท่านั้น'),
+    lastName: z
+      .string()
+      .trim()
+      .min(MIN_NAME_LENGTH, 'นามสกุลต้องมีอย่างน้อย 3 ตัวอักษร')
+      .regex(THAI_NAME_REGEX, 'กรุณากรอกเฉพาะภาษาไทยเท่านั้น'),
+    username: z
+      .string()
+      .trim()
+      .min(MIN_USERNAME_LENGTH, 'ชื่อผู้ใช้งานต้องมีอย่างน้อย 3 ตัวอักษร')
+      .regex(USERNAME_REGEX, 'กรุณากรอกเฉพาะภาษาอังกฤษและตัวเลขเท่านั้น')
+      .refine((value) => !existingUsernames.has(value), 'ชื่อผู้ใช้งานนี้มีอยู่แล้ว'),
+    password: z
+      .string()
+      .min(MIN_PASSWORD_LENGTH, 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร')
+      .regex(PASSWORD_REGEX, 'กรุณากรอกเฉพาะภาษาอังกฤษ ตัวเลข และสัญลักษณ์พื้นฐานเท่านั้น'),
+    birthDate: z.date().nullable(),
+    idCard: z.string().optional(),
+    jobTitle: z.string().optional(),
+  });
 
-const CustomTextField = styled(TextField)(({ theme }) => ({
-  '& label': {
-    display: 'flex',
-  },
-  '& label .MuiInputLabel-asterisk': {
-    color: theme.palette.error.main,
-  },
-  '& label .MuiInputLabel-asterisk:after': {
-    content: "'\\2009'",
-  },
-  '& .Mui-disabled': {
-    backgroundColor: theme.palette.background.default,
-  },
-}));
+type AddTeacherFormValues = z.infer<ReturnType<typeof buildAddTeacherSchema>>;
 
-const Header = styled(Box)<BoxProps>(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  padding: theme.spacing(3, 4),
-  justifyContent: 'space-between',
-  backgroundColor: theme.palette.background.default,
-}));
+const DEFAULT_VALUES: AddTeacherFormValues = {
+  firstName: '',
+  lastName: '',
+  username: '',
+  password: '',
+  idCard: '',
+  birthDate: null,
+  jobTitle: '',
+};
 
-const AddTeacherDrawer = (props: SidebarAddTeacherType) => {
-  // ** Props
-  const { open, toggle, onSubmitForm } = props;
+const SectionHeading = ({ icon, title }: { icon: ReactNode; title: string }) => (
+  <Stack direction='row' spacing={1.25} sx={{ alignItems: 'center', color: 'text.primary' }}>
+    <Box aria-hidden='true' sx={{ display: 'inline-flex', color: 'text.secondary', '& svg': { width: 16, height: 16 } }}>
+      {icon}
+    </Box>
+    <Typography component='h3' variant='subtitle2' sx={{ fontWeight: 600 }}>
+      {title}
+    </Typography>
+  </Stack>
+);
 
-  const schema = z
-    .object({
-      fullName: z
-        .string()
-        .min(3, 'ชื่อ-นามสกุลต้องมีอย่างน้อย 3 ตัวอักษร')
-        .refine((value) => value.split(' ').length > 1, 'ต้องมีเว้นวรรคระหว่าง ชื่อและนามสกุล')
-        .regex(/^[\u0E00-\u0E7F\s]+$/, 'กรุณากรอกเฉพาะภาษาไทยเท่านั้น'),
-      username: z
-        .string()
-        .min(3, 'ชื่อผู้ใช้งานระบบต้องมีอย่างน้อย 3 ตัวอักษร')
-        .regex(/^[A-Za-z0-9]+$/, 'กรุณากรอกเฉพาะภาษาอังกฤษและตัวเลขเท่านั้น'),
-      password: z
-        .string()
-        .min(8, 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร')
-        .regex(/^[A-Za-z0-9!@#\$%\^&\*\(\)-_+=\[\]\{\}\\\|;:'",<.>\/?`~]+$/, 'กรุณากรอกเฉพาะภาษาอังกฤษและตัวเลขเท่านั้น'),
-      birthDate: z.date().nullable(),
-      idCard: z.string().optional(),
-      jobTitle: z.string().optional(),
-    })
-    .refine(
-      async (data) => {
-        if (data.username) {
-          return !props.data.find((item: any) => item.username === data.username);
-        }
-        return true;
-      },
-      {
-        message: 'ชื่อผู้ใช้งานนี้มีอยู่แล้ว',
-        path: ['username'],
-      },
+/** หน้าต่างเพิ่มครูหรืออาจารย์ใหม่ ใช้โครงและฟิลด์เดียวกับหน้าแก้ไข */
+const AddTeacherDrawer = ({ open, toggle, data, onSubmitForm }: SidebarAddTeacherProps) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [pendingAvatar, setPendingAvatar] = useState<string | null | undefined>(undefined);
+  const { handleInputImageChange, isCompressing } = useImageCompression((compressed) => setPendingAvatar(compressed));
+
+  const schema = useMemo(() => {
+    const existingUsernames = new Set(
+      (data ?? [])
+        .map((item) => item.username ?? item.user?.username)
+        .filter((username): username is string => Boolean(username)),
     );
-
-  const defaultValues = {
-    fullName: '',
-    username: '',
-    password: '',
-    idCard: '',
-    birthDate: null,
-    jobTitle: '',
-  };
+    return buildAddTeacherSchema(existingUsernames);
+  }, [data]);
 
   const {
     reset,
     control,
     handleSubmit,
-    formState: { errors },
-  } = useForm({
-    defaultValues,
-    mode: 'onSubmit',
+    formState: { errors, isValid, isSubmitting },
+  } = useForm<AddTeacherFormValues>({
+    defaultValues: DEFAULT_VALUES,
+    mode: 'onChange',
     resolver: zodResolver(schema),
   });
-
-  const onSubmit: any = (info: UserData) => {
-    toggle();
-    reset();
-    onSubmitForm(info);
-  };
+  const [firstName, lastName] = useWatch({ control, name: ['firstName', 'lastName'] });
 
   const handleClose = () => {
-    toggle();
     reset();
+    setShowPassword(false);
+    setPendingAvatar(undefined);
+    toggle();
   };
 
-  const scoreWords = ['สั้นเกินไป', 'ง่าย', 'พอใช้ได้', 'ดี', 'ยอดเยี่ยม'];
-  const [showPassword, setShowPassword] = useState(false);
+  const handleFormSubmit = (info: AddTeacherFormValues) => {
+    const payload: AddTeacherInfo = {
+      fullName: `${info.firstName.trim()} ${info.lastName.trim()}`,
+      username: info.username.trim(),
+      password: info.password,
+      idCard: info.idCard ?? '',
+      birthDate: info.birthDate,
+      jobTitle: info.jobTitle ?? '',
+      ...(pendingAvatar ? { avatar: pendingAvatar } : {}),
+    };
+    reset();
+    setShowPassword(false);
+    setPendingAvatar(undefined);
+    toggle();
+    onSubmitForm(payload);
+  };
 
   return (
-    <Drawer
+    <Dialog
+      id='add-teacher-drawer'
+      fullWidth
+      maxWidth='sm'
       open={open}
-      anchor='right'
-      variant='temporary'
-      onClose={handleClose}
-      ModalProps={{ keepMounted: true }}
-      slotProps={{ paper: { 'aria-labelledby': 'add-teacher-drawer-title' } }}
-      sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
+      onClose={ignoreBackdropClose(handleClose)}
+      aria-labelledby='add-teacher-drawer-title'
     >
-      <Header>
-        <Typography id='add-teacher-drawer-title' variant='h6'>
-          เพิ่มรายชื่อครู/อาจารย์
-        </Typography>
-        <IconButton aria-label='ปิด' onClick={handleClose}>
-          <Close fontSize='small' />
-        </IconButton>
-      </Header>
-      <Box sx={{ p: 5 }}>
-        <form noValidate onSubmit={handleSubmit(onSubmit)}>
-          <FormControl fullWidth sx={{ mb: 6 }}>
-            <Controller
-              name='fullName'
-              control={control}
-              rules={{ required: true }}
-              render={({ field: { value, onChange } }) => (
-                <CustomTextField
-                  id='fullName'
-                  value={value}
-                  label='ชื่อ-นามสกุล'
-                  onChange={onChange}
-                  placeholder='อธิฐาน สุขสวัสดิ์'
-                  required
-                  error={Boolean(errors.fullName)}
-                  helperText={errors.fullName ? errors.fullName.message : ''}
-                />
-              )}
+      <form noValidate onSubmit={handleSubmit(handleFormSubmit)}>
+        <AppDialogTitle
+          id='add-teacher-drawer-title'
+          title='เพิ่มครู/อาจารย์'
+          onClose={handleClose}
+          closeId='add-teacher-drawer-close'
+        />
+        <DialogContent sx={{ borderTop: 1, borderColor: 'divider', pt: 4, pb: 5 }}>
+          <Stack spacing={5}>
+            <TeacherAvatarField
+              pendingAvatar={pendingAvatar}
+              displayName={`${firstName ?? ''} ${lastName ?? ''}`}
+              isCompressing={isCompressing}
+              disabled={isSubmitting}
+              onFileChange={handleInputImageChange}
+              onRemove={() => setPendingAvatar(null)}
             />
-          </FormControl>
-          <FormControl fullWidth sx={{ mb: 6 }}>
-            <Controller
-              name='username'
-              control={control}
-              rules={{ required: true }}
-              render={({ field: { value, onChange } }) => (
-                <CustomTextField
-                  id='username'
-                  value={value}
-                  label='ชื่อเข้าใช้งานระบบ'
-                  onChange={onChange}
-                  placeholder='nkxxx'
-                  error={Boolean(errors.username)}
-                  helperText={errors.username ? errors.username.message : ''}
-                  required
-                />
-              )}
-            />
-          </FormControl>
-          <FormControl fullWidth sx={{ mb: 6 }}>
-            <Controller
-              name='password'
-              control={control}
-              rules={{ required: true }}
-              render={({ field: { value, onChange } }) => (
-                <React.Fragment>
-                  <CustomTextField
-                    value={value}
-                    type={showPassword ? 'text' : 'password'}
-                    onChange={onChange}
-                    id='password'
-                    label='รหัสผ่าน'
-                    placeholder='รหัสผ่าน'
-                    error={Boolean(errors.password)}
-                    helperText={errors.password?.message as string}
-                    required
-                    slotProps={{
-                      input: {
-                        endAdornment: (
-                          <PasswordVisibilityAdornment
-                            showPassword={showPassword}
-                            onToggle={() => setShowPassword(!showPassword)}
-                          />
-                        ),
-                      },
-                    }}
+            <Stack spacing={3.5}>
+              <SectionHeading icon={<KeyRound />} title='ข้อมูลบัญชีเข้าสู่ระบบ' />
+              <Grid container spacing={4}>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <Controller
+                    name='firstName'
+                    control={control}
+                    render={({ field }) => (
+                      <AppTextField
+                        {...field}
+                        id='firstName'
+                        label='ชื่อ'
+                        placeholder='เช่น สมชาย'
+                        required
+                        autoFocus
+                        error={Boolean(errors.firstName)}
+                        helperText={errors.firstName?.message}
+                      />
+                    )}
                   />
-                  <PasswordStrengthBar scoreWords={scoreWords} shortScoreWord={scoreWords[0]} password={value} />
-                </React.Fragment>
-              )}
-            />
-          </FormControl>
-          <FormControl fullWidth sx={{ mb: 6 }}>
-            <Controller
-              name='idCard'
-              control={control}
-              render={({ field: { value, onChange } }) => (
-                <PatternFormat
-                  value={value}
-                  onChange={onChange}
-                  id='idCard'
-                  label='เลขที่บัตรประจำตัวประชาชน'
-                  format='# #### ##### ## #'
-                  allowEmptyFormatting
-                  mask='x'
-                  customInput={TextField}
-                  sx={{
-                    '& .MuiFormLabel-asterisk': {
-                      color: (theme: any) => theme.palette.error.main,
-                    },
-                  }}
-                />
-              )}
-            />
-          </FormControl>
-          <FormControl fullWidth sx={{ mb: 6 }}>
-            <Controller
-              name='birthDate'
-              control={control}
-              render={({ field: { value, onChange } }) => (
-                <ThaiDatePicker
-                  id='birthDate'
-                  label='วันเกิด'
-                  value={value ? new Date(value) : null}
-                  onChange={onChange}
-                  format='d MMMM yyyy'
-                  maxDate={MAX_BIRTH_DATE}
-                  slotProps={{
-                    textField: {
-                      fullWidth: true,
-                    },
-                    htmlInput: {
-                      placeholder: 'วัน/เดือน/ปี (พ.ศ.)',
-                    },
-                    input: {
-                      endAdornment: <FcCalendar />,
-                    },
-                  }}
-                />
-              )}
-            />
-          </FormControl>
-          <FormControl fullWidth sx={{ mb: 6 }}>
-            <Controller
-              name='jobTitle'
-              control={control}
-              render={({ field: { value, onChange } }) => (
-                <React.Fragment>
-                  <InputLabel id='jobTitle-label'>ตำแหน่ง</InputLabel>
-                  <Select
-                    id='jobTitle'
-                    labelId='jobTitle-label'
-                    label='ตำแหน่ง'
-                    defaultValue={value}
-                    value={value}
-                    onChange={onChange}
-                  >
-                    <MenuItem value=''>
-                      <em>เลือกตำแหน่ง</em>
-                    </MenuItem>
-                    <MenuItem value='ผู้อำนวยการ'>ผู้อำนวยการ</MenuItem>
-                    <MenuItem value='รองผู้อำนวยการ'>รองผู้อำนวยการ</MenuItem>
-                    <MenuItem value='ข้าราชการ'>ข้าราชการ</MenuItem>
-                    <MenuItem value='พนักงานราชการ'>พนักงานราชการ</MenuItem>
-                    <MenuItem value='ครูอัตราจ้าง'>ครูอัตราจ้าง</MenuItem>
-                    <MenuItem value='เจ้าหน้าที่ธุรการ'>เจ้าหน้าที่ธุรการ</MenuItem>
-                    <MenuItem value='นักการภารโรง'>นักการภารโรง</MenuItem>
-                    <MenuItem value='ลูกจ้างประจำ'>ลูกจ้างประจำ</MenuItem>
-                    <MenuItem value='อื่น ๆ'>อื่น ๆ</MenuItem>
-                  </Select>
-                </React.Fragment>
-              )}
-            />
-          </FormControl>
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            <Button size='large' type='submit' variant='contained' sx={{ mr: 3 }}>
-              เพิ่มรายชื่อ
-            </Button>
-            <Button size='large' variant='outlined' color='secondary' onClick={handleClose}>
-              ยกเลิก
-            </Button>
-          </Box>
-        </form>
-      </Box>
-    </Drawer>
+                </Grid>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <Controller
+                    name='lastName'
+                    control={control}
+                    render={({ field }) => (
+                      <AppTextField
+                        {...field}
+                        id='lastName'
+                        label='นามสกุล'
+                        placeholder='เช่น ใจดี'
+                        required
+                        error={Boolean(errors.lastName)}
+                        helperText={errors.lastName?.message}
+                      />
+                    )}
+                  />
+                </Grid>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <Controller
+                    name='username'
+                    control={control}
+                    render={({ field }) => (
+                      <AppTextField
+                        {...field}
+                        id='username'
+                        label='ชื่อผู้ใช้งาน'
+                        placeholder='เช่น nk001'
+                        required
+                        autoComplete='off'
+                        error={Boolean(errors.username)}
+                        helperText={errors.username?.message || 'ภาษาอังกฤษหรือตัวเลข อย่างน้อย 3 ตัว'}
+                      />
+                    )}
+                  />
+                </Grid>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <Controller
+                    name='password'
+                    control={control}
+                    render={({ field }) => (
+                      <Box>
+                        <AppTextField
+                          {...field}
+                          id='password'
+                          type={showPassword ? 'text' : 'password'}
+                          label='รหัสผ่าน'
+                          placeholder='อย่างน้อย 8 ตัวอักษร'
+                          required
+                          autoComplete='new-password'
+                          error={Boolean(errors.password)}
+                          helperText={errors.password?.message}
+                          slotProps={{
+                            input: {
+                              endAdornment: (
+                                <PasswordVisibilityAdornment
+                                  showPassword={showPassword}
+                                  onToggle={() => setShowPassword((prev) => !prev)}
+                                />
+                              ),
+                            },
+                          }}
+                        />
+                        {field.value.length > 0 && (
+                          <Box sx={{ mt: 1.5 }}>
+                            <PasswordStrengthBar
+                              scoreWords={SCORE_WORDS}
+                              shortScoreWord={SCORE_WORDS[0]}
+                              password={field.value}
+                            />
+                          </Box>
+                        )}
+                      </Box>
+                    )}
+                  />
+                </Grid>
+              </Grid>
+            </Stack>
+
+            <Stack spacing={3.5} sx={{ borderTop: 1, borderColor: 'divider', pt: 4 }}>
+              <SectionHeading icon={<UserRound />} title='ข้อมูลเพิ่มเติม' />
+              <Grid container spacing={4}>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <Controller
+                    name='jobTitle'
+                    control={control}
+                    render={({ field }) => <JobTitleSelect value={field.value ?? ''} onChange={field.onChange} />}
+                  />
+                </Grid>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <Controller
+                    name='birthDate'
+                    control={control}
+                    render={({ field }) => (
+                      <ThaiDatePicker
+                        id='birthDate'
+                        label='วันเกิด'
+                        value={field.value ? new Date(field.value) : null}
+                        onChange={field.onChange}
+                        format='d MMMM yyyy'
+                        maxDate={MAX_BIRTH_DATE}
+                        slotProps={{
+                          textField: { fullWidth: true },
+                          htmlInput: { placeholder: 'วัน/เดือน/ปี (พ.ศ.)' },
+                          input: { endAdornment: <FcCalendar /> },
+                        }}
+                      />
+                    )}
+                  />
+                </Grid>
+                <Grid size={12}>
+                  <Controller
+                    name='idCard'
+                    control={control}
+                    render={({ field }) => (
+                      <PatternFormat
+                        {...field}
+                        id='idCard'
+                        label='เลขที่บัตรประจำตัวประชาชน'
+                        placeholder='1 2345 67890 12 3'
+                        format='# #### ##### ## #'
+                        customInput={AppTextField}
+                      />
+                    )}
+                  />
+                </Grid>
+              </Grid>
+            </Stack>
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button id='add-teacher-cancel-button' variant='outlined' color='inherit' onClick={handleClose}>
+            ยกเลิก
+          </Button>
+          <Button
+            id='add-teacher-submit-button'
+            type='submit'
+            variant='contained'
+            disableElevation
+            startIcon={<AccountPlus />}
+            disabled={!isValid || isSubmitting || isCompressing}
+          >
+            เพิ่มครู/อาจารย์
+          </Button>
+        </DialogActions>
+      </form>
+    </Dialog>
   );
 };
 

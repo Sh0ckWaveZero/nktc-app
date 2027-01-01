@@ -14,6 +14,7 @@ import { Settings } from '@/@core/context/settingsContext';
 
 // ** Util Import
 import { hexToRGBA } from '@/@core/utils/hex-to-rgba';
+import { APP_BAR_HEIGHT, CONTENT_GUTTER, CONTENT_MAX_WIDTH } from '@/@core/theme/tokens';
 
 interface Props {
   hidden: boolean;
@@ -27,23 +28,24 @@ const AppBar = styled(MuiAppBar)<AppBarProps>(({ theme }) => ({
   transition: 'none',
   alignItems: 'center',
   justifyContent: 'center',
-  padding: theme.spacing(0, 2),
+  padding: 0,
   backgroundColor: 'transparent',
+  borderBottom: `1px solid ${theme.palette.divider}`,
   color: theme.palette.text.primary,
-  minHeight: theme.mixins.toolbar.minHeight,
+  minHeight: APP_BAR_HEIGHT.desktop,
+  [theme.breakpoints.up('sm')]: { paddingInline: theme.spacing(CONTENT_GUTTER.desktop) },
   [theme.breakpoints.down('sm')]: {
-    paddingLeft: theme.spacing(2),
-    paddingRight: theme.spacing(2),
+    paddingInline: theme.spacing(CONTENT_GUTTER.mobile),
+    minHeight: APP_BAR_HEIGHT.mobile,
   },
 }));
 
 const Toolbar = styled(MuiToolbar)<ToolbarProps>(({ theme }) => ({
   width: '100%',
-  borderBottomLeftRadius: 10,
-  borderBottomRightRadius: 10,
   padding: `${theme.spacing(0)} !important`,
-  minHeight: `${theme.mixins.toolbar.minHeight}px !important`,
-  transition: 'padding .25s ease-in-out, box-shadow .25s ease-in-out, backdrop-filter .25s ease-in-out',
+  // หัก 1px ของเส้นขอบล่าง ความสูงรวมจึงเท่า APP_BAR_HEIGHT
+  minHeight: `${APP_BAR_HEIGHT.desktop - 1}px !important`,
+  [theme.breakpoints.down('sm')]: { minHeight: `${APP_BAR_HEIGHT.mobile - 1}px !important` },
 }));
 
 const LayoutAppBar = (props: Props) => {
@@ -58,35 +60,32 @@ const LayoutAppBar = (props: Props) => {
   });
 
   // ** Vars
-  const { skin, appBar, appBarBlur, contentWidth } = settings;
-
-  const appBarFixedStyles = () => {
-    return {
-      px: `${theme.spacing(2)} !important`,
-      ...(appBarBlur && { backdropFilter: 'blur(8px)' }),
-      boxShadow: theme.shadows[skin === 'bordered' ? 0 : 3],
-      backgroundColor: hexToRGBA(theme.palette.background.paper, appBarBlur ? 0.85 : 1),
-      ...(skin === 'bordered' && {
-        border: `1px solid ${theme.palette.divider}`,
-        borderTopWidth: 0,
-      }),
-    };
-  };
+  const { appBar, appBarBlur, contentWidth } = settings;
 
   if (appBar === 'hidden') {
     return null;
   }
 
   return (
-    <AppBar elevation={0} color='default' className='layout-navbar' position={appBar === 'fixed' ? 'sticky' : 'static'}>
+    <AppBar
+      elevation={0}
+      color='default'
+      className='layout-navbar'
+      position={appBar === 'fixed' ? 'sticky' : 'static'}
+      sx={
+        appBar === 'fixed' && scrollTrigger
+          ? {
+              ...(appBarBlur && { backdropFilter: 'blur(8px)' }),
+              backgroundColor: hexToRGBA(theme.palette.background.default, appBarBlur ? 0.85 : 1),
+            }
+          : undefined
+      }
+    >
       <Toolbar
         className='navbar-content-container'
         sx={{
-          ...(appBar === 'fixed' && scrollTrigger && { ...appBarFixedStyles() }),
           ...(contentWidth === 'boxed' && {
-            '@media (min-width:1440px)': {
-              maxWidth: `calc(1440px - ${theme.spacing(6)} * 2)`,
-            },
+            maxWidth: `calc(${CONTENT_MAX_WIDTH}px - ${theme.spacing(CONTENT_GUTTER.desktop)} * 2)`,
           }),
         }}
       >

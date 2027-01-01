@@ -1,157 +1,41 @@
-import { Avatar, Box, Card, CardContent, CardHeader, Typography, Tooltip, Button } from '@mui/material';
-import Grid from '@mui/material/Grid';
-import Timeline from '@mui/lab/Timeline';
-import { TimelineConnector, TimelineContent, TimelineDot, TimelineItem, TimelineSeparator } from '@mui/lab';
+import { useCanDeleteBehavior } from './useCanDeleteBehavior';
+import type { StudentBadnessRecord } from '@/types/apps/studentTypes';
+import BehaviorRecordList from './BehaviorRecordList';
 
-import { CircularProgress } from '@mui/material';
-import { calculateTimeAgo } from '@/utils/datetime';
-import useImageQuery from '@/hooks/useImageQuery';
-import IconifyIcon from '@/@core/components/icon';
-import { Roles } from '@/configs/roles';
-
-interface Props {
-  info: any[];
-  user: any;
+interface TimelineBadnessProps {
+  info: StudentBadnessRecord[];
+  user: { id?: string; role?: string } | null;
+  /** ชื่อและห้องของนักเรียน แสดงใต้หัวข้อ */
+  studentLabel?: string;
   onDeleted?: (id: string) => void;
+  onClose?: () => void;
+  /** โหมดฝังในหน้าอื่น แสดงเฉพาะรายการ ไม่มีการ์ดและหัวข้อ */
+  embedded?: boolean;
 }
 
-interface ImageDisplayProps {
-  image: string;
-}
-
-const ImageDisplay = ({ image }: ImageDisplayProps) => {
-  const { isLoading, image: badnessImage } = useImageQuery(image);
-
-  return isLoading ? (
-    <CircularProgress />
-  ) : badnessImage ? (
-    <div
-      style={{
-        cursor: 'pointer',
-      }}
-      onClick={() => {
-        window.open(badnessImage, '_blank');
-      }}
-    >
-      <Avatar alt='บันทึกความดี' src={badnessImage as any} sx={{ width: '5.5rem', height: '5.5rem' }} />
-    </div>
-  ) : (
-    <Typography variant='subtitle2' sx={{ fontWeight: 400, color: 'text.primary', textDecoration: 'none' }}>
-      ไม่มีรูปภาพ
-    </Typography>
-  );
-};
-
-const TimelineBadness = ({ info, user, onDeleted }: Props) => {
-  const infoArray = Array.isArray(info) ? info : info ? [info] : [];
-
-  if (infoArray.length === 0) {
-    return (
-      <Grid container spacing={6}>
-        <Grid size={12}>
-          <Card>
-            <CardContent>
-              <Typography variant='body2' sx={{ textAlign: 'center', py: 4, color: 'text.secondary' }}>
-                ไม่พบข้อมูลความประพฤติ
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-    );
-  }
+/** รายการบันทึกความประพฤติ ใช้ทั้งในหน้ารายงาน (การ์ดเต็ม) และหน้าข้อมูลนักเรียน (embedded) */
+const TimelineBadness = ({ info, user, studentLabel, onDeleted, onClose, embedded = false }: TimelineBadnessProps) => {
+  const canDelete = useCanDeleteBehavior(user, 'badness');
+  const records = Array.isArray(info) ? info : info ? [info] : [];
 
   return (
-    <Grid container spacing={6}>
-      <Grid size={12}>
-        <Card>
-          <CardHeader title='รายละเอียคความประพฤติ' />
-          <CardContent>
-            <Timeline
-              sx={{
-                margin: 0,
-                padding: 0,
-                marginLeft: 0.75,
-                paddingBottom: 3,
-                '& .MuiTimelineItem-root': {
-                  '&:before': {
-                    display: 'none',
-                  },
-                  '&:last-child': {
-                    minHeight: 60,
-                  },
-                },
-              }}
-            >
-              {infoArray.map((item) => (
-                <TimelineItem key={item?.id}>
-                  <TimelineSeparator>
-                    <TimelineDot color='error' />
-                    <TimelineConnector />
-                  </TimelineSeparator>
-                  <TimelineContent>
-                    <Box
-                      sx={{
-                        mb: 2,
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                      }}
-                    >
-                      <Typography variant='body2' sx={{ mr: 2, fontWeight: 600, color: 'text.primary' }}>
-                        {item?.badnessDetail}
-                      </Typography>
-                      <Typography variant='caption'>
-                        {item?.badDate ? calculateTimeAgo(new Date(item?.badDate)) : ''}
-                      </Typography>
-                    </Box>
-                    <Typography variant='body2'>
-                      {`ความประพฤติ ${item?.badnessScore} คะแนน `}
-                      {item?.badDate
-                        ? `ณ ${new Date(item?.badDate).toLocaleTimeString('th-TH', {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}น.`
-                        : ''}
-                    </Typography>
-                    <Box
-                      sx={{
-                        mt: 2,
-                        display: 'flex',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        alignContent: 'space-between',
-                        justifyContent: 'space-between',
-                      }}
-                    >
-                      <Box sx={{ width: 200, height: 'auto' }}>
-                        <ImageDisplay image={item?.image} />
-                      </Box>
-                      {user?.role === Roles.Admin && (
-                        <Box sx={{ ml: 2 }}>
-                          <Tooltip title='ลบการบันทึกความประพฤติ'>
-                            <Button
-                              size='small'
-                              variant='outlined'
-                              color='error'
-                              startIcon={<IconifyIcon icon={'fluent:delete-off-24-regular'} />}
-                              onClick={() => onDeleted?.(item?.id)}
-                            >
-                              ลบบันทึก
-                            </Button>
-                          </Tooltip>
-                        </Box>
-                      )}
-                    </Box>
-                  </TimelineContent>
-                </TimelineItem>
-              ))}
-            </Timeline>
-          </CardContent>
-        </Card>
-      </Grid>
-    </Grid>
+    <BehaviorRecordList
+      idPrefix='badness'
+      subject='ความประพฤติ'
+      tone='error'
+      records={records.map((record: StudentBadnessRecord) => ({
+        id: record.id,
+        detail: record.badnessDetail,
+        score: record.badnessScore,
+        date: record.badDate,
+        image: record.image,
+        canDelete: canDelete(record),
+      }))}
+      studentLabel={studentLabel}
+      onDeleted={onDeleted}
+      onClose={onClose}
+      embedded={embedded}
+    />
   );
 };
 

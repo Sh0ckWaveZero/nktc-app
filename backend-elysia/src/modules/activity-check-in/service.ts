@@ -126,6 +126,7 @@ export abstract class ActivityCheckInService {
 
 		const classrooms = await prisma.classroom.findMany({
 			select: {
+				_count: { select: { student: true } },
 				id: true,
 				name: true,
 				level: {
@@ -213,6 +214,7 @@ export abstract class ActivityCheckInService {
 
 				return {
 					...classroom,
+					studentCount: classroom._count.student,
 					present,
 					presentPercent: pct(present),
 					absent,

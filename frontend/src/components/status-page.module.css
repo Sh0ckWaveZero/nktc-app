@@ -1,0 +1,195 @@
+/* global-error replaces the root layout, so every theme variable needs a fallback. */
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 16px;
+  font-family: var(--font-app), Kanit, 'Noto Sans Thai', Sarabun, sans-serif;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  text-align: center;
+}
+
+.code {
+  width: min(100%, 400px);
+  margin: 0 0 24px;
+}
+
+.codeText {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.illustration {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--mui-palette-primary-main, #0A6DB9);
+}
+
+.title {
+  margin: 0 0 8px;
+  color: var(--mui-palette-text-primary, #17212F);
+  font-size: clamp(1.375rem, 5vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.description {
+  margin: 0 0 28px;
+  color: var(--mui-palette-text-secondary, #596779);
+  text-wrap: balance;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--shape-control, 6px);
+  background-color: var(--mui-palette-primary-main, #0A6DB9);
+  color: var(--mui-palette-primary-contrastText, #FFFFFF);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--mui-palette-primary-main, #0A6DB9);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .action {
+    min-height: 44px;
+  }
+}
+
+.trail {
+  stroke-dasharray: 1;
+}
+
+.gearTurn,
+.gearJam,
+.gearJamReverse,
+.padlock {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Each animation plays once and ends on the still artwork, which is also what reduced motion shows. */
+@media (prefers-reduced-motion: no-preference) {
+  .plane {
+    /* The -10.62deg cancels the angle at the end of the path, so the plane lands in its drawn pose. */
+    offset-path: path('M-100 60C-108 22 -84 -6 -58 6S-52 48 -76 36S-64 -12 0 0');
+    offset-rotate: auto -10.62deg;
+    offset-distance: 100%;
+    animation: fly 1.5s cubic-bezier(0.3, 0, 0.2, 1) 0.2s backwards;
+  }
+
+  .trail {
+    animation: draw-trail 1.5s cubic-bezier(0.3, 0, 0.2, 1) 0.2s backwards;
+  }
+
+  .gearTurn {
+    animation: turn 1.5s cubic-bezier(0.3, 0, 0.2, 1) 0.2s backwards;
+  }
+
+  .padlock {
+    animation: rattle 0.45s ease-in-out 0.35s;
+  }
+
+  .gearJam {
+    animation: jam 1s ease-in-out 0.2s backwards;
+  }
+
+  .gearJamReverse {
+    animation: jam-reverse 1s ease-in-out 0.2s backwards;
+  }
+}
+
+@keyframes fly {
+  from {
+    offset-distance: 0%;
+  }
+}
+
+@keyframes draw-trail {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes turn {
+  from {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes rattle {
+  20%,
+  60% {
+    transform: translateX(-6px) rotate(-3deg);
+  }
+  40%,
+  80% {
+    transform: translateX(6px) rotate(3deg);
+  }
+}
+
+@keyframes jam {
+  0% {
+    transform: rotate(-70deg);
+  }
+  35% {
+    transform: rotate(-14deg);
+  }
+  48% {
+    transform: rotate(-26deg);
+  }
+  66% {
+    transform: rotate(4deg);
+  }
+  80% {
+    transform: rotate(-5deg);
+  }
+}
+
+@keyframes jam-reverse {
+  0% {
+    transform: rotate(70deg);
+  }
+  35% {
+    transform: rotate(14deg);
+  }
+  48% {
+    transform: rotate(26deg);
+  }
+  66% {
+    transform: rotate(-4deg);
+  }
+  80% {
+    transform: rotate(5deg);
+  }
+}

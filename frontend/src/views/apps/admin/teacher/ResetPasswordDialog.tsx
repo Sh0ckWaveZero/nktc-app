@@ -1,28 +1,19 @@
 import { z } from 'zod';
 
 // ** MUI Imports
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  FormControl,
-  Grid,
-  IconButton,
-  TextField,
-  Typography,
-  styled,
-} from '@mui/material';
+import { Button, Dialog, DialogActions, DialogContent, Grid } from '@mui/material';
 import { Controller, useForm } from 'react-hook-form';
 import Fade, { FadeProps } from '@mui/material/Fade';
 // ** React Imports
-import React, { Fragment, ReactElement, Ref, forwardRef, useState } from 'react';
+import { ReactElement, Ref, forwardRef, useState } from 'react';
 
-import IconifyIcon from '@/@core/components/icon';
+import { AppTextField } from '@/@core/components/form';
 import PasswordVisibilityAdornment from '@/@core/components/form/PasswordVisibilityAdornment';
 import PasswordStrengthBar from 'react-password-strength-bar';
 import { zodResolver } from '@hookform/resolvers/zod';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ignoreBackdropClose } from '@/@core/components/dialogs/preventDismissClose';
+import { LockReset } from '@/@core/components/icon/lucide';
 
 const Transition = forwardRef(function Transition(
   props: FadeProps & { children?: ReactElement<any, any> },
@@ -41,16 +32,6 @@ interface DialogEditUserInfoType {
 interface FormData {
   password: string;
 }
-
-const CustomTextField = styled(TextField)(({ theme }) => ({
-  '& .MuiFormLabel-asterisk': {
-    color: theme.palette.error.main,
-  },
-  // when disable background color grey
-  '& .Mui-disabled': {
-    backgroundColor: theme.palette.background.default,
-  },
-}));
 
 const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUserInfoType) => {
   const defaultValues = {
@@ -71,7 +52,7 @@ const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUs
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isValid, isSubmitting },
   } = useForm({
     defaultValues,
     mode: 'onChange',
@@ -90,89 +71,67 @@ const ResetPasswordDialog = ({ show, data, onClose, onSubmitForm }: DialogEditUs
       fullWidth
       open={show}
       maxWidth='sm'
-      scroll='body'
-      onClose={onClose}
+      onClose={ignoreBackdropClose(onClose)}
       slots={{ transition: Transition }}
       aria-labelledby='dialog-reset-password-title'
     >
       <form onSubmit={handleSubmit(onSubmit)}>
-        <DialogContent
-          sx={{
-            position: 'relative',
-            pb: (theme) => `${theme.spacing(8)} !important`,
-            px: (theme) => [`${theme.spacing(5)} !important`, `${theme.spacing(15)} !important`],
-            pt: (theme) => [`${theme.spacing(8)} !important`, `${theme.spacing(12.5)} !important`],
-          }}
-        >
-          <IconButton
-            size='small'
-            onClick={onClose}
-            aria-label='ปิด'
-            sx={{ position: 'absolute', right: '1rem', top: '1rem' }}
-          >
-            <IconifyIcon icon='mdi:close' />
-          </IconButton>
-          <Box sx={{ mb: 8, textAlign: 'center' }}>
-            <Typography id='dialog-reset-password-title' variant='h5' sx={{ mb: 3 }}>
-              เปลี่ยนรหัสผ่านของครู/อาจารย์
-            </Typography>
-            <Typography variant='body2'>
-              การเปลี่ยนรหัสผ่านนี้จะมีผลทันที และจำทำให้เจ้าของบัญชีจะไม่สามารถใช้งานได้ จนกว่าจะทำการลงชื่อเข้าใจงานด้วย รหัสใหม่อีกครั้ง
-            </Typography>
-          </Box>
-
-          <Grid container spacing={6}>
+        <AppDialogTitle
+          id='dialog-reset-password-title'
+          title='เปลี่ยนรหัสผ่านของครู/อาจารย์'
+          description='มีผลทันที เจ้าของบัญชีต้องเข้าสู่ระบบใหม่ด้วยรหัสผ่านใหม่'
+          onClose={onClose}
+          closeId='dialog-reset-password-close-button'
+        />
+        <DialogContent>
+          <Grid container spacing={4}>
             <Grid size={12}>
-              <FormControl fullWidth>
-                <Controller
-                  name='password'
-                  control={control}
-                  rules={{ required: true }}
-                  render={({ field: { value, onChange } }) => (
-                    <>
-                      <CustomTextField
-                        value={value}
-                        type={showPassword ? 'text' : 'password'}
-                        onChange={onChange}
-                        id='password'
-                        label='รหัสผ่าน'
-                        placeholder='รหัสผ่าน'
-                        error={Boolean(errors.password)}
-                        helperText={errors.password?.message as string}
-                        slotProps={{
-                          inputLabel: {
-                            required: true,
-                          },
-                          input: {
-                            endAdornment: (
-                              <PasswordVisibilityAdornment
-                                showPassword={showPassword}
-                                onToggle={() => setShowPassword(!showPassword)}
-                              />
-                            ),
-                          },
-                        }}
-                      />
-                      <PasswordStrengthBar scoreWords={scoreWords} shortScoreWord={scoreWords[0]} password={value} />
-                    </>
-                  )}
-                />
-              </FormControl>
+              <Controller
+                name='password'
+                control={control}
+                rules={{ required: true }}
+                render={({ field: { value, onChange } }) => (
+                  <>
+                    <AppTextField
+                      value={value}
+                      type={showPassword ? 'text' : 'password'}
+                      onChange={onChange}
+                      id='password'
+                      label='รหัสผ่าน'
+                      placeholder='รหัสผ่าน'
+                      error={Boolean(errors.password)}
+                      helperText={errors.password?.message as string}
+                      required
+                      slotProps={{
+                        input: {
+                          endAdornment: (
+                            <PasswordVisibilityAdornment
+                              showPassword={showPassword}
+                              onToggle={() => setShowPassword(!showPassword)}
+                            />
+                          ),
+                        },
+                      }}
+                    />
+                    <PasswordStrengthBar scoreWords={scoreWords} shortScoreWord={scoreWords[0]} password={value} />
+                  </>
+                )}
+              />
             </Grid>
           </Grid>
         </DialogContent>
-        <DialogActions
-          sx={{
-            justifyContent: 'center',
-            px: (theme) => [`${theme.spacing(5)} !important`, `${theme.spacing(15)} !important`],
-            pb: (theme) => [`${theme.spacing(8)} !important`, `${theme.spacing(12.5)} !important`],
-          }}
-        >
-          <Button variant='contained' sx={{ mr: 1 }} type='submit'>
-            บันทึกการเปลี่ยนแปลง
-          </Button>
-          <Button variant='outlined' color='secondary' onClick={onClose}>
+        <DialogActions>
+          <Button variant='outlined' color='inherit' onClick={onClose}>
             ยกเลิก
+          </Button>
+          <Button
+            startIcon={<LockReset />}
+            id='reset-password-submit-button'
+            variant='contained'
+            type='submit'
+            disabled={!isValid || isSubmitting}
+          >
+            เปลี่ยนรหัสผ่าน
           </Button>
         </DialogActions>
       </form>

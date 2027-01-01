@@ -139,52 +139,6 @@ export const useClassrooms = (params?: ClassroomQuery, options?: { enabled?: boo
 /** อ่านห้องเรียนจาก cache และตามผลเมื่อ cache ถูกโหลด โดยไม่ส่ง request เอง */
 export const useCachedClassrooms = () => useClassrooms(undefined, { enabled: false });
 
-/**
- * Hook to fetch teacher's assigned classrooms with students
- * This endpoint returns only classrooms assigned to the teacher
- */
-export const useTeacherClassrooms = (teacherId: string) => {
-  return useQuery({
-    queryKey: queryKeys.classrooms.list({ teacherId }),
-    queryFn: async () => {
-      const { data } = await httpClient.get(`${authConfig.teacherEndpoint}/${teacherId}/classrooms-and-students`);
-
-      // Returns array of classrooms with students: [{ id, name, students: [], ... }]
-      if (Array.isArray(data)) {
-        return data;
-      }
-
-      if (data && typeof data === 'object') {
-        if ('success' in data && 'data' in data && Array.isArray(data.data)) {
-          return data.data;
-        }
-        if ('data' in data && Array.isArray(data.data)) {
-          return data.data;
-        }
-      }
-
-      return [];
-    },
-    enabled: !!teacherId,
-    staleTime: 5 * 60 * 1000,
-  });
-};
-
-/**
- * Hook to fetch classroom by ID
- */
-export const useClassroom = (classroomId: string) => {
-  return useQuery({
-    queryKey: queryKeys.classrooms.detail(classroomId),
-    queryFn: async () => {
-      const { data } = await httpClient.get(`${classroomEndpoint}/${classroomId}`);
-      return normalizeClassroom(unwrapResponse<ClassroomItem>(data));
-    },
-    enabled: !!classroomId,
-    staleTime: 5 * 60 * 1000,
-  });
-};
-
 export const useCreateClassroom = () => {
   const queryClient = useQueryClient();
 
@@ -239,20 +193,5 @@ export const useImportClassrooms = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.classrooms.all });
     },
-  });
-};
-
-/**
- * Hook to fetch classroom students
- */
-export const useClassroomStudents = (classroomId: string) => {
-  return useQuery({
-    queryKey: queryKeys.classrooms.students(classroomId),
-    queryFn: async () => {
-      const { data } = await httpClient.get(`${authConfig.classroomEndpoint}/${classroomId}/students`);
-      return data;
-    },
-    enabled: !!classroomId,
-    staleTime: 5 * 60 * 1000,
   });
 };

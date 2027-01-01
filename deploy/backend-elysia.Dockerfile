@@ -38,4 +38,6 @@ COPY backend-elysia/package.json ./
 
 EXPOSE 3001
 
+USER bun
+
 CMD ["bun", "dist/index.js"]

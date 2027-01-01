@@ -19,10 +19,10 @@ const { authGuard } = await import("@/middleware/auth");
 const { errorHandler } = await import("@/plugins/error-handler");
 
 // Sign tokens using the same JWT plugin as the app
-async function signToken(payload: Record<string, unknown>): Promise<string> {
+async function signToken(payload: Record<string, string | number | boolean>): Promise<string> {
   const res = await new Elysia()
     .use(jwt({ name: "jwt", secret: process.env.JWT_SECRET! }))
-    .get("/sign", ({ jwt }: { jwt: { sign: (p: unknown) => Promise<string> } }) =>
+    .get("/sign", ({ jwt }) =>
       jwt.sign(payload),
     )
     .handle(new Request("http://localhost/sign"));
@@ -149,6 +149,35 @@ describe("authGuard", () => {
     }
 
     expect(mockFindUnique).toHaveBeenCalledTimes(1);
+  });
+
+  it("re-checks DB immediately after invalidateAuthUserCache is called", async () => {
+    const { invalidateAuthUserCache } = await import("@/middleware/auth");
+    const token = await signToken({ sub: "invalidate-user", username: "inv", roles: "Teacher" });
+    mockFindUnique.mockResolvedValueOnce({
+      id: "invalidate-user",
+      username: "inv",
+      role: "Teacher",
+      status: "active",
+    });
+
+    const first = await testApp.handle(
+      new Request("http://localhost/me", { headers: { Authorization: `Bearer ${token}` } }),
+    );
+    expect(first.status).toBe(200);
+
+    invalidateAuthUserCache("invalidate-user");
+    mockFindUnique.mockResolvedValueOnce({
+      id: "invalidate-user",
+      username: "inv",
+      role: "Teacher",
+      status: "inactive",
+    });
+
+    const second = await testApp.handle(
+      new Request("http://localhost/me", { headers: { Authorization: `Bearer ${token}` } }),
+    );
+    expect(second.status).toBe(401);
   });
 
   it("returns 401 for deactivated user not yet in cache", async () => {

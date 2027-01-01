@@ -4,6 +4,8 @@ const mockTeacherFindMany = mock();
 const mockTeacherCount = mock();
 const mockAuditLogFindMany = mock();
 const mockAuditLogDeleteMany = mock();
+const mockAuditLogCount = mock();
+const mockAuditLogFindFirst = mock();
 const mockAuditLogCreate = mock();
 
 mock.module("@/libs/prisma", () => ({
@@ -15,6 +17,8 @@ mock.module("@/libs/prisma", () => ({
     auditLog: {
       findMany: mockAuditLogFindMany,
       deleteMany: mockAuditLogDeleteMany,
+      count: mockAuditLogCount,
+      findFirst: mockAuditLogFindFirst,
       create: mockAuditLogCreate,
     },
   },
@@ -30,6 +34,11 @@ mock.module("@/infrastructure/logging", () => ({
 }));
 
 const { TeacherService } = await import("@/modules/teachers/service");
+
+// Older rows hold "Active", "true" or nothing, and all of them are open
+const NOT_CLOSED = {
+  OR: [{ status: null }, { NOT: { status: { in: ["inactive", "false"], mode: "insensitive" } } }],
+};
 
 describe("TeacherService.search", () => {
   beforeEach(() => {
@@ -172,7 +181,7 @@ describe("TeacherService.stats", () => {
 
     expect(mockTeacherCount.mock.calls.map(([args]) => args)).toEqual([
       { where: undefined },
-      { where: { status: { equals: "active", mode: "insensitive" } } },
+      { where: { AND: [{}, NOT_CLOSED] } },
       { where: { classrooms: { some: {} } } },
     ]);
     expect(result).toEqual({ total: 134, active: 7, withClassrooms: 80 });
@@ -192,10 +201,7 @@ describe("TeacherService.stats", () => {
       .map(([args]) => args.where);
 
     expect(statsWheres[0]).toEqual(searchWhere);
-    expect(statsWheres[1]).toEqual({
-      ...searchWhere,
-      status: { equals: "active", mode: "insensitive" },
-    });
+    expect(statsWheres[1]).toEqual({ AND: [searchWhere, NOT_CLOSED] });
     expect(statsWheres[2]).toEqual({
       ...searchWhere,
       classrooms: { some: {} },
@@ -210,7 +216,7 @@ describe("TeacherService.resetAllLoginDays", () => {
     mockAuditLogCreate.mockReset();
   });
 
-  it("deletes login audit logs for all teacher usernames and records the reset action", async () => {
+  it("restarts the count from the last reset without deleting login history", async () => {
     mockTeacherFindMany.mockResolvedValueOnce([
       {
         id: "teacher-1",
@@ -231,7 +237,8 @@ describe("TeacherService.resetAllLoginDays", () => {
         },
       },
     ]);
-    mockAuditLogDeleteMany.mockResolvedValueOnce({ count: 4 });
+    mockAuditLogCount.mockResolvedValueOnce(4);
+    mockAuditLogFindFirst.mockResolvedValueOnce({ createdAt: new Date("2026-12-01T00:00:00Z") });
     mockAuditLogCreate.mockResolvedValueOnce({ id: "audit-1" });
 
     const result = await TeacherService.resetAllLoginDays({
@@ -248,7 +255,8 @@ describe("TeacherService.resetAllLoginDays", () => {
         },
       },
     });
-    expect(mockAuditLogDeleteMany).toHaveBeenCalledWith({
+    expect(mockAuditLogDeleteMany).not.toHaveBeenCalled();
+    expect(mockAuditLogCount).toHaveBeenCalledWith({
       where: {
         createdBy: {
           in: ["alice", "bob"],
@@ -257,6 +265,7 @@ describe("TeacherService.resetAllLoginDays", () => {
           equals: "Login",
           mode: "insensitive",
         },
+        createdAt: { gt: new Date("2026-12-01T00:00:00Z") },
       },
     });
     expect(mockAuditLogCreate).toHaveBeenCalledWith({

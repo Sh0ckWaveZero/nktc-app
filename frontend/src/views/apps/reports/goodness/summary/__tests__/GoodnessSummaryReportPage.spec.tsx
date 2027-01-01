@@ -1,15 +1,17 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { createMongoAbility } from '@casl/ability';
+import { createAppAbility } from '@/configs/acl';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from 'react-toastify';
 
-import { AbilityContext } from '@/layouts/components/acl/Can';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import type { GoodnessSummaryResponse, GoodnessSummaryRow } from '@/hooks/queries/useGoodness';
 import { queryKeys } from '@/libs/react-query/queryKeys';
 import { goodnessIndividualStore } from '@/store/index';
 import GoodnessSummaryReportPage from '../GoodnessSummaryReportPage';
+import { appTheme } from '@/@core/theme/__tests__/fixtures';
+import { ThemeProvider } from '@mui/material/styles';
 
 const hoisted = vi.hoisted(() => ({
   useGoodnessSummary: vi.fn(),
@@ -116,11 +118,17 @@ function respondWith(pages: Record<number, GoodnessSummaryResponse>) {
 
 function renderPage() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const ability = createMongoAbility([{ action: 'read', subject: 'student-goodness-summary-report' }]);
+  const ability = createAppAbility([
+    { action: 'read', subject: 'student-goodness-summary-report' },
+    { action: 'manage', subject: 'goodness.delete' },
+    { action: 'manage', subject: 'goodness.all' },
+  ]);
 
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
-      <AbilityContext.Provider value={ability}>{children}</AbilityContext.Provider>
+      <ThemeProvider theme={appTheme}>
+        <AbilityContext.Provider value={ability}>{children}</AbilityContext.Provider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 
@@ -129,7 +137,7 @@ function renderPage() {
 
 async function findRenderedGrid(): Promise<HTMLElement> {
   const grid = await screen.findByRole('grid');
-  await waitFor(() => expect(within(grid).getByText('68001')).toBeInTheDocument());
+  await waitFor(() => expect(within(grid).getByText('@68001')).toBeInTheDocument());
 
   return grid;
 }
@@ -165,7 +173,8 @@ describe('GoodnessSummaryReportPage', () => {
     expect(within(grid).getByText('ปวช.1/1')).toBeInTheDocument();
     expect(within(grid).getByText('75')).toBeInTheDocument();
 
-    fireEvent.click(within(grid).getByRole('button', { name: 'more' }));
+    fireEvent.click(within(grid).getByRole('button', { name: /^ตัวเลือกของ/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'ดูรายละเอียด' }));
 
     const timeline = await screen.findByRole('list', { name: 'timeline' });
     expect(within(timeline).getByText('เก็บขยะ')).toBeInTheDocument();
@@ -180,13 +189,13 @@ describe('GoodnessSummaryReportPage', () => {
     const grid = await findRenderedGrid();
 
     // ปุ่ม pagination อยู่ที่ footer ซึ่งอยู่นอก element role="grid"
-    fireEvent.click(screen.getByRole('button', { name: 'Go to next page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'ไปหน้าถัดไป' }));
 
     await waitFor(() => expect(hoisted.useGoodnessSummary).toHaveBeenLastCalledWith({ skip: 10, take: 10 }));
 
-    const secondPageRow = (await within(grid).findByText('68011')).closest('[role="row"]') as HTMLElement;
+    const secondPageRow = (await within(grid).findByText('@68011')).closest('[role="row"]') as HTMLElement;
     expect(within(secondPageRow).getByText('11')).toBeInTheDocument();
-    expect(within(grid).queryByText('68001')).not.toBeInTheDocument();
+    expect(within(grid).queryByText('@68001')).not.toBeInTheDocument();
   });
 
   it('ลบบันทึกผ่าน dialog ยืนยันแล้วให้ cache ของสรุปถูก invalidate', async () => {
@@ -200,12 +209,13 @@ describe('GoodnessSummaryReportPage', () => {
 
     const grid = await findRenderedGrid();
 
-    fireEvent.click(within(grid).getByRole('button', { name: 'more' }));
+    fireEvent.click(within(grid).getByRole('button', { name: /^ตัวเลือกของ/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'ดูรายละเอียด' }));
     fireEvent.click(await screen.findByRole('button', { name: 'delete r1' }));
 
     const confirmDialog = (await screen.findByText('ยืนยันการลบบันทึกความดี')).closest('[role="dialog"]') as HTMLElement;
 
-    fireEvent.click(within(confirmDialog).getByRole('button', { name: 'ยืนยัน' }));
+    fireEvent.click(within(confirmDialog).getByRole('button', { name: 'ลบบันทึก' }));
 
     await waitFor(() => expect(hoisted.deleteGoodnessIndividualById).toHaveBeenCalledWith('r1'));
     await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.goodness.all }));
@@ -232,13 +242,15 @@ describe('GoodnessSummaryReportPage', () => {
   it('ไม่ render ตัวหน้าเมื่อไม่มีสิทธิ์อ่าน', () => {
     respondWith({ 0: PAGE_ONE });
     const queryClient = new QueryClient();
-    const ability = createMongoAbility([]);
+    const ability = createAppAbility([]);
 
     const { container } = render(
       <QueryClientProvider client={queryClient}>
-        <AbilityContext.Provider value={ability}>
-          <GoodnessSummaryReportPage />
-        </AbilityContext.Provider>
+        <ThemeProvider theme={appTheme}>
+          <AbilityContext.Provider value={ability}>
+            <GoodnessSummaryReportPage />
+          </AbilityContext.Provider>
+        </ThemeProvider>
       </QueryClientProvider>,
     );
 

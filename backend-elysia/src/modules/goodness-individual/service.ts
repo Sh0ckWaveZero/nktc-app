@@ -33,50 +33,27 @@ interface GoodnessSummary {
   rows: GoodnessSummaryRow[];
 }
 
-// Helper function to search students by full name using raw query
-async function findStudentsByFullName(
-  searchTerm: string,
-): Promise<{ id: string }[]> {
-  // Remove extra spaces and normalize
+/** หานักเรียนจากชื่อ ชื่อกับนามสกุล หรือรหัสนักเรียน */
+async function findStudentsByFullName(searchTerm: string): Promise<{ id: string }[]> {
   const normalized = searchTerm.trim().replace(/\s+/g, " ");
+  if (!normalized) return [];
 
-  // Split into terms: "ขุนแผน โพธิ์ใจยัง" → ["ขุนแผน", "โพธิ์ใจยัง"]
-  const terms = normalized.split(" ").filter((term) => term.length > 0);
+  const contains = (value: string) => ({ contains: value, mode: "insensitive" as const });
+  const [firstName, ...lastNameParts] = normalized.split(" ");
+  // คำเดียวอาจเป็นชื่อหรือนามสกุล หลายคำคือชื่อแล้วตามด้วยนามสกุล
+  const account: Prisma.AccountWhereInput =
+    lastNameParts.length === 0
+      ? { OR: [{ firstName: contains(normalized) }, { lastName: contains(normalized) }] }
+      : { firstName: contains(firstName), lastName: contains(lastNameParts.join(" ")) };
 
-  if (terms.length === 0) {
-    return [];
-  }
-
-  // Smart matching:
-  // - If 1 term: search in firstName OR lastName OR studentId
-  // - If 2+ terms: first term → firstName, remaining terms → lastName
-  let conditions: string;
-
-  if (terms.length === 1) {
-    // Single term: search anywhere
-    conditions = `(a."firstName" ILIKE '%${terms[0]}%' OR a."lastName" ILIKE '%${terms[0]}%' OR s."studentId" ILIKE '%${terms[0]}%')`;
-  } else {
-    const firstNameTerm = terms[0];
-    const lastNameTerms = terms.slice(1);
-
-    conditions = `(
-      a."firstName" ILIKE '%${firstNameTerm}%'
-      AND a."lastName" ILIKE '%${lastNameTerms}%'
-    ) OR (
-      s."studentId" ILIKE '%${normalized}%'
-    )`;
-  }
-
-  const result = await prisma.$queryRawUnsafe<Array<{ id: string }>>(
-    `SELECT DISTINCT s.id FROM student s
-     LEFT JOIN "user" u ON s."userId" = u.id
-     LEFT JOIN accounts a ON u.id = a."userId"
-     WHERE ${conditions}
-     LIMIT 50`,
-  );
-
-  return result;
+  return prisma.student.findMany({
+    where: { OR: [{ studentId: contains(normalized) }, { user: { account } }] },
+    select: { id: true },
+    take: 50,
+  });
 }
+
+import type { AuditClientMeta } from "@/libs/audit-log";
 
 export abstract class GoodnessService {
   static async getByStudent(
@@ -84,14 +61,16 @@ export abstract class GoodnessService {
     skip: number = 0,
     take: number = 20,
   ) {
+    // studentKey คือ id ของนักเรียน ส่วน studentId เก็บรหัสนักเรียน ผู้เรียกส่งมาได้ทั้งสองแบบ
+    const where = { OR: [{ studentKey: studentId }, { studentId }] };
     const [data, total] = await Promise.all([
       prisma.goodnessIndividual.findMany({
-        where: { studentId },
+        where,
         skip,
         take,
         orderBy: { goodDate: "desc" },
       }),
-      prisma.goodnessIndividual.count({ where: { studentId } }),
+      prisma.goodnessIndividual.count({ where }),
     ]);
     return { data, total, skip, take };
   }
@@ -173,7 +152,7 @@ export abstract class GoodnessService {
       const students = await findStudentsByFullName(fullName);
 
       if (students.length > 0) {
-        whereClause.studentId = { in: students.map((s) => s.id) };
+        whereClause.studentKey = { in: students.map((s) => s.id) };
       } else {
         // If no students found, return empty result
         return [];
@@ -319,7 +298,7 @@ export abstract class GoodnessService {
     await prisma.goodnessIndividual.delete({ where: { id } });
   }
 
-  static async resetAllRecords(resetBy: string) {
+  static async resetAllRecords(resetBy: string, client: AuditClientMeta = {}) {
     const count = await prisma.goodnessIndividual.count();
     await prisma.$transaction([
       prisma.goodnessIndividual.deleteMany({}),
@@ -330,6 +309,8 @@ export abstract class GoodnessService {
           detail: `Reset all goodness summary records (${count} records)`,
           oldValue: String(count),
           newValue: "0",
+          ipAddr: client.ipAddr ?? null,
+          browser: client.browser ?? null,
           createdBy: resetBy,
         },
       }),

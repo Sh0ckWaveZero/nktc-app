@@ -2,7 +2,7 @@ import { Elysia, t } from "elysia";
 import { GoodnessService } from "./service";
 import { GoodnessModel } from "./model";
 import { authGuard } from "@/middleware/auth";
-import { ForbiddenError } from "@/libs/errors";
+import { extractAuditClient } from "@/libs/audit-log";
 
 export const goodnessIndividual = new Elysia({ prefix: "/goodness-individual" })
 	.use(authGuard)
@@ -15,12 +15,8 @@ export const goodnessIndividual = new Elysia({ prefix: "/goodness-individual" })
 		app
 			.delete(
 				"/reset-all",
-				async ({ user }) => {
-					if ((user as any)?.roles !== "Admin") {
-						throw new ForbiddenError();
-					}
-
-					return GoodnessService.resetAllRecords((user as any).username);
+				async ({ user, headers }) => {
+					return GoodnessService.resetAllRecords((user as any).username, extractAuditClient(headers));
 				},
 				{
 					detail: {
@@ -44,8 +40,8 @@ export const goodnessIndividual = new Elysia({ prefix: "/goodness-individual" })
 			)
 			.post(
 				"/",
-				async ({ body, set }) => {
-					const record = await GoodnessService.create(body);
+				async ({ body, set, user }) => {
+					const record = await GoodnessService.create({ ...body, createdBy: user?.id });
 					set.status = 201;
 					return record;
 				},
@@ -58,8 +54,8 @@ export const goodnessIndividual = new Elysia({ prefix: "/goodness-individual" })
 			)
 			.post(
 				"/group",
-				async ({ body, set }) => {
-					const records = body as any[];
+				async ({ body, set, user }) => {
+					const records = (body as any[]).map((record) => ({ ...record, createdBy: user?.id }));
 					const created = await GoodnessService.createMany(records);
 					set.status = 201;
 					return created;

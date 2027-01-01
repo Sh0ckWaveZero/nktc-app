@@ -6,27 +6,23 @@ import {
   DialogActions,
   DialogContent,
   Grid,
-  IconButton,
-  TextField,
   Typography,
   styled,
-  Select,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  FormHelperText,
 } from '@mui/material';
 import { MouseEvent, ReactElement, Ref, forwardRef, useEffect, useState, useCallback } from 'react';
 import Fade, { FadeProps } from '@mui/material/Fade';
 
 import Icon from '@/@core/components/icon';
+import { AppTextField } from '@/@core/components/form';
 import { generateErrorMessages } from '@/utils/event';
 import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
 import useImageCompression from '@/hooks/useImageCompression';
-import { deepOrange } from '@mui/material/colors';
 import { badnessIndividualStore } from '@/store/index';
-import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
+import BadnessScoreField from '@/views/apps/record-badness/components/BadnessScoreField';
+import RecordDatePicker from '@/views/apps/record-goodness/components/RecordDatePicker';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ContentSaveOutline } from '@/@core/components/icon/lucide';
 
 const Transition = forwardRef(function Transition(
   props: FadeProps & { children?: ReactElement<any, any> },
@@ -156,74 +152,38 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
   );
 
   return (
-    <Dialog
-      fullWidth
-      open={onOpen}
-      maxWidth='sm'
-      scroll='body'
-      onClose={onHandleClose}
-      slots={{ transition: Transition }}
-    >
-      <DialogContent sx={{ pb: 8, px: { xs: 8, sm: 15 }, pt: { xs: 8, sm: 12.5 }, position: 'relative' }}>
-        <IconButton size='small' onClick={onHandleClose} sx={{ position: 'absolute', right: '1rem', top: '1rem' }}>
-          <Icon icon='mdi:close' />
-        </IconButton>
-        <Box sx={{ mb: 20, textAlign: 'center' }}>
-          <Typography variant='h5' sx={{ mb: 3, color: deepOrange[800] }}>
-            บันทึกพฤติกรรมที่ไม่เหมาะสม
-          </Typography>
-        </Box>
-        <Grid container spacing={6}>
+    <Dialog fullWidth open={onOpen} maxWidth='sm' onClose={onHandleClose} slots={{ transition: Transition }}>
+      <AppDialogTitle
+        title='บันทึกพฤติกรรมที่ไม่เหมาะสม'
+        onClose={onHandleClose}
+        closeId='record-badness-group-close-button'
+      />
+      <DialogContent>
+        <Grid container spacing={4}>
           <Grid size={12}>
-            <Grid container spacing={6}>
+            <Grid container spacing={4}>
               <Grid
                 size={{
                   xs: 12,
                   sm: 6,
                 }}
               >
-                <ThaiDatePicker
-                  label='เลือกวันที่'
-                  value={selectedDate}
-                  onChange={handleSelectedDate}
-                  format='dd MMMM yyyy'
-                  minDate={new Date(new Date().getFullYear() - 1, 0, 1)}
-                  maxDate={new Date()}
-                  placeholder='วัน เดือน ปี (พ.ศ.)'
+                <RecordDatePicker value={selectedDate} onChange={handleSelectedDate} />
+              </Grid>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 6,
+                }}
+              >
+                <BadnessScoreField
+                  value={badTypeScore}
+                  showError={onSubmit && !badTypeScore}
+                  onChange={handleInputChange}
                 />
               </Grid>
-              <Grid
-                size={{
-                  xs: 12,
-                  sm: 6,
-                }}
-              >
-                <FormControl required fullWidth error={onSubmit && !badTypeScore}>
-                  <InputLabel id='badTypeScore-label'>คะแนนพฤติกรรมที่ไม่เหมาะสม</InputLabel>
-                  <Select
-                    labelId='badTypeScore-label'
-                    id='badTypeScore'
-                    name='badTypeScore'
-                    value={badTypeScore}
-                    label='คะแนนพฤติกรรมที่ไม่เหมาะสม'
-                    onChange={handleInputChange}
-                  >
-                    <MenuItem value=''>
-                      <em>คะแนนพฤติกรรมที่ไม่เหมาะสม</em>
-                    </MenuItem>
-                    <MenuItem value={0}>ตักเตือน</MenuItem>
-                    <MenuItem value={5}>5</MenuItem>
-                    <MenuItem value={10}>10</MenuItem>
-                    <MenuItem value={20}>20</MenuItem>
-                    <MenuItem value={30}>30</MenuItem>
-                    <MenuItem value={40}>40</MenuItem>
-                  </Select>
-                  {onSubmit && !badTypeScore && <FormHelperText>กรุณากรอกคะแนนพฤติกรรมที่ไม่เหมาะสม</FormHelperText>}
-                </FormControl>
-              </Grid>
               <Grid size={12}>
-                <TextField
-                  fullWidth
+                <AppTextField
                   multiline
                   minRows={2}
                   maxRows={5}
@@ -238,12 +198,13 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
 
               <Grid sx={{ mt: 4.8, mb: 3 }} size={12}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  {imgSrc && <ImgStyled src={imgSrc} alt='Profile Pic' />}
+                  {imgSrc && <ImgStyled src={imgSrc} alt='รูปที่แนบ' />}
                   <Box>
                     <Button
                       loading={loadingImg}
                       startIcon={<Icon icon={'uil:image-upload'} />}
-                      variant='contained'
+                      id='record-badness-group-upload-image-button'
+                      variant='outlined'
                       component='label'
                       htmlFor='account-settings-upload-image'
                     >
@@ -257,9 +218,16 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
                         id='account-settings-upload-image'
                       />
                     </Button>
-                    <ResetButtonStyled color='error' variant='outlined' onClick={handleInputImageReset}>
-                      รีเซ็ต
-                    </ResetButtonStyled>
+                    {imgSrc && (
+                      <ResetButtonStyled
+                        id='record-badness-group-remove-image-button'
+                        color='error'
+                        variant='text'
+                        onClick={handleInputImageReset}
+                      >
+                        ลบรูป
+                      </ResetButtonStyled>
+                    )}
                     <Typography variant='body2' sx={{ mt: 5 }}>
                       อนุญาต PNG, JPEG หรือ WEBP
                     </Typography>
@@ -270,12 +238,17 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
           </Grid>
         </Grid>
       </DialogContent>
-      <DialogActions sx={{ pb: { xs: 8, sm: 12.5 }, justifyContent: 'center' }}>
-        <Button variant='contained' sx={{ mr: 1 }} onClick={handleSubmit}>
-          บันทึก
-        </Button>
-        <Button variant='outlined' color='secondary' onClick={onHandleClose}>
+      <DialogActions>
+        <Button variant='outlined' color='inherit' id='record-badness-group-cancel-button' onClick={onHandleClose}>
           ยกเลิก
+        </Button>
+        <Button
+          startIcon={<ContentSaveOutline />}
+          id='record-badness-group-save-button'
+          variant='contained'
+          onClick={handleSubmit}
+        >
+          บันทึกพฤติกรรม
         </Button>
       </DialogActions>
     </Dialog>

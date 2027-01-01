@@ -15,8 +15,13 @@ setInterval(() => {
 }, 5 * 60_000).unref();
 
 export function extractIp(headers: Record<string, string | undefined>): string {
-	const fwd = headers["x-forwarded-for"];
-	return fwd?.split(",")[0]?.trim() ?? headers["x-real-ip"] ?? "unknown";
+	if (process.env.TRUST_CF_HEADERS === "true") {
+		const cfIp = headers["cf-connecting-ip"]?.trim();
+		if (cfIp) return cfIp;
+	}
+	const fwd = headers["x-forwarded-for"]?.split(",")[0]?.trim();
+	if (fwd) return fwd;
+	return headers["x-real-ip"]?.trim() || "unknown";
 }
 
 export function createRateLimiter(options: {

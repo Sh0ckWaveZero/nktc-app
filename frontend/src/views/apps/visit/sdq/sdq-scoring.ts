@@ -25,8 +25,6 @@ export interface SdqSubscaleResult {
   readonly score: number;
   readonly maxScore: number;
   readonly classification: SdqClassification;
-  readonly icon: string;
-  readonly color: string;
 }
 
 /** ผลการประเมิน SDQ ทั้งหมด */
@@ -144,8 +142,6 @@ export const calculateSdqResult = (answers: SdqAnswers): SdqAssessmentResult => 
       score,
       maxScore: 10,
       classification,
-      icon: info.icon,
-      color: info.color,
     };
   }
 
@@ -192,17 +188,6 @@ export const buildSdqRecord = (
 };
 
 /**
- * ตรวจสอบว่าตอบครบทุกข้อหรือไม่
- */
-export const isAllQuestionsAnswered = (answers: SdqAnswers): boolean => {
-  return SDQ_QUESTIONS.every((question) => {
-    const answer = answers[question.number];
-
-    return answer !== undefined && answer !== null;
-  });
-};
-
-/**
  * นับจำนวนข้อที่ตอบแล้ว
  */
 export const countAnswered = (answers: SdqAnswers): number => {
@@ -227,3 +212,6 @@ export const rebuildResultFromRecord = (record: SdqAssessmentRecord): SdqAssessm
 
 /** Re-export classification info and recommendations */
 export { SDQ_CLASSIFICATION_INFO, SDQ_RECOMMENDATIONS, SDQ_SUBSCALES, SDQ_SUBSCALE_ORDER, SDQ_QUESTIONS };
+
+export const getSubscaleQuestions = (subscaleKey: SdqSubscaleKey) =>
+  SDQ_QUESTIONS.filter((question) => question.subscale === subscaleKey);

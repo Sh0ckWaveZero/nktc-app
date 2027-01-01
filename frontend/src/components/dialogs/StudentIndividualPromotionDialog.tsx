@@ -1,9 +1,11 @@
 'use client';
 
+import { renderClassroomOption } from '@/components/department-options';
 import { memo } from 'react';
-import { alpha, Box } from '@mui/material';
-import { RiArrowUpLine } from 'react-icons/ri';
-import { Autocomplete, Button, Dialog, DialogActions, DialogContent, TextField, Typography } from '@mui/material';
+import { Autocomplete, Button, Dialog, DialogActions, DialogContent, Typography } from '@mui/material';
+import { AppTextField } from '@/@core/components/form';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ArrowUp } from '@/@core/components/icon/lucide';
 
 interface ClassroomOption {
   id: string;
@@ -60,85 +62,59 @@ const StudentIndividualPromotionDialog = memo(
         onClose={onCancel}
         aria-labelledby='individual-promotion-dialog-title'
       >
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', px: 6, pt: 6, pb: 2 }}>
-          <Box
-            sx={{
-              width: 56,
-              height: 56,
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              bgcolor: (theme) => alpha(theme.palette.primary.main, 0.12),
-              color: 'primary.main',
-              mb: 3,
-            }}
-          >
-            <RiArrowUpLine size={28} />
-          </Box>
-          <Typography
-            variant='h6'
-            id='individual-promotion-dialog-title'
-            sx={{
-              fontWeight: 600,
-              textAlign: 'center',
-            }}
-          >
-            เลื่อนชั้นนักเรียน
-          </Typography>
-        </Box>
-        <DialogContent sx={{ px: 6, pt: 2, pb: 4, textAlign: 'center' }}>
-          <Typography
-            variant='body2'
-            sx={{
-              color: 'text.secondary',
-              mb: 1,
-              lineHeight: 1.8,
-            }}
-          >
-            {'ย้าย '}
-            <Typography component='span' sx={{ color: 'text.primary', fontWeight: 600 }}>
-              {fullName}
-            </Typography>
-            {' จากห้อง '}
-            <Typography component='span' sx={{ color: 'text.primary', fontWeight: 600 }}>
-              {currentClassroom}
-            </Typography>
-            {' ไปยังห้องเรียนปลายทาง'}
-          </Typography>
+        <AppDialogTitle
+          id='individual-promotion-dialog-title'
+          title='เลื่อนชั้นนักเรียน'
+          description={
+            <>
+              {'ย้าย '}
+              <Typography component='span' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                {fullName}
+              </Typography>
+              {' จากห้อง '}
+              <Typography component='span' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                {currentClassroom}
+              </Typography>
+              {' ไปยังห้องเรียนปลายทาง'}
+            </>
+          }
+          onClose={onCancel}
+          closeId='individual-promotion-dialog-close'
+          isCloseDisabled={isPromoting}
+        />
+        <DialogContent>
           <Autocomplete
             id='individual-promote-target-classroom'
             options={classrooms.filter((c) => c.id !== student?.classroom?.id)}
+            renderOption={renderClassroomOption}
             getOptionLabel={(option) => option?.name ?? option?.classroomId ?? ''}
             value={targetClassroom}
             onChange={(_, value) => onTargetChange(value)}
             disabled={isPromoting}
-            renderInput={(params) => <TextField {...params} label='ห้องเรียนปลายทาง' placeholder='เลือกห้องเรียน...' />}
+            renderInput={(params) => <AppTextField {...params} label='ห้องเรียนปลายทาง' placeholder='เลือกห้องเรียน...' />}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             noOptionsText='ไม่พบห้องเรียน'
-            sx={{ mt: 3 }}
           />
         </DialogContent>
-        <DialogActions sx={{ px: 6, pb: 6, gap: 2 }}>
+        <DialogActions>
           <Button
             variant='outlined'
             color='inherit'
             onClick={onCancel}
             disabled={isPromoting}
-            fullWidth
             id='individual-promotion-dialog-cancel'
           >
             ยกเลิก
           </Button>
           <Button
+            startIcon={<ArrowUp />}
             variant='contained'
             color='primary'
             onClick={onConfirm}
             disabled={!targetClassroom || isPromoting}
-            fullWidth
             id='individual-promotion-dialog-confirm'
           >
-            {isPromoting ? 'กำลังเลื่อนชั้น...' : 'ยืนยัน'}
+            {isPromoting ? 'กำลังเลื่อนชั้น...' : 'เลื่อนชั้น'}
           </Button>
         </DialogActions>
       </Dialog>

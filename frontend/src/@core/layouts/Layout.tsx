@@ -1,7 +1,7 @@
 'use client';
 
 // ** React Import
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 // ** Type Import
 import { LayoutProps } from '@/@core/layouts/types';
@@ -14,49 +14,26 @@ const Layout = (props: LayoutProps) => {
   // ** Props
   const { hidden, children, settings, saveSettings } = props;
 
-  // ** State to prevent double rendering
-  const [mounted, setMounted] = useState(false);
-  const [hasInitialized, setHasInitialized] = useState(false);
+  const isLayoutSaved = useRef(false);
 
-  // ** Ref
-  const isCollapsed = useRef(settings.navCollapsed);
-
+  // Responsive layout changes must not overwrite the account's desktop menu preference.
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    if (isLayoutSaved.current) return;
+    // The first run still sees the default settings. Saving them unchanged would overwrite the stored ones
+    // before SettingsProvider reads them, so nothing is written until something has to change.
+    if (hidden || settings.layout === settings.lastLayout) return;
+    isLayoutSaved.current = true;
 
-  useEffect(() => {
-    if (!mounted || hasInitialized) return;
+    saveSettings({ ...settings, layout: settings.lastLayout });
+  }, [hidden, settings, saveSettings]);
 
-    if (hidden) {
-      if (settings.navCollapsed) {
-        saveSettings({ ...settings, navCollapsed: false, layout: 'vertical' });
-        isCollapsed.current = true;
-      } else {
-        saveSettings({ ...settings, layout: 'vertical' });
-      }
-    } else {
-      if (isCollapsed.current) {
-        saveSettings({
-          ...settings,
-          navCollapsed: true,
-          layout: settings.lastLayout,
-        });
-        isCollapsed.current = false;
-      } else {
-        saveSettings({ ...settings, layout: settings.lastLayout });
-      }
-    }
-
-    setHasInitialized(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hidden, mounted]);
-
-  // Prevent rendering until mounted to avoid hydration mismatch
-  if (!mounted) {
-    return null;
+  if (hidden) {
+    return (
+      <VerticalLayout {...props} settings={{ ...settings, navCollapsed: false, layout: 'vertical' }}>
+        {children}
+      </VerticalLayout>
+    );
   }
-
   if (settings.layout === 'horizontal') {
     return <HorizontalLayout {...props}>{children}</HorizontalLayout>;
   }

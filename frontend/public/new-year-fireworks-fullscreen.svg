@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" fill="none">
+  <defs>
+    <g id="spray" stroke-linecap="round">
+      <path d="M0-14V-26 M6-10l4-7 M14-8l8-5" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M3-8l1-4 M12-12l6-6 M9-2l5-1" stroke="#ffbc39" stroke-width="1.6"/>
+      <circle cx="0" cy="-31" r="1.6" fill="#ffbc39"/>
+      <circle cx="14" cy="-23" r="1.5" fill="currentColor"/>
+    </g>
+    <g id="bloom">
+      <use href="#spray"/>
+      <use href="#spray" transform="rotate(90)"/>
+      <use href="#spray" transform="rotate(180)"/>
+      <use href="#spray" transform="rotate(270)"/>
+      <path d="M0-9Q1-1 8 0Q1 1 0 9Q-1 1-8 0Q-1-1 0-9" fill="#ffcf55"/>
+    </g>
+
+  <g id="pink" color="#f05287">
+    <path d="M0 0v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0">
+      <animateTransform attributeName="transform" type="translate" values="0 96;0 0;0 0" keyTimes="0;.16;1" begin="0s" dur="4.2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.04;.14;.17;1" begin="0s" dur="4.2s" repeatCount="indefinite"/>
+    </path>
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;1;.9;0;0" keyTimes="0;.15;.17;.3;.54;1" begin="0s" dur="4.2s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 12;0 12" keyTimes="0;.28;.54;1" begin="0s" dur="4.2s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="scale" values=".04;.04;.76;1;1.14;1.14" keyTimes="0;.15;.24;.35;.54;1" begin="0s" dur="4.2s" repeatCount="indefinite"/>
+        <use href="#bloom" transform="scale(2.4)"/>
+      </g>
+    </g>
+  </g>
+  <g id="purple" color="#8870ff">
+    <path d="M0 0v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0">
+      <animateTransform attributeName="transform" type="translate" values="0 96;0 0;0 0" keyTimes="0;.16;1" begin="1.4s" dur="4.2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.04;.14;.17;1" begin="1.4s" dur="4.2s" repeatCount="indefinite"/>
+    </path>
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;1;.9;0;0" keyTimes="0;.15;.17;.3;.54;1" begin="1.4s" dur="4.2s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 12;0 12" keyTimes="0;.28;.54;1" begin="1.4s" dur="4.2s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="scale" values=".04;.04;.76;1;1.14;1.14" keyTimes="0;.15;.24;.35;.54;1" begin="1.4s" dur="4.2s" repeatCount="indefinite"/>
+        <use href="#bloom" transform="scale(2.4)"/>
+      </g>
+    </g>
+  </g>
+  <g id="teal" color="#12b8ac">
+    <path d="M0 0v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0">
+      <animateTransform attributeName="transform" type="translate" values="0 96;0 0;0 0" keyTimes="0;.16;1" begin="2.8s" dur="4.2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.04;.14;.17;1" begin="2.8s" dur="4.2s" repeatCount="indefinite"/>
+    </path>
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;1;.9;0;0" keyTimes="0;.15;.17;.3;.54;1" begin="2.8s" dur="4.2s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 12;0 12" keyTimes="0;.28;.54;1" begin="2.8s" dur="4.2s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="scale" values=".04;.04;.76;1;1.14;1.14" keyTimes="0;.15;.24;.35;.54;1" begin="2.8s" dur="4.2s" repeatCount="indefinite"/>
+        <use href="#bloom" transform="scale(2.4)"/>
+      </g>
+    </g>
+  </g>
+  </defs>
+  <use href="#pink" x="14%" y="25%"/>
+  <use href="#purple" x="82%" y="35%"/>
+  <use href="#teal" x="40%" y="72%"/>
+  <use href="#pink" x="91%" y="80%"/>
+  <use href="#purple" x="10%" y="62%"/>
+  <use href="#teal" x="59%" y="15%"/>
+</svg>

@@ -16,6 +16,7 @@
 - **สาขาวิชา** - จัดการสาขาวิชาและหลักสูตร
 - **ห้องเรียน** - จัดการห้องเรียนและการจัดกลุ่มนักเรียน
 - **ระดับชั้น** - จัดการระดับการศึกษา (ปวช., ปวส.)
+- **ปฏิทินการศึกษา** - ผู้ดูแลกำหนดวันเปิดเทอม 1 และ 2 แยกตามปีการศึกษา เลือกเริ่มสัปดาห์วันจันทร์หรือวันเปิดเทอม และจัดการวันหยุด/กิจกรรม/สอบ/ประชุม โดยปฏิทินคำนวณ ปวส. 15 สัปดาห์และ ปวช. 18 สัปดาห์อัตโนมัติ
 
 ### ✅ ระบบเช็คชื่อ
 
@@ -46,17 +47,19 @@
 
 ### 🔒 ระบบความปลอดภัย
 
-- **Authentication & Authorization** - ระบบล็อกอินและจัดการสิทธิ์
-- **Audit Log** - บันทึกการใช้งานระบบ
-- **Rate Limiting** - ป้องกันการใช้งานเกินขีดจำกัด
+- **Authentication & Authorization** - ระบบล็อกอินด้วยรหัสผ่าน, MFA (TOTP / Backup Code), Passkey (รองรับ Conditional UI) และจัดการสิทธิ์แบบ RBAC
+- **Secret Protection** - ตรวจจับ key/secret หลุดอัตโนมัติด้วย Gitleaks (`.github/workflows/secret-scan.yml`) ร่วมกับ GitHub Secret Scanning และ Push Protection
+- **Threat Model** - เอกสารสรุปขอบเขตความเสี่ยงและ invariants อยู่ที่ `THREAT-MODEL.md`
+- **Audit Log** - บันทึกการใช้งานระบบและการเปลี่ยนแปลงสิทธิ์/บัญชีสำคัญ
+- **Rate Limiting** - ป้องกันการใช้งานเกินขีดจำกัด (เชื่อถือ `cf-connecting-ip` เฉพาะเมื่อกำหนด `TRUST_CF_HEADERS=true`)
 - **Data Encryption** - เข้ารหัสข้อมูลสำคัญ
 
 ## 🏗️ โครงสร้างโปรเจกต์
 
 ```
 nktc-app/
-├── frontend/          # Next.js 16 + React 19 + TypeScript + Material-UI
-├── backend-elysia/    # Elysia + TypeScript + Prisma 7 + PostgreSQL/MongoDB
+├── frontend/          # Next.js 16.5.3 + React 19.3.1 + TypeScript + Material-UI 9.6.0
+├── backend-elysia/    # Elysia 1.4.34 + TypeScript + Prisma 7.10.1 + PostgreSQL
 ├── turbo.json         # Turbo Repo configuration
 ├── package.json       # Root package.json (Monorepo)
 └── bun.lock          # Bun lockfile
@@ -178,7 +181,7 @@ Production deployment แบบ Docker app-only ถูกแยกไว้ท�
 - เปิด public แค่ `frontend` ผ่าน Cloudflare Tunnel
 - ไม่ publish `backend` ออก host
 - ใช้ external `Postgres` และ `Silo`
-- ใช้ `prisma migrate deploy` สำหรับ Production database
+- ใช้ `bun run prisma:migrate:deploy` (ตรวจฐานเดิมก่อนเรียก Prisma) สำหรับ Production database
 
 คำสั่งลัด:
 
@@ -427,6 +430,7 @@ bun run prisma:generate     # Generate Prisma Client
 bun run prisma:migrate      # Run migrations
 bun run prisma:push         # Push schema to database
 bun run seed                # Seed database
+bun run recover-admin       # กู้คืนบัญชี Admin ฉุกเฉินผ่าน CLI (ดูรายละเอียดในสคริปต์)
 ```
 
 ## 📝 การพัฒนา
@@ -457,6 +461,14 @@ bun run pr:create
 - เขียน commit message ตาม conventional commits
 - ใช้ TypeScript สำหรับ type safety
 - ใช้ SWC สำหรับ fast compilation
+- หลังแก้โค้ด frontend ให้รัน `react-doctor` ก่อน commit (บน Windows ใส่ `--no-parallel` หาก worker ค้าง):
+  `cd frontend && npx -y react-doctor@latest . --verbose --scope changed --no-parallel -y`
+
+### GitHub Actions & Security Checks
+
+- **Deploy** (`.github/workflows/deploy.yml`): ทำงานเมื่อ push เข้า `main` บน `[self-hosted, Linux, X64]`
+- **Secret Scan** (`.github/workflows/secret-scan.yml`): ใช้ Gitleaks CLI `v8.30.1` (ตรวจ SHA256 และ `--redact`) โดย `push` รันบน `[self-hosted, Linux, X64]` และ `pull_request` รันบน `ubuntu-latest` เพื่อแยก fork PR ออกจากเครื่อง production
+- **GitHub Security Settings**: เปิด `secret_scanning` และ `secret_scanning_push_protection` บน repository แล้ว
 
 ## 🤝 การมีส่วนร่วม
 

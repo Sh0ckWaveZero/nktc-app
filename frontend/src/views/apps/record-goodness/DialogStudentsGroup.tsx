@@ -1,34 +1,9 @@
-import {
-  Autocomplete,
-  Button,
-  Checkbox,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  FormControl,
-  IconButton,
-  TextField,
-  Tooltip,
-  styled,
-} from '@mui/material';
-import { MdCheckBox, MdCheckBoxOutlineBlank } from 'react-icons/md';
-
-import CloseIcon from '@mui/icons-material/Close';
-import Icon from '@/@core/components/icon';
-import React, { ChangeEvent } from 'react';
-
-const BootstrapDialog = styled(Dialog)(({ theme }) => ({
-  '& .MuiDialogContent-root': {
-    padding: theme.spacing(5),
-  },
-  '& .MuiDialogActions-root': {
-    padding: theme.spacing(3),
-  },
-}));
-
-const icon = <MdCheckBoxOutlineBlank />;
-const checkedIcon = <MdCheckBox />;
+import StudentIdentity from '@/components/student-identity';
+import { Autocomplete, Button, Checkbox, Dialog, DialogActions, DialogContent, FormControl } from '@mui/material';
+import { ChangeEvent } from 'react';
+import { AppTextField } from '@/@core/components/form';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { AccountPlus } from '@/@core/components/icon/lucide';
 
 interface Student {
   id: string;
@@ -81,35 +56,21 @@ function DialogStudentGroup({
   studentsList,
 }: Props) {
   return (
-    <BootstrapDialog
+    <Dialog
       onClose={handleCloseSelectStudents}
-      aria-labelledby='บรรทึกความดี'
+      aria-labelledby='dialog-students-group-title'
       open={openSelectStudents}
       fullWidth
       maxWidth={'sm'}
     >
-      {handleCloseSelectStudents ? (
-        <IconButton
-          aria-label='close'
-          onClick={handleCloseSelectStudents}
-          sx={{
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: (theme) => theme.palette.grey[500],
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
-      ) : null}
-      <DialogTitle id='บรรทึกความดี'>เพิ่มรายชื่อนักเรียน</DialogTitle>
+      <AppDialogTitle
+        id='dialog-students-group-title'
+        title='เพิ่มรายชื่อนักเรียน'
+        onClose={handleCloseSelectStudents}
+        closeId='dialog-students-group-close-button'
+      />
       <DialogContent>
-        <FormControl
-          fullWidth
-          sx={{
-            my: 2,
-          }}
-        >
+        <FormControl fullWidth>
           <Autocomplete
             id='checkboxes-tags-classroom'
             multiple
@@ -138,59 +99,33 @@ function DialogStudentGroup({
               return (
                 <li key={uniqueKey} {...optionProps}>
                   <Checkbox
-                    icon={icon}
-                    checkedIcon={checkedIcon}
                     style={{
                       marginRight: 8,
                     }}
                     checked={selected}
                   />
-                  {getStudentDisplayName(option)}
+                  <StudentIdentity fullName={getStudentDisplayName(option)} studentId={option.studentId} />
                 </li>
               );
             }}
             renderInput={(params: any) => (
-              <TextField
-                {...params}
-                label='รายชื่อนักเรียน'
-                placeholder='เพิ่มรายชื่อนักเรียน'
-                slotProps={{
-                  ...params.slotProps,
-                  input: {
-                    ...(params.slotProps?.input ?? {}),
-                  },
-                  inputLabel: {
-                    ...(params.slotProps?.inputLabel ?? {}),
-                    shrink: true,
-                  },
-                }}
-              />
+              <AppTextField {...params} label='รายชื่อนักเรียน' placeholder='เพิ่มรายชื่อนักเรียน' shrinkLabel />
             )}
             noOptionsText='ไม่พบข้อมูล'
           />
         </FormControl>
       </DialogContent>
-      <DialogActions
-        sx={{
-          my: 2,
-        }}
-      >
-        <Tooltip title='เพิ่มรายชื่อนักเรียนสำหรับแสดงในตาราง' arrow>
-          <span>
-            <Button
-              fullWidth
-              size='medium'
-              color='primary'
-              variant='contained'
-              startIcon={<Icon icon='fluent:people-community-add-20-filled' />}
-              onClick={onAddStudents}
-            >
-              เพิ่มรายชื่อ
-            </Button>
-          </span>
-        </Tooltip>
+      <DialogActions>
+        <Button
+          startIcon={<AccountPlus />}
+          id='dialog-students-group-add-button'
+          variant='contained'
+          onClick={onAddStudents}
+        >
+          เพิ่มรายชื่อ
+        </Button>
       </DialogActions>
-    </BootstrapDialog>
+    </Dialog>
   );
 }
 

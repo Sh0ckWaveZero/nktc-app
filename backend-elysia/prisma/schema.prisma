@@ -3,20 +3,35 @@ generator client {
   output   = "../generated/client"
 }
 
-generator prismabox {
-  provider                    = "prismabox"
-  output                      = "../generated/prismabox"
-  typeboxImportDependencyName = "elysia"
-  typeboxImportVariableName   = "t"
-  inputModel                  = true
-}
-
 datasource db {
   provider = "postgresql"
 }
 
 // ผู้ใช้งาน
+model Reminder {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event String
+  message String
+  createdAt DateTime @default(now())
+  readAt DateTime?
+  @@unique([userId, event])
+  @@index([userId, createdAt])
+}
+
+model PushDevice {
+  endpoint String @id
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  p256dh String
+  auth String
+  @@index([userId])
+}
+
 model User {
+  reminders Reminder[]
+  pushDevices PushDevice[]
   id           String     @id @default(cuid())
   username     String     @unique
   password     String
@@ -28,6 +43,16 @@ model User {
   authUser     AuthUser?
   sessions     Session[]
   userRole     UserRole[]
+  preference   UserPreference?
+  consents     DataConsent[]
+  dataRequests DataSubjectRequest[]
+  mustChangePassword Boolean   @default(false) @map("must_change_password")
+  passwordChangedAt  DateTime? @map("password_changed_at")
+  lastLoginAt        DateTime? @map("last_login_at")
+  lockedAt           DateTime? @map("locked_at")
+  lockedReason       String?   @map("locked_reason")
+  unlockedAt         DateTime? @map("unlocked_at")
+  unlockedBy         String?   @map("unlocked_by")
   status       String?    @default("active")
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @updatedAt @map("updated_at")
@@ -42,7 +67,18 @@ model User {
   @@index([role], name: "users_index_role")
   @@index([status], name: "users_index_status")
   @@index([createdAt], name: "users_index_created_at")
+  @@index([lockedAt], name: "users_index_locked_at")
+  @@index([lastLoginAt], name: "users_index_last_login_at")
   @@map("user")
+}
+
+model UserPreference {
+  userId     String   @id @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appearance Json
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("user_preference")
 }
 
 // บัญชี auth ที่ผูกกับผู้ใช้เดิมแบบหนึ่งต่อหนึ่ง
@@ -277,6 +313,8 @@ model Teacher {
   id                    String                  @id @default(cuid())
   teacherId             String?                 @unique
   jobTitle              String? // ตำแหน่ง
+  adminPosition         String?                 @map("admin_position") // director | deputy_director
+  adminDivision         String?                 @map("admin_division") // เช่น ฝ่ายวิชาการ
   academicStanding      String? // วิทยฐานะ
   classroomIds          String[]                @default([]) // รหัสห้องเรียนที่สอน
   classrooms            TeacherOnClassroom[] // ครูประจำชั้น
@@ -294,10 +332,13 @@ model Teacher {
   updatedAt             DateTime                @updatedAt @map("updated_at")
   updatedBy             String?
   createdBy             String?
+  headedDepartments     Department[]            @relation("DepartmentHead")
+  supervisedDepartments Department[]            @relation("DepartmentSupervisor")
   reportCheckIn         ReportCheckIn[]
   activityCheckInReport ActivityCheckInReport[]
 
   @@unique([userId, teacherId], name: "teacher_users")
+  @@index([adminPosition], name: "teachers_index_admin_position")
   @@map("teacher")
 }
 
@@ -380,6 +421,11 @@ model Department {
   departmentId String?
   name         String?
   description  String?
+  icon         String?
+  headTeacherId String?    @map("head_teacher_id")
+  headTeacher   Teacher?   @relation("DepartmentHead", fields: [headTeacherId], references: [id], onDelete: SetNull)
+  supervisorTeacherId String? @map("supervisor_teacher_id")
+  supervisorTeacher   Teacher? @relation("DepartmentSupervisor", fields: [supervisorTeacherId], references: [id], onDelete: SetNull)
   teacher      Teacher[]
   student      Student[]
   program      Program[]
@@ -390,6 +436,8 @@ model Department {
   createdBy    String?
   classroom    Classroom[]
 
+  @@index([headTeacherId], name: "departments_index_head_teacher_id")
+  @@index([supervisorTeacherId], name: "departments_index_supervisor_teacher_id")
   @@map("department")
 }
 
@@ -459,8 +507,72 @@ model Level {
 }
 
 // รายงานการเช็คชื่อหน้่าเสาธง
+model LeaderAttendance {
+  id String @id @default(cuid())
+  academicYearId Int
+  classroomId String
+  day String
+  studentId String
+  assignedBy String
+  status String @default("assigned")
+  marks Json @default("{}")
+  feedback String?
+  submittedAt DateTime?
+  reviewedBy String?
+  reportId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([academicYearId, studentId, day])
+  @@index([academicYearId, classroomId, day])
+}
+
+model AttendanceDelegation {
+  id String @id @default(cuid())
+  batchId String
+  academicYearId Int
+  classroomId String
+  day String
+  assignedBy String
+  teacherId String
+  reason String
+  status String @default("active")
+  closedBy String?
+  closedReason String?
+  createdAt DateTime @default(now())
+  closedAt DateTime?
+  @@index([academicYearId, classroomId, day])
+  @@index([teacherId, day])
+}
+
+model AttendanceGrant {
+  teacherId String @id
+  grantedBy String
+  createdAt DateTime @default(now())
+}
+
+model AttendanceAudit {
+  id String @id @default(cuid())
+  actor String
+  action String
+  classroomId String
+  day String
+  academicYearId Int
+  reference String
+  reason String
+  createdAt DateTime @default(now())
+  @@index([academicYearId, classroomId, day])
+}
+
 model ReportCheckIn {
+  attendanceDate DateTime? @db.Date
+  recordedByUserId String?
+  recordedAs String?
+  delegationId String?
+  version Int @default(1)
+  @@unique([academicYearId, classroomId, attendanceDate])
   id           String     @id @default(cuid())
+  academicYearId Int @default(dbgenerated("current_academic_year()"))
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [academicYear], onDelete: Restrict)
   teacherId    String // รหัสอาจารย์
   teacherKey   String? // รหัสอาจารย์/ครู
   teacher      Teacher?   @relation(fields: [teacherKey], references: [id])
@@ -480,12 +592,15 @@ model ReportCheckIn {
   updatedBy    String?
   createdBy    String?
 
+  @@index([academicYearId, checkInDate])
   @@map("reportCheckIn")
 }
 
 // รายงานการเช็คชื่อกิจกรรม
 model ActivityCheckInReport {
   id           String     @id @default(cuid())
+  academicYearId Int @default(dbgenerated("current_academic_year()"))
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [academicYear], onDelete: Restrict)
   teacherId    String // รหัสอาจารย์
   teacherKey   String? // รหัสอาจารย์/ครู
   teacher      Teacher?   @relation(fields: [teacherKey], references: [id])
@@ -507,6 +622,7 @@ model ActivityCheckInReport {
   @@index([teacherId, classroomId, activityType])
   @@index([classroomId, checkInDate])
   @@index([checkInDate])
+  @@index([academicYearId, checkInDate])
   @@map("activityCheckInReport")
 }
 
@@ -526,11 +642,17 @@ model AuditLog {
   createdAt DateTime @default(now()) @map("created_at")
   createdBy String?
 
+  @@index([createdAt], name: "audit_log_created_at_idx")
+  @@index([action], name: "audit_log_action_idx")
+  @@index([createdBy], name: "audit_log_created_by_idx")
+  @@index([recordId], name: "audit_log_record_id_idx")
   @@map("audit_log")
 }
 
 model GoodnessIndividual {
   id             String     @id @default(cuid())
+  academicYearId Int @default(dbgenerated("current_academic_year()"))
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [academicYear], onDelete: Restrict)
   studentId      String // รหัสนักเรียน
   studentKey     String // รหัสนักเรียน
   student        Student?   @relation(fields: [studentKey], references: [id])
@@ -545,12 +667,15 @@ model GoodnessIndividual {
   updatedBy      String?
   createdBy      String?
 
+  @@index([academicYearId, studentId])
   @@map("goodnessIndividual")
 }
 
 // บันทึกพฤติกรรมที่ไม่เหมาะสม
 model BadnessIndividual {
   id            String     @id @default(cuid())
+  academicYearId Int @default(dbgenerated("current_academic_year()"))
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [academicYear], onDelete: Restrict)
   studentId     String // รหัสนักเรียน
   studentKey    String // รหัสนักเรียน
   student       Student?   @relation(fields: [studentKey], references: [id])
@@ -565,12 +690,15 @@ model BadnessIndividual {
   updatedBy     String?
   createdBy     String?
 
+  @@index([academicYearId, studentId])
   @@map("badnessIndividual")
 }
 
 // การเยี่ยมบ้านนักเรียน
 model VisitStudent {
   id           String     @id @default(cuid())
+  academicYearId Int @default(dbgenerated("current_academic_year()"))
+  year AcademicYear @relation(fields: [academicYearId], references: [academicYear], onDelete: Restrict)
   studentId    String // รหัสนักเรียน
   studentKey   String // รหัสนักเรียน
   student      Student?   @relation(fields: [studentKey], references: [id])
@@ -587,7 +715,90 @@ model VisitStudent {
   updatedBy    String?
   createdBy    String?
 
+  @@index([academicYearId, studentId])
   @@map("visitStudent")
+}
+
+// รายชื่อและโครงสร้างใช้ร่วมกัน ส่วนบันทึกการดำเนินงานแยกตามปี
+model AcademicYear {
+  academicYear Int @id
+  activatedAt DateTime?
+  activatedBy String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  createdBy String?
+  calendar AcademicCalendarYear?
+  activeState AcademicYearState?
+  attendance ReportCheckIn[]
+  activities ActivityCheckInReport[]
+  goodness GoodnessIndividual[]
+  badness BadnessIndividual[]
+  visits VisitStudent[]
+  events AcademicCalendarEvent[]
+
+  @@map("academic_year")
+}
+
+model AcademicYearState {
+  id String @id @default("current")
+  academicYear Int @unique
+  year AcademicYear @relation(fields: [academicYear], references: [academicYear], onDelete: Restrict)
+  version Int @default(1)
+  updatedAt DateTime @updatedAt @map("updated_at")
+  updatedBy String?
+
+  @@map("academic_year_state")
+}
+
+model AcademicCalendarYear {
+  academicYear      Int                    @id
+  year AcademicYear @relation(fields: [academicYear], references: [academicYear], onDelete: Restrict)
+  selectedTerm      Int
+  term1Start        DateTime               @db.Date
+  term2Start        DateTime               @db.Date
+  term1Name         String
+  term2Name         String
+  startWeekOnMonday Boolean                @default(true)
+  createdAt         DateTime               @default(now()) @map("created_at")
+  updatedAt         DateTime               @updatedAt @map("updated_at")
+  createdBy         String?
+  updatedBy         String?
+  activeState       AcademicCalendarState?
+
+  @@map("academic_calendar_year")
+}
+
+model AcademicCalendarState {
+  id           String               @id @default("current")
+  academicYear Int                  @unique
+  year         AcademicCalendarYear @relation(fields: [academicYear], references: [academicYear], onUpdate: Cascade, onDelete: Restrict)
+  updatedAt    DateTime             @updatedAt @map("updated_at")
+  updatedBy    String?
+
+  @@map("academic_calendar_state")
+}
+
+model AcademicCalendarEvent {
+  id          String   @id @default(cuid())
+  academicYearId Int @default(dbgenerated("current_academic_year()"))
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [academicYear], onDelete: Restrict)
+  title       String
+  category    String
+  startDate   DateTime @db.Date
+  endDate     DateTime @db.Date
+  startTime   String? // HH:mm ว่างคือทั้งวัน
+  endTime     String?
+  location    String?
+  participants String?
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  createdBy   String?
+  updatedBy   String?
+
+  @@index([startDate, endDate])
+  @@index([academicYearId, startDate])
+  @@map("academic_calendar_event")
 }
 
 // การตั้งค่าระบบระดับสถาบัน
@@ -598,13 +809,20 @@ model SystemSetting {
   collegeName          String
   collegeNameEn        String?
   securityEmail        String
+  dpoName              String?  @map("dpo_name")
+  dpoEmail             String?  @map("dpo_email")
+  dpoPhone             String?  @map("dpo_phone")
   primaryDataResidency String
   primaryServerDetail  String
   drRegion             String?
   systemUptime         String   @default("99.99%")
   latestAuditCycle     String?
   latestAuditMonth     String?
-  createdAt            DateTime @default(now()) @map("created_at")
+  branding                Json?
+  inactiveLockEnabled     Boolean   @default(true) @map("inactive_lock_enabled")
+  inactiveLockDays        Int       @default(30) @map("inactive_lock_days")
+  inactiveLockActivatedAt DateTime? @map("inactive_lock_activated_at")
+  createdAt               DateTime  @default(now()) @map("created_at")
   updatedAt            DateTime @updatedAt @map("updated_at")
   updatedBy            String?
   createdBy            String?
@@ -614,8 +832,48 @@ model SystemSetting {
 
 enum Role {
   Admin
+  Executive
   User
   Student
   Teacher
   Parent
+}
+
+// ความยินยอมตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)
+model DataConsent {
+  id            String   @id @default(cuid())
+  userId        String   @map("user_id")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose       String
+  policyVersion String   @map("policy_version")
+  granted       Boolean
+  grantedByRole String?  @map("granted_by_role")
+  guardianNote  String?  @map("guardian_note")
+  ipAddr        String?  @map("ip_addr")
+  userAgent     String?  @map("user_agent")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, purpose], name: "data_consent_user_purpose")
+  @@index([userId])
+  @@map("data_consent")
+}
+
+// คำขอใช้สิทธิของเจ้าของข้อมูล (DSAR)
+model DataSubjectRequest {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  status    String    @default("PENDING")
+  reason    String?
+  adminNote String?   @map("admin_note")
+  handledBy String?   @map("handled_by")
+  handledAt DateTime? @map("handled_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@index([status])
+  @@map("data_subject_request")
 }

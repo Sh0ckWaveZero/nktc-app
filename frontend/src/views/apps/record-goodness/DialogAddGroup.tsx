@@ -6,22 +6,19 @@ import {
   DialogActions,
   DialogContent,
   Grid,
-  IconButton,
-  TextField,
+  MenuItem,
   Typography,
   styled,
-  Select,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  FormHelperText,
 } from '@mui/material';
-import { MouseEvent, ReactElement, Ref, forwardRef } from 'react';
+import { ReactElement, Ref, forwardRef } from 'react';
 import Fade, { FadeProps } from '@mui/material/Fade';
 
 import Icon from '@/@core/components/icon';
-import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
+import { AppTextField } from '@/@core/components/form';
+import RecordDatePicker from '@/views/apps/record-goodness/components/RecordDatePicker';
 import { useGoodnessGroupForm } from '@/hooks/features/goodness';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ContentSaveOutline } from '@/@core/components/icon/lucide';
 
 const Transition = forwardRef(function Transition(
   props: FadeProps & { children?: ReactElement<any, any> },
@@ -55,7 +52,7 @@ interface DialogAddGoodnessGroupProps {
   auth: any;
 }
 const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
-  const { onOpen, data, handleClose, auth, handleSusses } = props;
+  const { onOpen, data, handleClose, handleSusses } = props;
 
   // Use custom hook for form management
   const form = useGoodnessGroupForm({
@@ -65,41 +62,23 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
   });
 
   return (
-    <Dialog
-      fullWidth
-      open={onOpen}
-      maxWidth='sm'
-      scroll='body'
-      onClose={form.handleClose}
-      slots={{ transition: Transition }}
-    >
-      <DialogContent sx={{ pb: 8, px: { xs: 8, sm: 15 }, pt: { xs: 8, sm: 12.5 }, position: 'relative' }}>
-        <IconButton size='small' onClick={form.handleClose} sx={{ position: 'absolute', right: '1rem', top: '1rem' }}>
-          <Icon icon='mdi:close' />
-        </IconButton>
-        <Box sx={{ mb: 20, textAlign: 'center' }}>
-          <Typography variant='h5' sx={{ mb: 3 }}>
-            บันทึกการทำความดีแบบกลุ่ม
-          </Typography>
-        </Box>
-        <Grid container spacing={6}>
+    <Dialog fullWidth open={onOpen} maxWidth='sm' onClose={form.handleClose} slots={{ transition: Transition }}>
+      <AppDialogTitle
+        title='บันทึกการทำความดีแบบกลุ่ม'
+        onClose={form.handleClose}
+        closeId='record-goodness-group-close-button'
+      />
+      <DialogContent>
+        <Grid container spacing={4}>
           <Grid size={12}>
-            <Grid container spacing={6}>
+            <Grid container spacing={4}>
               <Grid
                 size={{
                   xs: 12,
                   sm: 6,
                 }}
               >
-                <ThaiDatePicker
-                  label='เลือกวันที่'
-                  value={form.selectedDate}
-                  onChange={form.handleSelectedDate}
-                  format='dd MMMM yyyy'
-                  minDate={new Date(new Date().getFullYear() - 1, 0, 1)}
-                  maxDate={new Date()}
-                  placeholder='วัน เดือน ปี (พ.ศ.)'
-                />
+                <RecordDatePicker value={form.selectedDate} onChange={form.handleSelectedDate} />
               </Grid>
               <Grid
                 size={{
@@ -107,27 +86,25 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
                   sm: 6,
                 }}
               >
-                <FormControl required fullWidth error={form.onSubmit && !form.goodTypeScore}>
-                  <InputLabel id='goodTypeScore-label'>คะแนนความดี</InputLabel>
-                  <Select
-                    labelId='goodTypeScore-label'
-                    id='goodTypeScore'
-                    name='goodTypeScore'
-                    value={form.goodTypeScore}
-                    label='คะแนนความดี'
-                    onChange={form.handleInputChange}
-                  >
-                    <MenuItem value=''>
-                      <em>คะแนนความดี</em>
-                    </MenuItem>
-                    <MenuItem value={5}>5</MenuItem>
-                  </Select>
-                  {form.onSubmit && !form.goodTypeScore && <FormHelperText>กรุณากรอกคะแนนความดี</FormHelperText>}
-                </FormControl>
+                <AppTextField
+                  select
+                  required
+                  name='goodTypeScore'
+                  id='goodTypeScore'
+                  value={form.goodTypeScore}
+                  label='คะแนนความดี'
+                  onChange={form.handleInputChange}
+                  error={Boolean(form.onSubmit && !form.goodTypeScore)}
+                  helperText={form.onSubmit && !form.goodTypeScore ? 'กรุณากรอกคะแนนความดี' : undefined}
+                >
+                  <MenuItem value=''>
+                    <em>คะแนนความดี</em>
+                  </MenuItem>
+                  <MenuItem value={5}>5</MenuItem>
+                </AppTextField>
               </Grid>
               <Grid size={12}>
-                <TextField
-                  fullWidth
+                <AppTextField
                   multiline
                   minRows={2}
                   maxRows={5}
@@ -142,12 +119,13 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
 
               <Grid sx={{ mt: 4.8, mb: 3 }} size={12}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  {form.imgSrc && <ImgStyled src={form.imgSrc} alt='Profile Pic' />}
+                  {form.imgSrc && <ImgStyled src={form.imgSrc} alt='รูปที่แนบ' />}
                   <Box>
                     <Button
                       loading={form.loadingImg}
                       startIcon={<Icon icon={'uil:image-upload'} />}
-                      variant='contained'
+                      id='record-goodness-group-upload-image-button'
+                      variant='outlined'
                       component='label'
                       htmlFor='account-settings-upload-image'
                     >
@@ -161,9 +139,16 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
                         id='account-settings-upload-image'
                       />
                     </Button>
-                    <ResetButtonStyled color='error' variant='outlined' onClick={form.handleInputImageReset}>
-                      รีเซ็ต
-                    </ResetButtonStyled>
+                    {form.imgSrc && (
+                      <ResetButtonStyled
+                        id='record-goodness-group-remove-image-button'
+                        color='error'
+                        variant='text'
+                        onClick={form.handleInputImageReset}
+                      >
+                        ลบรูป
+                      </ResetButtonStyled>
+                    )}
                     <Typography variant='body2' sx={{ mt: 5 }}>
                       อนุญาต PNG, JPEG หรือ WEBP
                     </Typography>
@@ -174,12 +159,18 @@ const DialogAddGroup = (props: DialogAddGoodnessGroupProps) => {
           </Grid>
         </Grid>
       </DialogContent>
-      <DialogActions sx={{ pb: { xs: 8, sm: 12.5 }, justifyContent: 'center' }}>
-        <Button variant='contained' sx={{ mr: 1 }} onClick={form.handleSubmit} disabled={form.isSubmitting}>
-          บันทึก
-        </Button>
-        <Button variant='outlined' color='secondary' onClick={form.handleClose}>
+      <DialogActions>
+        <Button variant='outlined' color='inherit' id='record-goodness-group-cancel-button' onClick={form.handleClose}>
           ยกเลิก
+        </Button>
+        <Button
+          startIcon={<ContentSaveOutline />}
+          id='record-goodness-group-save-button'
+          variant='contained'
+          onClick={form.handleSubmit}
+          disabled={form.isSubmitting}
+        >
+          บันทึกความดี
         </Button>
       </DialogActions>
     </Dialog>

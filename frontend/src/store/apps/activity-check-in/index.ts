@@ -36,53 +36,44 @@ export const useActivityCheckInStore = createWithEqualityFn<UserState>()((set) =
     set({ activityCheckInLoading: true });
     try {
       const response = await httpClient.post(authConfig.activityCheckInEndpoint as string, data);
-      set({ activityCheckIn: await response.data });
+      set({ activityCheckIn: response.data, activityCheckInLoading: false, activityCheckInErrors: false });
     } catch (err) {
       set({ activityCheckInLoading: false, activityCheckInErrors: true });
+      throw err;
     }
   },
   updateActivityCheckIn: async (data: any) => {
     set({ activityCheckInLoading: true });
     try {
       const response = await httpClient.patch(`${authConfig.activityCheckInEndpoint}/${data.id}/daily-report`, data);
-      return await response.data;
+      set({ activityCheckInLoading: false, activityCheckInErrors: false });
+      return response.data;
     } catch (err) {
-      return err;
+      set({ activityCheckInLoading: false, activityCheckInErrors: true });
+      throw err;
     }
   },
   findDailyReport: async (param: any) => {
-    try {
-      const qs = new URLSearchParams();
-      if (param.activityType) qs.set('activityType', param.activityType);
-      const query = qs.toString() ? `?${qs.toString()}` : '';
-      const { data } = await httpClient.get(
-        `${authConfig.activityCheckInEndpoint}/teacher/${param.teacherId}/classroom/${param.classroomId}/start-date/${param.startDate}/daily-report${query}`,
-      );
-      return await data;
-    } catch (err) {
-      return err;
-    }
+    const qs = new URLSearchParams();
+    if (param.activityType) qs.set('activityType', param.activityType);
+    const query = qs.toString() ? `?${qs.toString()}` : '';
+    const { data } = await httpClient.get(
+      `${authConfig.activityCheckInEndpoint}/teacher/${param.teacherId}/classroom/${param.classroomId}/start-date/${param.startDate}/daily-report${query}`,
+    );
+    return data;
   },
   findSummaryReport: async (param: any) => {
-    try {
-      const qs = new URLSearchParams();
-      if (param.activityType) qs.set('activityType', param.activityType);
-      const query = qs.toString() ? `?${qs.toString()}` : '';
-      const { data } = await httpClient.get(
-        `${authConfig.activityCheckInEndpoint}/teacher/${param.teacherId}/classroom/${param.classroomId}/summary-report${query}`,
-      );
-      return await data;
-    } catch (err) {
-      return err;
-    }
+    const qs = new URLSearchParams();
+    if (param.activityType) qs.set('activityType', param.activityType);
+    const query = qs.toString() ? `?${qs.toString()}` : '';
+    const { data } = await httpClient.get(
+      `${authConfig.activityCheckInEndpoint}/teacher/${param.teacherId}/classroom/${param.classroomId}/summary-report${query}`,
+    );
+    return data;
   },
   removeActivityCheckIn: async (id: string) => {
-    try {
-      const { data } = await httpClient.delete(`${authConfig.activityCheckInEndpoint}/${id}`);
-      return await data;
-    } catch (err) {
-      return err;
-    }
+    const { data } = await httpClient.delete(`${authConfig.activityCheckInEndpoint}/${id}`);
+    return data;
   },
   findDailyReportAdmin: async (param: any) => {
     try {

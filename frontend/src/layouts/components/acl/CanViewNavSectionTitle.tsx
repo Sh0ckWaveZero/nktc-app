@@ -2,7 +2,7 @@
 import { ReactNode, useContext } from 'react';
 
 // ** Component Imports
-import { AbilityContext } from '@/layouts/components/acl/Can';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 
 // ** Types
 import { NavSectionTitle } from '@/@core/layouts/types';

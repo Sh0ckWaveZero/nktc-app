@@ -1,7 +1,8 @@
 import { Elysia, t } from "elysia";
-import { ForbiddenError } from "@/libs/errors";
 import { VisitService } from "./service";
-import { authGuard } from "@/middleware/auth";
+import { authGuard, requireUser } from "@/middleware/auth";
+import { extractAuditClient } from "@/libs/audit-log";
+import { PermissionService } from "@/modules/permissions/service";
 
 const teacherVisitQuery = t.Object({
 	classroomId: t.Optional(t.String()),
@@ -30,8 +31,13 @@ export const visits = new Elysia({ prefix: "/visits" })
 			app
 				.get(
 					"/get-visit/all",
-					async ({ query }) => {
-						return VisitService.getAll(query);
+					async ({ query, user }) => {
+						const payload = requireUser(user);
+						const canReadAll = await PermissionService.may(payload.roles, "visits.all");
+						return VisitService.getAll(query, {
+							userId: payload.sub,
+							canReadAll,
+						});
 					},
 					{
 						query: t.Object({
@@ -47,10 +53,6 @@ export const visits = new Elysia({ prefix: "/visits" })
 				.get(
 					"/report/summary",
 					async ({ query, user }) => {
-						if ((user as any).roles !== "Admin") {
-							throw new ForbiddenError("Only admin can access visit reports");
-						}
-
 						return VisitService.getAdminVisitSummaryReport(query);
 					},
 					{
@@ -79,8 +81,12 @@ export const visits = new Elysia({ prefix: "/visits" })
 				)
 				.get(
 					"/:id",
-					async ({ params: { id }, user }) => {
-						return VisitService.getById((user as any).sub, id);
+					async ({ params: { id }, user, headers }) => {
+						const payload = requireUser(user);
+						return VisitService.getById(payload.sub, id, {
+							username: payload.username,
+							...extractAuditClient(headers),
+						});
 					},
 					{
 						detail: {
@@ -99,6 +105,23 @@ export const visits = new Elysia({ prefix: "/visits" })
 						body: visitWriteBody,
 						detail: {
 							summary: "Create a visit record",
+						},
+					},
+				)
+				.post(
+					"/sdq-assessments",
+					async ({ body, user, set }) => {
+						const visit = await VisitService.addSdqAssessment((user as any).sub, body);
+						set.status = 201;
+						return visit;
+					},
+					{
+						body: t.Object({
+							studentKey: t.String(),
+							assessment: t.Record(t.String(), t.Any()),
+						}),
+						detail: {
+							summary: "Append an SDQ assessment to a student",
 						},
 					},
 				)

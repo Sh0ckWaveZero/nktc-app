@@ -7,8 +7,8 @@ export default function NotFound() {
   return (
     <StatusPage
       code='404'
-      title='ไม่พบหน้าที่ต้องการ ⚠️'
-      description='ขออภัย เราไม่พบหน้าที่คุณกำลังมองหา'
+      title='ไม่พบหน้าที่ต้องการ'
+      description='ลิงก์อาจผิดหรือหน้านี้ถูกย้ายแล้ว'
       action={{ label: 'กลับสู่หน้าหลัก', href: '/home' }}
     />
   );

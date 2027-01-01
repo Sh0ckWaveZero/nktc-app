@@ -9,6 +9,7 @@ import SwipeableDrawer from '@mui/material/SwipeableDrawer';
 
 // ** Type Import
 import { Settings } from '@/@core/context/settingsContext';
+import { MOTION_TRANSITION } from '@/@core/theme/tokens';
 
 interface Props {
   hidden: boolean;
@@ -25,18 +26,7 @@ interface Props {
 
 const Drawer = (props: Props) => {
   // ** Props
-  const {
-    hidden,
-    children,
-    navHover,
-    navWidth,
-    settings,
-    navVisible,
-    setNavHover,
-    setNavVisible,
-    collapsedNavWidth,
-    navigationBorderWidth,
-  } = props;
+  const { hidden, children, navWidth, settings, navVisible, setNavVisible, collapsedNavWidth } = props;
 
   // ** Hook
   const theme = useTheme();
@@ -54,22 +44,14 @@ const Drawer = (props: Props) => {
     },
   };
 
-  // Drawer Props for Desktop screens
+  // The desktop rail stays at its collapsed width. Item labels and groups
+  // provide their own tooltips and flyouts instead of expanding this drawer.
   const DesktopDrawerProps = {
     open: true,
     onOpen: () => null,
     onClose: () => null,
-    onMouseEnter: () => {
-      // Only expand on hover when collapsed
-      if (navCollapsed) {
-        setNavHover(true);
-      }
-    },
-    onMouseLeave: () => {
-      if (navCollapsed) {
-        setNavHover(false);
-      }
-    },
+    onMouseEnter: () => undefined,
+    onMouseLeave: () => undefined,
   };
 
   return (
@@ -79,8 +61,8 @@ const Drawer = (props: Props) => {
       {...(hidden ? { ...MobileDrawerProps } : { ...DesktopDrawerProps })}
       sx={{
         overflowX: 'hidden',
-        transition: 'width .25s ease-in-out',
-        width: navCollapsed && !navHover ? collapsedNavWidth : navWidth,
+        transition: `width ${MOTION_TRANSITION.surface}`,
+        width: !hidden && navCollapsed ? collapsedNavWidth : navWidth,
         flexShrink: 0,
         '& ul': {
           listStyle: 'none',
@@ -93,14 +75,21 @@ const Drawer = (props: Props) => {
           left: 'unset',
           right: 'unset',
           overflowX: 'hidden',
-          transition: 'width .25s ease-in-out, box-shadow .25s ease-in-out',
-          width: navCollapsed && !navHover ? collapsedNavWidth : navWidth,
+          transition: `width ${MOTION_TRANSITION.surface}, box-shadow ${MOTION_TRANSITION.surface}`,
+          width: !hidden && navCollapsed ? collapsedNavWidth : navWidth,
           '& .MuiListItemIcon-root': {
             fontSize: '1.3rem',
           },
-          backgroundColor: theme.palette.background.paper,
-          ...(!hidden && navCollapsed && navHover ? { boxShadow: 9 } : {}),
-          borderRight: navigationBorderWidth === 0 ? 0 : `${navigationBorderWidth}px solid ${theme.palette.divider}`,
+          backgroundColor: theme.palette.customColors.frameBg,
+          display: 'flex',
+          flexDirection: 'column',
+          top: 0,
+          bottom: 0,
+          height: '100%',
+          borderRadius: 0,
+          ...(!hidden && navCollapsed ? { boxShadow: 1 } : {}),
+          border: 0,
+          borderRight: 0,
         },
       }}
     >

@@ -1,5 +1,16 @@
 import { Box } from '@mui/material';
-import { useState, memo, useMemo, useRef, useEffect } from 'react';
+import type { SystemStyleObject } from '@mui/system';
+import type { Theme } from '@mui/material/styles';
+import {
+  memo,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type SyntheticEvent,
+} from 'react';
 import CustomAvatar from '@/@core/components/mui/avatar';
 import { apiConfig } from '@/configs/api';
 import { getInitials } from '@/@core/utils/get-initials';
@@ -10,6 +21,96 @@ interface RenderAvatarProps {
   customStyle?: any;
 }
 
+interface AvatarPhotoProps {
+  src: string;
+  alt: string;
+  initials: string;
+  color: ComponentProps<typeof CustomAvatar>['color'];
+  customStyle: SystemStyleObject<Theme>;
+  /** Shown instead of the photo when it cannot be loaded. */
+  fallback: ReactNode;
+}
+
+/** Loads the photo once it nears the viewport and fades it in over the initials. */
+const AvatarPhoto = ({ src, alt, initials, color, customStyle, fallback }: AvatarPhotoProps) => {
+  const [status, setStatus] = useState<'waiting' | 'loading' | 'loaded' | 'failed'>('waiting');
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setStatus('loading');
+          observer.disconnect();
+        }
+      },
+      {
+        root: null,
+        rootMargin: '50px', // Start loading 50px before entering viewport
+        threshold: 0.01, // Trigger as soon as any part is visible
+      },
+    );
+
+    observer.observe(container);
+
+    return () => observer.disconnect();
+  }, []);
+
+  if (status === 'failed') {
+    return fallback;
+  }
+
+  const isLoaded = status === 'loaded';
+
+  return (
+    <Box ref={containerRef} sx={{ position: 'relative', display: 'inline-block', ...customStyle }}>
+      {/* Show initials as fallback (always visible behind image) */}
+      <CustomAvatar
+        skin='light'
+        color={color}
+        sx={{
+          ...customStyle,
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          zIndex: 0,
+        }}
+      >
+        {initials}
+      </CustomAvatar>
+      {status === 'waiting' ? null : (
+        <CustomAvatar
+          src={src}
+          sx={{
+            ...customStyle,
+            position: 'relative',
+            zIndex: 1,
+            opacity: isLoaded ? 1 : 0,
+            transition: isLoaded ? 'opacity 0.15s ease-in' : 'none',
+          }}
+          alt={alt}
+          slotProps={{
+            img: {
+              onError: () => setStatus('failed'),
+              onLoad: (event: SyntheticEvent<HTMLImageElement>) => {
+                const { naturalWidth, naturalHeight } = event.currentTarget;
+                // The avatar proxy answers 404 and 429 with a 1x1 transparent GIF.
+                const isPlaceholder = naturalWidth === 1 && naturalHeight === 1;
+                setStatus(isPlaceholder ? 'failed' : 'loaded');
+              },
+              loading: 'lazy',
+              decoding: 'async',
+            },
+          }}
+        />
+      )}
+    </Box>
+  );
+};
+
 const RenderAvatar = memo((props: RenderAvatarProps) => {
   const {
     row,
@@ -19,15 +120,6 @@ const RenderAvatar = memo((props: RenderAvatarProps) => {
       height: 40,
     },
   } = props;
-
-  const [imageError, setImageError] = useState(false);
-  const [imageLoaded, setImageLoaded] = useState(false);
-  const [retryCount, setRetryCount] = useState(0);
-  const [isInView, setIsInView] = useState(false);
-  const retryTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const imgRef = useRef<HTMLImageElement | null>(null);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const observerRef = useRef<IntersectionObserver | null>(null);
 
   // Memoize avatar URL and initials
   const avatarUrl = useMemo(() => row?.avatar || '', [row?.avatar]);
@@ -99,196 +191,26 @@ const RenderAvatar = memo((props: RenderAvatarProps) => {
     return avatarUrl;
   }, [avatarUrl]);
 
-  // Reset states when avatar changes
-  useEffect(() => {
-    // Cleanup previous timeout
-    if (retryTimeoutRef.current) {
-      clearTimeout(retryTimeoutRef.current);
-      retryTimeoutRef.current = null;
-    }
+  const initialsAvatar = (
+    <CustomAvatar skin='light' color={avatarColor} sx={customStyle}>
+      {initials}
+    </CustomAvatar>
+  );
 
-    // Reset states when avatar URL changes
-    setImageError(false);
-    setImageLoaded(false);
-    setRetryCount(0);
-    setIsInView(false); // Reset to allow re-observation
-  }, [avatarUrl]);
-
-  // Intersection Observer for lazy loading
-  useEffect(() => {
-    if (!containerRef.current || !normalizedUrl) return;
-
-    // Cleanup previous observer if exists
-    if (observerRef.current) {
-      observerRef.current.disconnect();
-    }
-
-    // Create Intersection Observer to detect when avatar enters viewport
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        const [entry] = entries;
-        if (entry.isIntersecting) {
-          setIsInView(true);
-          // Once in view, we can unobserve
-          if (observerRef.current && containerRef.current) {
-            observerRef.current.unobserve(containerRef.current);
-          }
-        }
-      },
-      {
-        root: null,
-        rootMargin: '50px', // Start loading 50px before entering viewport
-        threshold: 0.01, // Trigger as soon as any part is visible
-      },
-    );
-
-    observerRef.current.observe(containerRef.current);
-
-    return () => {
-      if (observerRef.current && containerRef.current) {
-        observerRef.current.unobserve(containerRef.current);
-      }
-      if (observerRef.current) {
-        observerRef.current.disconnect();
-      }
-    };
-  }, [normalizedUrl]); // Re-observe when normalized URL changes
-
-  // Cleanup timeout on unmount
-  useEffect(() => {
-    return () => {
-      if (retryTimeoutRef.current) {
-        clearTimeout(retryTimeoutRef.current);
-        retryTimeoutRef.current = null;
-      }
-      if (observerRef.current) {
-        observerRef.current.disconnect();
-      }
-    };
-  }, []);
-
-  // If no avatar URL or error occurred, show initials immediately
-  if (!normalizedUrl || imageError) {
-    return (
-      <CustomAvatar skin='light' color={avatarColor} sx={customStyle}>
-        {initials}
-      </CustomAvatar>
-    );
+  if (!normalizedUrl) {
+    return initialsAvatar;
   }
 
-  // Use native img tag with lazy loading and error handling
-  // Show initials immediately, then fade in image when loaded
-  // Only load image when it's in viewport (lazy loading)
   return (
-    <Box ref={containerRef} sx={{ position: 'relative', display: 'inline-block', ...customStyle }}>
-      {/* Show initials as fallback (always visible behind image) */}
-      <CustomAvatar
-        skin='light'
-        color={avatarColor}
-        sx={{
-          ...customStyle,
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          zIndex: 0,
-        }}
-      >
-        {initials}
-      </CustomAvatar>
-      {/* Show image when loaded with fade-in effect - only load when in viewport */}
-      {!imageError && isInView && (
-        <CustomAvatar
-          key={`${normalizedUrl}-${retryCount}`}
-          src={normalizedUrl}
-          sx={{
-            ...customStyle,
-            position: 'relative',
-            zIndex: 1,
-            opacity: imageLoaded ? 1 : 0,
-            transition: imageLoaded ? 'opacity 0.15s ease-in' : 'none',
-          }}
-          alt={`${row?.firstName} ${row?.lastName}`}
-          slotProps={{
-            img: {
-              ref: imgRef,
-              onError: (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
-                const img = e.currentTarget;
-
-                // Silently handle errors - don't let browser show error in console
-                // Check if it's a 404 by examining the image element
-                const is404 = img.naturalWidth === 0 && img.naturalHeight === 0;
-
-                // For 404 (file doesn't exist), show initials immediately without retry
-                // This is expected behavior, not an error - handle silently
-                if (is404) {
-                  setImageError(true);
-                  setImageLoaded(false);
-                  if (retryTimeoutRef.current) {
-                    clearTimeout(retryTimeoutRef.current);
-                    retryTimeoutRef.current = null;
-                  }
-                  // Remove src immediately to prevent browser from showing 404 in console
-                  // Use empty data URL to prevent further requests
-                  img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-                  img.srcset = '';
-                  return;
-                }
-
-                // Don't retry if retries exhausted
-                if (retryCount >= 3) {
-                  setImageError(true);
-                  if (retryTimeoutRef.current) {
-                    clearTimeout(retryTimeoutRef.current);
-                    retryTimeoutRef.current = null;
-                  }
-                  // Remove src to prevent browser from retrying
-                  img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-                  img.srcset = '';
-                  return;
-                }
-
-                // Retry with exponential backoff for network errors (not 404)
-                const delay = Math.min(1000 * Math.pow(2, retryCount), 10000); // Max 10 seconds
-
-                retryTimeoutRef.current = setTimeout(() => {
-                  setRetryCount((prev) => prev + 1);
-                  setImageError(false);
-                  // The key prop change will force React to remount the component with new src
-                }, delay);
-              },
-              onLoad: (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
-                const img = e.currentTarget;
-
-                // Check if loaded image is placeholder (1x1 transparent GIF)
-                // API returns placeholder for 404 or 429 (rate limited), so we need to detect it
-                if (img.naturalWidth === 1 && img.naturalHeight === 1) {
-                  // This is likely a placeholder (404 or rate-limited), show initials instead
-                  // Don't retry for placeholders to prevent retry loops
-                  setImageError(true);
-                  setImageLoaded(false);
-                  setRetryCount(999); // Set high to prevent any retries
-                  if (retryTimeoutRef.current) {
-                    clearTimeout(retryTimeoutRef.current);
-                    retryTimeoutRef.current = null;
-                  }
-                  return;
-                }
-
-                setImageLoaded(true);
-                setImageError(false);
-                setRetryCount(0);
-                if (retryTimeoutRef.current) {
-                  clearTimeout(retryTimeoutRef.current);
-                  retryTimeoutRef.current = null;
-                }
-              },
-              loading: 'lazy',
-              decoding: 'async',
-            },
-          }}
-        />
-      )}
-    </Box>
+    <AvatarPhoto
+      key={avatarUrl}
+      src={normalizedUrl}
+      alt={`${row?.firstName} ${row?.lastName}`}
+      initials={initials}
+      color={avatarColor}
+      customStyle={customStyle}
+      fallback={initialsAvatar}
+    />
   );
 });
 

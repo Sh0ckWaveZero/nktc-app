@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useDeferredValue } from 'react';
-import { SelectChangeEvent } from '@mui/material/Select';
+import { useCallback, useEffect, useMemo, useRef, useState, useDeferredValue, type SyntheticEvent } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { toast } from 'react-toastify';
+import { readNonNegativeIntParam, readUrlSearchParams, useSyncUrlParams } from '@/hooks/use-url-filter-sync';
 import httpClient from '@/@core/utils/http';
 import { authConfig } from '@/configs/auth';
 import { useClassrooms } from '@/hooks/queries/useClassrooms';
@@ -17,6 +17,7 @@ import {
   useDeleteAllClassroom,
   type StudentImportResult,
 } from '@/hooks/queries/useStudents';
+import type { ClassroomFilterOption } from '@/views/apps/student/list/types';
 
 interface SearchValue {
   fullName: string;
@@ -30,13 +31,16 @@ interface UseStudentListReturn {
   initClassroom: any | null;
   currentClassroomId: string | null;
   loadingClassroom: boolean;
-  isAdmin: boolean;
+  isClassroomError: boolean;
+  refetchClassrooms: () => void;
 
   // Student state
   students: any[];
   loadingStudent: boolean;
-  currentStudent: any | null;
+  isStudentError: boolean;
+  refetchStudents: () => void;
   searchValue: SearchValue;
+  initialSearchText: string;
 
   // Delete dialog state
   openDeletedConfirm: boolean;
@@ -80,8 +84,7 @@ interface UseStudentListReturn {
   pageSize: number;
 
   // Handlers
-  handleChangeClassroom: (e: SelectChangeEvent, value: any) => void;
-  handleChangeFullName: (e: any, newValue: any) => void;
+  handleChangeClassroom: (e: SyntheticEvent | null, value: ClassroomFilterOption | null) => void;
   handleSearchChange: (event: any, value: any, reason: any) => void;
   handleStudentId: (value: any) => void;
   handleStatusChange: (status: string) => void;
@@ -148,15 +151,46 @@ const convertFileToBase64 = (file: File): Promise<string> =>
     reader.readAsDataURL(file);
   });
 
+const TITLE_PREFIXES = ['นาย', 'นาง', 'นางสาว', 'เด็กชาย', 'เด็กหญิง', 'ด.ช.', 'ด.ญ.'];
+const STARTS_WITH_DIGIT = /^\d/;
+
+const stripTitlePrefix = (value: string): string => {
+  for (const prefix of TITLE_PREFIXES) {
+    if (value.startsWith(prefix)) {
+      return value.substring(prefix.length).trim();
+    }
+  }
+  return value;
+};
+
+const parseInitialStudentSearch = (): { raw: string; value: SearchValue } => {
+  const params = readUrlSearchParams();
+  const raw = params.get('q') ?? '';
+  const trimmed = raw.trim();
+  const isStudentId = STARTS_WITH_DIGIT.test(trimmed);
+  return {
+    raw,
+    value: {
+      fullName: isStudentId ? '' : stripTitlePrefix(trimmed),
+      studentId: isStudentId ? trimmed : '',
+      studentStatus: params.get('status') ?? '',
+    },
+  };
+};
+
 export const useStudentList = (): UseStudentListReturn => {
   const { user } = useAuth();
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const classroom = searchParams.get('classroom');
+  const classroom = searchParams?.get('classroom') ?? readUrlSearchParams().get('classroom');
 
   // ─── React Query ─────────────────────────────────────────────────────────────
 
-  const { data: allClassrooms = [], isLoading: loadingClassroom } = useClassrooms();
+  const {
+    data: allClassrooms = [],
+    isLoading: loadingClassroom,
+    isError: isClassroomError,
+    refetch: refetchClassrooms,
+  } = useClassrooms();
   const { mutate: deleteStudent } = useDeleteStudent();
   const { mutate: deleteAllClassroom, isPending: isDeletingAll } = useDeleteAllClassroom();
   const { mutate: graduateStudent } = useGraduateStudent();
@@ -169,8 +203,8 @@ export const useStudentList = (): UseStudentListReturn => {
   const [initClassroom, setInitClassroom] = useState<any | null>(null);
   const [currentClassroomId, setCurrentClassroomId] = useState<string | null>(null);
   const classroomInitialized = useRef(false);
-  const [currentStudent, setCurrentStudent] = useState<any | null>(null);
-  const [searchValue, setSearchValue] = useState<SearchValue>({ fullName: '', studentId: '', studentStatus: '' });
+  const [initialSearch] = useState(parseInitialStudentSearch);
+  const [searchValue, setSearchValue] = useState<SearchValue>(initialSearch.value);
   const deferredSearchValue = useDeferredValue(searchValue);
   const [openDeletedConfirm, setOpenDeletedConfirm] = useState(false);
   const [deletedStudent, setDeletedStudent] = useState<any | null>(null);
@@ -193,19 +227,27 @@ export const useStudentList = (): UseStudentListReturn => {
   const [importResult, setImportResult] = useState<StudentImportResult | null>(null);
   const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false);
   const [isExportingStudents, setIsExportingStudents] = useState(false);
-  const [pageSize, setPageSize] = useState(10);
-  const isAdmin = user?.role?.toLowerCase() === 'admin';
+  const [pageSize, setPageSize] = useState(() => readNonNegativeIntParam('pageSize', 10) || 10);
+  const isTeacher = user?.role?.toLowerCase() === 'teacher';
+
+  useSyncUrlParams({
+    classroom: currentClassroomId || null,
+    q: (searchValue.studentId || searchValue.fullName).trim() || null,
+    status: searchValue.studentStatus || null,
+    pageSize: pageSize !== 10 ? pageSize : null,
+  });
 
   // ─── Derived classrooms (filter by teacher role) ─────────────────────────────
 
   const classrooms = useMemo(() => {
     if (!allClassrooms.length) return [];
-    if (isAdmin) return allClassrooms;
+    if (!isTeacher) return allClassrooms;
     if (user && user.teacherOnClassroom?.length > 0) {
-      return allClassrooms.filter((item: any) => user.teacherOnClassroom.includes(item.id));
+      const advisedClassroomIds = new Set(user.teacherOnClassroom);
+      return allClassrooms.filter((item: any) => advisedClassroomIds.has(item.id));
     }
     return allClassrooms;
-  }, [allClassrooms, isAdmin, user]);
+  }, [allClassrooms, isTeacher, user]);
 
   // ─── Set initial classroom once data loads ────────────────────────────────────
 
@@ -228,6 +270,7 @@ export const useStudentList = (): UseStudentListReturn => {
   const {
     data: students = [],
     isLoading: loadingStudent,
+    isError: isStudentError,
     refetch: refetchStudents,
   } = useStudentsWithParams(
     {
@@ -240,43 +283,14 @@ export const useStudentList = (): UseStudentListReturn => {
 
   // ─── Handlers ────────────────────────────────────────────────────────────────
 
-  const handleChangeClassroom = useCallback(
-    (e: SelectChangeEvent, value: any) => {
-      e.preventDefault();
-      setCurrentClassroomId(value?.id ?? null);
-      setInitClassroom(value);
-      if (value?.id) {
-        router.replace(`/apps/student/list?classroom=${value.id}`, { scroll: false });
-      } else {
-        router.replace('/apps/student/list', { scroll: false });
-      }
-    },
-    [router],
-  );
-
-  const handleChangeFullName = useCallback((e: any, newValue: any) => {
-    e.preventDefault();
-    setCurrentStudent(newValue || null);
-    const account = newValue?.user?.account || newValue?.account;
-    if (account) {
-      const { firstName = '', lastName = '' } = account;
-      setSearchValue((prev) => ({ ...prev, fullName: `${firstName} ${lastName}`.trim() }));
-    } else if (!newValue) {
-      setSearchValue((prev) => ({ ...prev, fullName: '' }));
-    }
+  const handleChangeClassroom = useCallback((e: SyntheticEvent | null, value: ClassroomFilterOption | null) => {
+    e?.preventDefault();
+    setCurrentClassroomId(value?.id ?? null);
+    setInitClassroom(value);
   }, []);
 
   const handleSearchChange = useCallback((_event: any, value: any, _reason: any) => {
-    let cleanedValue = value;
-    if (value && typeof value === 'string') {
-      const titlePrefixes = ['นาย', 'นาง', 'นางสาว', 'เด็กชาย', 'เด็กหญิง', 'ด.ช.', 'ด.ญ.'];
-      for (const prefix of titlePrefixes) {
-        if (value.startsWith(prefix)) {
-          cleanedValue = value.substring(prefix.length).trim();
-          break;
-        }
-      }
-    }
+    const cleanedValue = value && typeof value === 'string' ? stripTitlePrefix(value) : value;
     setSearchValue((prev) => ({ ...prev, fullName: cleanedValue }));
   }, []);
 
@@ -605,7 +619,7 @@ export const useStudentList = (): UseStudentListReturn => {
     } finally {
       setIsExportingStudents(false);
     }
-  }, [initClassroom?.name, students]);
+  }, [initClassroom, students]);
 
   const handleImportStudents = useCallback(
     async (file: File | null) => {
@@ -657,11 +671,14 @@ export const useStudentList = (): UseStudentListReturn => {
     initClassroom,
     currentClassroomId,
     loadingClassroom,
-    isAdmin,
+    isClassroomError,
+    refetchClassrooms: () => void refetchClassrooms(),
     students,
     loadingStudent,
-    currentStudent,
+    isStudentError,
+    refetchStudents: () => void refetchStudents(),
     searchValue,
+    initialSearchText: initialSearch.raw,
     openDeletedConfirm,
     deletedStudent,
     isDeleting,
@@ -688,7 +705,6 @@ export const useStudentList = (): UseStudentListReturn => {
     isExportingStudents,
     pageSize,
     handleChangeClassroom,
-    handleChangeFullName,
     handleSearchChange,
     handleStudentId,
     handleStatusChange,

@@ -2,18 +2,11 @@ import {
   Box,
   Button,
   ButtonProps,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
-  FormControl,
-  FormHelperText,
   Grid,
-  IconButton,
-  InputLabel,
-  MenuItem,
-  Select,
-  TextField,
+  Skeleton,
   Typography,
   styled,
 } from '@mui/material';
@@ -22,15 +15,18 @@ import { MouseEvent, ReactElement, Ref, forwardRef, useCallback, useEffect, useS
 
 import CustomAvatar from '@/@core/components/mui/avatar';
 import Icon from '@/@core/components/icon';
+import { AppTextField } from '@/@core/components/form';
 import { badnessIndividualStore } from '@/store/apps/badness-individual';
-import { deepOrange } from '@mui/material/colors';
 import { generateErrorMessages } from '@/utils/event';
 import { getInitials } from '@/@core/utils/get-initials';
 import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
-import ThaiDatePicker from '@/@core/components/mui/date-picker-thai';
+import BadnessScoreField from '@/views/apps/record-badness/components/BadnessScoreField';
+import RecordDatePicker from '@/views/apps/record-goodness/components/RecordDatePicker';
 import useImageQuery from '@/hooks/useImageQuery';
 import useImageCompression from '@/hooks/useImageCompression';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
+import { ContentSaveOutline } from '@/@core/components/icon/lucide';
 
 const Transition = forwardRef(function Transition(
   props: FadeProps & { children?: ReactElement<any, any> },
@@ -42,17 +38,18 @@ const Transition = forwardRef(function Transition(
 const ImgStyled = styled('img')(({ theme }) => ({
   width: 120,
   height: 120,
-  marginRight: theme.spacing(6.25),
+  marginRight: theme.spacing(2),
+  [theme.breakpoints.down('sm')]: { marginRight: 0 },
   borderRadius: theme.shape.borderRadius,
 }));
 
 const ResetButtonStyled = styled(Button)<ButtonProps>(({ theme }) => ({
-  marginLeft: theme.spacing(4.5),
+  marginLeft: theme.spacing(2),
   [theme.breakpoints.down('sm')]: {
     width: '100%',
     marginLeft: 0,
     textAlign: 'center',
-    marginTop: theme.spacing(4),
+    marginTop: theme.spacing(2),
   },
 }));
 
@@ -157,17 +154,10 @@ const DialogAddCard = (props: DialogAddCardProps) => {
   );
 
   return (
-    <Dialog fullWidth open={show} maxWidth='sm' scroll='body' onClose={handleClose} slots={{ transition: Transition }}>
-      <DialogContent sx={{ pb: 8, px: { xs: 8, sm: 15 }, pt: { xs: 8, sm: 12.5 }, position: 'relative' }}>
-        <IconButton size='small' onClick={handleClose} sx={{ position: 'absolute', right: '1rem', top: '1rem' }}>
-          <Icon icon='mdi:close' />
-        </IconButton>
-        <Box sx={{ mb: 4, textAlign: 'center' }}>
-          <Typography variant='h5' sx={{ mb: 3, color: deepOrange[800] }}>
-            บันทึกพฤติกรรมที่ไม่เหมาะสม
-          </Typography>
-        </Box>
-        <Grid container spacing={6}>
+    <Dialog fullWidth open={show} maxWidth='sm' onClose={handleClose} slots={{ transition: Transition }}>
+      <AppDialogTitle title='บันทึกพฤติกรรมที่ไม่เหมาะสม' onClose={handleClose} closeId='record-badness-close-button' />
+      <DialogContent>
+        <Grid container spacing={4}>
           <Grid
             sx={{
               display: 'flex',
@@ -177,31 +167,31 @@ const DialogAddCard = (props: DialogAddCardProps) => {
             size={12}
           >
             {isLoading ? (
-              <CircularProgress size={100} />
+              <Skeleton variant='circular' width={80} height={80} />
             ) : image ? (
-              <CustomAvatar src={image as string} sx={{ m: 3, width: 160, height: 160 }} />
+              <CustomAvatar src={image as string} sx={{ width: 80, height: 80 }} />
             ) : (
-              <CustomAvatar skin='light' color={'primary'} sx={{ m: 3, width: 160, height: 160, fontSize: '5rem' }}>
+              <CustomAvatar skin='light' color={'primary'} sx={{ width: 80, height: 80, fontSize: '2rem' }}>
                 {getInitials(data?.account?.firstName + ' ' + data.account?.lastName)}
               </CustomAvatar>
             )}
           </Grid>
           <Grid size={12}>
-            <Grid container spacing={6}>
+            <Grid container spacing={4}>
               <Grid
                 size={{
                   xs: 12,
                   sm: 6,
                 }}
               >
-                <TextField
-                  fullWidth
+                <AppTextField
                   name='fullName'
                   value={fullName}
                   autoComplete='off'
                   label='ชื่อ-นามสกุล'
                   onChange={handleInputChange}
                   placeholder='ชื่อ-นามสกุล'
+                  shrinkLabel
                   slotProps={{
                     input: { readOnly: true },
                   }}
@@ -213,13 +203,13 @@ const DialogAddCard = (props: DialogAddCardProps) => {
                   sm: 6,
                 }}
               >
-                <TextField
-                  fullWidth
+                <AppTextField
                   name='classroom'
                   value={classroom}
                   autoComplete='off'
                   label='ระดับชั้น'
                   placeholder='ระดับชั้น'
+                  shrinkLabel
                   slotProps={{
                     input: { readOnly: true },
                   }}
@@ -232,53 +222,22 @@ const DialogAddCard = (props: DialogAddCardProps) => {
                   sm: 6,
                 }}
               >
-                <ThaiDatePicker
-                  label='เลือกวันที่'
-                  value={selectedDate}
-                  onChange={handleSelectedDate}
-                  format='dd MMMM yyyy'
-                  minDate={new Date(new Date().getFullYear() - 1, 0, 1)}
-                  maxDate={new Date()}
-                  placeholder='วัน เดือน ปี (พ.ศ.)'
+                <RecordDatePicker value={selectedDate} onChange={handleSelectedDate} />
+              </Grid>
+              <Grid
+                size={{
+                  xs: 12,
+                  sm: 6,
+                }}
+              >
+                <BadnessScoreField
+                  value={badTypeScore}
+                  showError={onSubmit && !badTypeScore}
+                  onChange={handleInputChange}
                 />
               </Grid>
-              <Grid
-                size={{
-                  xs: 12,
-                  sm: 6,
-                }}
-              >
-                <FormControl required fullWidth error={onSubmit && !badTypeScore}>
-                  <InputLabel id='badTypeScore-label'>คะแนนพฤติกรรมที่ไม่เหมาะสม</InputLabel>
-                  <Select
-                    labelId='badTypeScore-label'
-                    id='badTypeScore'
-                    name='badTypeScore'
-                    value={badTypeScore}
-                    label='คะแนนพฤติกรรมที่ไม่เหมาะสม'
-                    onChange={handleInputChange}
-                  >
-                    <MenuItem value=''>
-                      <em>คะแนนพฤติกรรมที่ไม่เหมาะสม</em>
-                    </MenuItem>
-                    <MenuItem value={0}>ตักเตือน</MenuItem>
-                    <MenuItem value={5}>5</MenuItem>
-                    <MenuItem value={10}>10</MenuItem>
-                    <MenuItem value={20}>20</MenuItem>
-                    <MenuItem value={30}>30</MenuItem>
-                    <MenuItem value={40}>40</MenuItem>
-                  </Select>
-                  {onSubmit && !badTypeScore && <FormHelperText>กรุณากรอกคะแนนพฤติกรรมที่ไม่เหมาะสม</FormHelperText>}
-                </FormControl>
-              </Grid>
-              <Grid
-                size={{
-                  xs: 12,
-                  sm: 6,
-                }}
-              >
-                <TextField
-                  fullWidth
+              <Grid size={12}>
+                <AppTextField
                   multiline
                   minRows={1}
                   maxRows={5}
@@ -293,12 +252,13 @@ const DialogAddCard = (props: DialogAddCardProps) => {
 
               <Grid sx={{ mt: 4.8, mb: 3 }} size={12}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  {imgSrc && <ImgStyled src={imgSrc} alt='Profile Pic' />}
+                  {imgSrc && <ImgStyled src={imgSrc} alt='รูปที่แนบ' />}
                   <Box>
                     <Button
                       loading={loadingImg}
                       startIcon={<Icon icon={'uil:image-upload'} />}
-                      variant='contained'
+                      id='record-badness-upload-image-button'
+                      variant='outlined'
                       component='label'
                       htmlFor='account-settings-upload-image'
                     >
@@ -312,9 +272,16 @@ const DialogAddCard = (props: DialogAddCardProps) => {
                         id='account-settings-upload-image'
                       />
                     </Button>
-                    <ResetButtonStyled color='error' variant='outlined' onClick={handleInputImageReset}>
-                      รีเซ็ต
-                    </ResetButtonStyled>
+                    {imgSrc && (
+                      <ResetButtonStyled
+                        id='record-badness-remove-image-button'
+                        color='error'
+                        variant='text'
+                        onClick={handleInputImageReset}
+                      >
+                        ลบรูป
+                      </ResetButtonStyled>
+                    )}
                     <Typography variant='body2' sx={{ mt: 5 }}>
                       อนุญาต PNG, JPEG หรือ WEBP
                     </Typography>
@@ -325,12 +292,17 @@ const DialogAddCard = (props: DialogAddCardProps) => {
           </Grid>
         </Grid>
       </DialogContent>
-      <DialogActions sx={{ pb: { xs: 8, sm: 12.5 }, justifyContent: 'center' }}>
-        <Button variant='contained' sx={{ mr: 1 }} onClick={handleSubmit}>
-          บันทึก
-        </Button>
-        <Button variant='outlined' color='secondary' onClick={handleClose}>
+      <DialogActions>
+        <Button variant='outlined' color='inherit' id='record-badness-cancel-button' onClick={handleClose}>
           ยกเลิก
+        </Button>
+        <Button
+          startIcon={<ContentSaveOutline />}
+          id='record-badness-save-button'
+          variant='contained'
+          onClick={handleSubmit}
+        >
+          บันทึกพฤติกรรม
         </Button>
       </DialogActions>
     </Dialog>

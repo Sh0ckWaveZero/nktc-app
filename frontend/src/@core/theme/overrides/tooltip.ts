@@ -10,8 +10,10 @@ const Tooltip = (theme: Theme) => {
       styleOverrides: {
         tooltip: {
           backgroundColor: hexToRGBA(theme.palette.grey[900], 0.9),
+          color: theme.palette.common.white,
           ...theme.applyStyles('dark', {
             backgroundColor: hexToRGBA(theme.palette.grey[700], 0.9),
+            color: theme.palette.common.white,
           }),
         },
         arrow: {

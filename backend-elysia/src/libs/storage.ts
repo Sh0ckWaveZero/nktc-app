@@ -20,8 +20,17 @@ function getClient(): S3Client {
 
     const port = parseInt(process.env.MINIO_PORT || process.env.STORAGE_PORT || "9000");
     const useSSL = (process.env.MINIO_USE_SSL || process.env.STORAGE_USE_SSL) === "true";
-    const accessKeyId = process.env.MINIO_ACCESS_KEY || process.env.MINIO_ROOT_USER || process.env.STORAGE_ACCESS_KEY || "minioadmin";
-    const secretAccessKey = process.env.MINIO_SECRET_KEY || process.env.MINIO_ROOT_PASSWORD || process.env.STORAGE_SECRET_KEY || "minioadmin";
+    const configuredAccessKey =
+      process.env.MINIO_ACCESS_KEY || process.env.MINIO_ROOT_USER || process.env.STORAGE_ACCESS_KEY;
+    const configuredSecretKey =
+      process.env.MINIO_SECRET_KEY || process.env.MINIO_ROOT_PASSWORD || process.env.STORAGE_SECRET_KEY;
+
+    if (process.env.NODE_ENV === "production" && (!configuredAccessKey || !configuredSecretKey)) {
+      throw new Error("Object storage credentials (MINIO_ACCESS_KEY/MINIO_SECRET_KEY) are required in production");
+    }
+
+    const accessKeyId = configuredAccessKey || "minioadmin";
+    const secretAccessKey = configuredSecretKey || "minioadmin";
     const region = process.env.MINIO_REGION || process.env.STORAGE_REGION || "us-east-1";
 
     logger.info("📀 Initializing storage client", {

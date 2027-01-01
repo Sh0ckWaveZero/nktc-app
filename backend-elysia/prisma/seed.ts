@@ -79,6 +79,9 @@ async function seedAdmin() {
   const usernames = Array.from(
     new Set(["superadmin", "admin", ADMIN_USERNAME].filter((u): u is string => Boolean(u)))
   );
+  if (!ADMIN_PASSWORD) {
+    throw new Error("ADMIN_PASSWORD is required to seed admin users");
+  }
   const password = await Bun.password.hash(ADMIN_PASSWORD, { algorithm: "bcrypt", cost: 12 });
 
   for (const username of usernames) {

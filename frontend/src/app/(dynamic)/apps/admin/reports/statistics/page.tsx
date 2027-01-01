@@ -3,8 +3,8 @@ import TermStatisticsPage from '@/views/apps/admin/reports/statistics/TermStatis
 import AclGuard from '@/@core/components/auth/AclGuard';
 
 export const metadata: Metadata = {
-  title: 'สถิติการใช้งานระบบตามเทอม',
-  description: 'สถิติการใช้งานระบบตามเทอม',
+  title: 'สถิติการใช้งานระบบ',
+  description: 'สถิติการใช้งานระบบ',
 };
 
 export default function Page() {

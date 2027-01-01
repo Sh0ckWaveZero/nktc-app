@@ -11,7 +11,7 @@ export default function RecordGoodnessGroup() {
     <AclGuard
       aclAbilities={{
         action: 'read',
-        subject: 'report-goodness-page',
+        subject: 'record-goodness-page',
       }}
       guestGuard={false}
     >

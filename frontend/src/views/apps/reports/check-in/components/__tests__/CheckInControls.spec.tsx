@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import CheckInControls from '../CheckInControls';
@@ -8,24 +8,17 @@ vi.mock('@/@core/components/mui/date-picker-thai', () => ({
 }));
 
 const defaultProps = {
-  isMobile: false,
-  isTablet: false,
-  isSmallMobile: false,
   classrooms: [{ id: 'classroom-1', name: 'ปวช.1/1' }],
   defaultClassroom: { id: 'classroom-1', name: 'ปวช.1/1' },
   currentStudentsCount: 2,
-  isComplete: true,
+  pendingCount: 0,
+  checkedCount: 2,
   loading: false,
   hasSavedCheckIn: true,
   selectedDate: new Date('2026-08-12T00:00:00+07:00'),
-  formSize: 'small' as const,
-  inputFontSize: '0.9rem',
-  inputPadding: '12px 14px',
-  buttonSize: 'small' as const,
-  buttonMinWidth: '80px',
-  buttonFontSize: '0.875rem',
   onClassroomChange: vi.fn(),
   onDateChange: vi.fn(),
+  onClear: vi.fn(),
   onSaveCheckIn: vi.fn(),
 };
 
@@ -46,33 +39,15 @@ describe('CheckInControls development reset', () => {
     );
 
     const resetButton = screen.getByRole('button', { name: 'Reset การเช็คชื่อ' });
-    const classroomSelectRoot = screen.getByRole('combobox', { name: 'เลือกห้องเรียน' }).closest('.MuiInputBase-root');
 
-    expect(resetButton).toHaveStyle({ width: '176px', height: '44px', borderRadius: '6px' });
     expect(resetButton).toHaveClass('MuiButton-contained', 'MuiButton-colorWarning');
-    expect(classroomSelectRoot).toHaveStyle({ height: '44px', borderRadius: '6px' });
 
     fireEvent.click(resetButton);
 
     const resetDialog = screen.getByRole('dialog', { name: 'Reset ข้อมูลการเช็คชื่อ?' });
-    const resetDialogRoot = document.getElementById('checkin-reset-dialog-root');
-    const resetDialogContainer = document.getElementById('checkin-reset-dialog-container');
 
     expect(resetDialog).toHaveAttribute('id', 'checkin-reset-dialog');
     expect(resetDialog).toHaveAttribute('aria-describedby', 'checkin-reset-dialog-description');
-    expect(resetDialogRoot).toHaveStyle({ height: '100dvh' });
-    expect(resetDialogContainer).toHaveStyle({
-      position: 'absolute',
-      inset: '0',
-      display: 'grid',
-      height: '100%',
-    });
-    expect(resetDialog).toHaveStyle({
-      alignSelf: 'center',
-      justifySelf: 'center',
-      margin: '0',
-      borderRadius: '8px',
-    });
     expect(screen.getByRole('button', { name: 'ยกเลิก' })).toHaveFocus();
 
     fireEvent.click(screen.getByRole('button', { name: 'ยืนยัน Reset' }));
@@ -83,12 +58,37 @@ describe('CheckInControls development reset', () => {
     });
   });
 
-  it('keeps the reset action full-width with the mobile control height', () => {
-    render(<CheckInControls {...defaultProps} isMobile developmentReset={{ isResetting: false, onReset: vi.fn() }} />);
+  it('clears the picked statuses only after confirming', () => {
+    const onClear = vi.fn();
+    render(<CheckInControls {...defaultProps} hasSavedCheckIn={false} onClear={onClear} />);
 
-    expect(screen.getByRole('button', { name: 'Reset การเช็คชื่อ' })).toHaveStyle({
-      width: '100%',
-      height: '48px',
-    });
+    fireEvent.click(screen.getByRole('button', { name: 'ล้างที่เลือก' }));
+    expect(onClear).not.toHaveBeenCalled();
+
+    const dialog = screen.getByRole('dialog', { name: 'ล้างสถานะที่เลือกไว้?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'ล้างที่เลือก' }));
+    expect(onClear).toHaveBeenCalledOnce();
+  });
+
+  it('has nothing to clear before a status is picked', () => {
+    render(<CheckInControls {...defaultProps} hasSavedCheckIn={false} checkedCount={0} />);
+
+    expect(screen.getByRole('button', { name: 'ล้างที่เลือก' })).toBeDisabled();
+  });
+
+  it('picks the classroom in the shared filter', async () => {
+    const onClassroomChange = vi.fn();
+    render(
+      <CheckInControls
+        {...defaultProps}
+        classrooms={[...defaultProps.classrooms, { id: 'classroom-2', name: 'ปวช.1/2' }]}
+        onClassroomChange={onClassroomChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /ห้องเรียน/ }));
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: 'ปวช.1/2' }));
+
+    expect(onClassroomChange).toHaveBeenCalledWith('ปวช.1/2');
   });
 });

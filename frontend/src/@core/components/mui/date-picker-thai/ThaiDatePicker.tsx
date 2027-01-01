@@ -2,8 +2,11 @@ import React from 'react';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { th } from 'date-fns/locale';
-import AdapterDateFns from '@midseelee/date-fns-buddhist-adapter';
+import BuddhistDateAdapter from './buddhist-date-adapter';
 import { ThaiDatePickerProps } from './types';
+
+/** A date filter is as wide as the date in it. */
+const FILTER_SX = { width: { xs: 176, sm: 160 } };
 
 /**
  * Thai DatePicker Component
@@ -18,6 +21,7 @@ const ThaiDatePicker = ({
   minDate,
   maxDate,
   placeholder = 'วัน/เดือน/ปี (พ.ศ.)',
+  density = 'regular',
   fullWidth = true,
   disabled = false,
   error = false,
@@ -64,7 +68,7 @@ const ThaiDatePicker = ({
   const { textField: callerTextField, ...restSlotProps } = slotProps ?? {};
 
   return (
-    <LocalizationProvider dateAdapter={AdapterDateFns as any} adapterLocale={th}>
+    <LocalizationProvider dateAdapter={BuddhistDateAdapter as any} adapterLocale={th}>
       <DatePicker
         label={label}
         value={dateValue as any}
@@ -75,10 +79,12 @@ const ThaiDatePicker = ({
         disabled={disabled}
         localeText={mergedLocaleText}
         slots={slots}
+        sx={density === 'compact' ? FILTER_SX : undefined}
         slotProps={{
           textField: {
             fullWidth,
             placeholder,
+            size: density === 'compact' ? 'small' : 'medium',
             error,
             helperText,
             ...callerTextField,

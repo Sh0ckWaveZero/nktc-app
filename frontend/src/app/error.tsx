@@ -26,8 +26,8 @@ export default function Error({ error, reset }: ErrorProps) {
   return (
     <StatusPage
       code='500'
-      title='เกิดข้อผิดพลาด! 🤯'
-      description='ขออภัย เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง'
+      title='ระบบขัดข้อง'
+      description='ลองใหม่อีกครั้ง หากยังพบปัญหาให้แจ้งผู้ดูแลระบบ'
       action={{ label: 'ลองใหม่อีกครั้ง', onClick: reset }}
     />
   );

@@ -1,7 +1,40 @@
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authConfig } from '@/configs/auth';
 import httpClient from '@/@core/utils/http';
 import { queryKeys } from '@/libs/react-query/queryKeys';
+
+export interface TeacherLoginDay {
+  /** YYYY-MM-DD ตามเวลาไทย */
+  date: string;
+  /** เวลาที่ลงชื่อเข้าใช้สำเร็จ เรียงจากเช้าไปเย็น */
+  logins: string[];
+  /** รายการที่ทำ เช่น เช็คชื่อหรือแก้ข้อมูล ไม่รวมการลงชื่อเข้าใช้ */
+  actionCount: number;
+  failedCount: number;
+}
+
+export interface TeacherLoginHistory {
+  from: string;
+  to: string;
+  /** ปี ค.ศ. ที่เลือกดูได้ ใหม่ไปเก่า */
+  years: number[];
+  /** เฉพาะวันที่มีบันทึก */
+  days: TeacherLoginDay[];
+}
+
+/** ไม่ส่งปีคือ 365 วันล่าสุด */
+export const useTeacherLoginHistory = (teacherId: string, year?: number) =>
+  useQuery({
+    queryKey: queryKeys.teachers.logins(teacherId, year),
+    queryFn: async () =>
+      (
+        await httpClient.get<TeacherLoginHistory>(`${authConfig.teacherEndpoint}/${teacherId}/logins`, {
+          params: { year },
+        })
+      ).data,
+    // The year on screen stays until the next one is loaded
+    placeholderData: keepPreviousData,
+  });
 
 interface TeacherQuery {
   q?: string;
@@ -73,7 +106,7 @@ const fetchTeacherPage = async <TRow>(params: TeacherPageQuery): Promise<Teacher
 /**
  * Hook to fetch teachers list
  */
-export const useTeachers = (params?: TeacherQuery) => {
+export const useTeachers = (params?: TeacherQuery, options?: { enabled?: boolean }) => {
   return useQuery({
     queryKey: queryKeys.teachers.list(params),
     queryFn: async () => {
@@ -82,6 +115,7 @@ export const useTeachers = (params?: TeacherQuery) => {
       });
       return unwrapTeacherRows<any>(data);
     },
+    enabled: options?.enabled ?? true,
     staleTime: STALE_TIME,
   });
 };
@@ -100,27 +134,6 @@ export const useTeacherPage = <TRow>(query: TeacherPageQuery, options?: { enable
     queryFn: () => fetchTeacherPage<TRow>(params),
     // ให้แถวหน้าเดิมอยู่ต่อจนกว่าหน้าใหม่จะมาถึง ตารางจึงไม่ว่างชั่วขณะเปลี่ยนหน้า
     placeholderData: keepPreviousData,
-    staleTime: STALE_TIME,
-    enabled: options?.enabled,
-  });
-};
-
-/**
- * Hook โหลดรายชื่อครูทีละหน้าสำหรับรายการที่เลื่อนต่อได้ไม่จบ เรียก fetchNextPage เพื่อโหลดหน้าถัดไป
- */
-export const useTeacherFeed = <TRow>(query: Omit<TeacherPageQuery, 'skip'>, options?: { enabled?: boolean }) => {
-  const params = {
-    ...(query.q ? { q: query.q } : {}),
-    take: query.take ?? DEFAULT_TAKE,
-  };
-  return useInfiniteQuery({
-    queryKey: queryKeys.teachers.feed(params),
-    queryFn: ({ pageParam }) => fetchTeacherPage<TRow>({ ...params, skip: pageParam }),
-    initialPageParam: DEFAULT_SKIP,
-    getNextPageParam: (lastPage, allPages) => {
-      const loaded = allPages.reduce((count, page) => count + page.rows.length, 0);
-      return loaded < lastPage.total && lastPage.rows.length > 0 ? loaded : undefined;
-    },
     staleTime: STALE_TIME,
     enabled: options?.enabled,
   });

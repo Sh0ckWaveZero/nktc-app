@@ -1,43 +1,85 @@
 import { prisma } from "@/libs/prisma";
-import { ConflictError } from "@/libs/errors";
-import { getBangkokDayRange, toStoredCheckInDate } from "@/libs/date";
+import { BadRequestError } from "@/libs/errors";
+import type { ReportCheckInModel } from "./model";
+import { getBangkokDatePart, getBangkokDayRange } from "@/libs/date";
+
+const ATTENDANCE_STATUSES = ["present", "absent", "late", "leave", "internship"] as const;
+type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
+type AttendanceRecord = { checkInDate: Date | null } & Record<AttendanceStatus, string[]>;
+
+// Two teachers can each check the same classroom on one day, so a student counts
+// once per day. Records must be sorted newest first: the newest status wins.
+const countStudentDays = (records: AttendanceRecord[], onEntry?: (id: string, date: string, status: AttendanceStatus) => void) => {
+	const counts = { present: 0, absent: 0, late: 0, leave: 0, internship: 0 };
+	const counted = new Set<string>();
+	for (const record of records) {
+		if (!record.checkInDate) continue;
+		const day = getBangkokDatePart(record.checkInDate);
+		for (const status of ATTENDANCE_STATUSES) {
+			for (const studentId of record[status]) {
+				const studentDay = `${day}:${studentId}`;
+				if (counted.has(studentDay)) continue;
+				counted.add(studentDay);
+				counts[status] += 1;
+				onEntry?.(studentId, day, status);
+			}
+		}
+	}
+	return counts;
+};
 
 export abstract class ReportCheckInService {
-	static async create(data: any) {
-		const { teacherId, classroomId, checkInDate, ...rest } = data;
-		const { start, end } = getBangkokDayRange(checkInDate);
-		const existing = await prisma.reportCheckIn.findFirst({
-			where: { teacherId, classroomId, checkInDate: { gte: start, lte: end } },
-		});
-		if (existing) {
-			throw new ConflictError("Check-in already exists for this date");
+	/** รายชื่อนักเรียนตามสถานะ ใช้เกณฑ์นับเดียวกับรายงาน admin */
+	static async getRoomEntries(classroomId: string, startDate: string, endDate: string, status: AttendanceStatus, activityType?: string) {
+		const where = { classroomId, checkInDate: { gte: getBangkokDayRange(startDate).start, lte: getBangkokDayRange(endDate).end } };
+		const entries: { id: string; date: string }[] = [];
+		if (activityType) {
+			if (status !== "present" && status !== "absent") return [];
+			const records = await prisma.activityCheckInReport.findMany({
+				where: { ...where, activityType },
+				select: { checkInDate: true, present: true, absent: true },
+				orderBy: [{ checkInDate: "desc" }, { updatedAt: "desc" }],
+			});
+			for (const record of records) {
+				if (!record.checkInDate) continue;
+				const date = getBangkokDatePart(record.checkInDate);
+				for (const id of record[status]) entries.push({ id, date });
+			}
+		} else {
+			const records = await prisma.reportCheckIn.findMany({
+				where, orderBy: [{ checkInDate: "desc" }, { updatedAt: "desc" }],
+			});
+			countStudentDays(records, (id, date, key) => {
+				if (key === status) entries.push({ id, date });
+			});
 		}
-		return prisma.reportCheckIn.create({
-			data: {
-				teacherId,
-				classroomId,
-				checkInDate: toStoredCheckInDate(checkInDate),
-				...rest,
-			},
+		const students = await prisma.student.findMany({
+			where: { id: { in: [...new Set(entries.map(entry => entry.id))] } },
+			select: { id: true, studentId: true, user: { select: { account: { select: { avatar: true, title: true, firstName: true, lastName: true } } } } },
+		});
+		const names = new Map(students.map(student => [student.id, student]));
+		return entries.map(({ id, date }) => {
+			const student = names.get(id);
+			const account = student?.user?.account;
+			return { date, studentId: student?.id, avatar: account?.avatar, firstName: account?.firstName, lastName: account?.lastName, code: student?.studentId ?? "", name: [account?.title, account?.firstName, account?.lastName].filter(Boolean).join(" ") };
 		});
 	}
 
-	static async getByTeacherAndClassroom(teacherId: string, classroomId: string, date?: string) {
+	static async getByTeacherAndClassroom(_teacherId: string, classroomId: string, date?: string) {
 		// ถ้ามี date ให้กรองเฉพาะวันนั้น ไม่เช่นนั้นจะส่งข้อมูลวันเก่ากลับมาผิดๆ
 		const where = date
 			? (() => {
 					const { start, end } = getBangkokDayRange(date);
 					return {
-						teacherId,
 						classroomId,
 						checkInDate: { gte: start, lte: end },
 					};
 				})()
-			: { teacherId, classroomId };
+			: { classroomId };
 
 		const record = await prisma.reportCheckIn.findFirst({
 			where,
-			orderBy: { checkInDate: "desc" },
+			orderBy: [{ checkInDate: "desc" }, { updatedAt: "desc" }],
 		});
 		return record ?? {};
 	}
@@ -45,8 +87,21 @@ export abstract class ReportCheckInService {
 	static async getByDate(teacherId: string, classroomId: string, date: string) {
 		const { start: startDate, end: endDate } = getBangkokDayRange(date);
 
+		const classroom = await prisma.classroom.findUnique({
+			where: { id: classroomId },
+		});
+		if (!classroom) return [];
+
+		const reportCheckIn = await prisma.reportCheckIn.findFirst({
+			where: {
+				classroomId,
+				checkInDate: { gte: startDate, lte: endDate },
+			},
+			orderBy: { updatedAt: "desc" },
+		});
+
 		const teacherUser = await prisma.user.findFirstOrThrow({
-			where: { teacher: { id: teacherId } },
+			where: { teacher: { id: reportCheckIn?.teacherId ?? teacherId } },
 			select: {
 				id: true,
 				username: true,
@@ -68,19 +123,6 @@ export abstract class ReportCheckInService {
 						status: true,
 					},
 				},
-			},
-		});
-
-		const classroom = await prisma.classroom.findUnique({
-			where: { id: classroomId },
-		});
-		if (!classroom) return [];
-
-		const reportCheckIn = await prisma.reportCheckIn.findFirst({
-			where: {
-				teacherId,
-				classroomId,
-				checkInDate: { gte: startDate, lte: endDate },
 			},
 		});
 
@@ -118,6 +160,7 @@ export abstract class ReportCheckInService {
 
 		const classrooms = await prisma.classroom.findMany({
 			select: {
+				_count: { select: { student: true } },
 				id: true,
 				name: true,
 				level: {
@@ -169,7 +212,7 @@ export abstract class ReportCheckInService {
 						classroomId: classroom.id,
 						checkInDate: { gte: start, lte: end },
 					},
-					orderBy: { checkInDate: "desc" },
+					orderBy: [{ checkInDate: "desc" }, { updatedAt: "desc" }],
 				});
 
 				const latest = records[0] ?? null;
@@ -193,34 +236,23 @@ export abstract class ReportCheckInService {
 						})
 					: null;
 
-				// Aggregate unique student IDs across all records in the range
-				const presentIds = new Set(records.flatMap((r) => r.present ?? []));
-				const absentIds = new Set(records.flatMap((r) => r.absent ?? []));
-				const lateIds = new Set(records.flatMap((r) => r.late ?? []));
-				const leaveIds = new Set(records.flatMap((r) => r.leave ?? []));
-				const internshipIds = new Set(records.flatMap((r) => r.internship ?? []));
-
-				const presentCount = presentIds.size;
-				const absentCount = absentIds.size;
-				const lateCount = lateIds.size;
-				const leaveCount = leaveIds.size;
-				const internshipCount = internshipIds.size;
-				const total = presentCount + absentCount + lateCount + leaveCount + internshipCount;
-
+				const counts = countStudentDays(records);
+				const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
 				const pct = (n: number) => (total > 0 ? Math.round((n / total) * 10000) / 100 : 0);
 
 				return {
 					...classroom,
-					present: presentCount,
-					presentPercent: pct(presentCount),
-					absent: absentCount,
-					absentPercent: pct(absentCount),
-					late: lateCount,
-					latePercent: pct(lateCount),
-					leave: leaveCount,
-					leavePercent: pct(leaveCount),
-					internship: internshipCount,
-					internshipPercent: pct(internshipCount),
+					studentCount: classroom._count.student,
+					present: counts.present,
+					presentPercent: pct(counts.present),
+					absent: counts.absent,
+					absentPercent: pct(counts.absent),
+					late: counts.late,
+					latePercent: pct(counts.late),
+					leave: counts.leave,
+					leavePercent: pct(counts.leave),
+					internship: counts.internship,
+					internshipPercent: pct(counts.internship),
 					total,
 					checkInDate: latest?.checkInDate ?? null,
 					...(checkInBy ? { checkInBy } : {}),
@@ -228,10 +260,34 @@ export abstract class ReportCheckInService {
 			}),
 		);
 
-		return { students: totalStudents, checkIn };
+		if (startDate !== endDate) return { students: totalStudents, checkIn };
+		const weekStart = new Date(start);
+		weekStart.setUTCDate(weekStart.getUTCDate() - 7);
+		const previous = await prisma.reportCheckIn.findFirst({
+			where: { checkInDate: { gte: weekStart, lt: start }, classroomId: { in: classrooms.map(room => room.id) } },
+			orderBy: { checkInDate: "desc" },
+			select: { checkInDate: true },
+		});
+		if (!previous?.checkInDate) return { students: totalStudents, checkIn };
+		const date = getBangkokDatePart(previous.checkInDate);
+		const range = getBangkokDayRange(date);
+		const records = await prisma.reportCheckIn.findMany({
+			where: {
+				checkInDate: { gte: range.start, lte: range.end },
+				classroomId: { in: classrooms.map(room => room.id) },
+			},
+			select: { classroomId: true, checkInDate: true, present: true, absent: true, late: true, leave: true, internship: true },
+			orderBy: [{ checkInDate: "desc" }, { updatedAt: "desc" }],
+		});
+		const counts = countStudentDays([]);
+		for (const group of Object.values(Object.groupBy(records, record => record.classroomId))) {
+			const subtotal = countStudentDays(group ?? []);
+			for (const key of ATTENDANCE_STATUSES) counts[key] += subtotal[key];
+		}
+		return { students: totalStudents, checkIn, previous: { date, ...counts } };
 	}
 
-	static async getSummary(teacherId: string, classroomId: string) {
+	static async getSummary(_teacherId: string, classroomId: string) {
 		const studentsInfo = await prisma.user.findMany({
 			where: { student: { classroomId } },
 			select: {
@@ -252,7 +308,7 @@ export abstract class ReportCheckInService {
 		});
 
 		const checkIns = await prisma.reportCheckIn.findMany({
-			where: { teacherId, classroomId },
+			where: { classroomId },
 			orderBy: { checkInDate: "asc" },
 		});
 
@@ -283,11 +339,18 @@ export abstract class ReportCheckInService {
 		});
 	}
 
-	static async update(id: string, data: any) {
-		const { updateBy, id: _id, teacherId, classroomId, checkInDate, checkInTime, createdAt, updatedAt, createdBy, ...rest } = data;
-		return prisma.reportCheckIn.update({
-			where: { id },
-			data: rest,
+	static async update(id: string, data: ReportCheckInModel["updateBody"], actor: string) {
+		return prisma.$transaction(async tx => {
+			const current = await tx.reportCheckIn.findUnique({ where: { id } });
+			if (!current) throw new BadRequestError("Unknown report");
+			const ids = ATTENDANCE_STATUSES.flatMap(status => data[status] ?? current[status] ?? []);
+			const count = await tx.student.count({ where: { classroomId: current.classroomId, id: { in: ids } } });
+			if (count !== ids.length) throw new BadRequestError("Invalid roster");
+			const { present, absent, late, leave, internship, status } = data;
+			return tx.reportCheckIn.update({
+				where: { id, version: current.version },
+				data: { present, absent, late, leave, internship, status, updatedBy: actor, version: { increment: 1 } },
+			});
 		});
 	}
 

@@ -7,6 +7,8 @@ export const TeacherModel = {
     skip: t.Optional(t.Numeric()),
     take: t.Optional(t.Numeric()),
   }),
+  /** ปี ค.ศ. ถ้าไม่ส่งคือ 365 วันล่าสุด */
+  loginHistoryQuery: t.Object({ year: t.Optional(t.Integer({ minimum: 2000, maximum: 2200 })) }),
   statsQuery: t.Object({
     q: t.Optional(t.String()),
   }),
@@ -29,6 +31,7 @@ export const TeacherModel = {
       title: t.Optional(t.String()),
       idCard: t.Optional(t.String()),
       birthDate: t.Optional(t.Union([t.String(), t.Null()])),
+      avatar: t.Optional(t.Union([t.String(), t.Null()])),
       email: t.Optional(t.String()),
       phone: t.Optional(t.String()),
       jobTitle: t.Optional(t.String()),

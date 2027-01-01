@@ -1,9 +1,14 @@
 name: Deploy
 
 on:
-  push:
-    branches:
-      - main
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Git tag or branch to deploy (e.g. v1.1.0). Leave empty for current ref."
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -16,9 +21,24 @@ jobs:
   deploy:
     name: Deploy
     runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 30
     environment: production
+    env:
+      DEPLOY_REF: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.ref || github.ref }}
     steps:
-      - uses: actions/checkout@v5
+      - name: Validate release tag
+        if: github.event_name == 'release'
+        run: |
+          set -euo pipefail
+          if [[ ! "$DEPLOY_REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid release tag format: $DEPLOY_REF (expected vMAJOR.MINOR.PATCH)" >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ env.DEPLOY_REF }}
+          persist-credentials: false
 
       - name: Write env files
         run: |
@@ -31,6 +51,16 @@ jobs:
 
       - name: Deploy
         run: ./deploy/deploy.sh x86 deploy
+
+      - name: Write deploy summary
+        if: always()
+        run: |
+          {
+            echo "## Production Deploy Summary"
+            echo "- Event: \`${{ github.event_name }}\`"
+            echo "- Ref: \`${DEPLOY_REF}\`"
+            echo "- Commit: \`$(git rev-parse --short HEAD)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Prune unused Docker images
         if: always()

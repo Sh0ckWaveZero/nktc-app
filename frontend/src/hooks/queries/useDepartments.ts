@@ -10,10 +10,31 @@ export interface DepartmentStats {
   classroom: number;
 }
 
+export interface DepartmentHeadTeacher {
+  id: string;
+  jobTitle?: string | null;
+  user?: {
+    id: string;
+    username: string;
+    role: string;
+    account?: {
+      title?: string | null;
+      firstName?: string | null;
+      lastName?: string | null;
+      avatar?: string | null;
+    } | null;
+  } | null;
+}
+
 export interface DepartmentItem {
   id: string;
   departmentId?: string | null;
   name: string;
+  icon?: string | null;
+  headTeacherId?: string | null;
+  headTeacher?: DepartmentHeadTeacher | null;
+  supervisorTeacherId?: string | null;
+  supervisorTeacher?: DepartmentHeadTeacher | null;
   description?: string | null;
   status?: string | null;
   createdAt?: string;
@@ -26,8 +47,53 @@ export interface DepartmentItem {
 export interface DepartmentPayload {
   departmentId?: string;
   name: string;
+  icon?: string | null;
+  headTeacherId?: string | null;
+  supervisorTeacherId?: string | null;
   description?: string;
   status?: string;
+}
+
+export type ExecutivePosition = 'director' | 'deputy_director';
+
+export interface OrgChartExecutive {
+  teacherId: string;
+  name: string;
+  avatar: string | null;
+  adminPosition: ExecutivePosition;
+  adminDivision: string | null;
+  departmentName: string | null;
+}
+
+export interface OrgChartLevelSummary {
+  levelName: string;
+  classroomCount: number;
+  studentCount: number;
+}
+
+export interface OrgChartDepartment {
+  id: string;
+  departmentId: string | null;
+  name: string;
+  icon: string | null;
+  status: string | null;
+  supervisorTeacherId: string | null;
+  headTeacher: {
+    teacherId: string;
+    name: string;
+    avatar: string | null;
+    jobTitle: string | null;
+  } | null;
+  teacherCount: number;
+  classroomCount: number;
+  studentCount: number;
+  programCount: number;
+  levels?: OrgChartLevelSummary[];
+}
+
+export interface DepartmentOrgChart {
+  executives: OrgChartExecutive[];
+  departments: OrgChartDepartment[];
 }
 
 export interface DepartmentImportError {
@@ -128,6 +194,11 @@ const normalizeDepartment = (department: any): DepartmentItem => ({
   id: department.id,
   departmentId: department.departmentId ?? null,
   name: department.name ?? '',
+  icon: department.icon ?? null,
+  headTeacherId: department.headTeacherId ?? null,
+  headTeacher: department.headTeacher ?? null,
+  supervisorTeacherId: department.supervisorTeacherId ?? null,
+  supervisorTeacher: department.supervisorTeacher ?? null,
   description: department.description ?? null,
   status: department.status ?? null,
   createdAt: department.createdAt,
@@ -172,6 +243,46 @@ const normalizeProgram = (program: any): ProgramItem => ({
 });
 
 /**
+ * Hook to fetch college executive and department hierarchy org chart
+ */
+export const useDepartmentOrgChart = (enabled = true) => {
+  return useQuery({
+    queryKey: [...queryKeys.departments.all, 'org-chart'] as const,
+    queryFn: async ({ signal }) => {
+      const response = await httpClient.get<DepartmentOrgChart>(`${departmentEndpoint}/org-chart`, { signal });
+      return unwrapResponse<DepartmentOrgChart>(response.data);
+    },
+    enabled,
+    staleTime: 60 * 1000,
+  });
+};
+
+export const useUpdateExecutivePosition = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      teacherId,
+      adminPosition,
+      adminDivision,
+    }: {
+      teacherId: string;
+      adminPosition: ExecutivePosition | null;
+      adminDivision?: string | null;
+    }) => {
+      const { data } = await httpClient.put(`${departmentEndpoint}/org-chart/executives/${teacherId}`, {
+        adminPosition,
+        adminDivision: adminDivision ?? null,
+      });
+      return unwrapResponse(data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.departments.all });
+    },
+  });
+};
+
+/**
  * Hook to fetch all departments
  */
 export const useDepartments = () => {
@@ -183,18 +294,6 @@ export const useDepartments = () => {
     },
     staleTime: 30 * 60 * 1000, // 30 minutes - departments rarely change
     gcTime: 60 * 60 * 1000, // 1 hour cache
-  });
-};
-
-export const useDepartment = (departmentId: string, options?: { enabled?: boolean }) => {
-  return useQuery({
-    queryKey: queryKeys.departments.detail(departmentId),
-    queryFn: async () => {
-      const { data } = await httpClient.get(`${departmentEndpoint}/${departmentId}`);
-      return normalizeDepartment(unwrapResponse<DepartmentItem>(data));
-    },
-    enabled: options?.enabled ?? !!departmentId,
-    staleTime: 5 * 60 * 1000,
   });
 };
 
@@ -223,6 +322,8 @@ export const useUpdateDepartment = () => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.departments.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.departments.detail(variables.id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.classrooms.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.programs.all });
     },
   });
 };
@@ -281,18 +382,6 @@ export const usePrograms = () => {
     },
     staleTime: 30 * 60 * 1000, // 30 minutes - programs rarely change
     gcTime: 60 * 60 * 1000, // 1 hour cache
-  });
-};
-
-export const useProgram = (programId: string, options?: { enabled?: boolean }) => {
-  return useQuery({
-    queryKey: queryKeys.programs.detail(programId),
-    queryFn: async () => {
-      const { data } = await httpClient.get(`${programEndpoint}/${programId}`);
-      return normalizeProgram(unwrapResponse<ProgramItem>(data));
-    },
-    enabled: options?.enabled ?? !!programId,
-    staleTime: 5 * 60 * 1000,
   });
 };
 

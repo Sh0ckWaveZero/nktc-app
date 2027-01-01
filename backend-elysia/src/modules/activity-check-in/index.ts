@@ -1,7 +1,11 @@
+import { getRequestClient } from "@/libs/request-client";
 import { Elysia, t } from "elysia";
-import { ActivityCheckInService } from "./service";
+import { authGuard, requireUser } from "@/middleware/auth";
+import { AttendanceResetModel } from "@/modules/attendance-reset/model";
+import { AttendanceResetService } from "@/modules/attendance-reset/service";
+
 import { ActivityCheckInModel } from "./model";
-import { authGuard } from "@/middleware/auth";
+import { ActivityCheckInService } from "./service";
 
 export const activityCheckIn = new Elysia({ prefix: "/activity-check-in" })
 	.use(authGuard)
@@ -12,6 +16,15 @@ export const activityCheckIn = new Elysia({ prefix: "/activity-check-in" })
 		},
 	}, (app) =>
 		app
+			.delete(
+				"/reset-term",
+				({ user, body, headers }) =>
+					AttendanceResetService.resetTerm(body, requireUser(user).username, getRequestClient(headers)),
+				{
+					body: AttendanceResetModel.activity,
+					detail: { summary: "Reset selected activity check-in records for a configured academic term" },
+				},
+			)
 			.post(
 				"/",
 				async ({ body, set }) => {

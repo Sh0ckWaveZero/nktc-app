@@ -3,8 +3,6 @@
 import { ReactNode, use, useState, useSyncExternalStore } from 'react';
 
 // ** Emotion Imports
-import { CacheProvider } from '@emotion/react';
-import type { EmotionCache } from '@emotion/cache';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
 
 // ** React Query Imports
@@ -17,15 +15,15 @@ import WindowWrapper from '@/@core/components/window-wrapper';
 
 // ** Contexts
 import { AuthProvider, AuthContext } from '@/context/AuthContext';
-import { SettingsProvider } from '@/@core/context/settingsContext';
+import { SettingsProvider } from '@/@core/context/SettingsProvider';
+import AccountSettingsProvider from '@/@core/context/AccountSettingsProvider';
 import { useSettings } from '@/@core/hooks/useSettings';
+import { useSystemSettings } from '@/hooks/queries/useSystemSettings';
 
 // ** ACL Imports
-import { AbilityContext } from '@/layouts/components/acl/Can';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import { buildAbilityFor } from '@/configs/acl';
-
-// ** Utils Imports
-import { createEmotionCache } from '@/@core/utils/create-emotion-cache';
+import { useCurrentPermissions } from '@/hooks/queries/usePermissions';
 
 // ** Axios Interceptor
 import { AxiosInterceptor } from '@/@core/utils/http';
@@ -39,8 +37,6 @@ import { useColorScheme } from '@mui/material/styles';
 
 // ** Perfect Scrollbar Style
 import 'react-perfect-scrollbar/dist/css/styles.css';
-
-const clientSideEmotionCache = createEmotionCache();
 
 const emptySubscribe = () => () => {};
 
@@ -56,26 +52,24 @@ const ClientOnlyDevTools = () => {
 
 interface ProvidersProps {
   children: ReactNode;
-  emotionCache?: EmotionCache;
 }
 
 // ** ACL Provider Component
 const ACLProvider = ({ children }: { children: ReactNode }) => {
   const auth = use(AuthContext);
-  const ability = auth?.user?.role ? buildAbilityFor(auth.user.role, 'all') : buildAbilityFor('guest', 'all');
+  const permissions = useCurrentPermissions();
+  const ability = buildAbilityFor(auth?.user?.role || 'guest', 'all', permissions);
 
-  // Type assertion to handle React 19 compatibility with CASL
-  const Provider = AbilityContext.Provider as React.ComponentType<{ value: any; children: ReactNode }>;
-
-  return <Provider value={ability}>{children}</Provider>;
+  return <AbilityContext.Provider value={ability}>{children}</AbilityContext.Provider>;
 };
 
 // ** Settings Inner Provider Component
 const SettingsInnerProvider = ({ children }: { children: ReactNode }) => {
   const { settings } = useSettings();
+  const { settings: systemSettings } = useSystemSettings();
 
   return (
-    <ThemeComponent settings={settings}>
+    <ThemeComponent settings={settings} systemFontFamily={systemSettings.branding.fontFamily}>
       <ToastContainerWrapper>
         <WindowWrapper>{children}</WindowWrapper>
       </ToastContainerWrapper>
@@ -87,6 +81,13 @@ const UserScopedSettingsProvider = ({ children }: { children: ReactNode }) => {
   const auth = use(AuthContext);
   const userIdentity = auth.user?.id ?? auth.user?.username ?? 'guest';
   const storageKey = `nktc-settings:${encodeURIComponent(userIdentity)}`;
+  if (auth.user?.id) {
+    return (
+      <AccountSettingsProvider key={storageKey} storageKey={storageKey} userId={auth.user.id}>
+        {children}
+      </AccountSettingsProvider>
+    );
+  }
 
   return (
     <SettingsProvider key={storageKey} storageKey={storageKey}>
@@ -111,6 +112,7 @@ const ToastContainerWrapper = ({ children }: { children: ReactNode }) => {
       {isClient && (
         <StyledToastContainer
           className='toast-container'
+          aria-label='การแจ้งเตือน'
           position='top-right'
           autoClose={3000}
           hideProgressBar={false}
@@ -128,7 +130,7 @@ const ToastContainerWrapper = ({ children }: { children: ReactNode }) => {
   );
 };
 
-export default function Providers({ children, emotionCache = clientSideEmotionCache }: ProvidersProps) {
+export default function Providers({ children }: ProvidersProps) {
   // Create QueryClient instance with optimized defaults
   const [queryClient] = useState(
     () =>
@@ -149,22 +151,21 @@ export default function Providers({ children, emotionCache = clientSideEmotionCa
   );
 
   return (
-    <AppRouterCacheProvider options={{ enableCssLayer: true }}>
-      <CacheProvider value={emotionCache}>
-        <QueryClientProvider client={queryClient}>
-          <AuthProvider>
-            <ACLProvider>
-              <AxiosInterceptor>
-                <UserScopedSettingsProvider>
-                  <SettingsInnerProvider>{children}</SettingsInnerProvider>
-                </UserScopedSettingsProvider>
-              </AxiosInterceptor>
-            </ACLProvider>
-          </AuthProvider>
-          {/* React Query DevTools - only in development */}
-          {process.env.NODE_ENV === 'development' && <ClientOnlyDevTools />}
-        </QueryClientProvider>
-      </CacheProvider>
+    // Nesting another Emotion CacheProvider here makes the server write <style> tags into the body, which breaks hydration.
+    <AppRouterCacheProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <ACLProvider>
+            <AxiosInterceptor>
+              <UserScopedSettingsProvider>
+                <SettingsInnerProvider>{children}</SettingsInnerProvider>
+              </UserScopedSettingsProvider>
+            </AxiosInterceptor>
+          </ACLProvider>
+        </AuthProvider>
+        {/* React Query DevTools - only in development */}
+        {process.env.NODE_ENV === 'development' && <ClientOnlyDevTools />}
+      </QueryClientProvider>
     </AppRouterCacheProvider>
   );
 }

@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Typecheck, Test, Build)
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci?schema=public
+      JWT_SECRET: ci-jwt-secret-placeholder-minimum-32-chars
+      JWT_REFRESH_SECRET: ci-refresh-secret-placeholder-minimum-32-chars
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun install --frozen-lockfile --ignore-scripts
+
+      - name: Generate Prisma client
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun run --cwd backend-elysia prisma:generate
+
+      - name: Typecheck
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd backend-elysia && bunx tsc --noEmit
+
+      - name: Run unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd backend-elysia
+          for file in src/__tests__/*.test.ts; do
+            echo "Running $file"
+            NODE_ENV=test bun test "$file"
+          done
+
+      - name: Build backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun run --cwd backend-elysia build
+
+  frontend:
+    name: Frontend (Lint, Test, Build)
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_API_BASE_PATH: /api/backend
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun install --frozen-lockfile --ignore-scripts
+
+      - name: Typecheck
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd frontend && bunx next typegen && bunx tsc --noEmit
+
+      - name: Lint (read-only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd frontend && bunx eslint src/
+
+      - name: Run unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd frontend && bun run test -- --run
+
+      - name: Build frontend
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun run --cwd frontend build

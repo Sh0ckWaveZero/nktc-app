@@ -1,66 +1,35 @@
 // ** Theme Type Import
 import { Theme } from '@mui/material/styles';
+import { FONT_STACKS, FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 
 const Typography = (theme: Theme) => {
+  const heading = (role: keyof typeof TYPE_SCALE) => ({
+    fontSize: TYPE_SCALE[role].size,
+    fontWeight: TYPE_SCALE[role].weight,
+    lineHeight: TYPE_SCALE[role].lineHeight,
+    color: theme.palette.text.primary,
+  });
+
   return {
-    h1: {
-      fontWeight: 500,
-      letterSpacing: '-1.5px',
-      color: theme.palette.text.primary,
-    },
-    h2: {
-      fontWeight: 500,
-      letterSpacing: '-0.5px',
-      color: theme.palette.text.primary,
-    },
-    h3: {
-      fontWeight: 500,
-      letterSpacing: 0,
-      color: theme.palette.text.primary,
-    },
-    h4: {
-      fontWeight: 500,
-      letterSpacing: '0.25px',
-      color: theme.palette.text.primary,
-    },
-    h5: {
-      fontWeight: 500,
-      letterSpacing: 0,
-      color: theme.palette.text.primary,
-    },
-    h6: {
-      letterSpacing: '0.15px',
-      color: theme.palette.text.primary,
-    },
-    subtitle1: {
-      letterSpacing: '0.15px',
-      color: theme.palette.text.primary,
-    },
-    subtitle2: {
-      letterSpacing: '0.1px',
-      color: theme.palette.text.secondary,
-    },
-    body1: {
-      letterSpacing: '0.15px',
-      color: theme.palette.text.primary,
-    },
-    body2: {
-      lineHeight: 1.5,
-      letterSpacing: '0.15px',
-      color: theme.palette.text.secondary,
-    },
-    button: {
-      letterSpacing: '0.3px',
-      color: theme.palette.text.primary,
-    },
-    caption: {
-      letterSpacing: '0.4px',
-      color: theme.palette.text.secondary,
-    },
-    overline: {
-      letterSpacing: '1px',
-      color: theme.palette.text.secondary,
-    },
+    fontFamily: FONT_STACKS.default,
+    fontWeightRegular: FONT_WEIGHTS.regular,
+    fontWeightMedium: FONT_WEIGHTS.medium,
+    fontWeightBold: FONT_WEIGHTS.bold,
+    // metric ไม่อยู่ในชุด variant ดีฟอลต์ของ MUI จึงต้องตั้ง fontFamily เอง
+    metric: { ...heading('metric'), fontFamily: FONT_STACKS.default, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' },
+    h1: { ...heading('display'), letterSpacing: '-0.035em' },
+    h2: { ...heading('display'), letterSpacing: '-0.025em' },
+    h3: { ...heading('pageTitle'), letterSpacing: '-0.02em' },
+    h4: { ...heading('sectionTitle'), letterSpacing: '-0.01em' },
+    h5: { ...heading('sectionTitle') },
+    h6: { ...heading('label') },
+    subtitle1: { ...heading('body') },
+    subtitle2: { ...heading('label'), color: theme.palette.text.secondary },
+    body1: { ...heading('body') },
+    body2: { ...heading('label'), color: theme.palette.text.secondary },
+    button: { ...heading('label'), textTransform: 'none' as const },
+    caption: { ...heading('caption'), color: theme.palette.text.secondary },
+    overline: { ...heading('caption'), letterSpacing: '0.06em', textTransform: 'uppercase' as const },
   };
 };
 

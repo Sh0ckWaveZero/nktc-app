@@ -1,13 +1,6 @@
 // ** Icon imports
-import { HumanMaleBoard } from 'mdi-material-ui';
-import { RiSurveyLine, RiTeamLine } from 'react-icons/ri';
-
-// ** Type import
 import type { VerticalNavItemsType } from '@/@core/layouts/types';
-import { HiOutlineStar, HiOutlineThumbDown, HiStar, HiThumbDown } from 'react-icons/hi';
-import { BsClipboardData } from 'react-icons/bs';
-import { TbChartBar } from 'react-icons/tb';
-import { FiSettings } from 'react-icons/fi';
+import { HumanMaleBoard, Network, RiSurveyLine, RiTeamLine, HiOutlineStar, HiOutlineThumbDown, HiStar, HiThumbDown, BsClipboardData, TbChartBar, FiSettings } from '@/@core/components/icon/lucide';
 
 const navigation = (): VerticalNavItemsType => {
   return [
@@ -19,89 +12,15 @@ const navigation = (): VerticalNavItemsType => {
       subject: 'home-page',
     },
     {
-      sectionTitle: 'จัดการข้อมูล',
+      title: 'ภาพรวมนักเรียน',
+      icon: 'icon-park-outline:school',
+      path: '/apps/student/overview',
       action: 'read',
-      subject: 'manage-data',
+      subject: 'student-overview-page',
     },
+    { title: 'ปฏิทินการศึกษา', icon: 'mdi:calendar-blank-outline', path: '/apps/calendar', action: 'read', subject: 'calendar-page' },
     {
-      title: 'ครู / บุคลากร',
-      icon: HumanMaleBoard,
-      action: 'read',
-      subject: 'teacher-page',
-      children: [
-        {
-          title: 'รายชื่อทั้งหมด',
-          icon: 'heroicons:inbox-stack',
-          path: '/apps/teacher/list',
-          action: 'read',
-          subject: 'teacher-page',
-        },
-        // {
-        //   title: 'View',
-        //   path: '/apps/teacher/view',
-        // },
-      ],
-    },
-    {
-      title: 'นักเรียน',
-      icon: RiTeamLine,
-      action: 'read',
-      subject: 'student-page',
-      children: [
-        {
-          title: 'รายชื่อทั้งหมด',
-          icon: 'heroicons:inbox-stack',
-          path: '/apps/student/list',
-          action: 'read',
-          subject: 'student-page',
-        },
-      ],
-    },
-    {
-      title: 'ข้อมูลส่วนตัว',
-      icon: 'line-md:account',
-      path: '/pages/account-settings',
-      action: 'read',
-      subject: 'account-page',
-    },
-    {
-      title: 'การตั้งค่าระบบ',
-      icon: FiSettings,
-      action: 'read',
-      subject: 'setting-system-page',
-      children: [
-        {
-          title: 'แผนกวิชา',
-          icon: 'tabler:building-community',
-          path: '/apps/settings/department',
-          action: 'manage',
-          subject: 'settings-department-list-pages',
-        },
-        {
-          title: 'ห้องเรียน',
-          icon: 'material-symbols:room-preferences-outline-rounded',
-          path: '/apps/settings/classroom',
-          action: 'read',
-          subject: 'setting-system-page',
-        },
-        {
-          title: 'สาขาวิชา',
-          icon: 'material-symbols:school-outline',
-          path: '/apps/settings/program',
-          action: 'manage',
-          subject: 'settings-program-list-pages',
-        },
-        {
-          title: 'ปฏิทิน',
-          icon: 'mdi:calendar-blank-outline',
-          path: '/apps/calendar',
-          action: 'read',
-          subject: 'calendar-page',
-        },
-      ],
-    },
-    {
-      sectionTitle: 'เกี่ยวกับระบบ',
+      sectionTitle: 'งานประจำวัน',
       action: 'read',
       subject: 'about-the-system',
     },
@@ -142,7 +61,7 @@ const navigation = (): VerticalNavItemsType => {
       ],
     },
     {
-      title: 'บันทึกพฤติกรรมที่ไม่เหมาะสม',
+      title: 'บันทึกพฤติกรรม',
       icon: HiOutlineThumbDown,
       action: 'read',
       subject: 'record-badness-page', //badness-individual
@@ -164,13 +83,39 @@ const navigation = (): VerticalNavItemsType => {
       ],
     },
     {
-      title: 'บันทึกเยี่ยมบ้าน',
+      sectionTitle: 'นักเรียนและบุคลากร',
+      action: 'read',
+      subject: 'manage-data',
+    },
+    {
+      title: 'นักเรียน',
+      icon: RiTeamLine,
+      path: '/apps/student/list',
+      action: 'read',
+      subject: 'student-page',
+    },
+    {
+      title: 'ครู / บุคลากร',
+      icon: HumanMaleBoard,
+      path: '/apps/teacher/list',
+      action: 'read',
+      subject: 'teacher-page',
+    },
+    {
+      title: 'ผังโครงสร้างวิทยาลัย',
+      icon: Network,
+      path: '/apps/org-chart',
+      action: 'read',
+      subject: 'org-chart-page',
+    },
+    {
+      title: 'เยี่ยมบ้านนักเรียน',
       icon: RiSurveyLine,
       action: 'read',
       subject: 'visit-student-page',
       children: [
         {
-          title: 'รายชื่อนักเรียน',
+          title: 'บันทึกเยี่ยมบ้าน',
           icon: 'mdi:home-switch-outline',
           path: '/apps/visit/list',
           action: 'read',
@@ -180,18 +125,18 @@ const navigation = (): VerticalNavItemsType => {
           title: 'ประเมินคัดกรอง SDQ',
           icon: 'mdi:clipboard-pulse-outline',
           path: '/apps/visit/sdq',
-          action: 'read',
-          subject: 'visit-student-list-page',
+          action: 'create',
+          subject: 'create-visit-student-page',
         },
       ],
     },
     {
-      sectionTitle: '📝 รายงาน',
+      sectionTitle: 'รายงาน',
       action: 'read',
       subject: 'report-category',
     },
     {
-      title: 'รายงานเช็คชื่อหน้าเสาธง',
+      title: 'รายงานหน้าเสาธง',
       icon: BsClipboardData,
       action: 'read',
       subject: 'report-check-in-page',
@@ -201,7 +146,7 @@ const navigation = (): VerticalNavItemsType => {
           icon: 'bi:calendar2-date',
           action: 'read',
           subject: 'report-check-in-daily-page',
-          path: '/apps/reports/activity-check-in/daily',
+          path: '/apps/reports/check-in/daily',
         },
         {
           title: 'รายงานสรุป',
@@ -213,12 +158,7 @@ const navigation = (): VerticalNavItemsType => {
       ],
     },
     {
-      sectionTitle: 'สำหรับผู้ดูแลระบบ',
-      action: 'read',
-      subject: 'admin-category',
-    },
-    {
-      title: 'รายงาน-เช็คชื่อหน้าเสาธง',
+      title: 'รายงานหน้าเสาธง',
       icon: BsClipboardData,
       action: 'read',
       subject: 'admin-report-check-in-page',
@@ -244,33 +184,39 @@ const navigation = (): VerticalNavItemsType => {
           subject: 'admin-report-check-in-page',
           path: '/apps/admin/reports/check-in/monthly',
         },
+        {
+          title: 'สรุปรายภาคเรียน',
+          icon: 'tabler:sum',
+          action: 'read',
+          subject: 'admin-report-check-in-page',
+          path: '/apps/admin/reports/check-in/summary',
+        },
       ],
     },
-
     {
-      title: 'รายงานเช็คชื่อกิจกรรม',
+      title: 'รายงานกิจกรรม',
       icon: TbChartBar,
       action: 'read',
-      subject: 'activity-check-in-page',
+      subject: 'daily-check-in-report-activity-page',
       children: [
         {
           title: 'รายวัน',
           icon: 'bi:calendar2-date',
           action: 'read',
           subject: 'daily-check-in-report-activity-page',
-          path: '/apps/reports/check-in/daily',
+          path: '/apps/reports/activity-check-in/daily',
         },
         {
           title: 'รายงานสรุป',
           icon: 'tabler:sum',
           action: 'read',
-          subject: 'activity-check-in-page',
+          subject: 'summary-check-in-report-activity-page',
           path: '/apps/reports/activity-check-in/summary',
         },
       ],
     },
     {
-      title: 'รายงาน-เช็คชื่อกิจกรรม',
+      title: 'รายงานกิจกรรม',
       icon: TbChartBar,
       action: 'read',
       subject: 'admin-activity-check-in-page',
@@ -299,90 +245,68 @@ const navigation = (): VerticalNavItemsType => {
       ],
     },
     {
-      title: 'รายงานการเยี่ยมบ้าน',
-      icon: 'mdi:home-search-outline',
-      path: '/apps/admin/reports/visit',
-      action: 'read',
-      subject: 'admin-visit-report-page',
-    },
-    {
-      title: 'สถิติการใช้งานระบบ',
-      icon: 'carbon:analytics',
-      path: '/apps/admin/reports/statistics',
-      action: 'read',
-      subject: 'admin-statistics-page',
-    },
-    {
-      title: 'ความดี',
-      icon: HiStar,
-      action: 'read',
-      subject: 'report-goodness-page',
-      children: [
-        {
-          title: 'ทั้งหมด',
-          icon: 'heroicons:inbox-stack',
-          action: 'read',
-          subject: 'report-goodness-page',
-          path: '/apps/reports/goodness/all',
-        },
-      ],
-    },
-    {
-      title: 'พฤติกรรมที่ไม่เหมาะสม',
-      icon: HiThumbDown,
-      action: 'read',
-      subject: 'report-check-in-page',
-      children: [
-        {
-          title: 'ทั้งหมด',
-          icon: 'heroicons:inbox-stack',
-          action: 'read',
-          subject: 'report-badness-page',
-          path: '/apps/reports/badness/all',
-        },
-      ],
-    },
-    {
-      title: 'หน้าหลัก',
-      icon: 'icon-park-outline:school',
-      path: '/apps/student/overview',
-      action: 'read',
-      subject: 'student-overview-page',
-    },
-    {
-      title: 'รายงานการเช็คชื่อ',
+      title: 'การเช็คชื่อของฉัน',
       icon: 'healthicons:i-schedule-school-date-time',
       path: '/apps/reports/student/check-in-report',
       action: 'read',
       subject: 'student-check-in-report',
     },
     {
-      title: 'Report ความดี',
-      icon: 'humbleicons:bulb',
-      path: '/apps/reports/goodness/individual',
+      title: 'ความดีและพฤติกรรม',
+      icon: HiStar,
       action: 'read',
-      subject: 'student-goodness-report',
+      subject: 'report-category',
+      children: [
+        {
+          title: 'ความดีของฉัน',
+          icon: 'humbleicons:bulb',
+          path: '/apps/reports/goodness/individual',
+          action: 'read',
+          subject: 'student-goodness-report',
+        },
+        {
+          title: 'พฤติกรรมของฉัน',
+          icon: HiOutlineThumbDown,
+          path: '/apps/reports/badness/individual',
+          action: 'read',
+          subject: 'student-badness-report',
+        },
+        {
+          title: 'ความดีทั้งวิทยาลัย',
+          icon: HiOutlineStar,
+          path: '/apps/reports/goodness/all',
+          action: 'read',
+          subject: 'report-goodness-page',
+        },
+        {
+          title: 'พฤติกรรมทั้งวิทยาลัย',
+          icon: HiThumbDown,
+          path: '/apps/reports/badness/all',
+          action: 'read',
+          subject: 'report-badness-page',
+        },
+        {
+          title: 'ลำดับความดี',
+          icon: 'game-icons:trophy',
+          path: '/apps/reports/goodness/summary',
+          action: 'read',
+          subject: 'student-goodness-summary-report',
+        },
+        {
+          title: 'ลำดับความประพฤติ',
+          icon: 'icon-park-outline:bad-two',
+          path: '/apps/reports/badness/summary',
+          action: 'read',
+          subject: 'student-badness-summary-report',
+        },
+      ],
     },
     {
-      title: 'Report ความประพฤติ',
-      icon: 'fluent:people-error-24-regular',
-      path: '/apps/reports/badness/individual',
+      title: 'รายงานการเยี่ยมบ้าน',
+      icon: 'mdi:home-search-outline',
+      path: '/apps/admin/reports/visit',
       action: 'read',
-      subject: 'student-badness-report',
-    },
-    {
-      title: 'ลำดับคะแนนความดี',
-      icon: 'game-icons:trophy',
-      path: '/apps/reports/goodness/summary',
-      action: 'read',
-      subject: 'student-goodness-summary-report',
-    },
-    {
-      title: 'ลำดับคะแนนความประพฤติ',
-      icon: 'icon-park-outline:bad-two',
-      path: '/apps/reports/badness/summary',
-      action: 'read',
-      subject: 'student-badness-summary-report',
+      subject: 'admin-visit-report-page',
     },
     {
       icon: 'ic:round-add-chart',
@@ -392,12 +316,34 @@ const navigation = (): VerticalNavItemsType => {
       subject: 'student-academic-performance-report',
     },
     {
-      title: 'ศูนย์ความปลอดภัย (Trust Center)',
-      icon: 'mdi:shield-check-outline',
-      path: '/pages/security',
+      sectionTitle: 'ผู้ดูแลระบบ',
       action: 'read',
-      subject: 'security-page',
+      subject: 'system-administration',
     },
+    {
+      title: 'ข้อมูลพื้นฐาน',
+      icon: FiSettings,
+      action: 'read',
+      subject: 'setting-system-page',
+      children: [
+        { title: 'ปีการศึกษา', icon: 'bi:calendar2-date', path: '/apps/settings/academic-year', action: 'read', subject: 'settings-academic-year-page' },
+        { title: 'แผนกวิชา', icon: 'tabler:building-community', path: '/apps/settings/department', action: 'manage', subject: 'settings-department-list-pages' },
+        { title: 'ห้องเรียน', icon: 'material-symbols:room-preferences-outline-rounded', path: '/apps/settings/classroom', action: 'manage', subject: 'settings-classroom-list-pages' },
+        { title: 'สาขาวิชา', icon: 'material-symbols:school-outline', path: '/apps/settings/program', action: 'manage', subject: 'settings-program-list-pages' },
+      ],
+    },
+    { title: 'อัตลักษณ์เว็บไซต์', icon: 'tabler:palette', path: '/apps/settings/branding', action: 'manage', subject: 'settings-branding-page' },
+    { title: 'จัดการผู้ใช้งาน', icon: 'mdi:account-group-outline', path: '/apps/user/list', action: 'manage', subject: 'user-list-page' },
+    { title: 'สิทธิ์การใช้งาน', icon: 'mdi:lock-reset', path: '/apps/settings/permissions', action: 'manage', subject: 'settings-permissions-page' },
+    { title: 'ประวัติทั้งระบบ', icon: 'mdi:history', path: '/apps/settings/activity-log', action: 'read', subject: 'system-history-page' },
+    {
+      title: 'สถิติการใช้งานระบบ',
+      icon: 'carbon:analytics',
+      path: '/apps/admin/reports/statistics',
+      action: 'read',
+      subject: 'admin-statistics-page',
+    },
+    { title: 'ความปลอดภัยของข้อมูล', icon: 'mdi:shield-check-outline', path: '/pages/security', action: 'read', subject: 'security-page', pinnedToBottom: true },
   ];
 };
 

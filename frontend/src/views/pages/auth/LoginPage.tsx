@@ -1,121 +1,76 @@
 'use client';
 
 // ** React Imports
-import { useState, type MouseEvent, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import { useState, useEffect, type MouseEvent, useCallback, useSyncExternalStore } from 'react';
 
 // ** MUI Components
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import TextField from '@mui/material/TextField';
-import InputLabel from '@mui/material/InputLabel';
 import Typography from '@mui/material/Typography';
-import IconButton from '@mui/material/IconButton';
 import CardContent from '@mui/material/CardContent';
-import FormControl from '@mui/material/FormControl';
-import FormHelperText from '@mui/material/FormHelperText';
-import OutlinedInput from '@mui/material/OutlinedInput';
-import InputAdornment from '@mui/material/InputAdornment';
-import GlobalStyles from '@mui/material/GlobalStyles';
 import CircularProgress from '@mui/material/CircularProgress';
 import Checkbox from '@mui/material/Checkbox';
-import Divider from '@mui/material/Divider';
 import FormControlLabel from '@mui/material/FormControlLabel';
+import Skeleton from '@mui/material/Skeleton';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { styled, useTheme } from '@mui/material/styles';
 import MuiCard, { type CardProps } from '@mui/material/Card';
-
-// ** Icons Imports
-import EyeOutline from 'mdi-material-ui/EyeOutline';
-import EyeOffOutline from 'mdi-material-ui/EyeOffOutline';
+import { AppTextField } from '@/@core/components/form';
 
 // ** Form & Validation
-import { Controller, useForm, type Control, type FieldErrors } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 
 // ** Next Imports
+import NextLink from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
 // ** Hooks & Utils
+import CollegeLogo from '@/@core/components/college-logo';
 import httpClient from '@/@core/utils/http';
 import { useSettings } from '@/@core/hooks/useSettings';
+import { useAuth } from '@/hooks/useAuth';
+import { usePasskeyRpCheck } from '@/hooks/usePasskeyRpCheck';
+import { hasSessionHint } from '@/configs/session';
 import ModeToggler from '@/@core/layouts/components/shared-components/ModeToggler';
 import { authConfig } from '@/configs/auth';
 import OtpInput from '@/@core/components/otp-input/otp-input';
 import { authClient } from '@/libs/better-auth/client';
 import { exchangeBetterAuthSession } from '@/libs/better-auth/exchange-session';
-import { toast } from 'react-toastify';
 
 // ** Components
-import FooterIllustrationsV1 from '@/views/pages/auth/FooterIllustration';
-
-// ** Types
-type LoginFormData = z.infer<typeof VALIDATION_SCHEMA>;
+import { usePasskeyConditionalLogin } from './hooks/usePasskeyConditionalLogin';
+import CredentialsForm from './components/CredentialsForm';
+import LoginArtwork from './components/login-artwork';
+import LoginGlobalStyles from './components/LoginGlobalStyles';
+import { VALIDATION_SCHEMA, type LoginFormData } from './utils/loginSchema';
+import { resolveLoginErrorMessage, resolvePasskeyErrorMessage } from './utils/resolve-login-error';
+import { resolveReturnUrl } from './utils/resolve-return-url';
 
 // ** Constants
-const VALIDATION_SCHEMA = z.object({
-  username: z.string().min(1, 'กรุณากรอกชื่อผู้ใช้'),
-  password: z.string().min(1, 'กรุณากรอกรหัสผ่าน'),
-});
-
 const DEFAULT_VALUES: LoginFormData = {
   username: '',
   password: '',
 };
 
-const LOGO_CONFIG = {
-  src: '/images/pages/nktc-student-light.png',
-  alt: 'NKTC Logo',
-  size: { xs: 100, sm: 120, md: 140, lg: 160 },
-} as const;
-
-const TOAST_MESSAGES = {
-  loading: 'กำลังเข้าสู่ระบบ\u2026',
-  success: 'เข้าสู่ระบบสำเร็จ',
-  error: 'เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบชื่อผู้ใช้และรหัสผ่าน',
-  mfaError: 'รหัสยืนยันไม่ถูกต้องหรือหมดอายุ',
-  passkeyError: 'ไม่สามารถเข้าสู่ระบบด้วย Passkey ได้',
-} as const;
-
-const TOAST_OPTIONS = {
-  position: 'top-right' as const,
-  autoClose: 3000,
-  hideProgressBar: false,
-  closeOnClick: true,
-  pauseOnHover: true,
-  draggable: true,
-} as const;
+const MFA_ERROR_MESSAGE = 'รหัสยืนยันไม่ถูกต้องหรือหมดอายุ';
 
 const emptySubscribe = () => () => {};
 const getPasskeySupport = (): boolean => window.isSecureContext && 'PublicKeyCredential' in window;
 
 // ** Styled Components
 const Card = styled(MuiCard)<CardProps>(({ theme }) => ({
-  width: '100%',
-  maxWidth: '100%',
+  width: 'calc(100% - 32px)',
+  maxWidth: '28rem',
   boxSizing: 'border-box',
-  [theme.breakpoints.up('xs')]: {
-    width: '100%',
-    maxWidth: '100%',
-    height: '100dvh',
-    minHeight: '100dvh',
-    boxShadow: 'none',
-    borderRadius: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    margin: 0,
-  },
+  marginBlock: 'auto',
+  flexShrink: 0,
+  boxShadow: 'none',
+  border: `1px solid ${theme.palette.divider}`,
+  borderRadius: theme.shape.borderRadius,
   [theme.breakpoints.up('sm')]: {
     width: '90%',
-    maxWidth: '28rem',
-    minHeight: 'auto',
-    height: 'auto',
-    boxShadow: theme.shadows[8],
-    borderRadius: Number(theme.shape.borderRadius) * 2,
-  },
-  [theme.breakpoints.up('md')]: {
-    width: '28rem',
-    maxWidth: '28rem',
   },
   [theme.breakpoints.up('lg')]: {
     width: '32rem',
@@ -136,19 +91,7 @@ const Logo = () => (
       width: '100%',
     }}
   >
-    <Box
-      id='login-logo'
-      component='img'
-      src={LOGO_CONFIG.src}
-      alt={LOGO_CONFIG.alt}
-      sx={{
-        width: LOGO_CONFIG.size,
-        height: LOGO_CONFIG.size,
-        objectFit: 'contain',
-        maxWidth: '100%',
-        display: 'block',
-      }}
-    />
+    <CollegeLogo variant='login' />
   </Box>
 );
 
@@ -168,200 +111,15 @@ const WelcomeText = () => (
       component='h1'
       sx={{
         fontWeight: 600,
-        marginBottom: { xs: 0.5, sm: 1 },
         color: 'text.primary',
         fontSize: { xs: '0.9375rem', sm: '1.0625rem', md: '1.1875rem', lg: '1.3125rem' },
         lineHeight: { xs: 1.4, sm: 1.5 },
         textWrap: 'balance',
       }}
     >
-      ยินดีต้อนรับสู่ ระบบช่วยเหลือผู้เรียน
-    </Typography>
-    <Typography
-      id='login-welcome-subtitle'
-      variant='body2'
-      sx={{
-        color: 'text.secondary',
-        fontSize: { xs: '0.75rem', sm: '0.8125rem', md: '0.875rem', lg: '0.9375rem' },
-        lineHeight: { xs: 1.5, sm: 1.6 },
-        textWrap: 'pretty',
-      }}
-    >
-      กรุณาลงชื่อเข้าใช้บัญชีของคุณและเริ่มการใช้งาน
+      ระบบช่วยเหลือผู้เรียน
     </Typography>
   </Box>
-);
-
-interface UsernameFieldProps {
-  control: Control<LoginFormData>;
-  errors: FieldErrors<LoginFormData>;
-  inputRef: React.RefObject<HTMLInputElement | null>;
-  shouldAutoFocus: boolean;
-}
-
-const UsernameField = ({ control, errors, inputRef, shouldAutoFocus }: UsernameFieldProps) => (
-  <Controller
-    name='username'
-    control={control}
-    render={({ field }) => (
-      <TextField
-        {...field}
-        inputRef={inputRef}
-        id='login-username'
-        name='username'
-        autoFocus={shouldAutoFocus}
-        fullWidth
-        label='ชื่อผู้ใช้งาน'
-        autoComplete='username webauthn'
-        spellCheck={false}
-        sx={{
-          mb: { xs: 1.5, sm: 2.5, md: 3, lg: 3.5 },
-          '& .MuiInputBase-root': {
-            fontSize: { xs: '0.875rem', sm: '0.9375rem', md: '1rem' },
-          },
-          '& .MuiInputLabel-root': {
-            fontSize: { xs: '0.875rem', sm: '0.9375rem', md: '1rem' },
-          },
-        }}
-        error={Boolean(errors.username)}
-        helperText={errors.username?.message}
-        slotProps={{
-          htmlInput: {
-            'aria-describedby': errors.username ? 'login-username-error' : undefined,
-            'aria-invalid': errors.username ? true : undefined,
-          },
-          formHelperText: {
-            id: 'login-username-error',
-            role: 'alert',
-            sx: {
-              fontSize: { xs: '0.75rem', sm: '0.8125rem' },
-            },
-          },
-        }}
-      />
-    )}
-  />
-);
-
-interface PasswordFieldProps {
-  control: Control<LoginFormData>;
-  errors: FieldErrors<LoginFormData>;
-  showPassword: boolean;
-  onTogglePassword: () => void;
-  onMouseDownPassword: (event: MouseEvent<HTMLButtonElement>) => void;
-}
-
-const PasswordField = ({
-  control,
-  errors,
-  showPassword,
-  onTogglePassword,
-  onMouseDownPassword,
-}: PasswordFieldProps) => (
-  <Controller
-    name='password'
-    control={control}
-    render={({ field }) => (
-      <FormControl
-        id='login-password-form-control'
-        fullWidth
-        sx={{
-          mb: { xs: 1.5, sm: 2.5, md: 3, lg: 3.5 },
-          '& .MuiInputBase-root': {
-            fontSize: { xs: '0.875rem', sm: '0.9375rem', md: '1rem' },
-          },
-          '& .MuiInputLabel-root': {
-            fontSize: { xs: '0.875rem', sm: '0.9375rem', md: '1rem' },
-          },
-        }}
-        error={Boolean(errors.password)}
-      >
-        <InputLabel id='login-password-label' htmlFor='login-password'>
-          รหัสผ่าน
-        </InputLabel>
-        <OutlinedInput
-          {...field}
-          id='login-password'
-          name='password'
-          label='รหัสผ่าน'
-          type={showPassword ? 'text' : 'password'}
-          autoComplete='current-password'
-          aria-describedby={errors.password ? 'login-password-error' : undefined}
-          aria-invalid={errors.password ? true : undefined}
-          slotProps={{
-            input: {
-              spellCheck: false,
-            },
-          }}
-          endAdornment={
-            <InputAdornment position='end'>
-              <IconButton
-                id='login-password-toggle'
-                edge='end'
-                onClick={onTogglePassword}
-                onMouseDown={onMouseDownPassword}
-                aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
-                size='small'
-                sx={{
-                  '& svg': {
-                    fontSize: { xs: '1.125rem', sm: '1.25rem' },
-                  },
-                }}
-              >
-                {showPassword ? <EyeOutline aria-hidden='true' /> : <EyeOffOutline aria-hidden='true' />}
-              </IconButton>
-            </InputAdornment>
-          }
-        />
-        {errors.password ? (
-          <FormHelperText
-            id='login-password-error'
-            role='alert'
-            sx={{
-              fontSize: { xs: '0.75rem', sm: '0.8125rem' },
-            }}
-          >
-            {errors.password.message}
-          </FormHelperText>
-        ) : null}
-      </FormControl>
-    )}
-  />
-);
-
-interface SubmitButtonProps {
-  isLoading: boolean;
-}
-
-const SubmitButton = ({ isLoading }: SubmitButtonProps) => (
-  <Button
-    id='login-submit-button'
-    fullWidth
-    size='large'
-    variant='contained'
-    type='submit'
-    disabled={isLoading}
-    aria-busy={isLoading}
-    sx={{
-      marginTop: { xs: 0.5, sm: 0 },
-      height: { xs: '44px', sm: '48px', md: '52px' },
-      fontSize: { xs: '0.9375rem', sm: '1rem', md: '1.0625rem' },
-      fontWeight: 600,
-      textTransform: 'none',
-      flexShrink: 0,
-      touchAction: 'manipulation',
-      gap: 1,
-    }}
-  >
-    {isLoading ? (
-      <>
-        <CircularProgress size={20} color='inherit' aria-hidden='true' />
-        กำลังเข้าสู่ระบบ&#x2026;
-      </>
-    ) : (
-      'ลงชื่อเข้าใช้'
-    )}
-  </Button>
 );
 
 interface MfaFormProps {
@@ -404,10 +162,9 @@ const MfaForm = ({
       {isBackupCode ? 'กรอกรหัสสำรองหนึ่งรหัส' : 'กรอกรหัส 6 หลักจากแอปยืนยันตัวตน'}
     </Typography>
     {isBackupCode ? (
-      <TextField
+      <AppTextField
         id='login-mfa-code'
         autoFocus
-        fullWidth
         required
         label='รหัสสำรอง'
         value={code}
@@ -417,8 +174,12 @@ const MfaForm = ({
         helperText={error}
         slotProps={{
           htmlInput: {
+            autoCapitalize: 'none',
+            autoCorrect: 'off',
+            enterKeyHint: 'done',
             inputMode: 'text',
             maxLength: 64,
+            spellCheck: false,
           },
         }}
         sx={{ mb: 1.5 }}
@@ -443,6 +204,7 @@ const MfaForm = ({
     <FormControlLabel
       control={
         <Checkbox
+          id='login-mfa-trust-device'
           checked={trustDevice}
           onChange={(event) => onTrustDeviceChange(event.target.checked)}
           slotProps={{ input: { 'aria-label': 'เชื่อถืออุปกรณ์นี้ 30 วัน' } }}
@@ -464,10 +226,10 @@ const MfaForm = ({
         {isLoading ? <CircularProgress size={20} color='inherit' aria-label='กำลังตรวจสอบ' /> : 'ยืนยันและเข้าสู่ระบบ'}
       </Button>
     ) : null}
-    <Button fullWidth type='button' onClick={onToggleBackupCode} disabled={isLoading}>
+    <Button id='login-mfa-toggle-backup' fullWidth type='button' onClick={onToggleBackupCode} disabled={isLoading}>
       {isBackupCode ? 'ใช้รหัสจากแอปยืนยันตัวตน' : 'ใช้รหัสสำรอง'}
     </Button>
-    <Button fullWidth type='button' color='secondary' onClick={onBack} disabled={isLoading}>
+    <Button id='login-mfa-back' fullWidth type='button' color='secondary' onClick={onBack} disabled={isLoading}>
       กลับไปหน้าเข้าสู่ระบบ
     </Button>
   </Box>
@@ -478,20 +240,22 @@ const LoginPage = () => {
   // ** State
   const [showPassword, setShowPassword] = useState(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [loginError, setLoginError] = useState<string>();
   const [isBackupCode, setIsBackupCode] = useState(false);
   const [isMfaStep, setIsMfaStep] = useState(false);
   const [mfaCode, setMfaCode] = useState('');
   const [mfaError, setMfaError] = useState<string>();
   const [trustDevice, setTrustDevice] = useState(false);
 
-  // ** Refs
-  const usernameRef = useRef<HTMLInputElement>(null);
-
   // ** Hooks
   const searchParams = useSearchParams();
   const theme = useTheme();
   const { settings, saveSettings } = useSettings();
+  const { user, loading: isAuthLoading } = useAuth();
   const isPasskeySupported = useSyncExternalStore(emptySubscribe, getPasskeySupport, () => false);
+  const hasActiveSessionHint = useSyncExternalStore(emptySubscribe, hasSessionHint, () => false);
+  const { rpId, isRpMismatch } = usePasskeyRpCheck(isPasskeySupported);
+  const isCheckingSession = (isAuthLoading && hasActiveSessionHint) || Boolean(user);
 
   // autoFocus only on desktop — avoids keyboard pop-up on mobile
   const isDesktop = useMediaQuery(theme.breakpoints.up('sm'));
@@ -500,21 +264,12 @@ const LoginPage = () => {
   const {
     control,
     handleSubmit,
-    setFocus,
     formState: { errors },
   } = useForm<LoginFormData>({
     defaultValues: DEFAULT_VALUES,
-    mode: 'onBlur',
+    mode: 'onSubmit',
     resolver: zodResolver(VALIDATION_SCHEMA),
   });
-
-  // Focus first error field on validation failure
-  useEffect(() => {
-    const firstErrorField = Object.keys(errors)[0] as keyof LoginFormData | undefined;
-    if (firstErrorField) {
-      setFocus(firstErrorField);
-    }
-  }, [errors, setFocus]);
 
   // ** Handlers
   const handleTogglePassword = useCallback(() => {
@@ -527,14 +282,22 @@ const LoginPage = () => {
 
   const completeLogin = useCallback(async () => {
     await exchangeBetterAuthSession();
-    const returnUrl = searchParams.get('returnUrl');
-    const isSafeUrl = returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//') && returnUrl !== '/';
-    window.location.href = isSafeUrl ? returnUrl : '/home';
+    window.location.href = resolveReturnUrl(searchParams.get('returnUrl'), window.location.origin);
   }, [searchParams]);
+
+  useEffect(() => {
+    if (isAuthLoading || !user || isAuthenticating || isMfaStep) return;
+    window.location.replace(resolveReturnUrl(searchParams.get('returnUrl'), window.location.origin));
+  }, [isAuthLoading, user, isAuthenticating, isMfaStep, searchParams]);
+
+  usePasskeyConditionalLogin({
+    enabled: isPasskeySupported && Boolean(rpId) && !isRpMismatch && !isMfaStep && !isAuthLoading && !user,
+    onSuccess: completeLogin,
+  });
 
   const onSubmit = useCallback(
     async (data: LoginFormData) => {
-      const toastId = toast.loading(TOAST_MESSAGES.loading, TOAST_OPTIONS);
+      setLoginError(undefined);
       setIsAuthenticating(true);
       try {
         await httpClient.post(authConfig.prepareBetterAuthEndpoint as string, data);
@@ -544,12 +307,12 @@ const LoginPage = () => {
         });
 
         if (result.error) {
-          throw new Error(result.error.message || 'Better Auth sign-in failed');
+          setLoginError(resolveLoginErrorMessage(result.error));
+          return;
         }
 
         const authData = result.data as { twoFactorRedirect?: boolean } | null;
         if (authData?.twoFactorRedirect) {
-          toast.dismiss(toastId);
           setMfaCode('');
           setMfaError(undefined);
           setIsMfaStep(true);
@@ -557,14 +320,8 @@ const LoginPage = () => {
         }
 
         await completeLogin();
-        toast.dismiss(toastId);
-      } catch {
-        toast.update(toastId, {
-          render: TOAST_MESSAGES.error,
-          type: 'error',
-          isLoading: false,
-          autoClose: TOAST_OPTIONS.autoClose,
-        });
+      } catch (error) {
+        setLoginError(resolveLoginErrorMessage(error));
       } finally {
         setIsAuthenticating(false);
       }
@@ -593,7 +350,7 @@ const LoginPage = () => {
 
         await completeLogin();
       } catch {
-        setMfaError(TOAST_MESSAGES.mfaError);
+        setMfaError(MFA_ERROR_MESSAGE);
       } finally {
         setIsAuthenticating(false);
       }
@@ -602,16 +359,18 @@ const LoginPage = () => {
   );
 
   const handlePasskeyLogin = useCallback(async () => {
+    setLoginError(undefined);
     setIsAuthenticating(true);
     try {
       const result = await authClient.signIn.passkey();
       if (result.error) {
         if ('code' in result.error && result.error.code === 'AUTH_CANCELLED') return;
-        throw new Error(result.error.message || 'Passkey sign-in failed');
+        setLoginError(resolvePasskeyErrorMessage(result.error));
+        return;
       }
       await completeLogin();
-    } catch {
-      toast.error(TOAST_MESSAGES.passkeyError, TOAST_OPTIONS);
+    } catch (error) {
+      setLoginError(resolvePasskeyErrorMessage(error));
     } finally {
       setIsAuthenticating(false);
     }
@@ -627,35 +386,8 @@ const LoginPage = () => {
 
   return (
     <>
-      <GlobalStyles
-        styles={(theme) => ({
-          '.layout-wrapper': {
-            height: '100dvh',
-            overflow: 'hidden',
-          },
-          '.layout-wrapper .content-center': {
-            padding: '0 !important',
-            margin: '0 !important',
-            width: '100%',
-            height: '100dvh',
-            minHeight: '100dvh',
-            [theme.breakpoints.up('sm')]: {
-              padding: `${theme.spacing(2)} !important`,
-              height: 'auto',
-              minHeight: 'auto',
-            },
-            [theme.breakpoints.up('md')]: {
-              padding: `${theme.spacing(3)} !important`,
-            },
-            [theme.breakpoints.up('lg')]: {
-              padding: `${theme.spacing(4)} !important`,
-            },
-            [theme.breakpoints.up('xl')]: {
-              padding: `${theme.spacing(5)} !important`,
-            },
-          },
-        })}
-      />
+      <LoginGlobalStyles />
+      <LoginArtwork />
       <Box
         id='login-page-container'
         className='content-center'
@@ -680,31 +412,26 @@ const LoginPage = () => {
             borderColor: 'divider',
             borderRadius: '50%',
             bgcolor: 'background.paper',
-            boxShadow: 1,
           }}
         >
           <ModeToggler settings={settings} saveSettings={saveSettings} />
         </Box>
-        <Card id='login-card' sx={{ zIndex: { xs: 0, sm: 1 } }}>
+        <Card id='login-card' sx={{ zIndex: 1, bgcolor: 'background.paper' }}>
           <CardContent
             id='login-card-content'
             sx={{
               padding: {
-                xs: `env(safe-area-inset-top, 16px) max(env(safe-area-inset-right, 0px), 20px) max(env(safe-area-inset-bottom, 0px), 24px) max(env(safe-area-inset-left, 0px), 20px) !important`,
+                xs: `max(env(safe-area-inset-top, 0px), 24px) max(env(safe-area-inset-right, 0px), 20px) max(env(safe-area-inset-bottom, 0px), 24px) max(env(safe-area-inset-left, 0px), 20px) !important`,
                 sm: (theme) => `${theme.spacing(5, 4, 5)} !important`,
                 md: (theme) => `${theme.spacing(6, 5, 6)} !important`,
                 lg: (theme) => `${theme.spacing(7, 6, 7)} !important`,
               },
               display: 'flex',
               flexDirection: 'column',
-              justifyContent: 'center',
+              justifyContent: 'safe center',
               alignItems: 'center',
               flex: 1,
-              height: { xs: '100dvh', sm: 'auto' },
-              minHeight: { xs: '100dvh', sm: 'auto' },
-              overflow: { xs: 'auto', sm: 'visible' },
               boxSizing: 'border-box',
-              WebkitOverflowScrolling: 'touch',
             }}
           >
             <Box
@@ -717,79 +444,85 @@ const LoginPage = () => {
               }}
             >
               <Logo />
-              {!isMfaStep ? <WelcomeText /> : null}
-
-              {isMfaStep ? (
-                <MfaForm
-                  code={mfaCode}
-                  isBackupCode={isBackupCode}
-                  isLoading={isAuthenticating}
-                  error={mfaError}
-                  trustDevice={trustDevice}
-                  onBack={handleBackToCredentials}
-                  onCodeChange={(value) => {
-                    setMfaCode(value);
-                    if (mfaError) setMfaError(undefined);
-                  }}
-                  onAutoSubmit={(value) => void handleMfaSubmit(value)}
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void handleMfaSubmit();
-                  }}
-                  onToggleBackupCode={() => {
-                    setIsBackupCode((value) => !value);
-                    setMfaCode('');
-                    setMfaError(undefined);
-                  }}
-                  onTrustDeviceChange={setTrustDevice}
-                />
-              ) : (
+              {isCheckingSession ? (
                 <Box
-                  component='form'
-                  id='login-form'
-                  noValidate
-                  onSubmit={handleSubmit(onSubmit)}
-                  sx={{
-                    width: '100%',
-                    display: 'flex',
-                    flexDirection: 'column',
-                  }}
+                  role='status'
+                  aria-label='กำลังตรวจสอบสถานะการเข้าสู่ระบบ'
+                  sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2, py: 2 }}
                 >
-                  <UsernameField control={control} errors={errors} inputRef={usernameRef} shouldAutoFocus={isDesktop} />
-                  <PasswordField
-                    control={control}
-                    errors={errors}
-                    showPassword={showPassword}
-                    onTogglePassword={handleTogglePassword}
-                    onMouseDownPassword={handleMouseDownPassword}
-                  />
-                  <SubmitButton isLoading={isAuthenticating} />
-                  {isPasskeySupported ? (
-                    <>
-                      <Divider sx={{ my: 2.5 }}>หรือ</Divider>
-                      <Button
-                        id='login-passkey-button'
-                        fullWidth
-                        size='large'
-                        type='button'
-                        variant='outlined'
-                        disabled={isAuthenticating}
-                        onClick={handlePasskeyLogin}
-                        sx={{ minHeight: { xs: 44, sm: 48 }, textTransform: 'none' }}
-                      >
-                        เข้าสู่ระบบด้วย Passkey
-                      </Button>
-                    </>
-                  ) : null}
+                  <Skeleton variant='rounded' height={28} sx={{ width: '60%', mx: 'auto' }} />
+                  <Skeleton variant='rounded' height={48} />
+                  <Skeleton variant='rounded' height={48} />
+                  <Skeleton variant='rounded' height={48} />
                 </Box>
+              ) : (
+                <>
+                  {!isMfaStep ? <WelcomeText /> : null}
+
+                  {isMfaStep ? (
+                    <MfaForm
+                      code={mfaCode}
+                      isBackupCode={isBackupCode}
+                      isLoading={isAuthenticating}
+                      error={mfaError}
+                      trustDevice={trustDevice}
+                      onBack={handleBackToCredentials}
+                      onCodeChange={(value) => {
+                        setMfaCode(value);
+                        if (mfaError) setMfaError(undefined);
+                      }}
+                      onAutoSubmit={(value) => void handleMfaSubmit(value)}
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        void handleMfaSubmit();
+                      }}
+                      onToggleBackupCode={() => {
+                        setIsBackupCode((value) => !value);
+                        setMfaCode('');
+                        setMfaError(undefined);
+                      }}
+                      onTrustDeviceChange={setTrustDevice}
+                    />
+                  ) : (
+                    <>
+                      {searchParams.get('passwordChanged') === '1' && !loginError && (
+                        <Alert id='login-password-changed-alert' severity='success' sx={{ mb: 2.5, width: '100%' }}>
+                          เปลี่ยนรหัสผ่านสำเร็จ กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่
+                        </Alert>
+                      )}
+                      <CredentialsForm
+                        control={control}
+                        errors={errors}
+                        loginError={loginError}
+                        shouldAutoFocus={isDesktop}
+                        showPassword={showPassword}
+                        isLoading={isAuthenticating}
+                        isPasskeySupported={isPasskeySupported}
+                        passkeyMismatchRpId={isRpMismatch ? rpId : undefined}
+                        onSubmit={handleSubmit(onSubmit)}
+                        onTogglePassword={handleTogglePassword}
+                        onMouseDownPassword={handleMouseDownPassword}
+                        onPasskeyLogin={handlePasskeyLogin}
+                      />
+                    </>
+                  )}
+                </>
               )}
+              <Box sx={{ mt: 3, textAlign: 'center' }}>
+                <Typography
+                  id='login-privacy-link'
+                  component={NextLink}
+                  href='/privacy'
+                  variant='caption'
+                  color='text.secondary'
+                  sx={{ textDecoration: 'underline' }}
+                >
+                  นโยบายความเป็นส่วนตัว (PDPA)
+                </Typography>
+              </Box>
             </Box>
           </CardContent>
         </Card>
-
-        <Box id='login-footer-illustration' sx={{ display: { xs: 'none', md: 'block' } }}>
-          <FooterIllustrationsV1 />
-        </Box>
       </Box>
     </>
   );

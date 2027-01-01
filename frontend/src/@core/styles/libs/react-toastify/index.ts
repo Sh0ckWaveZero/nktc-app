@@ -35,7 +35,8 @@ const StyledWrapper = styled(Box)(({ theme: muiTheme }) => ({
       minHeight: '56px !important',
       borderRadius: `${muiTheme.shape.borderRadius}px !important`,
     },
-    boxShadow: muiTheme.shadows[8],
+    boxShadow: 'none',
+    border: `1px solid ${muiTheme.palette.divider}`,
     // Light mode styles
     backgroundColor: `${muiTheme.palette.background.paper} !important`,
     color: `${muiTheme.palette.text.primary} !important`,
@@ -46,20 +47,16 @@ const StyledWrapper = styled(Box)(({ theme: muiTheme }) => ({
     }),
   },
   '& .Toastify__toast--error': {
-    backgroundColor: muiTheme.palette.error.main,
-    color: muiTheme.palette.error.contrastText,
+    borderColor: muiTheme.palette.error.main,
   },
   '& .Toastify__toast--success': {
-    backgroundColor: muiTheme.palette.success.main,
-    color: muiTheme.palette.success.contrastText,
+    borderColor: muiTheme.palette.success.main,
   },
   '& .Toastify__toast--info': {
-    backgroundColor: muiTheme.palette.info.main,
-    color: muiTheme.palette.info.contrastText,
+    borderColor: muiTheme.palette.info.main,
   },
   '& .Toastify__toast--warning': {
-    backgroundColor: muiTheme.palette.warning.main,
-    color: muiTheme.palette.warning.contrastText,
+    borderColor: muiTheme.palette.warning.main,
   },
   '& .Toastify__progress-bar': {
     height: '3px !important',
@@ -73,9 +70,6 @@ const StyledWrapper = styled(Box)(({ theme: muiTheme }) => ({
 }));
 
 // ** Styled ToastContainer Component (no theme prop conflict)
-const BaseStyledToastContainer = styled(ToastContainer)(() => ({
-  // Empty - styles are handled by StyledWrapper
-}));
 
 // ** Wrapper component to handle theme prop without conflict
 interface StyledToastContainerProps extends Omit<ToastContainerProps, 'theme'> {

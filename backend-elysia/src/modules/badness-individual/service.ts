@@ -4,20 +4,24 @@ import { persistInlineImage } from "@/libs/inline-image";
 
 const IMAGE_FOLDER = "badness-individual";
 
+import type { AuditClientMeta } from "@/libs/audit-log";
+
 export abstract class BadnessService {
   static async getByStudent(
     studentId: string,
     skip: number = 0,
     take: number = 20,
   ) {
+    // studentKey คือ id ของนักเรียน ส่วน studentId เก็บรหัสนักเรียน ผู้เรียกส่งมาได้ทั้งสองแบบ
+    const where = { OR: [{ studentKey: studentId }, { studentId }] };
     const [data, total] = await Promise.all([
       prisma.badnessIndividual.findMany({
-        where: { studentId },
+        where,
         skip,
         take,
         orderBy: { badDate: "desc" },
       }),
-      prisma.badnessIndividual.count({ where: { studentId } }),
+      prisma.badnessIndividual.count({ where }),
     ]);
     return { data, total, skip, take };
   }
@@ -158,6 +162,7 @@ export abstract class BadnessService {
         studentMap.set(key, {
           id: record.studentId,
           studentId: record.studentId,
+          studentKey: record.studentKey,
           fullName: `${title}${firstName} ${lastName}`.trim(),
           name: name,
           badnessScore: 0,
@@ -225,7 +230,7 @@ export abstract class BadnessService {
     await prisma.badnessIndividual.delete({ where: { id } });
   }
 
-  static async resetAllRecords(resetBy: string) {
+  static async resetAllRecords(resetBy: string, client: AuditClientMeta = {}) {
     const count = await prisma.badnessIndividual.count();
     await prisma.$transaction([
       prisma.badnessIndividual.deleteMany({}),
@@ -236,6 +241,8 @@ export abstract class BadnessService {
           detail: `Reset all badness summary records (${count} records)`,
           oldValue: String(count),
           newValue: "0",
+          ipAddr: client.ipAddr ?? null,
+          browser: client.browser ?? null,
           createdBy: resetBy,
         },
       }),

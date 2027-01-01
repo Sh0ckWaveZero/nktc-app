@@ -47,6 +47,8 @@ export type TypeaheadAddressContextData = {
   onInputFieldChange: (fieldName: keyof ThailandAddressValue, inputText: string) => void;
   searchByField: ReturnType<typeof useThailandAddressDataSource>['searchByField'];
 
+  /** DOM id of the suggestion list. Options derive their own id from it. */
+  suggestionListId: string;
   suggestionContainerElem: Element | null;
   setSuggestionContainerElem: (e: Element | null) => void;
 
@@ -59,6 +61,8 @@ export type TypeaheadAddressContextData = {
   highlightedItemIndex: number;
   setHighlightedItemIndex: (v: number) => void;
 };
+
+export const getSuggestionOptionId = (listId: string, index: number) => `${listId}-option-${index}`;
 
 export const typeaheadAddressContext = createContext<TypeaheadAddressContextData | null>(null);
 

@@ -1,58 +1,26 @@
+import StudentIdentity from '@/components/student-identity';
 import { useMemo } from 'react';
 import { GridColDef } from '@mui/x-data-grid';
-import { Typography, Button, Tooltip } from '@mui/material';
-import IconifyIcon from '@/@core/components/icon';
+import { ROW_ACTIONS_COLUMN } from '@/@core/components/data-grid/row-actions';
+import ReportDetailRowAction from '@/views/apps/reports/components/ReportDetailRowAction';
+import { Typography } from '@mui/material';
 import { getStudentName } from '@/utils/student';
+import { FONT_WEIGHTS, TYPE_SCALE } from '@/@core/theme/tokens';
 
 interface CellType {
   row: any;
 }
 
 interface UseGoodnessReportColumnsProps {
-  isMobile: boolean;
   onDetailClick: (info: any) => void;
 }
 
-export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnessReportColumnsProps): GridColDef[] => {
+export const useGoodnessReportColumns = ({ onDetailClick }: UseGoodnessReportColumnsProps): GridColDef[] => {
   return useMemo(
     () => [
       {
-        flex: 0.15,
-        minWidth: isMobile ? 120 : 180,
-        field: 'studentId',
-        headerName: 'รหัสนักเรียน',
-        editable: false,
-        sortable: false,
-        hideSortIcons: true,
-        renderCell: ({ row }: CellType) => {
-          console.log('studentId column - row:', row);
-          console.log('studentId column - row.studentId:', row?.studentId);
-          console.log('studentId column - row.student:', row?.student);
-
-          // Get studentId - prioritize student.studentId (actual student ID number)
-          const displayStudentId = row?.student?.studentId || row?.studentId || row?.id || '-';
-          console.log('studentId column - displayStudentId:', displayStudentId);
-
-          return (
-            <Typography
-              variant='subtitle2'
-              sx={{
-                fontWeight: 500,
-                color: 'text.primary',
-                textDecoration: 'none',
-                fontSize: { xs: '0.8125rem', sm: '0.9375rem' },
-                whiteSpace: 'normal',
-                wordBreak: 'break-word',
-              }}
-            >
-              {displayStudentId}
-            </Typography>
-          );
-        },
-      },
-      {
-        flex: 0.25,
-        minWidth: isMobile ? 150 : 220,
+        flex: 0.3,
+        minWidth: 240,
         field: 'fullName',
         headerName: 'ชื่อ-นามสกุล',
         editable: false,
@@ -62,25 +30,17 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
           // Pass row.student to getStudentName since data structure is { student: { user: { account } } }
           const fullName = getStudentName(row.student || row);
           return (
-            <Typography
-              variant='subtitle2'
-              sx={{
-                fontWeight: 500,
-                color: 'text.primary',
-                textDecoration: 'none',
-                fontSize: { xs: '0.8125rem', sm: '0.9375rem' },
-                whiteSpace: 'normal',
-                wordBreak: 'break-word',
-              }}
-            >
-              {fullName}
-            </Typography>
+            <StudentIdentity
+              studentKey={row.studentKey ?? row.student?.id}
+              fullName={fullName}
+              studentId={row.student?.studentId || row.studentId}
+            />
           );
         },
       },
       {
         flex: 0.25,
-        minWidth: isMobile ? 150 : 220,
+        minWidth: 220,
         field: 'classroomName',
         headerName: 'ชั้นเรียน',
         editable: false,
@@ -92,11 +52,12 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
           return (
             <Typography
               variant='subtitle2'
+              component='span'
               sx={{
-                fontWeight: 500,
+                fontWeight: FONT_WEIGHTS.medium,
                 color: 'text.primary',
                 textDecoration: 'none',
-                fontSize: { xs: '0.8125rem', sm: '0.9375rem' },
+                fontSize: TYPE_SCALE.body.size,
                 whiteSpace: 'normal',
                 wordBreak: 'break-word',
               }}
@@ -107,50 +68,8 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
         },
       },
       {
-        flex: 0.2,
-        minWidth: isMobile ? 120 : 180,
-        field: 'detail',
-        headerName: 'รายละเอียด',
-        editable: false,
-        sortable: false,
-        hideSortIcons: true,
-        align: 'center',
-        headerAlign: 'center',
-        renderCell: ({ row }: CellType) => {
-          const { info } = row;
-
-          return (
-            <Tooltip title='รายละเอียดความดี' arrow>
-              <Button
-                id={`goodness-report-detail-button-${row.id || row.studentId}`}
-                aria-label='more'
-                aria-controls='long-menu'
-                aria-haspopup='true'
-                onClick={() => {
-                  // Pass the entire row object as it contains the goodness record with student data
-                  onDetailClick(row);
-                }}
-                variant='contained'
-                startIcon={!isMobile && <IconifyIcon icon={'mdi:timeline-check-outline'} width={18} height={18} />}
-                size={isMobile ? 'small' : 'medium'}
-                color='success'
-                sx={{
-                  fontSize: { xs: '0.75rem', sm: '0.875rem' },
-                  fontWeight: 500,
-                  px: { xs: 1.5, sm: 2.5 },
-                  py: { xs: 0.75, sm: 1 },
-                  minWidth: { xs: '60px', sm: 'auto' },
-                }}
-              >
-                {isMobile ? 'ดู' : 'รายละเอียด'}
-              </Button>
-            </Tooltip>
-          );
-        },
-      },
-      {
         flex: 0.15,
-        minWidth: isMobile ? 80 : 100,
+        minWidth: 100,
         field: 'score',
         headerName: 'คะแนน',
         editable: false,
@@ -163,11 +82,12 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
           return (
             <Typography
               variant='subtitle2'
+              component='span'
               sx={{
-                fontWeight: 600,
-                color: 'primary.main',
+                fontWeight: FONT_WEIGHTS.semibold,
+                color: 'text.primary',
                 textDecoration: 'none',
-                fontSize: { xs: '0.875rem', sm: '1rem' },
+                fontSize: { xs: TYPE_SCALE.body.size, sm: TYPE_SCALE.bodyLarge.size },
               }}
             >
               {goodnessScore}
@@ -175,7 +95,18 @@ export const useGoodnessReportColumns = ({ isMobile, onDetailClick }: UseGoodnes
           );
         },
       },
+      {
+        ...ROW_ACTIONS_COLUMN,
+        // The whole row goes along: it is the goodness record with its student
+        renderCell: ({ row }: CellType) => (
+          <ReportDetailRowAction
+            id={`goodness-report-detail-button-${row.id || row.studentId}`}
+            studentName={getStudentName(row.student ?? row)}
+            onOpenDetail={() => onDetailClick(row)}
+          />
+        ),
+      },
     ],
-    [isMobile, onDetailClick],
+    [onDetailClick],
   );
 };

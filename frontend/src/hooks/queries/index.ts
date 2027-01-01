@@ -19,9 +19,6 @@ export * from './useDepartments';
 export * from './useUsers';
 export * from './useUser';
 
-// User Projects hooks
-export * from './useUserProjects';
-
 // Check-in hooks
 export * from './useCheckIn';
 
@@ -29,14 +26,7 @@ export * from './useCheckIn';
 export * from './useClassrooms';
 
 // Teachers hooks
-export {
-  fetchAllTeachers,
-  useImportTeachers,
-  useTeacherFeed,
-  useTeacherPage,
-  useTeacherStats,
-  useTeachers,
-} from './useTeachers';
+export { fetchAllTeachers, useImportTeachers, useTeacherPage, useTeacherStats, useTeachers } from './useTeachers';
 export type { TeacherImportResult, TeacherPage, TeacherPageQuery, TeacherStats } from './useTeachers';
 
 // Goodness Records hooks
@@ -48,8 +38,8 @@ export * from './useBadness';
 // Visits hooks
 export * from './useVisits';
 
-// Reports hooks
-export * from './useReports';
-
 // System Settings hooks
 export * from './useSystemSettings';
+
+// Privacy / PDPA hooks
+export * from './usePrivacy';

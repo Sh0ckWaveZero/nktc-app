@@ -4,6 +4,7 @@ import { betterAuth } from "better-auth";
 import { twoFactor, username } from "better-auth/plugins";
 
 import { prisma } from "@/libs/prisma";
+import { securityAuditDatabaseHooks, securityAuditHooks } from "@/libs/security-audit";
 
 const BETTER_AUTH_BASE_PATH = "/api/auth/better-auth";
 
@@ -43,7 +44,8 @@ const trustedOrigins = Array.from(
 	),
 );
 
-const rpID = process.env.BETTER_AUTH_RP_ID?.trim() || new URL(appOrigin).hostname;
+export const passkeyRpId = process.env.BETTER_AUTH_RP_ID?.trim() || new URL(appOrigin).hostname;
+const rpID = passkeyRpId;
 const betterAuthSecret = process.env.BETTER_AUTH_SECRET || process.env.JWT_SECRET;
 
 if (!betterAuthSecret) {
@@ -103,6 +105,8 @@ export const auth = betterAuth({
 			ipAddressHeaders: ["x-forwarded-for", "x-real-ip"],
 		},
 	},
+	hooks: securityAuditHooks,
+	databaseHooks: securityAuditDatabaseHooks,
 	plugins: [
 		username({
 			minUsernameLength: 1,

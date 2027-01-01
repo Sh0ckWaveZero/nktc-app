@@ -14,20 +14,6 @@ interface GoodnessQuery {
 }
 
 /**
- * Hook to fetch goodness records list
- */
-export const useGoodnessRecords = (params?: GoodnessQuery) => {
-  return useQuery({
-    queryKey: queryKeys.goodness.list(params),
-    queryFn: async () => {
-      const { data } = await httpClient.post(`${authConfig.goodnessIndividualEndpoint}/search`, params || {});
-      return data;
-    },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-  });
-};
-
-/**
  * Hook to search goodness records
  */
 export const useGoodnessSearch = (params?: GoodnessQuery, options?: { enabled?: boolean }) => {
@@ -95,7 +81,12 @@ export const useGoodnessSearch = (params?: GoodnessQuery, options?: { enabled?: 
 /**
  * Hook to fetch goodness records for a specific student
  */
-export const useStudentGoodnessRecords = (studentId: string, skip: number = 0, take: number = 10) => {
+export const useStudentGoodnessRecords = (
+  studentId: string,
+  skip: number = 0,
+  take: number = 10,
+  options?: { enabled?: boolean },
+) => {
   return useQuery({
     queryKey: queryKeys.goodness.student(studentId),
     queryFn: async () => {
@@ -104,7 +95,7 @@ export const useStudentGoodnessRecords = (studentId: string, skip: number = 0, t
       );
       return data;
     },
-    enabled: !!studentId,
+    enabled: (options?.enabled ?? true) && !!studentId,
     staleTime: 5 * 60 * 1000,
   });
 };
@@ -163,23 +154,6 @@ export const useGoodnessSummary = (params: GoodnessSummaryParams = {}) => {
     },
     staleTime: 0,
     placeholderData: keepPreviousData,
-  });
-};
-
-/**
- * Hook to create individual goodness record
- */
-export const useCreateGoodnessRecord = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (params: any) => {
-      const { data } = await httpClient.post(authConfig.goodnessIndividualEndpoint!, params);
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.goodness.all });
-    },
   });
 };
 

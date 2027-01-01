@@ -1,23 +1,5 @@
 // ** Types
-import { NavGroup, NavLink } from '@/@core/layouts/types';
-import { NextRouter } from 'next/router';
-
-/**
- * Check for URL queries as well for matching
- * Current URL & Item Path
- *
- * @param item
- * @param activeItem
- */
-export const handleURLQueries = (router: NextRouter, path: string | undefined): boolean => {
-  if (Object.keys(router.query).length && path) {
-    const arr = Object.keys(router.query);
-
-    return router.asPath.includes(path) && router.asPath.includes(router.query[arr[0]] as string) && path !== '/';
-  }
-
-  return false;
-};
+import { NavGroup, NavLink, NavSectionTitle } from '@/@core/layouts/types';
 
 /**
  * Check if the given item has the given url
@@ -55,21 +37,24 @@ export const hasActiveChild = (item: NavGroup, currentURL: string): boolean => {
   return false;
 };
 
-/**
- * Check if this is a children
- * of the given item
- *
- * @param children
- * @param openGroup
- * @param currentActiveGroup
- */
-export const removeChildren = (children: NavLink[], openGroup: string[], currentActiveGroup: string[]) => {
-  children.forEach((child: any) => {
-    if (!currentActiveGroup.includes(child.title)) {
-      const index = openGroup.indexOf(child.title);
-      if (index > -1) openGroup.splice(index, 1);
+const normalizePath = (path: string) => (path === '/' ? path : path.replace(/\/$/, ''));
 
-      if (child.children) removeChildren(child.children, openGroup, currentActiveGroup);
-    }
-  });
+/**
+ * Check if a link points to the current page or to a page that contains it.
+ * Only full path segments match, so /record/group is not inside /record/gro.
+ */
+export const isNavLinkActive = (path: string | undefined, pathname: string): boolean => {
+  if (!path) return false;
+
+  const currentPath = normalizePath(pathname);
+  const linkPath = normalizePath(path);
+
+  return currentPath === linkPath || (linkPath !== '/' && currentPath.startsWith(`${linkPath}/`));
+};
+
+/** React key of a menu item. The same title can appear twice, so the key also holds the path. */
+export const getNavItemKey = (item: NavGroup | NavLink | NavSectionTitle): string => {
+  if ('sectionTitle' in item) return `section:${item.sectionTitle}`;
+
+  return `${item.title}:${'path' in item ? item.path : ''}`;
 };

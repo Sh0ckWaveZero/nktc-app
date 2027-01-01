@@ -2,18 +2,10 @@ import { prisma } from "@/libs/prisma";
 import { studentInclude, StudentModel } from "./model";
 import { importStudentsFromXLSX, generateStudentTemplate } from "@/libs/xlsx";
 import { ConflictError, NotFoundError } from "@/libs/errors";
+import { deleteStorageObjectsBestEffort } from "@/libs/storage-cleanup";
+import { encryptIdCard, maskIdCard } from "@/libs/id-card";
+import type { AuditClientMeta } from "@/libs/audit-log";
 import { Prisma, Role } from "../../../generated/client";
-
-const maskIdCard = (idCard?: string | null) => {
-  if (!idCard) return idCard ?? null;
-  const digits = idCard.replace(/\D/g, "");
-
-  if (digits.length !== 13) {
-    return idCard;
-  }
-
-  return `x-xxxx-xxxxx-x-${digits.slice(-2)}`;
-};
 
 const maskStudentSensitiveFields = <
   T extends {
@@ -150,11 +142,15 @@ export abstract class StudentService {
       }
     }
 
-    const statusCondition = studentStatus
-      ? studentStatus === 'จบการศึกษา'
-        ? { OR: [{ studentStatus: 'จบการศึกษา' }, { isGraduation: true }] }
-        : { studentStatus }
+    // Several statuses arrive as one comma-separated string.
+    const statuses: string[] = studentStatus ? studentStatus.split(',').filter(Boolean) : [];
+    const statusCondition: any = statuses.length
+      ? { studentStatus: statuses.length === 1 ? statuses[0] : { in: statuses } }
       : {};
+    // A graduate is marked by either field
+    const statusAlternatives = statuses.includes('จบการศึกษา') ? [statusCondition, { isGraduation: true }] : [];
+    // Each group must match on its own, so two groups cannot share one OR
+    const alternatives = [statusAlternatives, searchConditions].filter((group) => group.length > 0);
 
     // Get userId list of users with Student role only
     const studentUserIds = await prisma.user.findMany({
@@ -167,8 +163,9 @@ export abstract class StudentService {
       ...(classroomId ? { classroomId } : {}),
       ...(departmentId ? { departmentId } : {}),
       ...(programId ? { programId } : {}),
-      ...statusCondition,
-      ...(searchConditions.length > 0 ? { OR: searchConditions } : {}),
+      ...(statusAlternatives.length > 0 ? {} : statusCondition),
+      ...(alternatives.length > 1 ? { AND: alternatives.map((group) => ({ OR: group })) } : {}),
+      ...(alternatives.length === 1 ? { OR: alternatives[0] } : {}),
     };
 
     const data = await prisma.student.findMany({
@@ -232,6 +229,7 @@ export abstract class StudentService {
             password: hashedPassword,
             role: Role.Student,
             email: email || null,
+            mustChangePassword: true,
             createdBy,
           },
           select: { id: true },
@@ -243,7 +241,7 @@ export abstract class StudentService {
             title,
             firstName,
             lastName,
-            idCard,
+            idCard: encryptIdCard(idCard),
             phone,
             birthDate: birthDate ? new Date(birthDate as any) : null,
             addressLine1,
@@ -291,11 +289,12 @@ export abstract class StudentService {
       });
 
       if (account && currentStudent?.userId) {
-        const { birthDate, ...accountUpdateData } = account;
+        const { birthDate, idCard, ...accountUpdateData } = account;
         await tx.account.update({
           where: { userId: currentStudent.userId },
           data: {
             ...accountUpdateData,
+            ...(idCard !== undefined ? { idCard: encryptIdCard(idCard) } : {}),
             birthDate: birthDate
               ? new Date(birthDate as any)
               : birthDate === null
@@ -350,9 +349,15 @@ export abstract class StudentService {
   static async delete(id: string) {
     const student = await prisma.student.findUnique({
       where: { id },
-      select: { userId: true },
+      select: { userId: true, user: { select: { account: { select: { avatar: true } } } } },
     });
     if (!student) throw new NotFoundError("Student not found");
+
+    const [goodnessImages, badnessImages, visitImages] = await Promise.all([
+      prisma.goodnessIndividual.findMany({ where: { studentKey: id }, select: { image: true } }),
+      prisma.badnessIndividual.findMany({ where: { studentKey: id }, select: { image: true } }),
+      prisma.visitStudent.findMany({ where: { studentKey: id }, select: { images: true } }),
+    ]);
 
     await prisma.$transaction(async (tx) => {
       await tx.goodnessIndividual.deleteMany({ where: { studentKey: id } });
@@ -365,27 +370,25 @@ export abstract class StudentService {
         await tx.student.delete({ where: { id } });
       }
     });
+
+    await deleteStorageObjectsBestEffort([
+      student.user?.account?.avatar,
+      ...goodnessImages.map((row) => row.image),
+      ...badnessImages.map((row) => row.image),
+      ...visitImages.flatMap((row) => row.images),
+    ]);
   }
 
+  /** คะแนนรวมของนักเรียน ทุก 100 คะแนนสุทธิได้โล่หนึ่งอัน */
   static async getTrophyOverview(id: string) {
-    const goodness = await prisma.goodnessIndividual.aggregate({
-      where: { studentId: id },
-      _sum: { goodnessScore: true },
-      _count: true,
-    });
-    const badness = await prisma.badnessIndividual.aggregate({
-      where: { studentId: id },
-      _sum: { badnessScore: true },
-      _count: true,
-    });
-    return {
-      goodnessScore: goodness._sum.goodnessScore ?? 0,
-      goodnessCount: goodness._count,
-      badnessScore: badness._sum.badnessScore ?? 0,
-      badnessCount: badness._count,
-      netScore:
-        (goodness._sum.goodnessScore ?? 0) - (badness._sum.badnessScore ?? 0),
-    };
+    const [goodness, badness] = await Promise.all([
+      prisma.goodnessIndividual.aggregate({ where: { studentKey: id }, _sum: { goodnessScore: true } }),
+      prisma.badnessIndividual.aggregate({ where: { studentKey: id }, _sum: { badnessScore: true } }),
+    ]);
+    const goodScore = goodness._sum.goodnessScore ?? 0;
+    const badScore = badness._sum.badnessScore ?? 0;
+    const netScore = goodScore - badScore;
+    return { goodScore, badScore, netScore, totalTrophy: Math.max(0, Math.floor(netScore / 100)) };
   }
 
   static async getClassroomTeachers(classroomId: string) {
@@ -453,7 +456,12 @@ export abstract class StudentService {
     };
   }
 
-  static async promoteClassroom(sourceClassroomId: string, targetClassroomId: string, promotedBy: string) {
+  static async promoteClassroom(
+    sourceClassroomId: string,
+    targetClassroomId: string,
+    promotedBy: string,
+    client: AuditClientMeta = {},
+  ) {
     const [source, target] = await Promise.all([
       prisma.classroom.findUnique({
         where: { id: sourceClassroomId },
@@ -492,6 +500,8 @@ export abstract class StudentService {
         detail: `เลื่อนชั้นนักเรียน ${count} คน จาก "${source.name}" → "${target.name}"`,
         oldValue: source.classroomId ?? source.id,
         newValue: target.classroomId ?? target.id,
+        ipAddr: client.ipAddr ?? null,
+        browser: client.browser ?? null,
         createdBy: promotedBy,
       },
     });
@@ -503,7 +513,13 @@ export abstract class StudentService {
     };
   }
 
-  static async graduateClassroom(classroomId: string, graduationYear: number, graduatedBy: string, rawGraduationDate?: string | Date) {
+  static async graduateClassroom(
+    classroomId: string,
+    graduationYear: number,
+    graduatedBy: string,
+    rawGraduationDate?: string | Date,
+    client: AuditClientMeta = {},
+  ) {
     const classroom = await prisma.classroom.findUnique({
       where: { id: classroomId },
       select: { id: true, name: true },
@@ -534,6 +550,8 @@ export abstract class StudentService {
         detail: `จบการศึกษานักเรียน ${count} คน จากห้อง "${classroom.name}" ปีการศึกษา ${graduationYear}`,
         oldValue: classroom.id,
         newValue: String(graduationYear),
+        ipAddr: client.ipAddr ?? null,
+        browser: client.browser ?? null,
         createdBy: graduatedBy,
       },
     });
@@ -554,7 +572,7 @@ export abstract class StudentService {
     return importStudentsFromXLSX(buffer, userId);
   }
 
-  static async deleteAllByClassroom(classroomId: string, deletedBy: string) {
+  static async deleteAllByClassroom(classroomId: string, deletedBy: string, client: AuditClientMeta = {}) {
     const classroom = await prisma.classroom.findUnique({
       where: { id: classroomId },
       select: { id: true, name: true },
@@ -562,14 +580,27 @@ export abstract class StudentService {
 
     if (!classroom) throw new NotFoundError("ไม่พบห้องเรียน");
 
+    let filesToDelete: Array<string | null | undefined> = [];
     const deleted = await prisma.$transaction(async (tx) => {
       const students = await tx.student.findMany({
         where: { classroomId },
-        select: { id: true, userId: true },
+        select: { id: true, userId: true, user: { select: { account: { select: { avatar: true } } } } },
       });
 
       const studentIds = students.map((s) => s.id);
       const userIds = students.map((s) => s.userId).filter((id): id is string => id !== null);
+
+      const [goodnessImages, badnessImages, visitImages] = await Promise.all([
+        tx.goodnessIndividual.findMany({ where: { studentKey: { in: studentIds } }, select: { image: true } }),
+        tx.badnessIndividual.findMany({ where: { studentKey: { in: studentIds } }, select: { image: true } }),
+        tx.visitStudent.findMany({ where: { studentKey: { in: studentIds } }, select: { images: true } }),
+      ]);
+      filesToDelete = [
+        ...students.map((s) => s.user?.account?.avatar),
+        ...goodnessImages.map((row) => row.image),
+        ...badnessImages.map((row) => row.image),
+        ...visitImages.flatMap((row) => row.images),
+      ];
 
       await Promise.all([
         tx.goodnessIndividual.deleteMany({ where: { studentKey: { in: studentIds } } }),
@@ -590,12 +621,16 @@ export abstract class StudentService {
           detail: `ลบนักเรียนทั้งหมด ${students.length} คน จากห้อง "${classroom.name}"`,
           oldValue: JSON.stringify({ classroomId: classroom.id, studentIds, userIds }),
           newValue: null,
+          ipAddr: client.ipAddr ?? null,
+          browser: client.browser ?? null,
           createdBy: deletedBy,
         },
       });
 
       return students.length;
     });
+
+    await deleteStorageObjectsBestEffort(filesToDelete);
 
     return { deleted, classroom: classroom.name };
   }

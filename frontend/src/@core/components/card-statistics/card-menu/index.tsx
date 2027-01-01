@@ -27,11 +27,11 @@ const CardMenu = (props: CardMenuProps) => {
             display: 'flex',
             flexDirection: 'column',
             ':hover': {
-              backgroundColor: '#f5f5f5',
-              boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.1)',
+              backgroundColor: 'action.hover',
+              boxShadow: 'none',
               cursor: 'pointer',
               '& .MuiAvatar-root': {
-                backgroundColor: color,
+                backgroundColor: `${color}.main`,
               },
             },
           }}
@@ -60,7 +60,7 @@ const CardMenu = (props: CardMenuProps) => {
               <CustomAvatar
                 badge={badge}
                 sx={{
-                  boxShadow: 2,
+                  boxShadow: 'none',
                   height: '4rem',
                   width: '4rem',
                   flexShrink: 0,

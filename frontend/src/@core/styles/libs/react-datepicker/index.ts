@@ -441,12 +441,12 @@ const DatePickerWrapper = styled(Box)<BoxProps>(({ theme }) => {
           /* Handle */
           '&::-webkit-scrollbar-thumb': {
             borderRadius: 10,
-            background: '#aaa',
+            background: theme.palette.text.disabled,
           },
 
           /* Handle on hover */
           '&::-webkit-scrollbar-thumb:hover': {
-            background: '#999',
+            background: theme.palette.text.secondary,
           },
         },
       },

@@ -2,7 +2,7 @@ import { Elysia } from "elysia";
 import { TeacherService } from "./service";
 import { TeacherModel } from "./model";
 import { authGuard } from "@/middleware/auth";
-import { ForbiddenError } from "@/libs/errors";
+import { PermissionService } from "@/modules/permissions/service";
 
 export const teachers = new Elysia({ prefix: "/teachers" })
   .use(authGuard)
@@ -59,27 +59,19 @@ export const teachers = new Elysia({ prefix: "/teachers" })
         .delete(
           "/login-days",
           async ({ user }) => {
-            if ((user as any)?.roles !== "Admin") {
-              throw new ForbiddenError();
-            }
-
             return TeacherService.resetAllLoginDays({
               username: (user as any).username,
             });
           },
           {
             detail: {
-              summary: "Reset login day history for all teachers",
+              summary: "Restart login day counts for all teachers (login history is kept)",
             },
           },
         )
         .post(
           "/upload",
           async ({ body, user, set }) => {
-            if ((user as any)?.roles !== "Admin") {
-              throw new ForbiddenError();
-            }
-
             const { file } = body as TeacherModel["uploadBody"];
             return TeacherService.importFromXLSX(file, (user as any).sub);
           },
@@ -131,8 +123,15 @@ export const teachers = new Elysia({ prefix: "/teachers" })
         )
         .put(
           "/:id/profile",
-          async ({ params: { id }, body }) => {
-            return TeacherService.updateProfile(id, body);
+          async ({ params: { id }, body, user }) => {
+            // ทุกคนแก้โปรไฟล์ตัวเองได้ แต่เปลี่ยนสถานะบัญชีหรือห้องที่ปรึกษาได้เฉพาะคนที่มีสิทธิ์แก้ข้อมูลครู
+            const canUpdateTeachers = await PermissionService.may(user?.roles ?? "", "teachers.update");
+            if (canUpdateTeachers) {
+              return TeacherService.updateProfile(id, body);
+            }
+            const { status: _status, ...teacher } = body.teacher;
+            const { classrooms: _classrooms, ...rest } = body;
+            return TeacherService.updateProfile(id, { ...rest, teacher });
           },
           {
             body: TeacherModel.updateBody,
@@ -151,6 +150,18 @@ export const teachers = new Elysia({ prefix: "/teachers" })
             body: TeacherModel.classroomsBody,
             detail: {
               summary: "Assign classrooms to teacher",
+            },
+          },
+        )
+        .get(
+          "/:id/logins",
+          async ({ params: { id }, query: { year } }) => {
+            return TeacherService.getLoginHistory(id, year);
+          },
+          {
+            query: TeacherModel.loginHistoryQuery,
+            detail: {
+              summary: "Get a teacher's logins and recorded actions per day, for one year or the last 365 days",
             },
           },
         )

@@ -1,140 +1,59 @@
-import { Button, FormControl, Tooltip } from '@mui/material';
-import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
+import { AccountPlus, PencilLine, UsersRound } from '@/@core/components/icon/lucide';
+import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
 
-import Icon from '@/@core/components/icon';
-import { isEmpty } from '@/@core/utils/utils';
-import React from 'react';
-
-interface TableHeaderProps {
+interface TableHeaderGroupProps {
   onOpenClassroom: () => void;
   onOpenGoodnessDetail: () => void;
   onOpenSelectStudents: () => void;
-  tooltipName: string;
-  students: any;
+  students: unknown[];
 }
 
-const TableHeaderGroup = (props: TableHeaderProps) => {
-  // ** Props
-  const { onOpenClassroom, onOpenGoodnessDetail, onOpenSelectStudents, students, tooltipName } = props;
+const buttonSx = { minHeight: { xs: 44, sm: 36 } } as const;
 
-  return (
-    <React.Fragment>
-      <Grid
-        container
-        sx={{
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
+const TableHeaderGroup = ({
+  onOpenClassroom,
+  onOpenGoodnessDetail,
+  onOpenSelectStudents,
+  students,
+}: TableHeaderGroupProps) => (
+  <ListFilterBar
+    id='record-group-toolbar'
+    tools={
+      <Button
+        id='record-group-add-detail-button'
+        variant='contained'
+        size='small'
+        sx={{ ...buttonSx, width: { xs: '100%', sm: 'auto' } }}
+        disabled={students.length === 0}
+        startIcon={<PencilLine />}
+        onClick={onOpenGoodnessDetail}
       >
-        <Grid
-          size={{
-            xs: 12,
-            sm: 6,
-          }}
-        >
-          <Grid
-            container
-            spacing={2}
-            sx={{
-              p: 5,
-              alignItems: 'center',
-              justifyContent: 'flex-start',
-            }}
-          >
-            <Grid
-              size={{
-                xs: 12,
-                sm: 4,
-              }}
-            >
-              <FormControl fullWidth>
-                <Tooltip title='เพิ่มรายชื่อนักเรียนมากกว่าหนึ่ง' arrow>
-                  <span>
-                    <Button
-                      fullWidth
-                      size='large'
-                      color='primary'
-                      variant='contained'
-                      startIcon={<Icon icon='fluent:people-community-add-20-filled' />}
-                      sx={{ fontSize: 16, fontWeight: 500, height: 56 }}
-                      onClick={onOpenSelectStudents}
-                    >
-                      เพิ่มชื่อ
-                    </Button>
-                  </span>
-                </Tooltip>
-              </FormControl>
-            </Grid>
-            <Grid
-              size={{
-                xs: 12,
-                sm: 4,
-              }}
-            >
-              <FormControl fullWidth>
-                <Tooltip title='เพิ่มรายชื่อรายชั้นเรียน' arrow>
-                  <span>
-                    <Button
-                      fullWidth
-                      size='large'
-                      color='warning'
-                      variant='contained'
-                      startIcon={<Icon icon='mdi:google-classroom' />}
-                      sx={{ fontSize: 16, fontWeight: 500, height: 56 }}
-                      onClick={onOpenClassroom}
-                    >
-                      เพิ่มชั้นเรียน
-                    </Button>
-                  </span>
-                </Tooltip>
-              </FormControl>
-            </Grid>
-          </Grid>
-        </Grid>
-        <Grid
-          size={{
-            xs: 12,
-            sm: 6,
-          }}
-        >
-          <Grid
-            container
-            sx={{
-              p: 5,
-              alignItems: 'center',
-              justifyContent: 'flex-end',
-            }}
-          >
-            <Grid
-              size={{
-                xs: 12,
-                sm: 5,
-              }}
-            >
-              <FormControl fullWidth>
-                <Tooltip title={tooltipName} arrow>
-                  <span>
-                    <Button
-                      fullWidth
-                      size='large'
-                      color='success'
-                      variant='contained'
-                      startIcon={<Icon icon='mdi:star-plus-outline' />}
-                      sx={{ fontSize: 16, fontWeight: 500, height: 56 }}
-                      disabled={isEmpty(students)}
-                      onClick={onOpenGoodnessDetail}
-                    >
-                      เพิ่มรายละเอียด
-                    </Button>
-                  </span>
-                </Tooltip>
-              </FormControl>
-            </Grid>
-          </Grid>
-        </Grid>
-      </Grid>
-    </React.Fragment>
-  );
-};
+        เพิ่มรายละเอียด
+      </Button>
+    }
+  >
+    <Button
+      id='record-group-add-students-button'
+      variant='outlined'
+      size='small'
+      sx={buttonSx}
+      startIcon={<AccountPlus />}
+      onClick={onOpenSelectStudents}
+    >
+      เพิ่มชื่อ
+    </Button>
+    <Button
+      id='record-group-add-classroom-button'
+      variant='outlined'
+      size='small'
+      sx={buttonSx}
+      startIcon={<UsersRound />}
+      onClick={onOpenClassroom}
+    >
+      เพิ่มชั้นเรียน
+    </Button>
+  </ListFilterBar>
+);
 
 export default TableHeaderGroup;

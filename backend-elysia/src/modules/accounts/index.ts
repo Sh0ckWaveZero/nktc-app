@@ -33,8 +33,11 @@ export const accounts = new Elysia({ prefix: "/accounts" })
 					summary: "Get all accounts",
 				},
 			})
-			.get("/:id", async ({ params: { id } }) => {
-				return AccountService.getById(id);
+			.get("/:id", async ({ params: { id }, user }) => {
+				return AccountService.getById(id, {
+					userId: user?.sub ?? user?.id,
+					isAdmin: user?.roles === "Admin",
+				});
 			}, {
 				detail: {
 					summary: "Get account by ID",
@@ -42,8 +45,9 @@ export const accounts = new Elysia({ prefix: "/accounts" })
 			})
 			.patch(
 				"/:id",
-				async ({ params: { id }, body }) => {
-					return AccountService.update(id, body);
+				async ({ params: { id }, body: { userId, ...body }, user }) => {
+					// ย้ายบัญชีไปเป็นของผู้ใช้อื่นได้เฉพาะผู้ดูแลระบบ
+					return AccountService.update(id, user?.roles === "Admin" ? { ...body, userId } : body);
 				},
 				{
 					body: AccountModel.accountBody,

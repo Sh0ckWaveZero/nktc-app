@@ -67,6 +67,11 @@ migrate() {
   compose run --rm backend bun run prisma:migrate:deploy
 }
 
+encrypt_id_cards() {
+  log "Running idCard encryption migration (idempotent)"
+  compose run --rm backend bun dist/scripts/encrypt-id-cards.js --confirm
+}
+
 migrate_baseline() {
   log "Marking baseline migration as applied (first-time setup only)"
   compose run --rm backend bunx --bun prisma migrate resolve --applied 20260101000000_baseline
@@ -113,6 +118,7 @@ case "$ACTION" in
     ensure_network
     build
     migrate
+    encrypt_id_cards
     up
     status
     ;;
@@ -123,6 +129,10 @@ case "$ACTION" in
   migrate)
     ensure_network
     migrate
+    ;;
+  encrypt-id-cards)
+    ensure_network
+    encrypt_id_cards
     ;;
   up)
     ensure_network
@@ -143,6 +153,6 @@ case "$ACTION" in
     migrate_baseline
     ;;
   *)
-    fail "Unknown action: $ACTION. Use deploy, build, migrate, migrate:baseline, up, down, ps, or logs."
+    fail "Unknown action: $ACTION. Use deploy, build, migrate, encrypt-id-cards, migrate:baseline, up, down, ps, or logs."
     ;;
 esac

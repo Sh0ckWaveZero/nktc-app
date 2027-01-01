@@ -99,6 +99,7 @@ frontend/public/uploads/
 *.gif
 *.webp
 *.svg
+!frontend/public/favicon.svg
 !frontend/public/images/
 !backend/public/images/
 
@@ -181,3 +182,4 @@ backend-elysia/prisma/*.local.*
 backend-elysia/prisma/seed-local.*
 prisma/*.local.*
 
+.zcode/

@@ -1,5 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
-import { useMediaQuery, useTheme } from '@mui/material';
+import { useState, useEffect, useLayoutEffect, useMemo } from 'react';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/hooks/useAuth';
 import {
@@ -11,33 +10,7 @@ import {
 import { toApiDate } from '@/utils/datetime';
 import { sortClassroomStudentsByStudentId, sortStudentsByStudentId } from '@/utils/student-sort';
 
-const MOBILE_PAGE_SIZE = 2;
-
 interface UseCheckInReportReturn {
-  // Responsive config
-  responsiveConfig: {
-    isMobile: boolean;
-    isTablet: boolean;
-    isSmallMobile: boolean;
-    cardPadding: number;
-    formSize: 'small' | 'medium';
-    gridSpacing: number;
-    containerSpacing: number;
-    buttonSize: 'small' | 'medium';
-    titleVariant: 'h6' | 'h5';
-    titleFontSize: string;
-    subheaderVariant: 'body2' | 'body1';
-    dataGridRowHeight: number;
-    dataGridFontSize: string;
-    dataGridPadding: string;
-    inputPadding: string;
-    inputFontSize: string;
-    chipSize: 'small' | 'medium';
-    chipMinWidth: number;
-    buttonMinWidth: string | 'auto';
-    buttonFontSize: string;
-  };
-
   // Data
   currentStudents: any[];
   classrooms: any[];
@@ -48,12 +21,6 @@ interface UseCheckInReportReturn {
   // Pagination
   pageSize: number;
   currentPage: number;
-  mobilePage: number;
-  mobilePageSize: number;
-  mobileStudentFilter: 'pending' | 'all';
-  mobilePendingStudents: any[];
-  mobileFilteredStudentsCount: number;
-  mobilePendingStudentsCount: number;
 
   // Check-in states
   isPresentCheck: any[];
@@ -67,28 +34,21 @@ interface UseCheckInReportReturn {
   isInternshipCheck: any[];
   isInternshipCheckAll: boolean;
   hasSavedCheckIn: boolean;
-  selectedDate: Date | null;
+  selectedDate: Date;
 
   // Loading states
   isSaving: boolean;
   isResetting: boolean;
 
   // Handlers
-  handleSelectChange: (event: any) => void;
+  handleSelectChange: (classroomName: string) => void;
   handleCellClick: (params: any) => void;
   handleColumnHeaderClick: (params: any) => void;
+  handleClearCheckIn: () => void;
   handleSaveCheckIn: () => void;
   handleResetCheckIn: () => void;
   handleDateChange: (date: Date | null) => void;
-  handleMobilePageChange: (newPage: number) => void;
-  handleMobileStudentFilterChange: (filter: 'pending' | 'all') => void;
   handlePaginationModelChange: (model: { page: number; pageSize: number }) => void;
-  getPaginatedStudents: () => any[];
-  getTotalMobilePages: () => number;
-  getStudentStatus: (studentId: any) => {
-    status: string;
-    color: 'success' | 'error' | 'warning' | 'info' | 'secondary' | 'default';
-  };
   onHandleToggle: (action: string, param: StudentToggleParam) => void;
 }
 
@@ -126,10 +86,6 @@ const flattenStudent = (student: any) => {
 export const useCheckInReport = (): UseCheckInReportReturn => {
   // ** Hooks
   const auth = useAuth();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('lg'));
-  const isTablet = useMediaQuery(theme.breakpoints.between('lg', 'xl'));
-  const isSmallMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   // React Query hooks
   const {
@@ -140,44 +96,14 @@ export const useCheckInReport = (): UseCheckInReportReturn => {
   const { mutate: saveCheckIn, isPending: isSaving } = useSaveCheckIn();
   const { mutate: deleteCheckIn, isPending: isResetting } = useDeleteCheckIn();
 
-  // Memoize responsive values to prevent unnecessary re-renders
-  const responsiveConfig = useMemo(
-    () => ({
-      isMobile,
-      isTablet,
-      isSmallMobile,
-      cardPadding: isMobile ? 2 : 3,
-      formSize: (isMobile ? 'small' : 'medium') as 'small' | 'medium',
-      gridSpacing: isMobile ? 3 : 4,
-      containerSpacing: isMobile ? 4 : 6,
-      buttonSize: 'small' as 'small' | 'medium',
-      titleVariant: (isMobile ? 'h6' : 'h5') as 'h6' | 'h5',
-      titleFontSize: isMobile ? '1.1rem' : '1.25rem',
-      subheaderVariant: (isMobile ? 'body2' : 'body1') as 'body2' | 'body1',
-      dataGridRowHeight: isTablet ? 70 : 80,
-      dataGridFontSize: isMobile ? '0.75rem' : isTablet ? '0.8rem' : '0.875rem',
-      dataGridPadding: isMobile ? '8px' : '16px',
-      inputPadding: isMobile ? '12px 14px' : '16.5px 14px',
-      inputFontSize: isMobile ? '0.9rem' : '1rem',
-      chipSize: (isMobile ? 'small' : 'medium') as 'small' | 'medium',
-      chipMinWidth: isMobile ? 60 : 80,
-      buttonMinWidth: isMobile ? 'auto' : '80px',
-      buttonFontSize: isMobile ? '0.8rem' : '0.875rem',
-    }),
-    [isMobile, isTablet, isSmallMobile],
-  );
-
   // ** Local State
   const [currentStudents, setCurrentStudents] = useState<any>([]);
   const [classrooms, setClassrooms] = useState<any>([]);
   const [defaultClassroom, setDefaultClassroom] = useState<any>(null);
   const [pageSize, setPageSize] = useState<number>(10);
   const [currentPage, setCurrentPage] = useState<number>(0);
-  const [mobilePage, setMobilePage] = useState<number>(0);
-  const mobilePageSize = MOBILE_PAGE_SIZE;
-  const [mobileStudentFilter, setMobileStudentFilter] = useState<'pending' | 'all'>('pending');
-  const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
-  const checkInDate = useMemo(() => toApiDate(selectedDate ?? new Date()), [selectedDate]);
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const checkInDate = useMemo(() => toApiDate(selectedDate), [selectedDate]);
   const [classroomDropdownOpen, setClassroomDropdownOpen] = useState<boolean>(false);
 
   // Check-in status states
@@ -194,16 +120,6 @@ export const useCheckInReport = (): UseCheckInReportReturn => {
   const [hasSavedCheckIn, setHasSavedCheckIn] = useState<boolean>(false);
   const [savedCheckInId, setSavedCheckInId] = useState<string | null>(null);
 
-  const checkedStudentIds = useMemo(
-    () => new Set<string>([...isPresentCheck, ...isAbsentCheck, ...isLateCheck, ...isLeaveCheck, ...isInternshipCheck]),
-    [isPresentCheck, isAbsentCheck, isLateCheck, isLeaveCheck, isInternshipCheck],
-  );
-  const pendingMobileStudents = useMemo(
-    () => currentStudents.filter((student: any) => !checkedStudentIds.has(student.id)),
-    [checkedStudentIds, currentStudents],
-  );
-  const filteredMobileStudents = mobileStudentFilter === 'pending' ? pendingMobileStudents : currentStudents;
-
   // Fetch check-in report for current date and classroom
   const { data: checkInReport } = useCheckInReports({
     teacherId: auth.user?.teacher?.id,
@@ -211,8 +127,8 @@ export const useCheckInReport = (): UseCheckInReportReturn => {
     date: checkInDate,
   });
 
-  // Initialize classroom data from query
-  useEffect(() => {
+  // Layout effect: the classrooms are in place before the paint, so "no classroom" never flashes after loading.
+  useLayoutEffect(() => {
     if (classroomLoading) return;
 
     if (classroomError) {
@@ -247,10 +163,6 @@ export const useCheckInReport = (): UseCheckInReportReturn => {
       setCurrentStudents([]);
       setDefaultClassroom(null);
 
-      // Only show toast if we have data but no classrooms (not on initial load)
-      if (actualData && classrooms && classrooms.length === 0) {
-        toast.error('คุณยังไม่มีห้องเรียนที่ได้รับมอบหมาย กรุณาติดต่อผู้ดูแลระบบ');
-      }
       return;
     }
 
@@ -266,7 +178,6 @@ export const useCheckInReport = (): UseCheckInReportReturn => {
       setCurrentStudents([]);
       setPageSize(10);
       setCurrentPage(0);
-      setMobilePage(0);
     } else {
       const studentCount = classroom.students?.length || 0;
       setDefaultClassroom(classroom);
@@ -279,7 +190,6 @@ export const useCheckInReport = (): UseCheckInReportReturn => {
         validPageSizes.find((size) => size >= calculatedSize) || validPageSizes[validPageSizes.length - 1];
       setPageSize(Math.min(closestSize, studentCount > 0 ? studentCount : 10));
       setCurrentPage(0);
-      setMobilePage(0);
     }
   }, [classroomData, classroomLoading, classroomError, auth.user?.teacher?.id]);
 
@@ -349,12 +259,8 @@ export const useCheckInReport = (): UseCheckInReportReturn => {
   }, [checkInReport, defaultClassroom?.id, checkInDate]);
 
   // Handle classroom selection change
-  const handleSelectChange = async (event: any) => {
-    event.preventDefault();
-    const {
-      target: { value },
-    } = event;
-    const classroomObj: any = classrooms.find((item: any) => item.name === value);
+  const handleSelectChange = async (classroomName: string) => {
+    const classroomObj: any = classrooms.find((item: any) => item.name === classroomName);
 
     if (classroomObj) {
       setCurrentStudents(sortStudentsByStudentId(classroomObj.students || []).map(flattenStudent));
@@ -369,7 +275,6 @@ export const useCheckInReport = (): UseCheckInReportReturn => {
       const closestSize = validPageSizes.find((size) => size >= calculatedSize) || validPageSizes[0];
       setPageSize(Math.min(closestSize, studentCount > 0 ? studentCount : 5));
       setCurrentPage(0); // Reset to first page when changing classroom
-      setMobilePage(0); // Reset mobile page when changing classroom
 
       // Clear all selections when changing classroom
       onClearAll('');
@@ -420,12 +325,6 @@ export const useCheckInReport = (): UseCheckInReportReturn => {
         break;
     }
     onRemoveToggleOthers(action, param);
-
-    if (isMobile && mobileStudentFilter === 'pending' && action) {
-      const remainingStudentsCount = Math.max(filteredMobileStudents.length - 1, 0);
-      const lastPage = Math.max(Math.ceil(remainingStudentsCount / mobilePageSize) - 1, 0);
-      setMobilePage((previousPage) => Math.min(previousPage, lastPage));
-    }
   };
 
   const handleTogglePresent = (param: StudentToggleParam): void => {
@@ -679,8 +578,6 @@ export const useCheckInReport = (): UseCheckInReportReturn => {
         setHasSavedCheckIn(false);
         setSavedCheckInId(null);
         onClearAll('');
-        setMobileStudentFilter('pending');
-        setMobilePage(0);
         setCurrentPage(0);
         toast.success('Reset ข้อมูลการเช็คชื่อสำหรับทดสอบแล้ว');
       },
@@ -692,49 +589,12 @@ export const useCheckInReport = (): UseCheckInReportReturn => {
     });
   };
 
-  // Mobile pagination functions
-  const getPaginatedStudents = () => {
-    const lastPage = Math.max(Math.ceil(filteredMobileStudents.length / mobilePageSize) - 1, 0);
-    const safePage = Math.min(mobilePage, lastPage);
-    const startIndex = safePage * mobilePageSize;
-    const endIndex = startIndex + mobilePageSize;
-    return filteredMobileStudents.slice(startIndex, endIndex);
-  };
-
-  const handleMobilePageChange = (newPage: number) => {
-    setMobilePage(newPage);
-    // Scroll to top of the list when changing page
-    const scrollContainer = document.getElementById('checkin-mobile-scroll-container');
-    if (scrollContainer) {
-      scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
-  const handleMobileStudentFilterChange = (filter: 'pending' | 'all') => {
-    setMobileStudentFilter(filter);
-    setMobilePage(0);
-  };
-
-  const getTotalMobilePages = () => {
-    return Math.ceil(filteredMobileStudents.length / mobilePageSize);
-  };
-
   const handlePaginationModelChange = (model: { page: number; pageSize: number }) => {
     setCurrentPage(model.page);
     setPageSize(model.pageSize);
   };
 
-  const getStudentStatus = (studentId: any) => {
-    if (isPresentCheck.includes(studentId)) return { status: 'มาเรียน', color: 'success' as const };
-    if (isAbsentCheck.includes(studentId)) return { status: 'ขาดเรียน', color: 'error' as const };
-    if (isLateCheck.includes(studentId)) return { status: 'มาสาย', color: 'warning' as const };
-    if (isLeaveCheck.includes(studentId)) return { status: 'ลา', color: 'info' as const };
-    if (isInternshipCheck.includes(studentId)) return { status: 'ฝึกงาน', color: 'secondary' as const };
-    return { status: 'ยังไม่เช็ค', color: 'default' as const };
-  };
-
   return {
-    responsiveConfig,
     currentStudents,
     classrooms,
     defaultClassroom,
@@ -742,12 +602,6 @@ export const useCheckInReport = (): UseCheckInReportReturn => {
     classroomError,
     pageSize,
     currentPage,
-    mobilePage,
-    mobilePageSize,
-    mobileStudentFilter,
-    mobilePendingStudents: pendingMobileStudents,
-    mobileFilteredStudentsCount: filteredMobileStudents.length,
-    mobilePendingStudentsCount: pendingMobileStudents.length,
     isPresentCheck,
     isPresentCheckAll,
     isAbsentCheck,
@@ -765,15 +619,11 @@ export const useCheckInReport = (): UseCheckInReportReturn => {
     handleSelectChange,
     handleCellClick,
     handleColumnHeaderClick,
+    handleClearCheckIn: () => onClearAll(''),
     handleSaveCheckIn,
     handleResetCheckIn,
     handleDateChange,
-    handleMobilePageChange,
-    handleMobileStudentFilterChange,
     handlePaginationModelChange,
-    getPaginatedStudents,
-    getTotalMobilePages,
-    getStudentStatus,
     onHandleToggle,
   };
 };

@@ -1,300 +1,134 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
-import { Box, Card, CardHeader, Chip, Skeleton, Tooltip, Typography } from '@mui/material';
+import { useMemo, useState } from 'react';
+
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
 import Grid from '@mui/material/Grid';
-import { DataGrid, GridColDef } from '@mui/x-data-grid';
+import type { GridRowId } from '@mui/x-data-grid';
 
-import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
-import IconifyIcon from '@/@core/components/icon';
-import { useAuth } from '@/hooks/useAuth';
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
+import ListFilterBar from '@/@core/components/list-page/ListFilterBar';
+import ListSearchField from '@/@core/components/list-page/ListSearchField';
+import SegmentedFilter, { type SegmentOption } from '@/@core/components/list-page/SegmentedFilter';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
 import { useAuditLogs } from '@/hooks/queries/useUser';
+import { useAuth } from '@/hooks/useAuth';
 import type { AuditLog } from '@/types/apps/userTypes';
+import ReportDatePicker from '@/views/apps/reports/components/ReportDatePicker';
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+import HistoryDetailDialog from './HistoryDetailDialog';
+import { getHistoryColumns } from './history-columns';
+import { useHistoryFilters, type TypeFilter } from './useHistoryFilters';
 
-interface CellType {
-  row: AuditLog;
+const TYPE_OPTIONS: SegmentOption<TypeFilter>[] = [
+  { value: 'all', label: 'ทั้งหมด' },
+  { value: 'login', label: 'เข้าสู่ระบบ' },
+  { value: 'other', label: 'จัดการข้อมูล' },
+];
+const PAGE_SIZE_OPTIONS = [10, 20, 50];
+const NO_LOGS: AuditLog[] = [];
+const getRowHeight = (): 'auto' => 'auto';
+
+interface HistoryPageProps {
+  /** Everyone's history, for admins. Otherwise only the signed-in user's own. */
+  isSystemWide?: boolean;
 }
 
-type KnownAction = 'CheckIn' | 'Login';
-
-// ─── Constants ────────────────────────────────────────────────────────────────
-
-const ACTION_MAP: Record<
-  KnownAction,
-  { label: string; icon: string; color: 'primary' | 'success' | 'warning' | 'error' | 'info' | 'default' }
-> = {
-  Login: {
-    label: 'เข้าสู่ระบบ',
-    icon: 'material-symbols:login-rounded',
-    color: 'primary',
-  },
-  CheckIn: {
-    label: 'เช็คชื่อหน้าเสาธง',
-    icon: 'material-symbols:check-circle-outline-rounded',
-    color: 'success',
-  },
-};
-
-const BROWSER_ICON: Record<string, string> = {
-  Chrome: 'logos:chrome',
-  Firefox: 'logos:firefox',
-  Safari: 'logos:safari',
-  Edge: 'logos:microsoft-edge',
-};
-
-const DEVICE_ICON: Record<string, string> = {
-  Apple: 'logos:apple',
-  Windows: 'logos:microsoft-windows',
-  Android: 'logos:android-icon',
-  Linux: 'logos:linux-tux',
-};
-
-// ─── Column Definitions ───────────────────────────────────────────────────────
-
-const buildColumns = (): GridColDef<AuditLog>[] => [
-  {
-    flex: 0.18,
-    field: 'action',
-    minWidth: 170,
-    headerName: 'ข้อมูลการใช้งาน',
-    editable: false,
-    sortable: false,
-    hideSortIcons: true,
-    filterable: false,
-    renderCell: ({ row }: CellType) => {
-      const meta = ACTION_MAP[row.action as KnownAction];
-      return meta ? (
-        <Chip
-          size='small'
-          icon={<IconifyIcon icon={meta.icon} fontSize={14} />}
-          label={meta.label}
-          color={meta.color}
-          variant='outlined'
-        />
-      ) : (
-        <Typography variant='body2'>{row.action}</Typography>
-      );
-    },
-  },
-  {
-    flex: 0.16,
-    field: 'createdAt',
-    minWidth: 140,
-    headerName: 'วัน / เวลา',
-    editable: false,
-    sortable: false,
-    hideSortIcons: true,
-    filterable: false,
-    renderCell: ({ row }: CellType) => (
-      <Typography
-        variant='body2'
-        noWrap
-        sx={{
-          color: 'text.secondary',
-        }}
-      >
-        {new Date(row.createdAt).toLocaleString('th-TH', {
-          day: 'numeric',
-          month: 'short',
-          year: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-        })}
-      </Typography>
-    ),
-  },
-  {
-    flex: 0.2,
-    field: 'detail',
-    minWidth: 160,
-    headerName: 'รายละเอียด',
-    editable: false,
-    sortable: false,
-    hideSortIcons: true,
-    filterable: false,
-    renderCell: ({ row }: CellType) => (
-      <Tooltip title={row.detail} placement='bottom-start' arrow>
-        <Typography
-          noWrap
-          variant='body2'
-          sx={{
-            color: 'text.secondary',
-          }}
-        >
-          {row.detail}
-        </Typography>
-      </Tooltip>
-    ),
-  },
-  {
-    flex: 0.15,
-    field: 'ipAddr',
-    minWidth: 130,
-    headerName: 'IP Address',
-    editable: false,
-    sortable: false,
-    hideSortIcons: true,
-    filterable: false,
-    renderCell: ({ row }: CellType) => (
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <IconifyIcon icon='material-symbols:lan-outline-rounded' fontSize={16} color='text.secondary' />
-        <Typography
-          variant='body2'
-          sx={{
-            fontFamily: 'monospace',
-          }}
-        >
-          {row.ipAddr ?? '-'}
-        </Typography>
-      </Box>
-    ),
-  },
-  {
-    flex: 0.14,
-    field: 'browser',
-    minWidth: 120,
-    headerName: 'เบราว์เซอร์',
-    editable: false,
-    sortable: false,
-    hideSortIcons: true,
-    filterable: false,
-    renderCell: ({ row }: CellType) => {
-      const icon = BROWSER_ICON[row.browser] ?? 'material-symbols:public';
-      return (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <IconifyIcon icon={icon} fontSize={18} />
-          <Typography variant='body2'>{row.browser ?? '-'}</Typography>
-        </Box>
-      );
-    },
-  },
-  {
-    flex: 0.14,
-    field: 'device',
-    minWidth: 120,
-    headerName: 'อุปกรณ์',
-    editable: false,
-    sortable: false,
-    hideSortIcons: true,
-    filterable: false,
-    renderCell: ({ row }: CellType) => {
-      const icon = DEVICE_ICON[row.device] ?? 'material-symbols:devices-outline';
-      return (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <IconifyIcon icon={icon} fontSize={18} />
-          <Typography variant='body2'>{row.device ?? '-'}</Typography>
-        </Box>
-      );
-    },
-  },
-];
-
-// ─── Skeleton Loader ──────────────────────────────────────────────────────────
-
-const TableSkeleton = () => (
-  <Box sx={{ px: 4, pb: 4 }}>
-    {Array.from({ length: 8 }).map((_, i) => (
-      <Skeleton key={i} variant='rectangular' height={52} sx={{ mb: 0.5, borderRadius: 1 }} />
-    ))}
-  </Box>
-);
-
-// ─── Main Component ───────────────────────────────────────────────────────────
-
-const HistoryPage = () => {
+const HistoryPage = ({ isSystemWide = false }: HistoryPageProps) => {
   const { user } = useAuth();
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const filters = useHistoryFilters();
+  const [detail, setDetail] = useState<{ log: AuditLog; open: boolean } | null>(null);
+  const columns = useMemo(
+    () => getHistoryColumns((log) => setDetail({ log, open: true }), isSystemWide),
+    [isSystemWide],
+  );
 
-  const { data, isLoading } = useAuditLogs({
-    userName: user?.username ?? '',
-    skip: page * pageSize,
-    take: pageSize,
+  const { data, isLoading, isPlaceholderData, isError, refetch } = useAuditLogs({
+    userName: isSystemWide ? null : (user?.username ?? ''),
+    ...filters.query,
   });
-
-  const auditLogs = data?.data ?? [];
   const total = data?.total ?? 0;
 
-  const fullName = [user?.account?.title, user?.account?.firstName, user?.account?.lastName].filter(Boolean).join('');
-
-  const columns = buildColumns();
-
-  const handlePaginationChange = useCallback((model: { page: number; pageSize: number }) => {
-    setPage(model.page);
-    setPageSize(model.pageSize);
-  }, []);
+  const openDetailById = (id: GridRowId) => {
+    const log = data?.data.find((item) => item.id === id);
+    if (log) setDetail({ log, open: true });
+  };
 
   return (
-    <Grid container spacing={6}>
+    <Grid container spacing={{ xs: 4, md: 6 }} id='history-page'>
       <Grid size={12}>
-        <Card>
-          <CardHeader
-            title={
-              <Typography
-                variant='h6'
-                sx={{
-                  fontWeight: 600,
-                }}
-              >
-                ประวัติการใช้งาน
-                {fullName && (
-                  <Typography
-                    component='span'
-                    variant='body2'
-                    sx={{
-                      color: 'text.secondary',
-                      ml: 1,
-                    }}
-                  >
-                    — {fullName}
-                  </Typography>
-                )}
-              </Typography>
-            }
-            sx={{ pb: 0 }}
+        <PageSummaryBar
+          id='history-header'
+          screenReaderTitle={isSystemWide ? 'ประวัติทั้งระบบ' : 'ประวัติการใช้งาน'}
+          isLoading={isLoading}
+          facts={[!isError && `${total.toLocaleString('th-TH')} รายการ`]}
+        />
+      </Grid>
+      <Grid size={12}>
+        <ListFilterBar id='history-filter-bar' onReset={filters.isFiltered ? filters.reset : undefined}>
+          <SegmentedFilter
+            id='history-type-filter'
+            label='ประเภทกิจกรรม'
+            options={TYPE_OPTIONS}
+            value={filters.type}
+            onChange={filters.changeType}
           />
-
-          {isLoading ? (
-            <TableSkeleton />
-          ) : (
-            <DataGrid
-              columns={columns}
-              rows={auditLogs}
-              getRowId={(row) => row.id}
-              autoHeight
-              disableColumnMenu
-              disableRowSelectionOnClick
-              paginationMode='server'
-              rowCount={total}
-              paginationModel={{ page, pageSize }}
-              onPaginationModelChange={handlePaginationChange}
-              pageSizeOptions={[5, 10, 20, 50]}
-              rowHeight={56}
-              slots={{
-                noRowsOverlay: CustomNoRowsOverlay,
-              }}
-              sx={{
-                border: 'none',
-                '& .MuiDataGrid-columnHeaderTitle': {
-                  fontSize: '0.7rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
-                  color: 'text.secondary',
-                },
-                '& .MuiDataGrid-row:hover': {
-                  bgcolor: 'action.hover',
-                },
-                '& .MuiDataGrid-cell': {
-                  alignItems: 'center',
-                },
-              }}
+          {isSystemWide && (
+            <ListSearchField
+              id='history-actor-input'
+              label='ค้นหาผู้ใช้'
+              placeholder='ชื่อหรือชื่อผู้ใช้ที่ทำ'
+              value={filters.actorText}
+              onChange={filters.changeActor}
             />
           )}
-        </Card>
+          <ListSearchField
+            id='history-search-input'
+            label='ค้นหาประวัติ'
+            placeholder='ชื่อหรือรหัสที่ถูกแก้'
+            value={filters.searchText}
+            onChange={filters.changeSearch}
+          />
+          <ReportDatePicker label='วันที่' value={filters.date} onChange={filters.changeDate} />
+        </ListFilterBar>
+        {isError ? (
+          <Alert
+            severity='error'
+            action={
+              <Button id='history-retry-button' color='inherit' size='small' onClick={() => refetch()}>
+                ลองใหม่
+              </Button>
+            }
+          >
+            โหลดประวัติการใช้งานไม่สำเร็จ
+          </Alert>
+        ) : (
+          <AppDataGrid
+            fillHeight
+            columns={columns}
+            rows={data?.data ?? NO_LOGS}
+            loading={isLoading || isPlaceholderData}
+            getRowHeight={getRowHeight}
+            paginationMode='server'
+            rowCount={total}
+            paginationModel={filters.pagination}
+            onPaginationModelChange={filters.setPagination}
+            pageSizeOptions={PAGE_SIZE_OPTIONS}
+            card={{
+              title: 'action',
+              subtitle: isSystemWide ? ['actor'] : [],
+              trailing: 'createdAt',
+              onOpenRow: openDetailById,
+            }}
+          />
+        )}
       </Grid>
+      <HistoryDetailDialog
+        log={detail?.log ?? null}
+        open={detail?.open ?? false}
+        onClose={() => setDetail((current) => current && { ...current, open: false })}
+      />
     </Grid>
   );
 };

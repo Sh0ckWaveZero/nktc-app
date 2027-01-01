@@ -2,7 +2,6 @@ import { Elysia, t } from "elysia";
 import { ClassroomService } from "./service";
 import { ClassroomModel } from "./model";
 import { authGuard } from "@/middleware/auth";
-import { ForbiddenError } from "@/libs/errors";
 
 export const classrooms = new Elysia({ prefix: "/classrooms" })
   .use(authGuard)
@@ -31,14 +30,6 @@ export const classrooms = new Elysia({ prefix: "/classrooms" })
           async ({ body, user, set }) => {
             const role = (user as any)?.roles;
             const userId = (user as any).sub;
-            if (role === "Admin") {
-              const classroom = await ClassroomService.create({
-                ...(body as ClassroomModel["body"]),
-                createdBy: userId,
-              });
-              set.status = 201;
-              return classroom;
-            }
             if (role === "Teacher") {
               const { departmentId: _ignored, ...teacherBody } =
                 body as ClassroomModel["body"] & { departmentId?: string };
@@ -49,7 +40,12 @@ export const classrooms = new Elysia({ prefix: "/classrooms" })
               set.status = 201;
               return classroom;
             }
-            throw new ForbiddenError();
+            const classroom = await ClassroomService.create({
+              ...(body as ClassroomModel["body"]),
+              createdBy: userId,
+            });
+            set.status = 201;
+            return classroom;
           },
           {
             body: ClassroomModel.body,
@@ -76,8 +72,6 @@ export const classrooms = new Elysia({ prefix: "/classrooms" })
             const userId = (user as any).sub;
             if (role === "Teacher") {
               await ClassroomService.validateTeacherOwnsClassroom(userId, id);
-            } else if (role !== "Admin") {
-              throw new ForbiddenError();
             }
             return ClassroomService.update(id, {
               ...(body as ClassroomModel["partial"]),
@@ -123,9 +117,6 @@ export const classrooms = new Elysia({ prefix: "/classrooms" })
         .delete(
           "/:id",
           async ({ params: { id }, user, set }) => {
-            if ((user as any)?.roles !== "Admin") {
-              throw new ForbiddenError();
-            }
             await ClassroomService.delete(id);
             set.status = 204;
             return null;
@@ -139,10 +130,6 @@ export const classrooms = new Elysia({ prefix: "/classrooms" })
         .post(
           "/upload",
           async ({ body, user, set }) => {
-            if ((user as any)?.roles !== "Admin") {
-              set.status = 403;
-              return { success: false, message: "Forbidden" };
-            }
             const { file } = body as { file: string };
             return ClassroomService.importFromXLSX(file, (user as any).sub);
           },

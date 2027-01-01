@@ -1,5 +1,6 @@
 export const Roles = {
   Admin: 'Admin',
+  Executive: 'Executive',
   Teacher: 'Teacher',
   Student: 'Student',
   Parent: 'Parent',

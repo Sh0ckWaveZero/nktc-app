@@ -1,7 +1,7 @@
 'use client';
 
 // ** Component Import
-import ActivityCheckInDailyReportPage from '@/views/apps/reports/activity-check-in/daily/ActivityCheckInDailyReportPage';
+import ActivityDailyReportPage from '@/views/apps/reports/check-in/daily/CheckInDailyReportPage';
 
 // ** ACL Import
 import AclGuard from '@/@core/components/auth/AclGuard';
@@ -11,11 +11,11 @@ export default function ActivityCheckInDailyReport() {
     <AclGuard
       aclAbilities={{
         action: 'read',
-        subject: 'report-check-in-daily-page',
+        subject: 'daily-check-in-report-activity-page',
       }}
       guestGuard={false}
     >
-      <ActivityCheckInDailyReportPage />
+      <ActivityDailyReportPage />
     </AclGuard>
   );
 }

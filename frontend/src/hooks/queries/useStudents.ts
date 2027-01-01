@@ -1,8 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { UseQueryResult } from '@tanstack/react-query';
 import { authConfig } from '@/configs/auth';
 import httpClient from '@/@core/utils/http';
 import { queryKeys } from '@/libs/react-query/queryKeys';
-import type { StudentData } from '@/types/apps/studentTypes';
+import type { ClassroomTeacher, StudentData, StudentTrophyOverview } from '@/types/apps/studentTypes';
 
 interface StudentQuery {
   q?: string;
@@ -355,21 +356,13 @@ export const useGraduateStudent = () => {
 
 /**
  * Hook to fetch student trophy overview
- * Backend returns: { goodnessScore, goodnessCount, badnessScore, badnessCount, netScore }
- * Normalized to: { goodScore, badScore, totalTrophy, netScore }
  */
-export const useStudentTrophyOverview = (studentId: string) => {
-  return useQuery({
+export const useStudentTrophyOverview = (studentId: string): UseQueryResult<StudentTrophyOverview> => {
+  return useQuery<StudentTrophyOverview>({
     queryKey: queryKeys.students.trophy(studentId),
     queryFn: async () => {
       const { data } = await httpClient.get(`${authConfig.studentEndpoint}/trophy-overview/${studentId}`);
-      const raw = unwrapResponse<any>(data);
-      return {
-        goodScore: raw?.goodnessScore ?? 0,
-        badScore: raw?.badnessScore ?? 0,
-        totalTrophy: raw?.goodnessCount ?? 0,
-        netScore: raw?.netScore ?? 0,
-      };
+      return unwrapResponse<StudentTrophyOverview>(data);
     },
     enabled: !!studentId,
     staleTime: 5 * 60 * 1000,
@@ -384,7 +377,7 @@ export const useStudentClassroomTeachers = (classroomId: string) => {
     queryKey: [...queryKeys.students.all, 'classroom-teachers', classroomId] as const,
     queryFn: async () => {
       const { data } = await httpClient.get(`${authConfig.studentEndpoint}/classroom/${classroomId}/teacher`);
-      return unwrapArrayResponse<any>(data);
+      return unwrapArrayResponse<ClassroomTeacher>(data);
     },
     enabled: !!classroomId,
     staleTime: 5 * 60 * 1000,

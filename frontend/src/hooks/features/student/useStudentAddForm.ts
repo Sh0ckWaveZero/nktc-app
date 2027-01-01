@@ -65,7 +65,7 @@ export const useStudentAddForm = () => {
       addressLine1: '',
       studentStatus: 'กำลังศึกษา',
     } as unknown as DefaultValues<StudentAddFormData>,
-    mode: 'onSubmit',
+    mode: 'onChange',
     resolver: zodResolver(studentAddSchema),
   });
 

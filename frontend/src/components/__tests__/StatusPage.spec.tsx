@@ -1,10 +1,24 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import StatusPage from '../StatusPage';
 
 vi.mock('next/link', () => ({
-  default: ({ children, href }: { children: ReactNode; href: string }) => <a href={href}>{children}</a>,
+  default: ({
+    children,
+    href,
+    className,
+    style,
+  }: {
+    children: ReactNode;
+    href: string;
+    className?: string;
+    style?: CSSProperties;
+  }) => (
+    <a href={href} className={className} style={style}>
+      {children}
+    </a>
+  ),
 }));
 
 describe('StatusPage', () => {
@@ -38,6 +52,15 @@ describe('StatusPage', () => {
 
     expect(screen.getByRole('link', { name: 'กลับสู่หน้าหลัก' })).toHaveAttribute('href', '/home');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it.each(['401', '404', '500'] as const)('draws %s as decoration and keeps the code readable as text', (code) => {
+    const { container } = render(
+      <StatusPage code={code} title='หัวข้อ' description='รายละเอียด' action={{ label: 'กลับ', href: '/home' }} />,
+    );
+
+    expect(screen.getByRole('heading', { level: 1, name: code })).toBeInTheDocument();
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('runs the given handler from a button when the action has no href', () => {

@@ -1,7 +1,6 @@
 // ** MUI Imports
 import { ThemeOptions } from '@mui/material';
-
-import SHAPE_TOKENS from '@/@core/theme/tokens/shape';
+import { FONT_STACKS } from '@/@core/theme/tokens';
 
 // ** To use core palette, uncomment the below import
 // import corePalette from '@/@core/theme/palette'
@@ -58,23 +57,6 @@ const UserThemeOptions = (): ThemeOptions => {
           },
         },
       },
-      MuiCardActions: {
-        styleOverrides: {
-          root: {
-            padding: '16px 24px',
-          },
-        },
-      },
-      MuiCardContent: {
-        styleOverrides: {
-          root: {
-            padding: '32px 24px',
-            '&:last-child': {
-              paddingBottom: '32px',
-            },
-          },
-        },
-      },
       MuiCssBaseline: {
         styleOverrides: {
           '*': {
@@ -105,11 +87,8 @@ const UserThemeOptions = (): ThemeOptions => {
         },
       },
     },
-    shape: {
-      borderRadius: Number.parseFloat(SHAPE_TOKENS.surface),
-    },
     typography: {
-      fontFamily: 'var(--font-prompt), "Prompt", sans-serif',
+      fontFamily: FONT_STACKS.app,
     },
     shadows: [
       'none',

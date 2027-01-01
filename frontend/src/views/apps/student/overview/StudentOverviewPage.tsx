@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 
-import { AbilityContext } from '@/layouts/components/acl/Can';
+import LeaderJob from '@/views/apps/reports/check-in/components/leader-job';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import CardAward from '@/views/apps/student/view/CardAward';
 import CardMenu from '@/@core/components/card-statistics/card-menu';
 import { CardMenuProps } from '@/@core/components/card-statistics/types';
-import Confetti from 'react-confetti';
 import Grid from '@mui/material/Grid';
 import Icon from '@/@core/components/icon';
 import UserViewLeft from '@/views/apps/student/view/UserViewLeft';
@@ -14,47 +14,10 @@ import { shallow } from 'zustand/shallow';
 import { useAuth } from '@/hooks/useAuth';
 import useImageQuery from '@/hooks/useImageQuery';
 import { useStudentStore } from '@/store/index';
-import useWindowSize from 'react-use/lib/useWindowSize';
-import { useSpring, animated } from 'react-spring';
-
-const ConfettiAnimation = ({ width, height }: any) => {
-  const [showConfetti, setShowConfetti] = useState(true);
-  const props = useSpring({
-    opacity: showConfetti ? 1 : 0,
-    config: { duration: 500 },
-  });
-
-  useEffect(() => {
-    const hideConfetti = setTimeout(() => {
-      setShowConfetti(false);
-    }, 10000);
-    return () => {
-      clearTimeout(hideConfetti);
-    };
-  }, []);
-
-  return (
-    <animated.div style={props}>
-      {showConfetti && (
-        <Confetti
-          width={width}
-          height={height}
-          tweenDuration={300}
-          style={{
-            zIndex: 1501,
-          }}
-        />
-      )}
-    </animated.div>
-  );
-};
 
 const StudentOverviewPage = () => {
   // ** Hook
   const { user }: any = useAuth();
-  const { width, height } = useWindowSize();
-  const confettiWidth = Math.floor(width * 0.9);
-  const confettiHeight = Math.floor(height * 0.9);
 
   const ability = useContext(AbilityContext);
   const filterAbility = (menu: CardMenuProps) => {
@@ -71,37 +34,46 @@ const StudentOverviewPage = () => {
 
   const [trophyOverview, setTrophyOverview] = useState<any>(null);
 
-  const [teacherClassroom, setTeacherClassroom] = useState<any>([]);
-  const fullName = user?.account?.title + '' + user?.account?.firstName + ' ' + user?.account?.lastName;
+  const [teacherClassroom, setTeacherClassroom] = useState<any>(null);
+  const nameBody = [user?.account?.firstName, user?.account?.lastName].filter(Boolean).join(' ');
+  const fullName = [user?.account?.title, nameBody].filter(Boolean).join('') || user?.username || '';
   const classroomName = user?.student?.classroom?.name;
 
   const { isLoading, image } = useImageQuery(user?.account?.avatar as string);
 
-  const getTrophyOverviewData = async () => {
-    const data = await getTrophyOverview(user?.student?.id);
-    setTrophyOverview(data);
-  };
-
-  const getTeacherClassroomData = async () => {
-    const data = await getTeacherClassroom(user?.student?.classroom?.id);
-    setTeacherClassroom(data);
-  };
+  const studentId = user?.student?.id;
+  const classroomId = user?.student?.classroom?.id;
 
   useEffect(() => {
-    getTrophyOverviewData();
-    getTeacherClassroomData();
+    if (!studentId) return;
+    let ignore = false;
+
+    getTrophyOverview(studentId).then((data: unknown) => {
+      if (!ignore) setTrophyOverview(data);
+    });
 
     return () => {
-      setTrophyOverview(null);
-      setTeacherClassroom([]);
+      ignore = true;
     };
-  }, []);
+  }, [getTrophyOverview, studentId]);
+
+  useEffect(() => {
+    if (!classroomId) return;
+    let ignore = false;
+
+    getTeacherClassroom(classroomId).then((data: unknown) => {
+      if (!ignore) setTeacherClassroom(data);
+    });
+
+    return () => {
+      ignore = true;
+    };
+  }, [getTeacherClassroom, classroomId]);
 
   const menuList: CardMenuProps[] = [
     {
       title: 'รายงานการเช็คชื่อ',
       subtitle: 'หน้าเสาธง',
-      color: '#706161',
       icon: <Icon icon='healthicons:i-schedule-school-date-time' />,
       navLink: {
         title: 'รายงานการเช็คชื่อ เช้า-เย็น',
@@ -111,9 +83,8 @@ const StudentOverviewPage = () => {
       },
     },
     {
-      title: 'Report',
-      subtitle: 'ความดี',
-      color: '#079233',
+      title: 'รายงานความดี',
+      subtitle: 'ของฉัน',
       icon: <Icon icon='humbleicons:bulb' />,
       navLink: {
         title: 'Report ความประพฤติ',
@@ -123,9 +94,8 @@ const StudentOverviewPage = () => {
       },
     },
     {
-      title: 'Report',
-      subtitle: 'ความประพฤติ',
-      color: '#FF9D7E',
+      title: 'รายงานความประพฤติ',
+      subtitle: 'ของฉัน',
       icon: <Icon icon='fluent:people-error-24-regular' />,
       navLink: {
         title: 'Report ความประพฤติ',
@@ -136,8 +106,7 @@ const StudentOverviewPage = () => {
     },
     {
       title: 'เรียงลำดับ',
-      subtitle: 'คะแนนตามความความดี',
-      color: '#FFD700',
+      subtitle: 'คะแนนความดี',
       icon: <Icon icon='game-icons:trophy' />,
       navLink: {
         title: 'เรียงลำดับ คะแนนความดี',
@@ -148,8 +117,7 @@ const StudentOverviewPage = () => {
     },
     {
       title: 'เรียงลำดับ',
-      subtitle: 'คะแนนตามความความประพฤติ',
-      color: '#ef2f04',
+      subtitle: 'คะแนนความประพฤติ',
       icon: <Icon icon='icon-park-outline:bad-two' />,
       navLink: {
         title: 'เรียงลำดับ คะแนนตามความความประพฤติ',
@@ -161,7 +129,6 @@ const StudentOverviewPage = () => {
     {
       title: 'ประกาศ',
       subtitle: 'ผลการเรียน',
-      color: '#23954f',
       icon: <Icon icon='ic:round-add-chart' />,
       navLink: {
         title: 'ประกาศ ผลการเรียน',
@@ -173,65 +140,60 @@ const StudentOverviewPage = () => {
   ];
 
   return (
-    <React.Fragment>
-      {trophyOverview?.totalTrophy >= 1 && <ConfettiAnimation width={confettiWidth} height={confettiHeight} />}
-      <Grid container spacing={6}>
-        <Grid
-          size={{
-            xs: 12,
-            md: 5,
-            lg: 4,
-          }}
-        >
-          <UserViewLeft
-            classroomName={classroomName}
-            fullName={fullName}
-            image={image}
-            isLoading={isLoading}
-            teacherClassroom={teacherClassroom}
-            trophyOverview={trophyOverview}
-            user={user}
-          />
-        </Grid>
-        <Grid
-          size={{
-            xs: 12,
-            md: 7,
-            lg: 8,
-          }}
-        >
-          <Grid container spacing={6}>
-            {trophyOverview?.totalTrophy >= 1 && (
-              <Grid size={12}>
-                <CardAward trophyOverview={trophyOverview} fullName={fullName} />
+    <Grid container spacing={{ xs: 4, md: 6 }}>
+      <Grid size={12} sx={{ '&:empty': { display: 'none' } }}>
+        <LeaderJob />
+      </Grid>
+      <Grid
+        size={{
+          xs: 12,
+          md: 5,
+          lg: 4,
+        }}
+      >
+        <UserViewLeft
+          classroomName={classroomName}
+          fullName={fullName}
+          image={image}
+          isLoading={isLoading}
+          isTrophyLoading={Boolean(studentId) && trophyOverview === null}
+          isAdvisorLoading={Boolean(classroomId) && teacherClassroom === null}
+          teacherClassroom={teacherClassroom ?? []}
+          trophyOverview={trophyOverview}
+          user={user}
+        />
+      </Grid>
+      <Grid
+        size={{
+          xs: 12,
+          md: 7,
+          lg: 8,
+        }}
+      >
+        <Grid container spacing={{ xs: 4, md: 6 }}>
+          {trophyOverview?.totalTrophy >= 1 && (
+            <Grid size={12}>
+              {user?.account ? <CardAward trophyOverview={trophyOverview} account={user.account} /> : null}
+            </Grid>
+          )}
+          {menuList
+            .filter((menu: CardMenuProps) => filterAbility(menu))
+            .map((item, index) => (
+              <Grid
+                key={item.navLink?.path}
+                sx={{ order: index }}
+                size={{
+                  xs: 6,
+                  sm: 6,
+                  md: 4,
+                }}
+              >
+                <CardMenu title={item.title} subtitle={item.subtitle} icon={item.icon} navLink={item.navLink} />
               </Grid>
-            )}
-            {menuList
-              .filter((menu: CardMenuProps) => filterAbility(menu))
-              .map((item, index) => (
-                <Grid
-                  key={`grid-item-${index}`}
-                  sx={{ order: index }}
-                  size={{
-                    xs: 12,
-                    sm: 6,
-                    md: 4,
-                  }}
-                >
-                  <CardMenu
-                    key={`card-menu-${index}`}
-                    title={item.title}
-                    subtitle={item.subtitle}
-                    color={item.color}
-                    icon={item.icon}
-                    navLink={item.navLink}
-                  />
-                </Grid>
-              ))}
-          </Grid>
+            ))}
         </Grid>
       </Grid>
-    </React.Fragment>
+    </Grid>
   );
 };
 

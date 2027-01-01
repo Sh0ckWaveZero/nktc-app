@@ -14,21 +14,6 @@ export interface StudentLevel {
   createdBy: string;
 }
 
-export interface StudentLevelClassroom {
-  id: string;
-  levelClassroomId: string;
-  name: string;
-  description: string | null;
-  status: string | null;
-  programId: string | null;
-  levelId: string;
-  createdAt: string;
-  updatedAt: string;
-  updatedBy: string | null;
-  createdBy: string | null;
-  classroomIds: string[];
-}
-
 export interface StudentClassroom {
   id: string;
   classroomId: string;
@@ -102,6 +87,8 @@ export interface StudentUser {
 }
 
 export interface StudentData {
+  isGraduation?: boolean | null;
+  studentStatus?: string | null;
   id: string;
   studentId: string;
   status: string;
@@ -114,18 +101,41 @@ export interface StudentData {
   level: StudentLevel | null;
 }
 
-/**
- * API Response Wrapper
- */
-export interface ApiResponse<T> {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: T;
-  meta: {
-    timestamp: string;
-    path: string;
-    method: string;
-    duration: number;
-  };
+export interface ClassroomTeacherAccount {
+  title?: string;
+  firstName?: string;
+  lastName?: string;
+  avatar?: string | null;
+}
+
+export interface ClassroomTeacher {
+  id: string;
+  user?: {
+    account?: ClassroomTeacherAccount | null;
+  } | null;
+}
+
+export interface StudentTrophyOverview {
+  goodScore: number;
+  badScore: number;
+  totalTrophy: number;
+  netScore: number;
+}
+
+export interface StudentGoodnessRecord {
+  id: string;
+  goodnessDetail?: string | null;
+  goodnessScore?: number | null;
+  goodDate?: string | null;
+  image?: string | null;
+  createdBy?: string | null;
+}
+
+export interface StudentBadnessRecord {
+  id: string;
+  badnessDetail?: string | null;
+  badnessScore?: number | null;
+  badDate?: string | null;
+  image?: string | null;
+  createdBy?: string | null;
 }

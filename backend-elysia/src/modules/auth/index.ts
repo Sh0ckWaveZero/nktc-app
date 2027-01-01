@@ -2,6 +2,7 @@ import { Elysia, t } from "elysia";
 import { jwt } from "@elysiajs/jwt";
 import { AuthService } from "./service";
 import { AuthModel } from "./model";
+import { appearanceBody } from "./appearance";
 import { prisma } from "@/libs/prisma";
 import { UnauthorizedError, ForbiddenError } from "@/libs/errors";
 import {
@@ -11,7 +12,7 @@ import {
   extractIp,
 } from "@/middleware/rate-limiter";
 import { createLogger } from "@/infrastructure/logging";
-import { auth as betterAuthServer } from "@/libs/better-auth";
+import { auth as betterAuthServer, passkeyRpId } from "@/libs/better-auth";
 
 const jwtSecret = process.env.JWT_SECRET;
 if (!jwtSecret) throw new Error("JWT_SECRET environment variable is required");
@@ -22,6 +23,9 @@ if (!jwtRefreshSecret)
 
 const isRegistrationAllowed = (): boolean =>
   process.env.ALLOW_REGISTRATION?.trim().toLowerCase() === "true";
+
+const isRegistrationExplicitlyDisabled = (): boolean =>
+  process.env.ALLOW_REGISTRATION?.trim().toLowerCase() === "false";
 
 const log = createLogger();
 
@@ -82,6 +86,42 @@ const writeLoginAudit = async (
   }
 };
 
+/** บันทึกเฉพาะชื่อผู้ใช้ที่มีจริง เพราะบางคนพิมพ์รหัสผ่านลงในช่องชื่อผู้ใช้ */
+const writeFailedLoginAudit = async (
+  username: string,
+  headers: Record<string, string | undefined>
+): Promise<void> => {
+  try {
+    const user = await prisma.user.findFirst({ where: { username }, select: { id: true, username: true } });
+    if (!user) return;
+    await prisma.auditLog.create({
+      data: {
+        action: "LoginFailed",
+        model: "User",
+        recordId: user.id,
+        ipAddr: extractIp(headers),
+        browser: headers["user-agent"] ?? null,
+        createdBy: user.username,
+      },
+    });
+  } catch (error) {
+    log.warn("[auth] failed to write failed-login audit log", { error });
+  }
+};
+
+const recordFailedLogin = async <T>(
+  attempt: Promise<T>,
+  username: string,
+  headers: Record<string, string | undefined>
+): Promise<T> => {
+  try {
+    return await attempt;
+  } catch (error) {
+    if (error instanceof UnauthorizedError) await writeFailedLoginAudit(username, headers);
+    throw error;
+  }
+};
+
 export const auth = new Elysia({ prefix: "/auth" })
   .use(
     jwt({
@@ -98,6 +138,15 @@ export const auth = new Elysia({ prefix: "/auth" })
   )
   .guard({ detail: { tags: ["Auth"] } }, (app) =>
     app
+      .get(
+        "/passkey-config",
+        () => ({ rpId: passkeyRpId }),
+        {
+          detail: {
+            summary: "Get public Passkey relying party ID",
+          },
+        }
+      )
       .post(
         "/prepare-better-auth",
         async ({ body, headers }) => {
@@ -105,7 +154,11 @@ export const auth = new Elysia({ prefix: "/auth" })
             extractIp(headers),
             "Too many login attempts"
           );
-          const user = await AuthService.prepareBetterAuthLogin(body);
+          const user = await recordFailedLogin(
+            AuthService.prepareBetterAuthLogin(body),
+            body.username,
+            headers
+          );
           return { success: true, data: user };
         },
         {
@@ -128,10 +181,7 @@ export const auth = new Elysia({ prefix: "/auth" })
           }
 
           const user = await AuthService.getUser(session.user.id);
-          const normalizedStatus = user.status?.trim().toLowerCase();
-          if (normalizedStatus && normalizedStatus !== "active") {
-            throw new UnauthorizedError("Account is inactive");
-          }
+          await AuthService.assertAccountCanLogin(user);
 
           const identity = {
             userId: user.id,
@@ -139,6 +189,7 @@ export const auth = new Elysia({ prefix: "/auth" })
             roles: user.role,
           };
           const tokens = await issueLegacyTokens(identity, jwt, refreshJwt);
+          await AuthService.recordSuccessfulLogin(identity.userId);
           await writeLoginAudit(identity, headers);
 
           return {
@@ -158,10 +209,14 @@ export const auth = new Elysia({ prefix: "/auth" })
         "/register",
         async ({ body, set, headers }) => {
           if (
-            process.env.NODE_ENV === "production" &&
-            !isRegistrationAllowed()
+            isRegistrationExplicitlyDisabled() ||
+            (process.env.NODE_ENV === "production" && !isRegistrationAllowed())
           ) {
-            throw new ForbiddenError("Registration is disabled in production");
+            throw new ForbiddenError(
+              process.env.NODE_ENV === "production"
+                ? "Registration is disabled in production"
+                : "Registration is disabled"
+            );
           }
 
           const regSecret = headers["x-registration-secret"];
@@ -176,6 +231,11 @@ export const auth = new Elysia({ prefix: "/auth" })
             extractIp(headers),
             "Too many registration attempts"
           );
+
+          // สมัครเองได้เฉพาะครูและนักเรียน ไม่อย่างนั้นใครก็ตั้งตัวเองเป็นผู้ดูแลระบบได้
+          if (body.role && !["Student", "Teacher"].includes(body.role)) {
+            throw new ForbiddenError("This role cannot be registered");
+          }
 
           const user = await AuthService.register(body);
           set.status = 201;
@@ -201,7 +261,7 @@ export const auth = new Elysia({ prefix: "/auth" })
 
           loginRateLimiter.checkOrThrow(clientIp, "Too many login attempts");
 
-          const result = await AuthService.login(body);
+          const result = await recordFailedLogin(AuthService.login(body), body.username, headers);
           if (await AuthService.isMfaEnabled(result.userId)) {
             throw new UnauthorizedError("MFA_REQUIRED");
           }
@@ -217,9 +277,10 @@ export const auth = new Elysia({ prefix: "/auth" })
             jwt,
             refreshJwt
           );
+          await AuthService.recordSuccessfulLogin(identity.userId);
           await writeLoginAudit(result, headers);
 
-          const { password: _, ...userWithoutPassword } = result.user;
+          const { password: _, refreshToken: __, ...userWithoutPassword } = result.user;
 
           return {
             success: true,
@@ -303,6 +364,24 @@ export const auth = new Elysia({ prefix: "/auth" })
       })
       .guard({ detail: { security: [{ BearerAuth: [] }] } }, (guarded) =>
         guarded
+          .get("/me/appearance", async ({ user }) => {
+            if (!user?.sub) throw new UnauthorizedError();
+            const userId = String(user.sub);
+            const preference = await prisma.userPreference.findUnique({ where: { userId } });
+            return { userId, appearance: preference?.appearance ?? null };
+          })
+          .put("/me/appearance", async ({ user, body }) => {
+            if (!user?.sub) throw new UnauthorizedError();
+            const userId = String(user.sub);
+            if (body.userId !== userId) throw new ForbiddenError();
+            const { appearance } = body;
+            return prisma.userPreference.upsert({
+              where: { userId },
+              create: { userId, appearance },
+              update: { appearance },
+              select: { userId: true, appearance: true },
+            });
+          }, { body: appearanceBody })
           .get(
             "/me",
             async ({ user }) => {

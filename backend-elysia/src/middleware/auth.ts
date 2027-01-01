@@ -1,13 +1,36 @@
 import { Elysia } from "elysia";
 import { jwt } from "@elysiajs/jwt";
 import { prisma } from "@/libs/prisma";
-import { UnauthorizedError } from "@/libs/errors";
+import { ForbiddenError, UnauthorizedError } from "@/libs/errors";
 
 export type JwtPayload = { id: string; sub: string; username: string; roles: string };
+
+/** ให้ผ่านเฉพาะเจ้าของข้อมูล ผู้ดูแลระบบก็ดูของคนอื่นไม่ได้ */
+export const requireSelf = (user: JwtPayload | null, username: string): JwtPayload => {
+  if (!user) throw new UnauthorizedError();
+  if (user.username !== username) throw new ForbiddenError();
+  return user;
+};
+
+export const requireUser = (user: JwtPayload | null): JwtPayload => {
+  if (!user) throw new UnauthorizedError();
+  return user;
+};
+
+export const requireAdmin = (user: JwtPayload | null): JwtPayload => {
+  if (!user) throw new UnauthorizedError();
+  if (user.roles !== "Admin") throw new ForbiddenError();
+  return user;
+};
 
 type CacheEntry = { user: JwtPayload; expiresAt: number };
 const userCache = new Map<string, CacheEntry>();
 const CACHE_TTL_MS = 60_000;
+
+/** ล้างแคชสิทธิ์ผู้ใช้ทันทีหลังระงับบัญชี เปลี่ยนบทบาท หรือรีเซ็ตข้อมูลยืนยันตัวตน */
+export const invalidateAuthUserCache = (userId: string): void => {
+  userCache.delete(userId);
+};
 
 const _jwtSecret = process.env.JWT_SECRET;
 if (!_jwtSecret) throw new Error("JWT_SECRET environment variable is required");
@@ -33,12 +56,12 @@ export const authGuard = new Elysia({ name: "auth-guard" })
 
     const dbUser = await prisma.user.findUnique({
       where: { id: sub },
-      select: { id: true, username: true, role: true, status: true },
+      select: { id: true, username: true, role: true, status: true, lockedAt: true },
     });
 
     const normalizedStatus = dbUser?.status?.trim().toLowerCase();
 
-    if (!dbUser || (normalizedStatus && normalizedStatus !== "active")) {
+    if (!dbUser || dbUser.lockedAt || (normalizedStatus && normalizedStatus !== "active")) {
       userCache.delete(sub);
       return { user: null };
     }

@@ -1,37 +1,18 @@
 'use client';
 
-import {
-  Avatar,
-  Box,
-  Card,
-  CardHeader,
-  Dialog,
-  IconButton,
-  Stack,
-  Tooltip,
-  styled,
-  Button,
-  DialogTitle,
-  DialogContent,
-  DialogContentText,
-  DialogActions,
-} from '@mui/material';
-import { DataGrid } from '@mui/x-data-grid';
+import { useMay } from '@/hooks/useMay';
+import PageSummaryBar from '@/@core/components/page-header/page-summary-bar';
+import { Dialog, Button, DialogActions } from '@mui/material';
 import type { DataGridProps, GridPaginationModel, GridRowId } from '@mui/x-data-grid';
 import { useQueryClient } from '@tanstack/react-query';
-import RestoreAlert from 'mdi-material-ui/RestoreAlert';
-import Trophy from 'mdi-material-ui/Trophy';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-
-import { AbilityContext } from '@/layouts/components/acl/Can';
-import CloseIcon from '@mui/icons-material/Close';
+import AbilityContext from '@/layouts/components/acl/AbilityContext';
 import CustomNoRowsOverlay from '@/@core/components/check-in/CustomNoRowsOverlay';
 import Grid from '@mui/material/Grid';
 import { goodnessIndividualStore } from '@/store/index';
 import { shallow } from 'zustand/shallow';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/hooks/useAuth';
-import { useRole } from '@/hooks/useRole';
 import {
   useGoodnessSummary,
   type GoodnessSummaryParams,
@@ -41,47 +22,20 @@ import {
 import { queryKeys } from '@/libs/react-query/queryKeys';
 import TimelineGoodness from '@/views/apps/student/view/TimelineGoodness';
 import ConfirmDialog, { type ConfirmDialogOptions } from '@/@core/components/dialogs/ConfirmDialog';
-import { SectionBox } from '@/@core/components/filter-panel';
-import { ToolButton, ToolButtonSlot } from '@/@core/components/toolbar';
-import { alpha } from '@mui/material/styles';
-import { useGoodnessSummaryColumns } from './components/GoodnessSummaryColumns';
+import { getScoreSummaryColumns } from '../../components/score-summary-columns';
+import GoodnessLeaders from './components/GoodnessLeaders';
+import { getGoodnessFullName } from './goodness-summary.utils';
+import AppDataGrid from '@/@core/components/data-grid/AppDataGrid';
+import { DeleteOutline } from '@/@core/components/icon/lucide';
+import AppDialogTitle from '@/@core/components/dialogs/AppDialogTitle';
 
-const BootstrapDialog = styled(Dialog)(({ theme }) => ({
-  '& .MuiDialogContent-root': {
-    padding: theme.spacing(2),
-  },
-  '& .MuiDialogActions-root': {
-    padding: theme.spacing(1),
-  },
-}));
-
-const TOOLBAR_RADIUS = 14;
 const DEFAULT_PAGE_SIZE = 10;
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 const EMPTY_SUMMARY_ROWS: GoodnessSummaryRow[] = [];
 
 // ค่าคงที่ของ DataGrid ยกขึ้น module scope แทนการสร้างใหม่ทุก render
 const DATA_GRID_SLOTS: NonNullable<DataGridProps['slots']> = { noRowsOverlay: CustomNoRowsOverlay };
-const DATA_GRID_SX = {
-  '& .MuiDataGrid-row': {
-    '&:hover': {
-      backgroundColor: 'action.hover',
-    },
-    maxHeight: 'none !important',
-  },
-  '& .MuiDataGrid-cell': {
-    display: 'flex',
-    alignItems: 'center',
-    lineHeight: 'unset !important',
-    maxHeight: 'none !important',
-    overflow: 'visible',
-    whiteSpace: 'normal',
-    wordWrap: 'break-word',
-  },
-  '& .MuiDataGrid-renderingZone': {
-    maxHeight: 'none !important',
-  },
-} as const;
+const LEADER_COUNT = 3;
 
 /** ใช้ studentKey เป็น id ของแถว ไม่ต้องให้ server ส่ง field id เพิ่ม */
 const getRowId = (row: GoodnessSummaryRow): GridRowId => row.studentKey;
@@ -91,7 +45,9 @@ const GoodnessSummaryReportPage = () => {
   // ** Hooks
   const { user }: any = useAuth();
   const ability = useContext(AbilityContext);
-  const { isAdmin } = useRole();
+  const mayDelete = useMay('goodness.delete');
+  const mayManageAll = useMay('goodness.all');
+  const mayReset = mayDelete && mayManageAll;
 
   const queryClient = useQueryClient();
 
@@ -110,6 +66,7 @@ const GoodnessSummaryReportPage = () => {
     pageSize: DEFAULT_PAGE_SIZE,
   });
   const [info, setInfo] = useState<GoodnessSummaryRecord[]>([]);
+  const [studentLabel, setStudentLabel] = useState('');
   const [openConfirm, setOpenConfirm] = useState(false);
   const [openResetConfirm, setOpenResetConfirm] = useState(false);
   const [isResettingAll, setIsResettingAll] = useState(false);
@@ -120,8 +77,14 @@ const GoodnessSummaryReportPage = () => {
     () => ({ skip: paginationModel.page * paginationModel.pageSize, take: paginationModel.pageSize }),
     [paginationModel.page, paginationModel.pageSize],
   );
+  // หน้าแรกใช้ cache เดียวกับตาราง จึงมีผู้นำอันดับให้แสดงทุกหน้าโดยไม่ยิง request เพิ่ม
+  const { data: firstPage, isLoading: isLeadersLoading } = useGoodnessSummary({
+    skip: 0,
+    take: paginationModel.pageSize,
+  });
   const { data, isFetching, error } = useGoodnessSummary(summaryParams);
   const total = data?.total ?? 0;
+  const leaders = firstPage?.rows.slice(0, LEADER_COUNT) ?? [];
 
   // เดิม error ถูกกลืนจนเห็นเป็นตารางว่างโดยไม่มีสัญญาณ
   useEffect(() => {
@@ -135,9 +98,10 @@ const GoodnessSummaryReportPage = () => {
     [queryClient],
   );
 
-  const handleClickOpen = useCallback((records: GoodnessSummaryRecord[]) => {
+  const handleClickOpen = useCallback((row: GoodnessSummaryRow) => {
     setOpen(true);
-    setInfo(records);
+    setInfo(row.records);
+    setStudentLabel([getGoodnessFullName(row), row.classroomName].filter(Boolean).join(' '));
   }, []);
 
   const handleClose = () => {
@@ -155,7 +119,7 @@ const GoodnessSummaryReportPage = () => {
   };
 
   const handleOpenResetConfirm = () => {
-    if (!isAdmin) {
+    if (!mayReset) {
       return;
     }
 
@@ -227,148 +191,118 @@ const GoodnessSummaryReportPage = () => {
     [],
   );
 
-  const columns = useGoodnessSummaryColumns({ onOpenRecords: handleClickOpen });
+  const columns = useMemo(
+    () =>
+      getScoreSummaryColumns<GoodnessSummaryRow>({
+        idPrefix: 'goodness-summary',
+        tone: 'success',
+        toItem: (row) => ({
+          id: row.studentKey,
+          rank: row.runningNumber,
+          studentCode: row.studentCode,
+          fullName: getGoodnessFullName(row),
+          classroomName: row.classroomName,
+          recordCount: row.records.length,
+          score: row.goodnessScore,
+        }),
+        onOpenDetail: handleClickOpen,
+      }),
+    [handleClickOpen],
+  );
 
   return (
     ability?.can('read', 'student-goodness-summary-report') && (
       <React.Fragment>
-        <Grid container spacing={6}>
+        <Grid container spacing={{ xs: 4, md: 6 }}>
           <Grid size={12}>
-            <Card>
-              <CardHeader
-                avatar={
-                  <Avatar sx={{ color: 'primary.main' }} aria-label='recipe'>
-                    <Trophy />
-                  </Avatar>
-                }
-                sx={{ color: 'text.primary' }}
-                title={`เรียงลำดับ คะแนนตามความดี`}
-              />
-              {isAdmin && (
-                <Box sx={{ px: { xs: 3, sm: 4, lg: 5 }, pb: { xs: 3, sm: 4 } }}>
-                  <SectionBox id='goodness-summary-toolbar-surface'>
-                    <Stack direction='row' sx={{ justifyContent: 'flex-end' }}>
-                      <Box
-                        id='goodness-summary-tools-surface'
-                        sx={{
-                          display: 'inline-flex',
-                          alignItems: 'stretch',
-                          overflow: 'hidden',
-                          borderRadius: TOOLBAR_RADIUS,
-                          bgcolor: (theme) =>
-                            theme.palette.mode === 'dark'
-                              ? alpha(theme.palette.background.paper, 0.04)
-                              : alpha(theme.palette.background.paper, 0.98),
-                          border: (theme) =>
-                            `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.24 : 0.18)}`,
-                          boxShadow: (theme) =>
-                            theme.palette.mode === 'dark'
-                              ? `inset 0 1px 0 ${alpha(theme.palette.common.white, 0.04)}`
-                              : `0 8px 20px ${alpha(theme.palette.primary.main, 0.06)}`,
-                        }}
-                      >
-                        <Tooltip
-                          title={
-                            isResettingAll
-                              ? 'กำลังรีเซตข้อมูลความดี...'
-                              : total === 0
-                                ? 'ไม่มีข้อมูลสำหรับรีเซต'
-                                : 'รีเซตข้อมูลความดีทั้งหมด'
-                          }
-                        >
-                          <ToolButtonSlot>
-                            <ToolButton
-                              id='reset-all-goodness-summary-button'
-                              size='small'
-                              disabled={isResettingAll || total === 0}
-                              onClick={handleOpenResetConfirm}
-                            >
-                              <RestoreAlert sx={{ fontSize: 18 }} />
-                            </ToolButton>
-                          </ToolButtonSlot>
-                        </Tooltip>
-                      </Box>
-                    </Stack>
-                  </SectionBox>
-                </Box>
-              )}
-              <DataGrid
-                columns={columns}
-                rows={data?.rows ?? EMPTY_SUMMARY_ROWS}
-                getRowId={getRowId}
-                disableColumnMenu
-                loading={isFetching}
-                slots={DATA_GRID_SLOTS}
-                paginationMode='server'
-                paginationModel={paginationModel}
-                pageSizeOptions={PAGE_SIZE_OPTIONS}
-                onPaginationModelChange={setPaginationModel}
-                rowCount={total}
-                getRowHeight={getRowHeight}
-                sx={DATA_GRID_SX}
-              />
-            </Card>
+            <PageSummaryBar
+              screenReaderTitle='ลำดับคะแนนความดี'
+              isLoading={isLeadersLoading}
+              facts={[total > 0 && `นักเรียนที่มีบันทึกความดี ${total.toLocaleString('th-TH')} คน`]}
+              actions={
+                mayReset && (
+                  <Button
+                    id='reset-all-goodness-summary-button'
+                    variant='outlined'
+                    color='error'
+                    size='small'
+                    disabled={isResettingAll || total === 0}
+                    onClick={handleOpenResetConfirm}
+                  >
+                    รีเซตข้อมูลความดีทั้งหมด
+                  </Button>
+                )
+              }
+            />
+          </Grid>
+          {(isLeadersLoading || leaders.length > 0) && (
+            <Grid size={12}>
+              <GoodnessLeaders leaders={leaders} isLoading={isLeadersLoading} />
+            </Grid>
+          )}
+          <Grid size={12}>
+            <AppDataGrid
+              fillHeight
+              columns={columns}
+              rows={data?.rows ?? EMPTY_SUMMARY_ROWS}
+              getRowId={getRowId}
+              loading={isFetching}
+              slots={DATA_GRID_SLOTS}
+              paginationMode='server'
+              paginationModel={paginationModel}
+              pageSizeOptions={PAGE_SIZE_OPTIONS}
+              onPaginationModelChange={setPaginationModel}
+              rowCount={total}
+              getRowHeight={getRowHeight}
+              card={{ leading: 'rank', subtitle: ['classroomName'], trailing: 'score' }}
+            />
           </Grid>
         </Grid>
-        <BootstrapDialog fullWidth maxWidth='xs' onClose={handleClose} aria-labelledby='บรรทึกความดี' open={open}>
-          {handleClose ? (
-            <IconButton
-              aria-label='close'
-              onClick={handleClose}
-              sx={{
-                position: 'absolute',
-                right: 8,
-                top: 8,
-                color: (theme) => theme.palette.grey[500],
-              }}
-            >
-              <CloseIcon />
-            </IconButton>
-          ) : null}
-          <TimelineGoodness info={info} user={user} onDeleted={onDeletedGoodness} />
-        </BootstrapDialog>
-        <BootstrapDialog
+        <Dialog fullWidth maxWidth='xs' onClose={handleClose} open={open}>
+          <TimelineGoodness
+            info={info}
+            user={user}
+            studentLabel={studentLabel}
+            onDeleted={onDeletedGoodness}
+            onClose={handleClose}
+          />
+        </Dialog>
+        <Dialog
           fullWidth
           maxWidth='xs'
           onClose={handleCloseConfirm}
-          aria-labelledby='บรรทึกความดี'
+          aria-labelledby='alert-dialog-title-goodness'
           open={openConfirm}
         >
-          {handleCloseConfirm ? (
-            <IconButton
-              aria-label='close'
+          <AppDialogTitle
+            id='alert-dialog-title-goodness'
+            title='ยืนยันการลบบันทึกความดี'
+            description='คุณต้องการลบข้อมูลการบันทึกความดีนี้ ใช่หรือไม่?'
+            descriptionId='alert-delete-goodness'
+            onClose={handleCloseConfirm}
+            closeId='delete-goodness-record-close-button'
+          />
+          <DialogActions>
+            <Button
+              variant='outlined'
+              color='inherit'
+              id='delete-goodness-record-cancel-button'
               onClick={handleCloseConfirm}
-              sx={{
-                position: 'absolute',
-                right: 8,
-                top: 8,
-                color: (theme) => theme.palette.grey[500],
-              }}
             >
-              <CloseIcon />
-            </IconButton>
-          ) : null}
-          <DialogTitle id='alert-dialog-title-goodness'>ยืนยันการลบบันทึกความดี</DialogTitle>
-          <DialogContent>
-            <DialogContentText
-              id='alert-delete-goodness'
-              sx={{
-                p: 5,
-              }}
-            >
-              {`คุณต้องการลบข้อมูลการการบันทึกความดีนี้ ใช่หรือไม่?`}
-            </DialogContentText>
-          </DialogContent>
-          <DialogActions className='dialog-goodness-dense'>
-            <Button color='secondary' onClick={handleCloseConfirm}>
               ยกเลิก
             </Button>
-            <Button variant='contained' color='error' onClick={handleConfirm}>
-              ยืนยัน
+            <Button
+              startIcon={<DeleteOutline />}
+              id='delete-goodness-record-confirm-button'
+              variant='contained'
+              color='error'
+              onClick={handleConfirm}
+            >
+              ลบบันทึก
             </Button>
           </DialogActions>
-        </BootstrapDialog>
-        {isAdmin && (
+        </Dialog>
+        {mayReset && (
           <ConfirmDialog
             open={openResetConfirm}
             options={resetConfirmOptions}

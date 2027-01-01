@@ -26,10 +26,14 @@ const mockTxAccountCreate = mock(() => Promise.resolve({}));
 const mockTxUserCreate = mock(() => Promise.resolve({ id: "new-user-id" }));
 const mockTxClassroomFindUnique = mock();
 
+const mockGoodnesFindMany = mock(() => Promise.resolve([]));
+const mockBadnessFindMany = mock(() => Promise.resolve([]));
+const mockVisitFindMany = mock(() => Promise.resolve([]));
+
 const mockTx = {
-  goodnessIndividual: { deleteMany: mockGoodnesDeleteMany },
-  badnessIndividual: { deleteMany: mockBadnessDeleteMany },
-  visitStudent: { deleteMany: mockVisitDeleteMany },
+  goodnessIndividual: { findMany: mockGoodnesFindMany, deleteMany: mockGoodnesDeleteMany },
+  badnessIndividual: { findMany: mockBadnessFindMany, deleteMany: mockBadnessDeleteMany },
+  visitStudent: { findMany: mockVisitFindMany, deleteMany: mockVisitDeleteMany },
   user: { delete: mockUserDelete, create: mockTxUserCreate },
   student: { delete: mockStudentDelete, findUnique: mockTxStudentFindUnique, update: mockTxStudentUpdate, create: mockTxStudentCreate },
   account: { update: mockTxAccountUpdate, create: mockTxAccountCreate },
@@ -47,8 +51,9 @@ mock.module("@/libs/prisma", () => ({
       updateMany: mockStudentUpdateMany,
     },
     user: { findMany: mockUserFindMany, findFirst: mockUserFindFirst },
-    goodnessIndividual: { aggregate: mockGoodnessAggregate },
-    badnessIndividual: { aggregate: mockBadnessAggregate },
+    goodnessIndividual: { aggregate: mockGoodnessAggregate, findMany: mockGoodnesFindMany },
+    badnessIndividual: { aggregate: mockBadnessAggregate, findMany: mockBadnessFindMany },
+    visitStudent: { findMany: mockVisitFindMany },
     teacherOnClassroom: { findMany: mockTeacherOnClassroomFindMany },
     teacher: { findMany: mockTeacherFindMany },
     classroom: { findUnique: mockClassroomFindUnique },
@@ -147,13 +152,13 @@ describe("StudentService.getList", () => {
     expect(student.user.account.idCard).toMatch(/^x-xxxx-xxxxx-x-\d{2}$/);
   });
 
-  it("returns non-13-digit idCard unchanged", async () => {
+  it("masks non-13-digit idCard values", async () => {
     mockStudentFindMany.mockResolvedValueOnce([STUDENT_SHORT_ID_CARD]);
     mockStudentCount.mockResolvedValueOnce(1);
 
     const result = await StudentService.getList();
     const student = result.data[0] as any;
-    expect(student.user.account.idCard).toBe("123");
+    expect(student.user.account.idCard).toBe("*23");
   });
 
   it("handles student with null account", async () => {
@@ -231,6 +236,19 @@ describe("StudentService.searchWithParams", () => {
     await StudentService.searchWithParams({ studentStatus: "active" } as any);
     const callArg = mockStudentFindMany.mock.calls[0][0] as any;
     expect(callArg.where.studentStatus).toBe("active");
+  });
+
+  it("keeps every status and the search when they are used together", async () => {
+    mockStudentFindMany.mockResolvedValueOnce([]);
+    mockStudentCount.mockResolvedValueOnce(0);
+
+    await StudentService.searchWithParams({ studentStatus: "จบการศึกษา,ลาออก", q: "John" } as any);
+    const callArg = mockStudentFindMany.mock.calls[0][0] as any;
+    expect(callArg.where.AND).toHaveLength(2);
+    expect(callArg.where.AND[0].OR).toEqual([
+      { studentStatus: { in: ["จบการศึกษา", "ลาออก"] } },
+      { isGraduation: true },
+    ]);
   });
 
   it("handles multi-word search query", async () => {
@@ -311,26 +329,25 @@ describe("StudentService.getTrophyOverview", () => {
   beforeEach(resetAll);
 
   it("returns aggregated scores", async () => {
-    mockGoodnessAggregate.mockResolvedValueOnce({ _sum: { goodnessScore: 10 }, _count: 3 });
-    mockBadnessAggregate.mockResolvedValueOnce({ _sum: { badnessScore: 4 }, _count: 2 });
+    mockGoodnessAggregate.mockResolvedValueOnce({ _sum: { goodnessScore: 260 } });
+    mockBadnessAggregate.mockResolvedValueOnce({ _sum: { badnessScore: 40 } });
 
     const result = await StudentService.getTrophyOverview("s1");
 
-    expect(result.goodnessScore).toBe(10);
-    expect(result.badnessScore).toBe(4);
-    expect(result.netScore).toBe(6);
-    expect(result.goodnessCount).toBe(3);
-    expect(result.badnessCount).toBe(2);
+    expect(result).toEqual({ goodScore: 260, badScore: 40, netScore: 220, totalTrophy: 2 });
+    expect(mockGoodnessAggregate.mock.lastCall?.[0]).toMatchObject({ where: { studentKey: "s1" } });
   });
 
   it("handles null sums as 0", async () => {
-    mockGoodnessAggregate.mockResolvedValueOnce({ _sum: { goodnessScore: null }, _count: 0 });
-    mockBadnessAggregate.mockResolvedValueOnce({ _sum: { badnessScore: null }, _count: 0 });
+    mockGoodnessAggregate.mockResolvedValueOnce({ _sum: { goodnessScore: null } });
+    mockBadnessAggregate.mockResolvedValueOnce({ _sum: { badnessScore: null } });
 
-    const result = await StudentService.getTrophyOverview("s1");
-    expect(result.goodnessScore).toBe(0);
-    expect(result.badnessScore).toBe(0);
-    expect(result.netScore).toBe(0);
+    expect(await StudentService.getTrophyOverview("s1")).toEqual({
+      goodScore: 0,
+      badScore: 0,
+      netScore: 0,
+      totalTrophy: 0,
+    });
   });
 });
 

@@ -1,7 +1,14 @@
-import { Elysia } from "elysia";
-import { ReportCheckInService } from "./service";
+import { getRequestClient } from "@/libs/request-client";
+import { BadRequestError } from "@/libs/errors";
+import { Elysia, t } from "elysia";
+import { authGuard, requireUser } from "@/middleware/auth";
+import { AttendanceResetModel } from "@/modules/attendance-reset/model";
+import { AttendanceResetService } from "@/modules/attendance-reset/service";
+
+import { AttendanceTasks } from "../attendance-tasks/service";
+import { notifySaved } from "../notifications/service";
 import { ReportCheckInModel } from "./model";
-import { authGuard } from "@/middleware/auth";
+import { ReportCheckInService } from "./service";
 
 export const reportCheckIn = new Elysia({ prefix: "/reportCheckIn" })
 	.use(authGuard)
@@ -12,10 +19,35 @@ export const reportCheckIn = new Elysia({ prefix: "/reportCheckIn" })
 		},
 	}, (app) =>
 		app
+			.get("/room-entries", async ({ user, query, set }) => {
+				const { startDate, endDate, classroomId, status, activityType } = query;
+				const span = Date.parse(endDate) - Date.parse(startDate);
+				if (!Number.isFinite(span) || span < 0 || span > 30 * 86400000) throw new BadRequestError("Invalid report period");
+				set.headers["cache-control"] = "private, no-store";
+				return ReportCheckInService.getRoomEntries(classroomId, startDate, endDate, status, activityType);
+			}, {
+				query: t.Object({
+					classroomId: t.String({ minLength: 1 }),
+					startDate: t.String({ format: "date" }),
+					endDate: t.String({ format: "date" }),
+					status: t.Union([t.Literal("present"), t.Literal("absent"), t.Literal("leave"), t.Literal("late"), t.Literal("internship")]),
+					activityType: t.Optional(t.Union([t.Literal("CLUB"), t.Literal("AST"), t.Literal("SCOUT")])),
+				}),
+			})
+			.delete(
+				"/reset-term",
+				({ user, body, headers }) =>
+					AttendanceResetService.resetTerm(body, requireUser(user).username, getRequestClient(headers)),
+				{
+					body: AttendanceResetModel.flagpole,
+					detail: { summary: "Reset flagpole check-in records for a configured academic term" },
+				},
+			)
 			.post(
 				"/",
-				async ({ body, set }) => {
-					const record = await ReportCheckInService.create(body);
+				async ({ body, set, user }) => {
+					const record = await AttendanceTasks.record(requireUser(user), body);
+					void notifySaved(record).catch(() => console.error("Check-in notification failed"));
 					set.status = 201;
 					return record;
 				},
@@ -69,8 +101,8 @@ export const reportCheckIn = new Elysia({ prefix: "/reportCheckIn" })
 			)
 			.patch(
 				"/:id/daily-report",
-				async ({ params: { id }, body }) => {
-					return ReportCheckInService.update(id, body);
+				async ({ params: { id }, body, user }) => {
+					return ReportCheckInService.update(id, body, requireUser(user).id);
 				},
 				{
 					body: ReportCheckInModel.updateBody,

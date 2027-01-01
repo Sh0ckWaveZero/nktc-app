@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -67,7 +67,7 @@ describe('AddClassroomDrawer', () => {
     hoisted.isLoading = true;
     const { rerender } = renderDrawer([]);
 
-    expect(screen.getByRole('status')).toHaveTextContent('กำลังโหลดข้อมูล');
+    expect(screen.getByRole('status')).toHaveAccessibleName('กำลังโหลดข้อมูล');
 
     hoisted.classrooms = classrooms;
     hoisted.isLoading = false;
@@ -76,7 +76,7 @@ describe('AddClassroomDrawer', () => {
     expect(await screen.findByText('ม.1/1', { selector: '.MuiChip-label' })).toBeInTheDocument();
   });
 
-  it('should submit the selected classrooms', () => {
+  it('should submit the selected classrooms', async () => {
     const onSubmitted = vi.fn();
     const queryClient = new QueryClient();
 
@@ -88,7 +88,71 @@ describe('AddClassroomDrawer', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'บันทึกข้อมูล' }));
 
-    expect(onSubmitted).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onSubmitted).toHaveBeenCalledTimes(1));
     expect(onSubmitted.mock.calls[0][1]).toEqual([classrooms[0]]);
+  });
+
+  it('should show teacher name, filter classrooms by search and clear selection', () => {
+    const queryClient = new QueryClient();
+    render(
+      <AddClassroomDrawer
+        open
+        toggle={vi.fn()}
+        onSubmitted={vi.fn()}
+        defaultValues={classrooms}
+        teacherName='นายสมชาย สอนดี'
+      />,
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+        ),
+      },
+    );
+
+    expect(screen.getByText('นายสมชาย สอนดี')).toBeInTheDocument();
+    expect(screen.getByText('เลือกแล้ว 2 ห้อง')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText('ค้นหาชื่อห้อง แผนก หรือสาขา'), { target: { value: 'ม.2/1' } });
+    expect(screen.queryByRole('checkbox', { name: 'ม.1/1' })).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'ม.2/1' })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText('ค้นหาชื่อห้อง แผนก หรือสาขา'), { target: { value: 'ไม่มีห้องนี้' } });
+    expect(screen.getByText('ไม่พบห้องที่ค้นหา')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'ล้างทั้งหมด' }));
+    expect(screen.getByText('ยังไม่ได้เลือกห้องที่ปรึกษา')).toBeInTheDocument();
+    expect(screen.getByText('เลือกอย่างน้อย 1 ห้อง')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'บันทึกข้อมูล' })).toBeDisabled();
+    expect(screen.queryByText('กรุณาเลือกห้องที่ปรึกษา')).not.toBeInTheDocument();
+  });
+
+  it('should collapse and expand department groups and toggle all groups', async () => {
+    hoisted.classrooms = [
+      { id: 'c-1', name: 'ปวช.1/1', department: { name: 'ช่างยนต์' }, level: { levelName: 'ปวช.1' } },
+      { id: 'c-2', name: 'ปวช.2/1', department: { name: 'เทคโนโลยีสารสนเทศ' }, level: { levelName: 'ปวช.2' } },
+    ];
+    renderDrawer([hoisted.classrooms[0]]);
+
+    const autoGroupButton = screen.getByRole('button', { name: /ช่างยนต์/ });
+    expect(autoGroupButton).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('checkbox', { name: 'ปวช.1/1' })).toBeInTheDocument();
+
+    fireEvent.click(autoGroupButton);
+    expect(autoGroupButton).toHaveAttribute('aria-expanded', 'false');
+    await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'ปวช.1/1' })).not.toBeInTheDocument());
+
+    fireEvent.click(autoGroupButton);
+    expect(autoGroupButton).toHaveAttribute('aria-expanded', 'true');
+    expect(await screen.findByRole('checkbox', { name: 'ปวช.1/1' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'ย่อทั้งหมด' }));
+    expect(screen.getByRole('button', { name: 'ขยายทั้งหมด' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'ขยายทั้งหมด' }));
+    expect(screen.getByRole('button', { name: 'ย่อทั้งหมด' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'เฉพาะที่เลือก' }));
+    expect(screen.getByRole('checkbox', { name: 'ปวช.1/1' })).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: 'ปวช.2/1' })).not.toBeInTheDocument();
   });
 });

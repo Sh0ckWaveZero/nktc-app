@@ -95,22 +95,6 @@ const getStableClassroomIds = (classroomIds?: readonly string[]) =>
   Array.from(new Set((classroomIds ?? []).filter(Boolean))).sort((left, right) => left.localeCompare(right));
 
 /**
- * Hook to fetch visits list
- */
-export const useVisits = (params?: VisitQuery) => {
-  return useQuery({
-    queryKey: queryKeys.visits.list(params),
-    queryFn: async () => {
-      const { data } = await httpClient.get(`${authConfig.visitEndpoint}/get-visit/all`, {
-        params,
-      });
-      return data;
-    },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-  });
-};
-
-/**
  * Hook to fetch advisor students with their latest visit status.
  * Backend scopes results to the authenticated teacher's assigned classrooms.
  */
@@ -155,53 +139,6 @@ export const useAdminVisitSummaryReport = (
 };
 
 /**
- * Hook to search visits
- */
-export const useVisitSearch = (params?: VisitQuery) => {
-  return useQuery({
-    queryKey: queryKeys.visits.list(params),
-    queryFn: async () => {
-      const { data } = await httpClient.get(`${authConfig.visitEndpoint}/get-visit/all`, {
-        params,
-      });
-      return data;
-    },
-    enabled: !!(params?.classroomId || params?.studentId || params?.academicYear),
-    staleTime: 2 * 60 * 1000, // 2 minutes
-  });
-};
-
-/**
- * Hook to fetch visit by ID
- */
-export const useVisit = (visitId: string) => {
-  return useQuery({
-    queryKey: queryKeys.visits.detail(visitId),
-    queryFn: async () => {
-      const { data } = await httpClient.get(`${authConfig.visitEndpoint}/${visitId}`);
-      return data;
-    },
-    enabled: !!visitId,
-    staleTime: 5 * 60 * 1000,
-  });
-};
-
-/**
- * Hook to fetch visits for a specific student
- */
-export const useStudentVisits = (studentId: string, skip: number = 0, take: number = 10) => {
-  return useQuery({
-    queryKey: queryKeys.visits.student(studentId),
-    queryFn: async () => {
-      const { data } = await httpClient.get(`${authConfig.visitEndpoint}/${studentId}?skip=${skip}&take=${take}`);
-      return data;
-    },
-    enabled: !!studentId,
-    staleTime: 5 * 60 * 1000,
-  });
-};
-
-/**
  * Hook to create visit record
  */
 export const useCreateVisit = () => {
@@ -210,6 +147,23 @@ export const useCreateVisit = () => {
   return useMutation({
     mutationFn: async (params: VisitPayload) => {
       const { data } = await httpClient.post(authConfig.visitEndpoint!, params);
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.visits.all });
+    },
+  });
+};
+
+/**
+ * Hook to append an SDQ assessment to a student
+ */
+export const useAddSdqAssessment = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (params: { studentKey: string; assessment: object }) => {
+      const { data } = await httpClient.post(`${authConfig.visitEndpoint}/sdq-assessments`, params);
       return data;
     },
     onSuccess: () => {
@@ -232,22 +186,6 @@ export const useUpdateVisit = () => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.visits.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.visits.detail(variables.visitId) });
-    },
-  });
-};
-
-/**
- * Hook to delete visit record
- */
-export const useDeleteVisit = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (visitId: string) => {
-      return await httpClient.delete(`${authConfig.visitEndpoint}/${visitId}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.visits.all });
     },
   });
 };

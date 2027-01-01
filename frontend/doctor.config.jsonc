@@ -1,0 +1,16 @@
+{
+  "ignore": {
+    "overrides": [
+      {
+        // AttendanceTrendWidget and AttendanceWidget load these files through next/dynamic, so recharts is already
+        // split out of the page bundle. The rule only looks at the import statement.
+        "files": [
+          "src/@core/components/dashboard/PillBarsChart.tsx",
+          "src/views/apps/admin/reports/statistics/components/DailyAttendanceChart.tsx",
+          "src/views/apps/admin/reports/check-in/summary/attendance-weekly-chart.tsx"
+        ],
+        "rules": ["react-doctor/prefer-dynamic-import"]
+      }
+    ]
+  }
+}

@@ -54,11 +54,6 @@ export interface Teacher {
   [key: string]: unknown;
 }
 
-export type TeacherArray = Teacher[];
-
-export type TeacherResponse =
-  TeacherArray | { data: TeacherArray } | { teachers: TeacherArray } | { items: TeacherArray } | null | undefined;
-
 export interface UpdateClassroomInfo {
   id: string;
   classrooms: string[];
@@ -74,33 +69,16 @@ export interface AddTeacherInfo {
 export interface UpdateTeacherBody {
   user: { id?: string };
   teacher: Teacher;
-  account: { id?: string };
+  account: {
+    id?: string;
+    title?: string;
+    firstName?: string;
+    lastName?: string;
+    idCard?: string;
+    birthDate?: string | null;
+    avatar?: string | null;
+  };
 }
-
-// ** Helper Functions
-export const extractTeacherArray = (data: TeacherResponse): TeacherArray => {
-  if (!data) {
-    return [];
-  }
-
-  if (Array.isArray(data)) {
-    return data;
-  }
-
-  if (typeof data === 'object') {
-    if ('data' in data && Array.isArray(data.data)) {
-      return data.data;
-    }
-    if ('teachers' in data && Array.isArray(data.teachers)) {
-      return data.teachers;
-    }
-    if ('items' in data && Array.isArray(data.items)) {
-      return data.items;
-    }
-  }
-
-  return [];
-};
 
 export const getFullName = (teacher: Teacher): string => {
   const title = teacher.user?.account?.title || '';

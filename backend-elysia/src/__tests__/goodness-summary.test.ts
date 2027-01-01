@@ -370,3 +370,37 @@ describe("POST /goodness-individual/summary", () => {
     expect(res.status).toBe(401);
   });
 });
+
+describe("GoodnessService.search by name", () => {
+  beforeEach(() => {
+    mockStudentFindMany.mockReset();
+    mockGoodnessFindMany.mockReset();
+    mockGoodnessFindMany.mockResolvedValue([]);
+    mockStudentFindMany.mockResolvedValue([{ id: "s1" }]);
+  });
+
+  it("passes the typed text as a value, never as part of a statement", async () => {
+    const text = "x'/**/OR/**/1=1--";
+
+    await GoodnessService.search({ fullName: text });
+
+    const contains = { contains: text, mode: "insensitive" };
+    expect(mockStudentFindMany.mock.calls[0][0].where).toEqual({
+      OR: [{ studentId: contains }, { user: { account: { OR: [{ firstName: contains }, { lastName: contains }] } } }],
+    });
+    expect(mockGoodnessFindMany.mock.calls[0][0].where).toEqual({ studentKey: { in: ["s1"] } });
+  });
+
+  it("reads several words as a first name and a last name", async () => {
+    await GoodnessService.search({ fullName: " สมหญิง  ณ อยุธยา " });
+
+    expect(mockStudentFindMany.mock.calls[0][0].where.OR[1]).toEqual({
+      user: {
+        account: {
+          firstName: { contains: "สมหญิง", mode: "insensitive" },
+          lastName: { contains: "ณ อยุธยา", mode: "insensitive" },
+        },
+      },
+    });
+  });
+});

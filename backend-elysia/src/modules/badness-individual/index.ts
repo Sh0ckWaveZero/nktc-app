@@ -2,7 +2,7 @@ import { Elysia, t } from "elysia";
 import { BadnessService } from "./service";
 import { BadnessModel } from "./model";
 import { authGuard } from "@/middleware/auth";
-import { ForbiddenError } from "@/libs/errors";
+import { extractAuditClient } from "@/libs/audit-log";
 
 export const badnessIndividual = new Elysia({ prefix: "/badness-individual" })
 	.use(authGuard)
@@ -15,12 +15,8 @@ export const badnessIndividual = new Elysia({ prefix: "/badness-individual" })
 		app
 			.delete(
 				"/reset-all",
-				async ({ user }) => {
-					if ((user as any)?.roles !== "Admin") {
-						throw new ForbiddenError();
-					}
-
-					return BadnessService.resetAllRecords((user as any).username);
+				async ({ user, headers }) => {
+					return BadnessService.resetAllRecords((user as any).username, extractAuditClient(headers));
 				},
 				{
 					detail: {
@@ -44,8 +40,8 @@ export const badnessIndividual = new Elysia({ prefix: "/badness-individual" })
 			)
 			.post(
 				"/",
-				async ({ body, set }) => {
-					const record = await BadnessService.create(body);
+				async ({ body, set, user }) => {
+					const record = await BadnessService.create({ ...body, createdBy: user?.id });
 					set.status = 201;
 					return record;
 				},
@@ -58,8 +54,8 @@ export const badnessIndividual = new Elysia({ prefix: "/badness-individual" })
 			)
 			.post(
 				"/group",
-				async ({ body, set }) => {
-					const { students, image, badnessScore, badnessDetail, badDate, createdBy, updatedBy } = body;
+				async ({ body, set, user }) => {
+					const { students, image, badnessScore, badnessDetail, badDate } = body;
 					const records = students.map((student) => ({
 						studentId: student.studentId,
 						studentKey: student.id,
@@ -68,8 +64,8 @@ export const badnessIndividual = new Elysia({ prefix: "/badness-individual" })
 						badnessDetail,
 						image: image || '',
 						badDate,
-						createdBy,
-						updatedBy,
+						createdBy: user?.id,
+						updatedBy: user?.id,
 					}));
 					const created = await BadnessService.createMany(records);
 					set.status = 201;

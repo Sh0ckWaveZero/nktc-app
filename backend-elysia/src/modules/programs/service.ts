@@ -38,6 +38,8 @@ export abstract class ProgramService {
     return prisma.program.create({
       data: {
         ...payload,
+        programId: payload.programId ?? data.programId,
+        name: payload.name ?? data.name,
         createdBy: data.createdBy,
         updatedBy: data.createdBy,
       },
