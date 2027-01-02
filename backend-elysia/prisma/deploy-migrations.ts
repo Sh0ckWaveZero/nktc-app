@@ -69,6 +69,22 @@ const DATA_TYPES: Record<ColumnType, string> = {
 const checksum = (content: string): string => createHash("sha256").update(content).digest("hex");
 const quoteIdentifier = (identifier: string): string => `"${identifier.replaceAll('"', '""')}"`;
 const isApplied = (row: MigrationRow): boolean => row.finished_at !== null && row.rolled_back_at === null;
+
+/** ตรวจ checksum ของ SQL เก่าที่เก็บแยกจาก migrations ที่ Prisma รันได้ */
+export const findUnverifiedHistory = async (
+  rows: Pick<MigrationRow, "migration_name" | "checksum">[],
+): Promise<string[]> => {
+  const directory = join(ROOT_DIR, "prisma", "legacy-history");
+  const files = new Set(await readdir(directory));
+  const unverified: string[] = [];
+  for (const row of rows) {
+    const file = `${row.migration_name}.sql`;
+    if (!files.has(file) || checksum(await readFile(join(directory, file), "utf8")) !== row.checksum) {
+      unverified.push(row.migration_name);
+    }
+  }
+  return unverified;
+};
 const isFailed = (row: MigrationRow): boolean => row.finished_at === null && row.rolled_back_at === null;
 const isColumnType = (type: string): type is ColumnType => Object.hasOwn(DATA_TYPES, type);
 
@@ -262,7 +278,8 @@ const deploy = async (checkOnly: boolean): Promise<void> => {
     }
     const actualColumns = await validateLegacySchema(client, schema, initialSql, appliedNames);
     if (!names.includes(CALENDAR_MIGRATION)) throw new Error("The calendar migration is missing.");
-    const missingHistory = [...appliedNames].filter((name) => !names.includes(name));
+    const archived = history.filter((row) => isApplied(row) && !names.includes(row.migration_name));
+    const unverified = await findUnverifiedHistory(archived);
     const pending = plan.deploy.filter((name) => !appliedNames.has(name));
     const allowReviewed = process.env[ALLOW_REVIEWED_ENV];
     if (allowReviewed !== undefined && allowReviewed !== "true" && allowReviewed !== "false") {
@@ -290,11 +307,15 @@ const deploy = async (checkOnly: boolean): Promise<void> => {
         throw new Error("Calendar tables already exist but their migration is not applied; inspect them before deploying.");
       }
     }
-    console.warn(
-      `Legacy database detected: the duplicate initial migration will be skipped without being marked applied. `
-      + `${missingHistory.length} historical migration file(s) are missing; indexes, defaults, and foreign keys may differ. `
-      + "Restore and review the original history before creating further migrations.",
-    );
+    console.log("Legacy database detected. Skipping the duplicate initial migration without marking it applied.");
+    if (unverified.length) {
+      console.warn(
+        `Missing or mismatched historical migrations: ${unverified.join(", ")}. `
+        + "Review indexes, defaults and foreign keys before creating further migrations.",
+      );
+    } else {
+      console.log(`Verified ${archived.length} archived migration checksums.`);
+    }
     if (allowReviewed === "true" && pending.some((name) => name !== CALENDAR_MIGRATION)) {
       console.warn("Deploying additional legacy migrations because the explicit review flag is enabled.");
     }

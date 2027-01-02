@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { randomUUID } from "node:crypto";
+import { readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { Client } from "pg";
 
@@ -9,12 +10,6 @@ const initialName = "20261026143100_init";
 const initialChecksum = "d78fcce5e80c72ca9093a415df586e296ef949a330dc130a7f320a6ecf8cdb33";
 const calendarName = "20261027140000_academic_calendar";
 const calendarChecksum = "48b5a4a2706b180db39740314f0a5e85c2a404a2340bbeb9ab6ee40d0c3b8b74";
-const upstreamNames: string[] = [
-  "20260101000000_baseline",
-  "20260811124000_add_auth_mfa_passkeys",
-  "20260812113000_add_system_setting",
-];
-const academicYearName = "20261028090000_academic_years";
 const schemas: string[] = [];
 const quote = (value: string): string => `"${value.replaceAll('"', '""')}"`;
 
@@ -100,15 +95,13 @@ describe.skipIf(!databaseUrl)("migration deployment with PostgreSQL", () => {
       `SELECT migration_name FROM ${quote(schema)}."_prisma_migrations"
        WHERE finished_at IS NOT NULL ORDER BY migration_name`,
     );
-    expect(rows.map((row) => row.migration_name)).toEqual([
-      ...upstreamNames,
-      initialName,
-      calendarName,
-      academicYearName,
-      "20261227090000_add_system_branding",
-      "20261229090000_add_user_preference",
-      "20261229200000_add_calendar_event_details",
-    ]);
+    const entries = await readdir(resolve(root, "prisma/migrations"), { withFileTypes: true });
+    // The initial schema already includes the activity columns.
+    const expected = entries
+      .filter((entry) => entry.isDirectory() && entry.name !== "20260530220000_add_activity_type_and_note")
+      .map((entry) => entry.name)
+      .sort();
+    expect(rows.map((row) => row.migration_name)).toEqual(expected);
     const repeat = await runDeploy(url);
     expect(repeat.exitCode, repeat.stderr).toBe(0);
   }, 30_000);
@@ -127,7 +120,8 @@ describe.skipIf(!databaseUrl)("migration deployment with PostgreSQL", () => {
     expect(before.rows[0].rolled_back_at).toBeNull();
     const result = await runDeploy(url);
     expect(result.exitCode, result.stderr).toBe(0);
-    expect(result.stderr).toContain("skipped without being marked applied");
+    expect(result.stdout).toContain("Skipping the duplicate initial migration without marking it applied.");
+    expect(result.stdout).toContain("Verified 0 archived migration checksums.");
     const history = await client.query(
       `SELECT migration_name, finished_at, rolled_back_at FROM ${quote(schema)}."_prisma_migrations"
        ORDER BY started_at`,

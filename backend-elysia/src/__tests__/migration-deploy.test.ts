@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 
 import {
   findColumnMismatches,
+  findUnverifiedHistory,
   parseInitialColumns,
   planMigrations,
   validateLegacyPendingMigrations,
@@ -9,6 +10,17 @@ import {
 } from "../../prisma/deploy-migrations";
 
 describe("legacy migration safeguards", () => {
+  it("recognizes archived SQL only when both name and checksum match", async () => {
+    const original = {
+      migration_name: "20220903094422_nktc_app_db",
+      checksum: "80f332b4b54a20cb7bfb1cb9a883ab591709f49d83dcaff2f4afe0762ce407f9",
+    };
+    expect(await findUnverifiedHistory([])).toEqual([]);
+    expect(await findUnverifiedHistory([original])).toEqual([]);
+    expect(await findUnverifiedHistory([{ ...original, checksum: "changed" }])).toEqual([original.migration_name]);
+    expect(await findUnverifiedHistory([{ ...original, migration_name: "unknown" }])).toEqual(["unknown"]);
+  });
+
   it("requires Executive exactly when its migration has been applied", () => {
     const original = ["Admin", "User", "Student", "Teacher", "Parent"];
     const upgraded = [...original, "Executive"];
