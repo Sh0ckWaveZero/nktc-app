@@ -65,6 +65,7 @@ const describeDay = ({ date, logins, actionCount, failedCount }: LoginDay) =>
     .join(' ');
 
 const DAYS_PER_WEEK = 7;
+const CELL_SIZE = '16px';
 const GAP = '3px';
 const WEEKDAY_LABELS = ['', 'จ.', '', 'พ.', '', 'ศ.', ''];
 const KEY_STEPS: Record<string, number> = {
@@ -83,7 +84,8 @@ const LoginDayGrid = ({ days }: { days: LoginDay[] }) => {
   const gridRef = useRef<HTMLDivElement>(null);
   const firstWeekday = parseISO(days[0].date).getDay();
   const weekCount = Math.ceil((firstWeekday + days.length) / DAYS_PER_WEEK);
-  const columns = `repeat(${weekCount}, minmax(0, 1fr))`;
+  const columns = `repeat(${weekCount}, ${CELL_SIZE})`;
+  const rows = `repeat(${DAYS_PER_WEEK}, ${CELL_SIZE})`;
 
   // A phone shows only part of the year, so start at its newest days
   useLayoutEffect(() => {
@@ -105,10 +107,10 @@ const LoginDayGrid = ({ days }: { days: LoginDay[] }) => {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: 'auto minmax(0, 1fr)',
+            gridTemplateColumns: 'auto max-content',
+            justifyContent: 'start',
             columnGap: 2,
             rowGap: 1,
-            minWidth: 800,
           }}
         >
           <Box aria-hidden sx={{ gridColumn: 2, display: 'grid', gridTemplateColumns: columns, columnGap: GAP }}>
@@ -118,7 +120,7 @@ const LoginDayGrid = ({ days }: { days: LoginDay[] }) => {
               </Typography>
             ))}
           </Box>
-          <Box aria-hidden sx={{ display: 'grid', gridTemplateRows: `repeat(${DAYS_PER_WEEK}, minmax(0, 1fr))` }}>
+          <Box aria-hidden sx={{ display: 'grid', gridTemplateRows: rows, rowGap: GAP }}>
             {WEEKDAY_LABELS.map((label, weekday) => (
               <Typography
                 key={`weekday-${weekday + 1}`}
@@ -139,7 +141,7 @@ const LoginDayGrid = ({ days }: { days: LoginDay[] }) => {
               display: 'grid',
               gridAutoFlow: 'column',
               gridTemplateColumns: columns,
-              gridTemplateRows: `repeat(${DAYS_PER_WEEK}, auto)`,
+              gridTemplateRows: rows,
               gap: GAP,
             }}
           >
