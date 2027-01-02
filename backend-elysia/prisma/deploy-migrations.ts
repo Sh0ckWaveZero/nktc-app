@@ -309,13 +309,12 @@ const deploy = async (checkOnly: boolean): Promise<void> => {
     }
     console.log("Legacy database detected. Skipping the duplicate initial migration without marking it applied.");
     if (unverified.length) {
-      console.warn(
+      throw new Error(
         `Missing or mismatched historical migrations: ${unverified.join(", ")}. `
-        + "Review indexes, defaults and foreign keys before creating further migrations.",
+        + "Restore the original files in prisma/legacy-history before deploying.",
       );
-    } else {
-      console.log(`Verified ${archived.length} archived migration checksums.`);
     }
+    console.log(`Verified ${archived.length} archived migration checksums.`);
     if (allowReviewed === "true" && pending.some((name) => name !== CALENDAR_MIGRATION)) {
       console.warn("Deploying additional legacy migrations because the explicit review flag is enabled.");
     }
