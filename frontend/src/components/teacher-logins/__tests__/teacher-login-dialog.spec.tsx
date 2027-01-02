@@ -73,6 +73,17 @@ describe('teacher login history', () => {
     };
   });
 
+  it('keeps the first two days of 2570 in a single compact week', () => {
+    query.data = { from: '2027-01-01', to: '2027-01-02', years: [2027], days: [] };
+    openDialog();
+
+    const grid = screen.getByRole('group');
+    expect(grid.children).toHaveLength(2);
+    expect(grid).toHaveStyle({ gridTemplateColumns: 'repeat(1, 16px)', gridTemplateRows: 'repeat(7, 16px)' });
+    expect(grid.firstElementChild).toHaveStyle({ gridRowStart: '6' });
+    expect(screen.getByText('ใช้งาน 0 จาก 2 วัน')).toBeVisible();
+  });
+
   it('has one square per day, with the times of that day in Thai time', () => {
     openDialog();
 

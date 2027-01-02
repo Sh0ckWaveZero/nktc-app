@@ -5,9 +5,23 @@ import {
   parseInitialColumns,
   planMigrations,
   validateLegacyPendingMigrations,
+  validateLegacyRoles,
 } from "../../prisma/deploy-migrations";
 
 describe("legacy migration safeguards", () => {
+  it("requires Executive exactly when its migration has been applied", () => {
+    const original = ["Admin", "User", "Student", "Teacher", "Parent"];
+    const upgraded = [...original, "Executive"];
+    const before = new Set<string>();
+    const after = new Set(["20261231113000_add_executive_role"]);
+    expect(() => validateLegacyRoles(original, before)).not.toThrow();
+    expect(() => validateLegacyRoles(upgraded, after)).not.toThrow();
+    expect(() => validateLegacyRoles(upgraded, before)).toThrow("Role enum");
+    expect(() => validateLegacyRoles(original, after)).toThrow("Role enum");
+    expect(() => validateLegacyRoles([...upgraded, "Unknown"], after)).toThrow("Role enum");
+    expect(() => validateLegacyRoles([...upgraded].reverse(), after)).toThrow("Role enum");
+  });
+
   const names: string[] = [
     "20260101000000_baseline",
     "20260530220000_add_activity_type_and_note",

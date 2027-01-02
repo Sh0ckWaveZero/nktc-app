@@ -17,6 +17,15 @@ const ALLOW_REVIEWED_ENV = "NKTC_ALLOW_REVIEWED_LEGACY_MIGRATIONS";
 const ROOT_DIR = resolve(import.meta.dir, "..");
 const MIGRATIONS_DIR = join(ROOT_DIR, "prisma", "migrations");
 const ROLE_VALUES = ["Admin", "User", "Student", "Teacher", "Parent"];
+const EXECUTIVE_MIGRATION = "20261231113000_add_executive_role";
+
+/** ตรวจ Role ตาม migration ที่สำเร็จแล้วเท่านั้น รวมถึงการ deploy ซ้ำบนฐานเดิม */
+export const validateLegacyRoles = (roles: readonly string[], applied: ReadonlySet<string>): void => {
+  const expected = applied.has(EXECUTIVE_MIGRATION) ? [...ROLE_VALUES, "Executive"] : ROLE_VALUES;
+  if (roles.length !== expected.length || roles.some((role, index) => role !== expected[index])) {
+    throw new Error("Legacy Role enum does not match the applied migrations.");
+  }
+};
 
 type ColumnType = "TEXT" | "TEXT[]" | "INTEGER" | "BOOLEAN" | "TIMESTAMP(3)" | "DATE" | "JSONB" | '"Role"';
 
@@ -156,6 +165,7 @@ const validateLegacySchema = async (
   client: Client,
   schema: string,
   initialSql: string,
+  appliedNames: ReadonlySet<string>,
 ): Promise<DatabaseColumn[]> => {
   const expected = parseInitialColumns(initialSql);
   const result = await client.query<DatabaseColumn>(
@@ -174,9 +184,7 @@ const validateLegacySchema = async (
      WHERE n.nspname = $1 AND t.typname = 'Role' ORDER BY e.enumsortorder`,
     [schema],
   );
-  if (roles.rows.map((row) => row.enumlabel).join("\0") !== ROLE_VALUES.join("\0")) {
-    throw new Error("Legacy Role enum does not match the initial migration.");
-  }
+  validateLegacyRoles(roles.rows.map((row) => row.enumlabel), appliedNames);
   return result.rows;
 };
 
@@ -252,7 +260,7 @@ const deploy = async (checkOnly: boolean): Promise<void> => {
     )) {
       throw new Error("The failed initial migration is not the expected duplicate Role error.");
     }
-    const actualColumns = await validateLegacySchema(client, schema, initialSql);
+    const actualColumns = await validateLegacySchema(client, schema, initialSql, appliedNames);
     if (!names.includes(CALENDAR_MIGRATION)) throw new Error("The calendar migration is missing.");
     const missingHistory = [...appliedNames].filter((name) => !names.includes(name));
     const pending = plan.deploy.filter((name) => !appliedNames.has(name));
