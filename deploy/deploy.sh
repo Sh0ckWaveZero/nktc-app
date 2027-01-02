@@ -63,8 +63,16 @@ build() {
 }
 
 migrate() {
-  log "Running prisma migrate deploy"
-  compose run --rm backend bun run prisma:migrate:deploy
+  [[ "${GITHUB_EVENT_NAME:-}" == workflow_dispatch && "${DEPLOY_REF:-}" == "$(git rev-parse HEAD)" ]] ||
+    fail "This reviewed deployment requires a manual run pinned to its commit"
+  [[ "${GITHUB_SHA:-}" == 469f4862d95da81dbb3c76ba12996d8fd4830805 ]] ||
+    fail "Unexpected release base"
+  [[ "$(git rev-parse HEAD:backend-elysia/prisma/migrations)" == d63b432fa41d5b266ea0f6070583637e75c305df ]] ||
+    fail "Migration set differs from the reviewed release"
+  log "Checking reviewed legacy migrations in read-only mode"
+  compose run --rm -e NKTC_ALLOW_REVIEWED_LEGACY_MIGRATIONS=true backend bun prisma/deploy-migrations.ts --check-only
+  log "Applying reviewed legacy migrations"
+  compose run --rm -e NKTC_ALLOW_REVIEWED_LEGACY_MIGRATIONS=true backend bun run prisma:migrate:deploy
 }
 
 encrypt_id_cards() {
