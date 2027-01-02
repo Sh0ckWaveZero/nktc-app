@@ -1,2 +1,3 @@
 # deploy-migrations.ts and Prisma checksum these files byte for byte, so Windows must not rewrite them
 backend-elysia/prisma/migrations/**/*.sql text eol=lf
+backend-elysia/prisma/legacy-history/*.sql text eol=lf -whitespace
