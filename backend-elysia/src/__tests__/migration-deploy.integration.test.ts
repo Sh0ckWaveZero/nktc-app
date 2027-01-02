@@ -175,6 +175,27 @@ describe.skipIf(!databaseUrl)("migration deployment with PostgreSQL", () => {
     expect(rows[0].rolled_back_at).toBeNull();
   }, 30_000);
 
+  it("stops before changing the database when an archived checksum does not match", async () => {
+    const { schema, url } = await createLegacy();
+    const archivedName = "20220903094422_nktc_app_db";
+    await client.query(
+      `INSERT INTO ${quote(schema)}."_prisma_migrations"
+       (id, checksum, finished_at, migration_name, applied_steps_count)
+       VALUES ('archived', $1, now(), $2, 1)`,
+      ["0".repeat(64), archivedName],
+    );
+    for (const args of [["--check-only"], []]) {
+      const result = await runDeploy(url, args);
+      expect(result.exitCode).not.toBe(0);
+      expect(result.stderr).toContain(`Missing or mismatched historical migrations: ${archivedName}`);
+    }
+    const { rows } = await client.query(
+      `SELECT migration_name, rolled_back_at FROM ${quote(schema)}."_prisma_migrations"`,
+    );
+    expect(rows).toHaveLength(3);
+    expect(rows.every((row) => row.rolled_back_at === null)).toBe(true);
+  }, 30_000);
+
   it("does not resolve the failure when an existing table is incompatible", async () => {
     const { schema, url } = await createLegacy();
     await client.query(`ALTER TABLE ${quote(schema)}."user" DROP COLUMN username CASCADE`);
