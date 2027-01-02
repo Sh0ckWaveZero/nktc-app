@@ -38,7 +38,7 @@ export const getLoginDays = ({ from, to, days }: TeacherLoginHistory): LoginDay[
 const MIN_LABEL_WEEKS = 3;
 
 /** ชื่อเดือนเหนือสัปดาห์ที่มีวันแรกของเดือนนั้น */
-export const getMonthLabels = (days: LoginDay[], firstWeekday: number) => {
+export const getMonthLabels = (days: Pick<LoginDay, 'date'>[], firstWeekday: number) => {
   const labels = days.flatMap(({ date }, index) =>
     index === 0 || date.endsWith('-01')
       ? [

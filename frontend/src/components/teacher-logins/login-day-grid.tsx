@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box';
 import { alpha, type Theme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
-import { parseISO } from 'date-fns';
+import { addDays, eachDayOfInterval, format, parseISO } from 'date-fns';
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import { formatThaiDate } from '@/@core/components/mui/date-picker-thai/utils';
@@ -78,19 +78,35 @@ const KEY_STEPS: Record<string, number> = {
 };
 
 /** หนึ่งช่องต่อหนึ่งวัน หนึ่งคอลัมน์ต่อหนึ่งสัปดาห์ ชี้ แตะ หรือใช้ปุ่มลูกศรเพื่อดูรายละเอียดของวันนั้น */
-const LoginDayGrid = ({ days }: { days: LoginDay[] }) => {
+interface LoginDayGridProps {
+  days: LoginDay[];
+  year?: number;
+}
+
+const LoginDayGrid = ({ days, year }: LoginDayGridProps) => {
   const [activeIndex, setActiveIndex] = useState(days.length - 1);
   const scrollRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const firstWeekday = parseISO(days[0].date).getDay();
-  const weekCount = Math.ceil((firstWeekday + days.length) / DAYS_PER_WEEK);
+  const lastDate = days[days.length - 1].date;
+  const futureDays =
+    year && days[0].date === `${year}-01-01` && lastDate < `${year}-12-31`
+      ? eachDayOfInterval({ start: addDays(parseISO(lastDate), 1), end: parseISO(`${year}-12-31`) }).map((day) => ({
+          date: format(day, 'yyyy-MM-dd'),
+        }))
+      : [];
+  const calendar = [...days, ...futureDays];
+  const weekCount = Math.ceil((firstWeekday + calendar.length) / DAYS_PER_WEEK);
   const columns = `repeat(${weekCount}, ${CELL_SIZE})`;
   const rows = `repeat(${DAYS_PER_WEEK}, ${CELL_SIZE})`;
 
   // A phone shows only part of the year, so start at its newest days
   useLayoutEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollLeft = scrollRef.current.scrollWidth;
-  }, []);
+    const container = scrollRef.current;
+    const cell = gridRef.current?.children[days.length - 1];
+    if (!container || !cell) return;
+    container.scrollLeft += cell.getBoundingClientRect().right - container.getBoundingClientRect().right + 4;
+  }, [days.length, year]);
 
   const handleKeyDown = (event: KeyboardEvent) => {
     const step = KEY_STEPS[event.key];
@@ -114,7 +130,7 @@ const LoginDayGrid = ({ days }: { days: LoginDay[] }) => {
           }}
         >
           <Box aria-hidden sx={{ gridColumn: 2, display: 'grid', gridTemplateColumns: columns, columnGap: GAP }}>
-            {getMonthLabels(days, firstWeekday).map(({ key, label, week }) => (
+            {getMonthLabels(calendar, firstWeekday).map(({ key, label, week }) => (
               <Typography key={key} variant='caption' sx={{ gridRow: 1, gridColumn: `${week + 1} / span 3` }} noWrap>
                 {label}
               </Typography>
@@ -172,6 +188,17 @@ const LoginDayGrid = ({ days }: { days: LoginDay[] }) => {
                 ]}
               />
             ))}
+            {futureDays.map(({ date }) => (
+              <Box
+                key={date}
+                aria-hidden
+                sx={{
+                  border: '1px dashed',
+                  borderColor: 'divider',
+                  borderRadius: 'calc(var(--shape-control, 6px) * 0.5)',
+                }}
+              />
+            ))}
           </Box>
         </Box>
       </Box>
@@ -195,6 +222,7 @@ const LoginDayGrid = ({ days }: { days: LoginDay[] }) => {
           <Swatch level={0} isFailedOnly />
           <Typography variant='body2'>เข้าไม่สำเร็จทั้งวัน</Typography>
         </Box>
+        {futureDays.length > 0 && <Typography variant='body2'>กรอบเส้นประ คือวันที่ยังมาไม่ถึง</Typography>}
       </Box>
     </>
   );

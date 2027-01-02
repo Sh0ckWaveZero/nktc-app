@@ -86,7 +86,7 @@ const LoginHistory = ({ teacherId }: { teacherId: string }) => {
         </AppFilterTextField>
       </Box>
       <Box aria-busy={isPlaceholderData} sx={{ opacity: isPlaceholderData ? 0.5 : 1, transition: 'opacity 150ms' }}>
-        <LoginDayGrid key={days[0].date} days={days} />
+        <LoginDayGrid key={days[0].date} days={days} year={year} />
       </Box>
       <Typography variant='caption' component='p' sx={{ mt: 4 }}>
         นับการลงชื่อเข้าใช้และรายการที่ทำ เช่น เช็คชื่อหรือแก้ข้อมูล การเปิดดูอย่างเดียวไม่ถูกบันทึก
