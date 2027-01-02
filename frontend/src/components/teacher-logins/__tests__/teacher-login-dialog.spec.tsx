@@ -73,13 +73,17 @@ describe('teacher login history', () => {
     };
   });
 
-  it('keeps the first two days of 2570 in a single compact week', () => {
+  it('shows the full selected year but only counts elapsed days', () => {
     query.data = { from: '2027-01-01', to: '2027-01-02', years: [2027], days: [] };
     openDialog();
 
+    fireEvent.mouseDown(screen.getByRole('combobox', { name: 'ช่วงเวลา' }));
+    fireEvent.click(screen.getByRole('option', { name: 'ปี 2570' }));
     const grid = screen.getByRole('group');
-    expect(grid.children).toHaveLength(2);
-    expect(grid).toHaveStyle({ gridTemplateColumns: 'repeat(1, 16px)', gridTemplateRows: 'repeat(7, 16px)' });
+    expect(grid.children).toHaveLength(365);
+    expect(grid.querySelectorAll('button')).toHaveLength(2);
+    expect(screen.getByText('ธ.ค.')).toBeInTheDocument();
+    expect(grid).toHaveStyle({ gridTemplateColumns: 'repeat(53, 16px)', gridTemplateRows: 'repeat(7, 16px)' });
     expect(grid.firstElementChild).toHaveStyle({ gridRowStart: '6' });
     expect(screen.getByText('ใช้งาน 0 จาก 2 วัน')).toBeVisible();
   });
